@@ -12,7 +12,7 @@
 			</view>
 			<!-- 实时客服入口：未配置 Tawk 时不渲染，脚本未就绪时回退到站内客服页 -->
 			<view v-if="tawkReady" class="support-btn" :aria-label="$t('customerService.title')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="var(--th-home-header-text)"></uni-icons>
+				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
 				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>
 		</view>
@@ -836,8 +836,7 @@
 		min-width: 0;
 	}
 
-	/* 实时客服入口：与 customer-service 页同款。浅色主题下 .page-header 是绿色横幅
-	   （theme.css 全局规则），所以用 home-header 令牌取白色系，不能用会翻转的 ink */
+	/* 实时客服入口：图标和圆圈固定金色，和左侧返回键同一套金环 */
 	.support-btn {
 		position: relative;
 		display: flex;
@@ -846,10 +845,16 @@
 		flex-shrink: 0;
 		width: 70rpx;
 		height: 70rpx;
-		border: 1rpx solid rgba(var(--th-home-header-ink-rgb), 0.32);
+		border: 1.5px solid rgba(246, 217, 138, 0.92);
 		border-radius: 50%;
-		background: rgba(var(--th-home-header-ink-rgb), 0.14);
-		box-shadow: inset 0 0 0 1rpx rgba(var(--th-home-header-ink-rgb), 0.05);
+		background: transparent;
+		color: #f6d98a;
+		box-shadow: none;
+	}
+
+	.support-btn :deep(.uni-icons),
+	.support-btn :deep([class*='uniui-']) {
+		color: #f6d98a !important;
 	}
 
 	.support-btn:active {
