@@ -71,11 +71,6 @@
 				@change="handleMobileTabChange"
 			/>
 		</view>
-		<home-register-bonus-popup
-			v-if="showTurntablePopup"
-			:reward-amount="turntableRewardAmount"
-			@close="showTurntablePopup = false"
-		/>
 	</view>
 </template>
 
@@ -84,9 +79,6 @@
 	import { getHomeLotteryDrawSchedule, queryOpenDrawSchedule, queryGamePrizeConfig, queryGameBetConfig } from '@/api/draw-schedule.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
-	import { clearHomeTurntableDismissed } from '@/utils/home-turntable-popup.js'
-	import { loadHomeActivities } from '@/utils/home-activities.js'
-	import { parseRegisterBonusParams } from '@/utils/pc-register-bonus-params.js'
 	import { refreshGameBaseSet, setGamePrizeConfig, getGamePrizeConfig as getCachedGamePrizeConfig, setGameBetConfig, getGameBetConfig as getCachedGameBetConfig } from '@/store/app-store.js'
 	import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
@@ -97,7 +89,6 @@
 	import AccountPage from '@/pages/account/index.vue'
 	import InvitePage from '@/pages/invite/index.vue'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
-	import HomeRegisterBonusPopup from './components/HomeRegisterBonusPopup.vue'
 	import { queuePcAuthModal, clearPcAuthPendingMode, stripPcAuthQueryFromUrl, navigateToLogin } from '@/utils/auth-navigation.js'
 	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
@@ -111,8 +102,7 @@
 			ActivityPage,
 			AccountPage,
 			InvitePage,
-			AppTabbar,
-			HomeRegisterBonusPopup
+			AppTabbar
 		},
 		data() {
 			return {
@@ -124,12 +114,6 @@
 				nextDrawPollTimer: null,
 				nextDrawLoading: false,
 				nextDrawRefreshActive: true,
-				showTurntablePopup: false,
-				// 首入未登录展示「注册就送」：原由 PC 开屏关闭置 true，开屏下线后在 onLoad 直接打开
-				turntablePopupPending: true,
-				turntableActivityReady: false,
-				turntableActivity: null,
-				turntableRewardAmount: 7.77,
 				// 首页容器每次创建都从首页 tab 开始，不恢复上次底部导航位置。
 				activeMobileTab: 'home',
 				activityInnerTab: '',
@@ -153,7 +137,6 @@
 			if (options && options.activityTab != null && options.activityTab !== '') {
 				this.activityInnerTab = String(options.activityTab)
 			}
-			this.loadTurntableActivity()
 			if (options && (options.auth === 'login' || options.auth === 'register')) {
 				if (isLoggedIn(getAuthSession())) {
 					clearPcAuthPendingMode()
@@ -191,53 +174,6 @@
 			this.unbindAuthEvents()
 		},
 		methods: {
-			tryShowFirstEntryTurntable() {
-				// 公告弹窗已整体下线，这里只剩「活动就绪 + 有待展示弹窗」的判断
-				if (!this.turntablePopupPending || !this.turntableActivityReady) return
-				if (!this.turntableActivity) {
-					this.turntablePopupPending = false
-					return
-				}
-				const session = getAuthSession()
-				if (isLoggedIn(session)) {
-					this.turntablePopupPending = false
-					return
-				}
-
-				// 未登录用户刷新首页后仍需再次展示；仅保留本次运行期间的关闭状态。
-				clearHomeTurntableDismissed()
-				try {
-					const app = getApp()
-					app.globalData = app.globalData || {}
-					if (app.globalData.__homeTurntableShown) {
-						this.turntablePopupPending = false
-						return
-					}
-					app.globalData.__homeTurntableShown = true
-				} catch (error) {
-					this.turntablePopupPending = false
-					return
-				}
-
-				this.turntablePopupPending = false
-				this.showTurntablePopup = true
-			},
-			loadTurntableActivity() {
-				loadHomeActivities()
-					.then((list) => {
-						const activity = (Array.isArray(list) ? list : []).find((item) => Number(item && item.id) === 12) || null
-						const params = parseRegisterBonusParams(activity && activity.params)
-						this.turntableActivity = activity
-						this.turntableRewardAmount = params && params.rewardAmount > 0 ? params.rewardAmount : 7.77
-					})
-					.catch(() => {
-						this.turntableActivity = null
-					})
-					.finally(() => {
-						this.turntableActivityReady = true
-						this.tryShowFirstEntryTurntable()
-					})
-			},
 			/**
 			 * 静默预热投注页赛程缓存
 			 * 已有缓存则跳过（避免重复请求）

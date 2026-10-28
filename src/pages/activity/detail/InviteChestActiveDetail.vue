@@ -312,16 +312,29 @@
 				]
 			}
 		},
+		created() {
+			this.bootInviteChest((this.$route && this.$route.query) || {})
+		},
 		onLoad(options = {}) {
-			this.userInfo = getAuthSession().userInfo || null
-			this.pageUrl = this.getCurrentPageUrl()
-			this.activityTitle = decodeURIComponent(options.title || '') || this.$t('inviteChestActivity.title')
-			this.loadInviteConfig()
+			this.bootInviteChest(options)
 		},
 		onShow() {
 			this.userInfo = getAuthSession().userInfo || null
 		},
 		methods: {
+			bootInviteChest(options = {}) {
+				this.userInfo = getAuthSession().userInfo || null
+				this.pageUrl = this.getCurrentPageUrl()
+				const raw = options && options.title != null ? String(options.title) : ''
+				let title = raw
+				try {
+					title = decodeURIComponent(raw)
+				} catch (error) {
+					title = raw
+				}
+				this.activityTitle = title || this.$t('inviteChestActivity.title')
+				this.loadInviteConfig()
+			},
 			loadInviteConfig() {
 				getInviteConfig()
 					.then((data) => {

@@ -22,23 +22,13 @@
       :current="activeTab"
       :route-enabled="true"
     />
-
-    <home-register-bonus-popup
-      v-if="showTurntablePopup"
-      :reward-amount="turntableRewardAmount"
-      @close="showTurntablePopup = false"
-    />
   </div>
 </template>
 
 <script>
 import { homeMock } from '@/mock/home.js'
 import { queryOpenDrawSchedule, queryGamePrizeConfig, queryGameBetConfig } from '@/api/draw-schedule.js'
-import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
-import { clearHomeTurntableDismissed } from '@/utils/home-turntable-popup.js'
-import { loadHomeActivities } from '@/utils/home-activities.js'
-import { parseRegisterBonusParams } from '@/utils/pc-register-bonus-params.js'
 import {
   refreshGameBaseSet,
   setGamePrizeConfig,
@@ -48,7 +38,6 @@ import {
 } from '@/store/app-store.js'
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
-import HomeRegisterBonusPopup from '@/pages/index/components/HomeRegisterBonusPopup.vue'
 import { tabFromRoute } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 
@@ -58,8 +47,7 @@ const TAB_ORDER = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
 export default {
   name: 'MainShell',
   components: {
-    AppTabbar,
-    HomeRegisterBonusPopup
+    AppTabbar
   },
   data() {
     return {
@@ -67,11 +55,6 @@ export default {
       navItems: homeMock.navItems,
       quickSheetOpen: false,
       tabTransition: 'tab-fade',
-      showTurntablePopup: false,
-      turntablePopupPending: false,
-      turntableActivityReady: false,
-      turntableActivity: null,
-      turntableRewardAmount: 7.77,
       _offUserInfoUpdated: null,
       _offAuthChanged: null
     }
@@ -105,9 +88,6 @@ export default {
     this.loadGameBaseSet()
     this.loadGamePrizeConfig()
     this.loadGameBetConfig()
-    // 首入未登录展示「注册就送」弹窗（原 PC 开屏关闭后置 pending，开屏下线后这里直接打开）
-    this.turntablePopupPending = true
-    this.loadTurntableActivity()
     setTimeout(() => this.prefetchBetDrawSchedule(), 800)
   },
   beforeUnmount() {
@@ -153,48 +133,6 @@ export default {
       queryOpenDrawSchedule()
         .then((list) => setDrawScheduleCache(list))
         .catch(() => {})
-    },
-    tryShowFirstEntryTurntable() {
-      if (!this.turntablePopupPending || !this.turntableActivityReady) return
-      if (!this.turntableActivity) {
-        this.turntablePopupPending = false
-        return
-      }
-      if (isLoggedIn(getAuthSession())) {
-        this.turntablePopupPending = false
-        return
-      }
-      clearHomeTurntableDismissed()
-      try {
-        const app = getApp()
-        app.globalData = app.globalData || {}
-        if (app.globalData.__homeTurntableShown) {
-          this.turntablePopupPending = false
-          return
-        }
-        app.globalData.__homeTurntableShown = true
-      } catch (error) {
-        this.turntablePopupPending = false
-        return
-      }
-      this.turntablePopupPending = false
-      this.showTurntablePopup = true
-    },
-    loadTurntableActivity() {
-      loadHomeActivities()
-        .then((list) => {
-          const activity = (Array.isArray(list) ? list : []).find((item) => Number(item && item.id) === 12) || null
-          const params = parseRegisterBonusParams(activity && activity.params)
-          this.turntableActivity = activity
-          this.turntableRewardAmount = params && params.rewardAmount > 0 ? params.rewardAmount : 7.77
-        })
-        .catch(() => {
-          this.turntableActivity = null
-        })
-        .finally(() => {
-          this.turntableActivityReady = true
-          this.tryShowFirstEntryTurntable()
-        })
     }
   }
 }

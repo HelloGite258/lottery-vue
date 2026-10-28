@@ -101,12 +101,18 @@
 				return this.$t('firstDepositDetail.ctaFixedReward', { amount: this.rewardDisplay(this.selectedTier) })
 			}
 		},
+		created() {
+			this.bootFirstDeposit()
+		},
 		onLoad() {
-			const context = getActivityDetailContext('first-deposit')
-			if (context) this.applyActivity(context)
-			if (!this.tiers.length) this.loadActivity()
+			this.bootFirstDeposit()
 		},
 		methods: {
+			bootFirstDeposit() {
+				const context = getActivityDetailContext('first-deposit')
+				if (context) this.applyActivity(context)
+				if (!this.tiers.length) this.loadActivity()
+			},
 			loadActivity() {
 				getGiftList().then((data) => {
 					const list = this.extractList(data)

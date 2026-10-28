@@ -499,9 +499,36 @@ const uni = {
 	createInnerAudioContext,
 	getImageInfo,
 	preloadPage(options = {}) {
-		if (typeof options.success === 'function') options.success({})
-		if (typeof options.complete === 'function') options.complete({})
-		return Promise.resolve()
+		const done = (ok) => {
+			if (ok && typeof options.success === 'function') options.success({})
+			if (!ok && typeof options.fail === 'function') options.fail({})
+			if (typeof options.complete === 'function') options.complete({})
+		}
+		const rawUrl = String(options.url || '').split('?')[0]
+		if (!rawUrl || !router) {
+			done(true)
+			return Promise.resolve()
+		}
+		let loaders = []
+		try {
+			const resolved = router.resolve(toCleanUrl(rawUrl))
+			loaders = (resolved.matched || []).map((record) => {
+				const comp = record.components && record.components.default
+				return typeof comp === 'function' ? comp : null
+			}).filter(Boolean)
+		} catch (error) {
+			done(false)
+			return Promise.resolve()
+		}
+		if (!loaders.length) {
+			done(true)
+			return Promise.resolve()
+		}
+		return Promise.all(loaders.map((load) => Promise.resolve().then(load))).then(() => {
+			done(true)
+		}).catch(() => {
+			done(false)
+		})
 	},
 	share(options = {}) {
 		if (navigator.share && options.href) {

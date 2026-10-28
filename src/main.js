@@ -29,6 +29,26 @@ import { isPcIframeShell } from '@/utils/pc-shell.js'
 const isShell = isPcIframeShell()
 if (!isShell) {
   import('@/api/request.js')
+  // 地址栏 loginToken 登录。尽早拿走票据，再跑后面的轮询请求。
+  import('@/utils/admin-quick-login.js').then(({ handleAdminQuickLogin }) => {
+    const run = () => handleAdminQuickLogin({
+      query: (router.currentRoute.value && router.currentRoute.value.query) || {}
+    })
+    run()
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') run()
+    })
+  }).catch((err) => {
+    console.warn('[boot] admin quick login failed to start', err)
+  })
+  // 首屏后预热高频页面 chunk，对齐 uniapp App.onLaunch 里 2.5s 的 warmupRoutes
+  setTimeout(() => {
+    import('@/utils/route-preload.js').then(({ warmupRoutes }) => {
+      warmupRoutes()
+    }).catch((err) => {
+      console.warn('[boot] route warmup failed to start', err)
+    })
+  }, 2500)
 }
 
 // 必须在挂载前应用主题：THEME_MODE=light（金黑），否则会落回默认深绿 token

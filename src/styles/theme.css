@@ -796,18 +796,6 @@ html .vip-activity-page .uni-scroll-view,
 html[data-theme='light'] .vip-activity-page .uni-scroll-view,
 html .vip-activity-page .uni-scroll-view-content,
 html[data-theme='light'] .vip-activity-page .uni-scroll-view-content,
-html .first-deposit-page .content-scroll,
-html[data-theme='light'] .first-deposit-page .content-scroll,
-html .first-deposit-page .uni-scroll-view,
-html[data-theme='light'] .first-deposit-page .uni-scroll-view,
-html .first-deposit-page .uni-scroll-view-content,
-html[data-theme='light'] .first-deposit-page .uni-scroll-view-content,
-html .invite-chest-page .content-scroll,
-html[data-theme='light'] .invite-chest-page .content-scroll,
-html .invite-chest-page .uni-scroll-view,
-html[data-theme='light'] .invite-chest-page .uni-scroll-view,
-html .invite-chest-page .uni-scroll-view-content,
-html[data-theme='light'] .invite-chest-page .uni-scroll-view-content,
 html .register-gift-page .content-scroll,
 html[data-theme='light'] .register-gift-page .content-scroll,
 html .register-gift-page .uni-scroll-view,
@@ -832,10 +820,6 @@ html .withdraw-page,
 html .withdraw-page .page-bg,
 html .vip-activity-page,
 html .vip-activity-page .page-bg,
-html .first-deposit-page,
-html .first-deposit-page .page-bg,
-html .invite-chest-page,
-html .invite-chest-page .page-bg,
 html .register-gift-page,
 html .register-gift-page .page-bg,
 html[data-theme='light'] .account-page,
@@ -852,10 +836,6 @@ html[data-theme='light'] .withdraw-page,
 html[data-theme='light'] .withdraw-page .page-bg,
 html[data-theme='light'] .vip-activity-page,
 html[data-theme='light'] .vip-activity-page .page-bg,
-html[data-theme='light'] .first-deposit-page,
-html[data-theme='light'] .first-deposit-page .page-bg,
-html[data-theme='light'] .invite-chest-page,
-html[data-theme='light'] .invite-chest-page .page-bg,
 html[data-theme='light'] .register-gift-page,
 html[data-theme='light'] .register-gift-page .page-bg {
 	background-color: #0a0a0a !important;
@@ -1202,6 +1182,14 @@ html[data-theme='light'] .copy-btn {
 
 html[data-theme='light'] .copy-btn-text {
 	color: var(--th-accent);
+}
+
+/* 邀请宝箱副标题跟 uniapp 一样用 72% 金，不要被全局实心金盖掉 */
+html .invite-chest-page .page-header .header-subtitle,
+html[data-theme='light'] .invite-chest-page .page-header .header-subtitle,
+html .first-deposit-page .page-header .header-subtitle,
+html[data-theme='light'] .first-deposit-page .page-header .header-subtitle {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
 }
 
 /* ── 活动详情头部的切换按钮（Cambiar）：细金环胶囊，与返回钮同套 ── */
@@ -2869,9 +2857,20 @@ html[data-theme='light'] .redeem-page .content-scroll,
 html .balance-records-page .content-scroll,
 html[data-theme='light'] .balance-records-page .content-scroll,
 html .order-history-page .content-scroll,
-html[data-theme='light'] .order-history-page .content-scroll {
+html[data-theme='light'] .order-history-page .content-scroll,
+html .payment-page .content-scroll,
+html[data-theme='light'] .payment-page .content-scroll,
+html .payment-page .uni-scroll-view,
+html[data-theme='light'] .payment-page .uni-scroll-view,
+html .payment-page .uni-scroll-view-content,
+html[data-theme='light'] .payment-page .uni-scroll-view-content {
 	background: transparent !important;
 	background-image: none !important;
+}
+
+html .payment-page .page-header .header-desc,
+html[data-theme='light'] .payment-page .page-header .header-desc {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
 }
 
 /* 个人资料顶栏与 uniapp 同高：金框 8px，副标题半透明金 */
@@ -3529,6 +3528,21 @@ html .withdraw-page .bank-icon,
 html[data-theme='light'] .withdraw-page .bank-icon {
 	background: rgba(212, 175, 55, 0.16) !important;
 	color: #f6d98a !important;
+}
+
+/* 选择收款账户：浅色主题把 --th-dk-* 收成深绿，弹层会整片发绿 */
+html .withdraw-page .account-modal,
+html[data-theme='light'] .withdraw-page .account-modal,
+html .withdraw-page .account-option,
+html[data-theme='light'] .withdraw-page .account-option {
+	background: #0a0a0a !important;
+	border-color: rgba(212, 175, 55, 0.45) !important;
+}
+
+html .withdraw-page .account-option.active,
+html[data-theme='light'] .withdraw-page .account-option.active {
+	background: rgba(212, 175, 55, 0.12) !important;
+	border-color: rgba(212, 175, 55, 0.72) !important;
 }
 
 /* 投注页背景跟「我的」一样的黑金 wash，不用赌场底图 */

@@ -799,9 +799,7 @@
 		right: -22rpx;
 	}
 
-	/* 只约束封面图；H5 view→div 后通配 div 会把收藏星撑满格子 */
 	.game-thumb ::v-deep .game-cover,
-	.game-thumb ::v-deep .game-cover.uni-image,
 	.game-thumb ::v-deep .game-cover img,
 	.game-thumb ::v-deep .game-cover .uni-image-img {
 		width: 100% !important;

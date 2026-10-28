@@ -18,6 +18,31 @@ import GlobalLoading from '@/components/global-loading/global-loading.vue'
 const isPcShell = isPcIframeShell()
 const iframeSrc = isPcShell ? buildPcIframeSrc() : ''
 
+// iframe 已经拷走带 loginToken 的地址。外层地址栏去掉票据，登录只在 iframe 里做一次。
+if (isPcShell) {
+  try {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('loginToken')
+    url.searchParams.delete('logintoken')
+    const hash = String(url.hash || '')
+    const queryIndex = hash.indexOf('?')
+    if (queryIndex !== -1) {
+      const hashPath = hash.slice(0, queryIndex)
+      const hashParams = new URLSearchParams(hash.slice(queryIndex + 1))
+      hashParams.delete('loginToken')
+      hashParams.delete('logintoken')
+      const nextHashQuery = hashParams.toString()
+      url.hash = nextHashQuery ? `${hashPath}?${nextHashQuery}` : hashPath
+    }
+    window.history.replaceState(null, document.title, url.toString())
+  } catch (error) {}
+}
+
+const KEYBOARD_DROP = 150
+const WIDTH_STABLE = 40
+let acceptedHeight = 0
+let acceptedWidth = 0
+
 function isKeyboardOpen() {
   const vv = window.visualViewport
   if (!vv) return false
@@ -31,8 +56,14 @@ function getLayoutHeight() {
 }
 
 function setRealVh(force = false) {
-  if (!force && isKeyboardOpen()) return
-  document.documentElement.style.setProperty('--real-vh', `${getLayoutHeight()}px`)
+  const width = Math.round(window.innerWidth || document.documentElement.clientWidth || 0)
+  const height = getLayoutHeight()
+  const widthStable = acceptedWidth && Math.abs(width - acceptedWidth) <= WIDTH_STABLE
+  // 键盘弹出时不改外壳。visualViewport 变矮、或布局视口被一起压矮，都跳过。
+  if (!force && (isKeyboardOpen() || (widthStable && acceptedHeight - height > KEYBOARD_DROP))) return
+  acceptedHeight = height
+  acceptedWidth = width
+  document.documentElement.style.setProperty('--real-vh', `${height}px`)
 }
 
 setRealVh(true)
@@ -52,7 +83,9 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: var(--real-vh, 100%);
+  min-height: var(--real-vh, 100%);
+  max-height: var(--real-vh, 100%);
   overflow: hidden;
   background: var(--th-bg, #0a0a0a);
   color: var(--th-tx, #ebf3fb);

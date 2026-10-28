@@ -2201,7 +2201,7 @@ export default {
 	activated() {
 		this.refreshCachedBalance()
 		// 首页 tris tab 内嵌走 keep-alive，切走再切回不会重建实例。
-		// 再次进入不沿用上次手选的玩法，统一回到直选5，号码清空。
+		// 再次进入不沿用上次手选的玩法，统一回到后二，号码清空。
 		// 快捷拉新 / solo 落地页往返充值或开奖历史时保留当前选号。
 		if (this._everActivated && !this.quickFunnel && !this.soloMode) {
 			this.resetTicketsToDefaultMode()
@@ -2465,10 +2465,10 @@ export default {
 			const map = { DIRECTA_5: 1, DIRECTA_4: 2, DIRECTA_3: 3, PAR_INICIAL: 1, PAR_FINAL: 4, INICIAL: 1, FINAL: 5 }
 			return map[code] || Math.max(1, 6 - this.inferModeCount(mode))
 		},
-		// 默认玩法:普通页是直选2（SUPER 2）；solo 落地页仍是后2
+		// 默认玩法:普通页和 solo 落地页都是后二
 		getDefaultBasicMode() {
 			const norm = (value) => String(value || '').replace(/[^a-z0-9]/gi, '').toUpperCase()
-			const wanted = this.soloMode ? ['PARFINAL', 'BACK2'] : ['PARINICIAL', 'FRONT2']
+			const wanted = ['PARFINAL', 'BACK2']
 			return this.basicModes.find(mode => mode && (wanted.indexOf(norm(mode.configKey)) !== -1 || wanted.indexOf(norm(mode.key)) !== -1))
 				|| this.basicModes[0]
 				|| this.getFallbackModes()[0]
@@ -5734,7 +5734,7 @@ export default {
 				this.currentIndex = savedIndex
 			}
 			this.ensureTicketModes()
-			// 不恢复上次玩法。从首页、抽屉或其他入口再次进来，都回到直选2。
+			// 不恢复上次玩法。从首页、抽屉或其他入口再次进来，都回到后二。
 			this.resetTicketsToDefaultMode()
 			this.scrollTicketIntoView()
 		},

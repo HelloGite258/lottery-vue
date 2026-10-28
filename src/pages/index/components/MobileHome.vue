@@ -7554,11 +7554,12 @@
 		overflow: hidden;
 	}
 
-	/* 只清封面图圆角；H5 里 view 会编译成 div，不能通配 div 否则会把在线胶囊/绿点圆角一并清掉 */
+	/* 只收封面，不能通配 div，否则在线人数和收藏星会被撑满 */
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover,
-	.lobby-tile-thumb ::v-deep .lobby-tile-cover.uni-image,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover img,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image-img {
+		width: 100%;
+		height: 100%;
 		border-radius: 0;
 	}
 

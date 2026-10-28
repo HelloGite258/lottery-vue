@@ -415,7 +415,7 @@
 		position: fixed;
 		left: 0; right: 0; bottom: 0;
 		z-index: 10;
-		background: var(--th-dk-070f18);
+		background: #0a0a0a;
 		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
 	}
 
@@ -468,6 +468,6 @@
 	.numpad-safe {
 		width: 100%;
 		height: env(safe-area-inset-bottom);
-		background: var(--th-dk-070f18);
+		background: #0a0a0a;
 	}
 </style>

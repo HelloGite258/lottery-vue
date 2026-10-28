@@ -348,19 +348,25 @@
 				return this.accounts.length >= MAX_CARD_COUNT
 			}
 		},
+		created() {
+			this.bootPaymentPage()
+		},
 		onShow() {
-			// cardList / 银行卡列表没有 @PassToken
-			if (!isLoggedIn(getAuthSession())) {
-				if (!this._loginGateShown) {
-					this._loginGateShown = true
-					requireLoginOrLeave()
-				}
-				return
-			}
-			this._loginGateShown = false
-			this.loadAccounts()
+			this.bootPaymentPage()
 		},
 		methods: {
+			bootPaymentPage() {
+				// cardList / 银行卡列表没有 @PassToken
+				if (!isLoggedIn(getAuthSession())) {
+					if (!this._loginGateShown) {
+						this._loginGateShown = true
+						requireLoginOrLeave()
+					}
+					return
+				}
+				this._loginGateShown = false
+				this.loadAccounts()
+			},
 			switchAccountType(type) {
 				const nextType = type === 'debit' ? 'debit' : 'clabe'
 				if (nextType === this.accountType) return
@@ -769,8 +775,10 @@
 
 	.payment-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
 		background: var(--th-bg);
 		color: var(--th-tx);
 		overflow: hidden;
@@ -785,7 +793,8 @@
 
 	.page-header {
 		position: relative;
-		z-index: 1;
+		z-index: 2;
+		flex: 0 0 auto;
 		display: flex;
 		align-items: center;
 		gap: 22rpx;
@@ -824,8 +833,10 @@
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: calc(100vh - 126rpx);
-		height: calc(100dvh - 126rpx);
+		flex: 1;
+		height: 0;
+		min-height: 0;
+		background: transparent;
 	}
 
 	.page-content {
