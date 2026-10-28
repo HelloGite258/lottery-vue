@@ -72,9 +72,7 @@
 					<text>{{ $t('common.loading') }}</text>
 				</view>
 				<view v-else-if="!filteredGames.length" class="empty-wrap">
-					<view class="empty-icon-wrap">
-						<text class="iconfont icon-emptylist empty-svg-icon"></text>
-					</view>
+					<view class="empty-icon"></view>
 					<text class="empty-title">{{ $t('home.lobby.empty') }}</text>
 				</view>
 				<view v-else class="game-grid">
@@ -867,20 +865,22 @@
 		text-align: center;
 	}
 
-	.empty-icon-wrap {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 130rpx;
-		height: 130rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		background: #0a0a0a;
+	.empty-icon {
+		width: 176rpx;
+		height: 176rpx;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='42%25' r='62%25'%3E%3Cstop offset='0%25' stop-color='%233a2f14'/%3E%3Cstop offset='100%25' stop-color='%23141208'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='54' fill='url(%23g)' stroke='%23d4af37' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='60' cy='60' r='46' fill='none' stroke='%23d4af37' stroke-opacity='.28' stroke-width='1' stroke-dasharray='3 6' stroke-linecap='round'/%3E%3Ccircle cx='53' cy='50' r='17' fill='none' stroke='%23f6d98a' stroke-width='4'/%3E%3Cline x1='66' y1='64' x2='82' y2='80' stroke='%23f6d98a' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M53 42 L59 50 L53 58 L47 50 Z' fill='%23d4af37'/%3E%3Cpath d='M24 30 L26 36 L32 38 L26 40 L24 46 L22 40 L16 38 L22 36 Z' fill='%23f6d98a' opacity='.9'/%3E%3Cpath d='M92 26 L93.5 30 L97.5 31.5 L93.5 33 L92 37 L90.5 33 L86.5 31.5 L90.5 30 Z' fill='%23d4af37' opacity='.8'/%3E%3Ccircle cx='88' cy='92' r='2.5' fill='%23f6d98a' opacity='.6'/%3E%3Ccircle cx='30' cy='88' r='2' fill='%23d4af37' opacity='.7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+		filter: drop-shadow(0 0 18rpx rgba(212, 175, 55, 0.35));
+		animation: empty-icon-float 3s ease-in-out infinite;
 	}
 
-	.empty-svg-icon {
-		font-size: 56px;
-		color: #f6d98a;
-		line-height: 1;
+	@keyframes empty-icon-float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-10rpx);
+		}
 	}
 
 	.empty-title {
