@@ -1,0 +1,689 @@
+<template>
+	<view class="campaign-page">
+		<view class="page-bg"></view>
+		<view class="page-header">
+			<button class="back-btn" @tap="goBack">
+				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+			</button>
+			<view class="header-copy">
+				<text class="header-title">{{ titleText }}</text>
+				<text class="header-subtitle">{{ $t('signInActivity.streak', { day: info.signInDay || 0 }) }}</text>
+			</view>
+			<activity-switcher :current-id="5" />
+		</view>
+		<scroll-view scroll-y class="content-scroll">
+			<view class="page-content">
+				<view v-if="loading" class="state-text"><text>{{ $t('common.loading') }}</text></view>
+				<template v-else>
+					<view class="hero-card">
+						<view class="hero-top">
+							<view class="hero-copy">
+								<text class="hero-kicker">{{ $t('signInActivity.vipBadge', { n: info.vipLevel || 0 }) }}</text>
+								<text class="streak-label">{{ $t('signInActivity.streakLabel') }}</text>
+								<view class="streak-row">
+									<text class="streak-num">{{ info.signInDay || 0 }}</text>
+									<text class="streak-unit">{{ $t('signInActivity.streakCycle', { n: days.length || 7 }) }}</text>
+								</view>
+							</view>
+						<view class="cycle-ring">
+							<svg class="ring-svg" viewBox="0 0 100 100">
+								<circle class="ring-track" cx="50" cy="50" r="44"></circle>
+								<circle
+									v-if="ringPct > 0"
+									class="ring-bar"
+									cx="50"
+									cy="50"
+									r="44"
+									:stroke-dasharray="ringDash"
+									transform="rotate(-90 50 50)"
+								></circle>
+							</svg>
+							<view class="ring-hole">
+								<text class="ring-pct">{{ ringPct }}%</text>
+								<text class="ring-label">{{ $t('signInActivity.ringLabel') }}</text>
+							</view>
+						</view>
+						</view>
+						<view class="stat-row">
+							<view class="stat">
+								<view class="stat-head">
+									<uni-icons type="wallet" size="14" color="var(--th-gold)"></uni-icons>
+									<text class="stat-label">{{ $t('signInActivity.deposit') }}</text>
+								</view>
+								<text class="stat-value">{{ money(info.depositToday) }} / {{ money(info.depositAmount) }}</text>
+								<view class="progress-track">
+									<view class="progress-fill" :style="{ width: depositPct + '%' }"></view>
+								</view>
+							</view>
+							<view class="stat">
+								<view class="stat-head">
+									<uni-icons type="fire" size="14" color="var(--th-gold)"></uni-icons>
+									<text class="stat-label">{{ $t('signInActivity.bet') }}</text>
+								</view>
+								<text class="stat-value">{{ money(info.betToday) }} / {{ money(info.betAmount) }}</text>
+								<view class="progress-track">
+									<view class="progress-fill" :style="{ width: betPct + '%' }"></view>
+								</view>
+							</view>
+						</view>
+						<view class="cta" :class="{ 'is-disabled': !ctaEnabled || acting }" @tap="submit">
+							<text>{{ ctaText }}</text>
+						</view>
+						<text v-if="showCtaNote" class="cta-note">{{ $t('signInActivity.noteReady', { amount: money(todayReward) }) }}</text>
+					</view>
+					<view class="section-card">
+						<text class="section-title">{{ $t('signInActivity.daysStrip', { n: days.length || 7 }) }}</text>
+						<scroll-view scroll-x class="day-strip">
+							<view class="strip-row">
+								<view
+									v-for="(day, index) in days"
+									:key="index"
+									:class="['strip-cell', 'is-' + dayState(day)]"
+								>
+									<text class="cell-day">{{ $t('signInActivity.day', { n: day.signInDay }) }}</text>
+									<text class="cell-money">{{ money(day.rewardMoney) }}</text>
+									<text class="cell-badge">{{ dayState(day) === 'done' ? '✓ ' : '' }}{{ dayStateText(day) }}</text>
+								</view>
+							</view>
+						</scroll-view>
+					</view>
+					<view class="section-card">
+						<view class="cal-head">
+							<text class="section-title cal-title">{{ $t('signInActivity.monthRecord', { m: monthName }) }}</text>
+							<view class="cal-legend">
+								<text class="lg-dot is-done"></text>
+								<text class="lg-text">{{ $t('signInActivity.dayDone') }}</text>
+								<text class="lg-dot"></text>
+								<text class="lg-text">{{ $t('signInActivity.dayLater') }}</text>
+							</view>
+						</view>
+						<view class="cal-panel">
+							<view class="cal-summary">
+								<text class="cal-total">{{ $t('signInActivity.monthTotal', { n: monthSignedCount }) }}</text>
+								<text class="cal-streak">{{ $t('signInActivity.streak', { day: info.signInDay || 0 }) }}</text>
+							</view>
+							<view class="cal-grid">
+								<text v-for="(w, i) in weekdayLabels" :key="'w' + i" class="cal-week">{{ w }}</text>
+								<view v-for="(cell, i) in calendarCells" :key="'c' + i" class="cal-cell">
+									<view
+										v-if="!cell.blank"
+										:class="['cal-day', { 'is-signed': cell.signed, 'is-today': cell.today && !cell.signed, 'is-future': cell.future && !cell.signed }]"
+									>
+										<text v-if="cell.signed" class="cal-check">✓</text>
+										<text v-else class="cal-num">{{ cell.day }}</text>
+									</view>
+								</view>
+							</view>
+						</view>
+					</view>
+					<view class="section-card">
+						<text class="section-title">{{ $t('signInActivity.rules') }}</text>
+						<text class="desc-line">{{ $t('signInActivity.ruleVip', { vip: info.vipLevel || 0 }) }}</text>
+						<text class="desc-line">{{ $t('signInActivity.ruleNeed', { deposit: money(info.depositAmount), bet: money(info.betAmount) }) }}</text>
+						<text class="desc-line">{{ $t('signInActivity.ruleClaim') }}</text>
+						<text class="desc-line">{{ $t('signInActivity.ruleRollover', { odd: info.betAmountLimit || 0 }) }}</text>
+						<text class="desc-line">{{ $t('signInActivity.ruleStreak') }}</text>
+						<view v-if="extraDescHtml" class="desc html-desc" v-html="extraDescHtml"></view>
+					</view>
+				</template>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script>
+	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
+	import { queryDailySignIn, signDailySignIn } from '@/api/campaigns.js'
+	import { isLoggedIn, getAuthSession } from '@/utils/auth-storage.js'
+	import { showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
+	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+
+	export default {
+		components: { ActivitySwitcher },
+		data() {
+			return {
+				loading: true,
+				acting: false,
+				info: {}
+			}
+		},
+		computed: {
+			titleText() {
+				return this.info.activityName || this.$t('signInActivity.title')
+			},
+			days() {
+				return Array.isArray(this.info.signInParam) ? this.info.signInParam : []
+			},
+			signedToday() {
+				const value = this.info.signIn != null ? this.info.signIn : this.info.isSignIn
+				return !!value
+			},
+			targetDay() {
+				const fromApi = Number(this.info.todayDay)
+				if (fromApi > 0) return fromApi
+				const streak = Number(this.info.signInDay || 0)
+				return this.signedToday ? streak : streak + 1
+			},
+			todayReward() {
+				const row = this.days.find((day) => Number(day.signInDay) === this.targetDay)
+				return row ? row.rewardMoney : 0
+			},
+			progressReady() {
+				return Number(this.info.depositToday || 0) >= Number(this.info.depositAmount || 0)
+					&& Number(this.info.betToday || 0) >= Number(this.info.betAmount || 0)
+			},
+			depositPct() {
+				const target = Number(this.info.depositAmount || 0)
+				if (!(target > 0)) return this.info.depositToday ? 100 : 0
+				return Math.min(100, Math.round((Number(this.info.depositToday || 0) / target) * 100))
+			},
+			betPct() {
+				const target = Number(this.info.betAmount || 0)
+				if (!(target > 0)) return this.info.betToday ? 100 : 0
+				return Math.min(100, Math.round((Number(this.info.betToday || 0) / target) * 100))
+			},
+			/**
+			 * 周期进度：实签天数 / 周期总天数。
+			 * 用「已完成」口径而不是「进行到第几天」——签 1 天就是 1/7≈14%，
+			 * 不把今天还没签的那天预支进百分比。
+			 */
+			ringPct() {
+				const total = this.days.length
+				if (!(total > 0)) return 0
+				const done = Math.min(Number(this.info.signInDay || 0), total)
+				return Math.min(100, Math.max(0, Math.round((done / total) * 100)))
+			},
+			/**
+			 * SVG 圆环弧长：r=44，周长 2πr≈276.46。
+			 * dasharray =「进度弧长 空白弧长」，rotate(-90) 让弧线从正上方起笔。
+			 * 用 SVG 而不是 conic-gradient：部分 WebView 不支持后者，整条背景会被静默丢弃。
+			 */
+			ringDash() {
+				const c = 2 * Math.PI * 44
+				const len = (c * this.ringPct) / 100
+				return len + ' ' + c
+			},
+			showCtaNote() {
+				return this.ctaEnabled
+			},
+			/** 当前月份名（i18n months 数组的第 N 项） */
+			monthName() {
+				const names = String(this.$t('signInActivity.months')).split(',')
+				const m = new Date().getMonth()
+				return names[m] || (m + 1)
+			},
+			weekdayLabels() {
+				return String(this.$t('signInActivity.weekdays')).split(',')
+			},
+			/**
+			 * 本月签到日历。接口没有按日期的签到记录，用已有数据推导：
+			 * 连续签到 N 天 = 从「今天（已签）或昨天（未签）」往回数 N 天全部已签，
+			 * 跨月的部分自然落在上月、不计入本月累计。
+			 */
+			calendarCells() {
+				const now = new Date()
+				const y = now.getFullYear()
+				const m = now.getMonth()
+				const today = now.getDate()
+				const daysInMonth = new Date(y, m + 1, 0).getDate()
+				const signedSet = new Set()
+				const streak = Number(this.info.signInDay || 0)
+				if (streak > 0) {
+					const endOffset = this.signedToday ? 0 : 1
+					for (let i = 0; i < streak; i += 1) {
+						const d = new Date(y, m, today - endOffset - i)
+						if (d.getMonth() === m) signedSet.add(d.getDate())
+					}
+				}
+				// 周一开头：getDay() 周日=0 → 换算周一=0
+				let first = new Date(y, m, 1).getDay()
+				first = (first + 6) % 7
+				const cells = []
+				for (let i = 0; i < first; i += 1) cells.push({ blank: true })
+				for (let d = 1; d <= daysInMonth; d += 1) {
+					cells.push({
+						day: d,
+						signed: signedSet.has(d),
+						today: d === today,
+						future: d > today
+					})
+				}
+				return cells
+			},
+			monthSignedCount() {
+				return this.calendarCells.filter((cell) => cell.signed).length
+			},
+			/**
+			 * 已登录以接口 canClaim 为准：今天还没入账，且充值、投注都够。
+			 * 未登录时 query 不填 canClaim；门槛看起来已够就仍允许点，submit 里再拉登录。
+			 */
+			ctaEnabled() {
+				if (this.info.claimRewards) return false
+				if (this.info.canClaim) return true
+				return !isLoggedIn(getAuthSession()) && this.progressReady
+			},
+			ctaText() {
+				if (this.info.claimRewards) return this.$t('signInActivity.claimed')
+				if (!this.ctaEnabled) return this.$t('signInActivity.need')
+				return this.$t('signInActivity.signNow', { amount: this.money(this.todayReward) })
+			},
+			extraDescHtml() {
+				const raw = String(this.info.description || '').trim()
+				if (!raw) return ''
+				const text = raw.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim()
+				const title = String(this.info.activityName || this.$t('signInActivity.title')).trim()
+				if (!text || text === title || text === '签到奖励') return ''
+				return raw
+			}
+		},
+		created() {
+			this.load()
+		},
+		onLoad() {
+			this.load()
+		},
+		methods: {
+			money(value) {
+				const num = Number(value)
+				const safe = Number.isFinite(num) ? num : 0
+				return '$' + safe.toLocaleString('en-US', {
+					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
+					maximumFractionDigits: 2
+				})
+			},
+			dayState(day) {
+				const n = Number(day && day.signInDay)
+				if (n < this.targetDay) return 'done'
+				if (n === this.targetDay) return this.info.claimRewards ? 'done' : 'today'
+				return 'later'
+			},
+			dayStateText(day) {
+				const state = this.dayState(day)
+				if (state === 'done') return this.info.claimRewards && Number(day.signInDay) === this.targetDay
+					? this.$t('signInActivity.claimed')
+					: this.$t('signInActivity.dayDone')
+				if (state === 'today') return this.$t('signInActivity.dayToday')
+				return this.$t('signInActivity.dayLater')
+			},
+			load() {
+				queryDailySignIn()
+					.then((data) => { this.info = data || {} })
+					.catch(() => {})
+					.finally(() => { this.loading = false })
+			},
+			submit() {
+				if (!this.ctaEnabled || this.acting) return
+				if (!isLoggedIn(getAuthSession())) {
+					showLoginRequiredConfirm({ mode: 'login' })
+					return
+				}
+				this.acting = true
+				signDailySignIn()
+					.then((amount) => {
+						const num = Number(amount)
+						uni.showToast({
+							title: Number.isFinite(num) ? this.money(num) : this.$t('signInActivity.signed'),
+							icon: 'none'
+						})
+						this.load()
+					})
+					.catch(() => {})
+					.finally(() => { this.acting = false })
+			},
+			goBack() {
+				startDualPageSlide('back')
+				reLaunchWithProgress({ url: '/promotions' })
+			}
+		}
+	}
+</script>
+
+<style scoped>
+@import './campaign-detail.css';
+
+/* ── 英雄卡上部：左侧连签文案，右侧周期进度环 ── */
+.hero-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20rpx;
+}
+
+.hero-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.streak-label {
+	display: block;
+	margin-top: 18rpx;
+	color: rgba(var(--th-tx-rgb), 0.6);
+	font-size: 22rpx;
+	letter-spacing: 1rpx;
+}
+
+.streak-row {
+	display: flex;
+	align-items: baseline;
+	gap: 8rpx;
+	margin-top: 4rpx;
+}
+
+.streak-num {
+	color: var(--th-gold);
+	font-size: 68rpx;
+	font-weight: 800;
+	line-height: 1.1;
+	text-shadow: 0 0 24rpx rgba(var(--th-gold-rgb), 0.35);
+}
+
+.streak-unit {
+	color: rgba(var(--th-tx-rgb), 0.6);
+	font-size: 22rpx;
+}
+
+.cycle-ring {
+	position: relative;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 136rpx;
+	height: 136rpx;
+}
+
+/* SVG 圆环：轨道 + 进度弧，stroke-linecap 圆头 */
+.ring-svg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.ring-track,
+.ring-bar {
+	fill: none;
+	stroke-width: 7;
+}
+
+.ring-track {
+	stroke: rgba(var(--th-gold-rgb), 0.18);
+}
+
+.ring-bar {
+	stroke: var(--th-gold);
+	stroke-linecap: round;
+}
+
+.ring-hole {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 104rpx;
+	height: 104rpx;
+	border-radius: 50%;
+	background: rgba(var(--th-panel-rgb), 0.98);
+}
+
+.ring-pct {
+	color: var(--th-gold);
+	font-size: 26rpx;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.ring-label {
+	color: rgba(var(--th-tx-rgb), 0.55);
+	font-size: 16rpx;
+}
+
+/* ── 数据框：图标 + 标签一行，数值一行，底部细进度条 ── */
+.stat-head {
+	display: flex;
+	align-items: center;
+	gap: 8rpx;
+}
+
+.stat-head .stat-label {
+	white-space: nowrap;
+}
+
+/* 签到按钮收进英雄卡内：贴在数据框下方 */
+.hero-card .cta {
+	margin-top: 26rpx;
+	margin-bottom: 0;
+}
+
+/* 按钮下的说明行 */
+.cta-note {
+	display: block;
+	margin-top: 14rpx;
+	color: rgba(var(--th-tx-rgb), 0.55);
+	font-size: 20rpx;
+	text-align: center;
+	line-height: 1.5;
+}
+
+/* ── 本轮奖励：横向滑动卡条 ── */
+.day-strip {
+	width: 100%;
+	white-space: nowrap;
+}
+
+.strip-row {
+	display: inline-flex;
+	gap: 14rpx;
+	padding-bottom: 6rpx;
+}
+
+.strip-cell {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6rpx;
+	width: 168rpx;
+	flex-shrink: 0;
+	padding: 22rpx 8rpx;
+	border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
+	border-radius: 16rpx;
+	background:
+		linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.05), rgba(var(--th-gold-rgb), 0.01)),
+		rgba(var(--th-ink-rgb), 0.05);
+	text-align: center;
+	transition: border-color 0.2s ease;
+}
+
+.cell-day {
+	color: rgba(var(--th-tx-rgb), 0.6);
+	font-size: 20rpx;
+	white-space: nowrap;
+}
+
+.cell-money {
+	color: var(--th-tx);
+	font-size: 28rpx;
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+/* 状态徽章：实心药丸 */
+.cell-badge {
+	margin-top: 4rpx;
+	padding: 4rpx 16rpx;
+	border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+	border-radius: 999rpx;
+	background: rgba(0, 0, 0, 0.4);
+	color: rgba(var(--th-tx-rgb), 0.5);
+	font-size: 18rpx;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* 已签：金渐变实心徽章 + ✓，整卡轻微变暗 */
+.strip-cell.is-done {
+	opacity: 0.85;
+}
+
+.strip-cell.is-done .cell-badge {
+	border: none;
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	color: #221500;
+	box-shadow: 0 2rpx 8rpx rgba(var(--th-amber-rgb), 0.3);
+}
+
+/* 今天：金框高亮 + 光晕，文字转金 */
+.strip-cell.is-today {
+	border-color: rgba(var(--th-gold-rgb), 0.85);
+	background:
+		linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.2), rgba(var(--th-gold-rgb), 0.06) 60%),
+		rgba(var(--th-panel-rgb), 0.7);
+	box-shadow:
+		inset 0 0 20rpx rgba(var(--th-gold-rgb), 0.12),
+		0 0 18rpx rgba(var(--th-gold-rgb), 0.2);
+}
+
+.strip-cell.is-today .cell-day,
+.strip-cell.is-today .cell-money {
+	color: var(--th-gold);
+}
+
+.strip-cell.is-today .cell-badge {
+	border: none;
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	color: #221500;
+	box-shadow: 0 2rpx 8rpx rgba(var(--th-amber-rgb), 0.3);
+}
+
+/* 未到：金额置灰 */
+.strip-cell.is-later .cell-money {
+	color: rgba(var(--th-tx-rgb), 0.5);
+}
+
+/* ── 本月签到记录：月历 ── */
+.cal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16rpx;
+}
+
+.cal-title {
+	margin-bottom: 0;
+}
+
+.cal-legend {
+	display: flex;
+	align-items: center;
+	gap: 8rpx;
+	flex-shrink: 0;
+}
+
+.lg-dot {
+	width: 14rpx;
+	height: 14rpx;
+	border-radius: 50%;
+	background: rgba(var(--th-tx-rgb), 0.25);
+}
+
+.lg-dot.is-done {
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+}
+
+.lg-text {
+	color: rgba(var(--th-tx-rgb), 0.55);
+	font-size: 20rpx;
+}
+
+/* 月历本体：比外层卡片更深一档的面板（用字面黑色叠加，两套主题下都成立） */
+.cal-panel {
+	margin-top: 20rpx;
+	padding: 24rpx 20rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
+	border-radius: 20rpx;
+	background: rgba(0, 0, 0, 0.38);
+}
+
+.cal-summary {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16rpx;
+	padding: 0 6rpx 18rpx;
+}
+
+.cal-total {
+	color: rgba(var(--th-tx-rgb), 0.75);
+	font-size: 24rpx;
+}
+
+.cal-streak {
+	color: rgba(var(--th-tx-rgb), 0.5);
+	font-size: 22rpx;
+}
+
+.cal-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 12rpx 8rpx;
+}
+
+.cal-week {
+	color: rgba(var(--th-tx-rgb), 0.4);
+	font-size: 20rpx;
+	text-align: center;
+	padding-bottom: 4rpx;
+}
+
+.cal-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 60rpx;
+}
+
+.cal-day {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56rpx;
+	height: 56rpx;
+	border-radius: 50%;
+	border: 1rpx solid transparent;
+}
+
+.cal-num {
+	color: rgba(var(--th-tx-rgb), 0.55);
+	font-size: 24rpx;
+}
+
+/* 未来日期更暗一档 */
+.cal-day.is-future .cal-num {
+	color: rgba(var(--th-tx-rgb), 0.3);
+}
+
+/* 已签：金色实心圆 + 深色勾 */
+.cal-day.is-signed {
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	box-shadow: 0 2rpx 10rpx rgba(var(--th-amber-rgb), 0.25);
+}
+
+.cal-check {
+	color: #221500;
+	font-size: 24rpx;
+	font-weight: 800;
+}
+
+/* 今天未签：金圈 + 金色数字（参考图的 20 号样式） */
+.cal-day.is-today {
+	border-color: rgba(var(--th-gold-rgb), 0.9);
+	box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), 0.25);
+}
+
+.cal-day.is-today .cal-num {
+	color: var(--th-gold);
+	font-weight: 800;
+}
+</style>

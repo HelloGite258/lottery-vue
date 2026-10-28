@@ -1,0 +1,915 @@
+<template>
+	<view class="vip-activity-page">
+		<view class="page-bg"></view>
+
+		<view class="page-header">
+			<button class="back-btn" @tap="goBack">
+				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+			</button>
+			<view class="header-copy">
+				<text class="header-title">{{ displayTitle }}</text>
+				<text class="header-subtitle">{{ $t('vipActivity.subtitle') }}</text>
+			</view>
+			<activity-switcher class="header-switcher" :current-id="VIP_ACTIVITY_ID" />
+		</view>
+
+		<scroll-view scroll-y class="content-scroll">
+			<view class="page-content">
+				<view class="hero-card">
+					<view class="hero-glow"></view>
+					<view class="hero-kicker">
+						<svg-icon name="crown" :size="31" class="hero-kicker-crown" />
+						<text>{{ $t('vipActivity.kicker') }}</text>
+					</view>
+					<text class="hero-title">{{ $t('vipActivity.heroTitle') }}</text>
+					<text class="hero-desc">{{ $t('vipActivity.heroDesc') }}</text>
+
+					<view class="hero-actions">
+						<view class="primary-btn" @tap="goVipCenter">
+							<text>{{ $t('vipActivity.viewMyVip') }}</text>
+							<uni-icons type="right" size="15" color="#221500"></uni-icons>
+						</view>
+					</view>
+
+					<image class="hero-art" src="/static/active/vipGift.webp" mode="aspectFit"></image>
+				</view>
+
+				<view class="quick-grid">
+					<view class="quick-card" v-for="item in highlights" :key="item.key">
+						<view class="quick-icon">
+							<svg-icon v-if="item.key === 'upgrade'" name="gift" :size="34" class="quick-icon-svg" />
+							<svg-icon v-if="item.key === 'daily'" name="calendar" :size="34" class="quick-icon-svg" />
+							<svg-icon v-if="item.key === 'withdraw'" name="trend-up" :size="34" class="quick-icon-svg" />
+							<svg-icon v-if="item.key === 'fair'" name="shield-check" :size="34" class="quick-icon-svg" />
+						</view>
+						<view class="quick-copy">
+							<text class="quick-title">{{ item.title }}</text>
+							<text class="quick-desc">{{ item.desc }}</text>
+						</view>
+					</view>
+				</view>
+
+				<view class="section-card">
+					<view class="section-head">
+						<view>
+							<text class="section-title">{{ $t('vipActivity.tableTitle') }}</text>
+							<text class="section-desc">{{ $t('vipActivity.tableDesc') }}</text>
+						</view>
+					</view>
+
+					<view v-if="loading" class="table-loading">
+						<view v-for="i in 6" :key="i" class="loading-line"></view>
+					</view>
+
+					<view v-else-if="vipRows.length === 0" class="empty-wrap">
+						<uni-icons type="star" size="34" color="rgba(var(--th-gold-rgb), 0.38)"></uni-icons>
+						<text>{{ $t('vipActivity.empty') }}</text>
+						<view class="retry-btn" @tap="loadVipList">
+							<text>{{ $t('promotions.retry') }}</text>
+						</view>
+					</view>
+
+					<view v-else class="vip-table-wrap">
+						<view class="vip-fixed-col">
+							<view class="fixed-cell fixed-head">{{ levelColumn.label }}</view>
+							<view
+								v-for="row in vipRows"
+								:key="'fixed-' + (row.id || row.vip_lever)"
+								:class="['fixed-cell fixed-body', rowToneClass(row)]"
+							>{{ levelColumn.format(row) }}</view>
+						</view>
+						<scroll-view scroll-x class="vip-table-scroll">
+							<view class="vip-table" :style="{ width: scrollTableWidth + 'rpx' }">
+								<view class="table-row table-head" :style="{ gridTemplateColumns: scrollTableGridColumns }">
+									<text
+										v-for="col in scrollTableColumns"
+										:key="col.key"
+										class="cell"
+									>{{ col.label }}</text>
+								</view>
+								<view
+								v-for="row in vipRows"
+								:key="row.id || row.vip_lever"
+								:class="['table-row', rowToneClass(row)]"
+								:style="{ gridTemplateColumns: scrollTableGridColumns }"
+							>
+									<text
+										v-for="col in scrollTableColumns"
+										:key="col.key"
+										:class="['cell', isRewardColumn(col.key) && 'gold-text']"
+									>{{ col.format(row) }}</text>
+								</view>
+							</view>
+						</scroll-view>
+					</view>
+				</view>
+
+				<view class="section-card claim-card">
+					<view class="section-head compact section-head-accent">
+						<view class="section-accent"></view>
+						<text class="section-title">{{ $t('vipActivity.claimGuideTitle') }}</text>
+					</view>
+					<view class="claim-list">
+						<view v-for="(item, index) in claimGuideList" :key="index" class="claim-item">
+							<view class="claim-step">{{ index + 1 }}</view>
+							<view class="claim-copy">
+								<text class="claim-title">{{ item.title }}</text>
+								<text class="claim-desc">{{ item.desc }}</text>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<view class="section-card rules-card">
+					<view class="section-head compact">
+						<view class="section-icon">
+							<uni-icons type="info" size="15" color="var(--th-gold)"></uni-icons>
+						</view>
+						<text class="section-title">{{ $t('vipActivity.rulesTitle') }}</text>
+					</view>
+					<view class="rules-list">
+						<view v-for="(rule, index) in rulesList" :key="index" class="rule-item">
+							<view class="rule-bullet"></view>
+							<text class="rule-text">{{ rule }}</text>
+						</view>
+					</view>
+				</view>
+
+				<view class="bottom-pad"></view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script>
+	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
+	import { getVipList } from '@/api/promotions.js'
+	import { navigateToWithProgress, reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+
+	const VIP_ACTIVITY_ID = 6
+
+	export default {
+		name: 'VipActiveDetail',
+		components: { ActivitySwitcher },
+		data() {
+			return {
+				loading: true,
+				vipRows: [],
+				activityTitle: '',
+				VIP_ACTIVITY_ID
+			}
+		},
+		computed: {
+			displayTitle() {
+				return this.activityTitle || this.$t('vipActivity.title')
+			},
+			highlights() {
+				return [
+					{
+						key: 'upgrade',
+						icon: 'gift',
+						title: this.$t('vipActivity.highlights.upgrade.title'),
+						desc: this.$t('vipActivity.highlights.upgrade.desc')
+					},
+					{
+						key: 'daily',
+						icon: 'calendar',
+						title: this.$t('vipActivity.highlights.daily.title'),
+						desc: this.$t('vipActivity.highlights.daily.desc')
+					},
+					{
+						key: 'withdraw',
+						icon: 'home',
+						title: this.$t('vipActivity.highlights.withdraw.title'),
+						desc: this.$t('vipActivity.highlights.withdraw.desc')
+					},
+					{
+						key: 'fair',
+						icon: 'locked',
+						title: this.$t('vipActivity.highlights.fair.title'),
+						desc: this.$t('vipActivity.highlights.fair.desc')
+					}
+				]
+			},
+			rulesList() {
+				const rules = this.$t('vipActivity.rules.items')
+				return Array.isArray(rules) ? rules : []
+			},
+			claimGuideList() {
+				const list = this.$t('vipActivity.claimGuide.items')
+				return Array.isArray(list) ? list : []
+			},
+			levelColumn() {
+				return {
+					key: 'level',
+					label: this.$t('vipActivity.columns.level'),
+					format: (row) => `VIP ${row.vip_lever}`
+				}
+			},
+			scrollTableColumns() {
+				const columns = [
+				]
+				if (this.hasColumnValue('need_deposit')) {
+					columns.push({
+						key: 'need_deposit',
+						label: this.$t('vipActivity.columns.deposit'),
+						format: (row) => this.money(row.need_deposit)
+					})
+				}
+				if (this.hasColumnValue('need_game')) {
+					columns.push({
+						key: 'need_game',
+						label: this.$t('vipActivity.columns.turnover'),
+						format: (row) => this.money(row.need_game)
+					})
+				}
+				columns.push(
+					{
+						key: 'up_bouns',
+						label: this.$t('vipActivity.columns.upgrade'),
+						format: (row) => this.money(row.up_bouns)
+					},
+					{
+						key: 'day_send',
+						label: this.$t('vipActivity.columns.day'),
+						format: (row) => this.money(row.day_send)
+					},
+					{
+						key: 'week_send',
+						label: this.$t('vipActivity.columns.week'),
+						format: (row) => this.money(row.week_send)
+					},
+					{
+						key: 'month_send',
+						label: this.$t('vipActivity.columns.month'),
+						format: (row) => this.money(row.month_send)
+					}
+				)
+				return columns
+			},
+			scrollTableWidth() {
+				return this.scrollTableColumns.reduce((sum) => sum + 178, 0)
+			},
+			scrollTableGridColumns() {
+				return this.scrollTableColumns.map(() => '178rpx').join(' ')
+			}
+		},
+		onLoad(options = {}) {
+			this.activityTitle = decodeURIComponent(options.title || '') || this.$t('vipActivity.title')
+			this.loadVipList()
+		},
+		methods: {
+			loadVipList() {
+				this.loading = true
+				getVipList()
+					.then((data) => {
+						const rows = Array.isArray(data) ? data : []
+						this.vipRows = rows.sort((a, b) => Number(a.vip_lever || 0) - Number(b.vip_lever || 0))
+					})
+					.catch(() => {
+						this.vipRows = []
+						uni.showToast({ title: this.$t('vipActivity.loadFail'), icon: 'none' })
+					})
+					.finally(() => {
+						this.loading = false
+					})
+			},
+			goBack() {
+				startDualPageSlide('back')
+				reLaunchWithProgress({ url: '/promotions' })
+			},
+			goVipCenter() {
+				navigateToWithProgress({ url: '/promotions?activityTab=1' })
+			},
+			numberValue(value) {
+				const num = Number(value)
+				return Number.isFinite(num) ? num : 0
+			},
+			hasColumnValue(key) {
+				return this.vipRows.some((row) => this.numberValue(row && row[key]) > 0)
+			},
+			isRewardColumn(key) {
+				return ['up_bouns', 'day_send', 'week_send', 'month_send'].includes(key)
+			},
+			rowToneClass(row) {
+				const index = this.vipRows.findIndex((item) => item === row)
+				return index % 2 === 0 ? 'is-even-row' : 'is-odd-row'
+			},
+			money(value) {
+				const num = this.numberValue(value)
+				return '$' + num.toLocaleString('en-US', {
+					minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+					maximumFractionDigits: 2
+				})
+			}
+		}
+	}
+</script>
+
+<style>
+	page {
+		background: var(--th-bg);
+	}
+</style>
+
+<style scoped>
+	button {
+		padding: 0;
+		margin: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: normal;
+	}
+	button::after {
+		display: none;
+	}
+
+	.vip-activity-page {
+		position: relative;
+		min-height: var(--real-vh, 100%);
+		background: var(--th-bg);
+		color: var(--th-tx-strong);
+		overflow: hidden;
+	}
+
+	.page-bg {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background:
+			radial-gradient(circle at 18% 8%, rgba(var(--th-gold-rgb), 0.18), transparent 28%),
+			radial-gradient(circle at 88% 24%, rgba(var(--th-accent-rgb), 0.16), transparent 24%),
+			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 48%, var(--th-bg) 100%);
+		pointer-events: none;
+	}
+
+	.page-header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 30;
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		box-sizing: border-box;
+		height: calc(118rpx + env(safe-area-inset-top));
+		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
+		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+	}
+
+	.back-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 72rpx;
+		height: 72rpx;
+		margin: 0;
+		padding: 0;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.back-btn::after {
+		display: none;
+	}
+
+	.header-copy {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		gap: 4rpx;
+		min-width: 0;
+	}
+
+	.header-title {
+		display: block;
+		overflow: hidden;
+		color: rgba(var(--th-ink-rgb), 0.96);
+		font-size: 34rpx;
+		font-weight: 900;
+		line-height: 1.15;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.header-subtitle {
+		display: block;
+		overflow: hidden;
+		color: rgba(var(--th-tx-rgb), 0.52);
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.header-switcher {
+		flex-shrink: 0;
+	}
+
+	.content-scroll {
+		position: relative;
+		z-index: 1;
+		height: var(--real-vh, 100%);
+		min-height: 0;
+	}
+
+	.page-content {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 860rpx;
+		margin: 0 auto;
+		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
+	}
+
+	.hero-card {
+		position: relative;
+		overflow: hidden;
+		padding: 34rpx;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
+		border-radius: 28rpx;
+		background:
+			linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.09), rgba(var(--th-gold-rgb), 0.03) 58%, rgba(var(--th-gold-rgb), 0.12)),
+			var(--th-card);
+		box-shadow: 0 24rpx 56rpx rgba(var(--th-shadow-rgb), 0.12);
+	}
+
+	.hero-glow {
+		position: absolute;
+		top: -80rpx;
+		right: -80rpx;
+		width: 260rpx;
+		height: 260rpx;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.45), transparent 62%);
+	}
+
+	/* 右侧插图：绝对定位不占位，下移到卡片右下区，让主标题可占满整宽（少一行、卡片更矮） */
+	.hero-art {
+		position: absolute;
+		z-index: 1;
+		right: -10rpx;
+		bottom: 10rpx;
+		width: 290rpx;
+		height: 290rpx;
+		pointer-events: none;
+	}
+
+	.hero-kicker {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		margin-bottom: 20rpx;
+		color: var(--th-gold);
+		font-size: 23rpx;
+		font-weight: 900;
+	}
+
+	/* 与活动列表页 VIP 标签的皇冠同款（宽高比 1138:1024，按此换算避免变形） */
+	.hero-kicker-crown {
+		display: block;
+		flex-shrink: 0;
+		width: 34rpx;
+		height: 31rpx;
+	}
+
+	.hero-title {
+		position: relative;
+		z-index: 2;
+		display: block;
+		color: var(--th-tx-strong);
+		font-size: 42rpx;
+		font-weight: 900;
+		line-height: 1.24;
+	}
+
+	.hero-desc {
+		position: relative;
+		z-index: 2;
+		display: block;
+		max-width: 62%;
+		margin-top: 14rpx;
+		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 23rpx;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.hero-actions {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		max-width: 62%;
+		margin-top: 28rpx;
+	}
+
+	.primary-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 72rpx;
+		border-radius: 18rpx;
+		font-size: 25rpx;
+		font-weight: 900;
+		gap: 8rpx;
+		color: #221500;
+		background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+		box-shadow: 0 12rpx 30rpx rgba(255, 188, 55, 0.22);
+	}
+
+	.quick-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16rpx;
+		margin-top: 20rpx;
+	}
+
+	.quick-card {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		min-height: 116rpx;
+		padding: 20rpx 18rpx;
+		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
+		border-radius: 20rpx;
+		background: var(--th-card);
+		box-sizing: border-box;
+	}
+
+	/* 四个图标统一浅绿圆角方底 + 深绿描线（对照设计稿） */
+	.quick-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 66rpx;
+		height: 66rpx;
+		border-radius: 18rpx;
+		background: rgba(var(--th-accent-rgb), 0.12);
+		color: var(--th-accent-2);
+	}
+
+	.quick-icon-svg {
+		display: block;
+		width: 34rpx;
+		height: 34rpx;
+	}
+
+	.quick-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 5rpx;
+		min-width: 0;
+	}
+
+	.quick-title {
+		color: var(--th-tx-strong);
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1.2;
+	}
+
+	.quick-desc {
+		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 21rpx;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+
+	.section-card {
+		margin-top: 20rpx;
+		padding: 22rpx;
+		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
+		border-radius: 24rpx;
+		background: var(--th-card);
+		box-sizing: border-box;
+	}
+
+	.section-head {
+		display: flex;
+		gap: 8rpx;
+		margin-bottom: 18rpx;
+	}
+
+	.section-head.compact {
+		margin-bottom: 12rpx;
+	}
+
+	.section-head-accent {
+		align-items: center;
+		justify-content: flex-start;
+		gap: 10rpx;
+	}
+
+	.section-accent {
+		width: 6rpx;
+		height: 28rpx;
+		border-radius: 999rpx;
+		background: var(--th-gold);
+		box-shadow: 0 0 14rpx rgba(var(--th-gold-rgb), 0.32);
+	}
+
+	.section-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-gold-rgb), 0.12);
+	}
+
+	.section-title {
+		display: block;
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		font-weight: 900;
+		line-height: 1.2;
+	}
+
+	.section-desc {
+		display: block;
+		margin-top: 6rpx;
+		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 22rpx;
+		font-weight: 700;
+	}
+
+	.table-loading {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+	}
+
+	.loading-line {
+		height: 58rpx;
+		border-radius: 14rpx;
+		background: linear-gradient(90deg, rgba(var(--th-ink-rgb), 0.04), rgba(var(--th-ink-rgb), 0.1), rgba(var(--th-ink-rgb), 0.04));
+		background-size: 800rpx 100%;
+		animation: shimmer 1.3s infinite linear;
+	}
+
+	@keyframes shimmer {
+		0% { background-position: -400rpx 0; }
+		100% { background-position: 400rpx 0; }
+	}
+
+	.empty-wrap {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14rpx;
+		padding: 54rpx 20rpx;
+		color: rgba(var(--th-tx-rgb), 0.8);
+		font-size: 24rpx;
+		font-weight: 800;
+	}
+
+	.retry-btn {
+		margin-top: 4rpx;
+		padding: 13rpx 30rpx;
+		border-radius: 999rpx;
+		color: var(--th-accent);
+		background: rgba(var(--th-accent-rgb), 0.1);
+	}
+
+	.vip-table-wrap {
+		--vip-head-height: 72rpx;
+		--vip-row-height: 58rpx;
+		display: flex;
+		width: 100%;
+		overflow: hidden;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-radius: 18rpx;
+		background: rgba(var(--th-ink-rgb), 0.04);
+	}
+
+	.vip-fixed-col {
+		position: relative;
+		z-index: 2;
+		flex-shrink: 0;
+		width: 128rpx;
+		background: var(--th-card);
+		box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1);
+	}
+
+	.fixed-cell {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		width: 128rpx;
+		padding: 0 14rpx;
+		border-right: 1rpx solid rgba(var(--th-accent-rgb), 0.12);
+		border-bottom: 1rpx solid rgba(var(--th-accent-rgb), 0.1);
+		color: var(--th-gold);
+		font-size: 21rpx;
+		font-weight: 900;
+		line-height: 1.2;
+	}
+
+	.fixed-head {
+		height: var(--vip-head-height);
+		min-height: 0;
+		color: var(--th-white);
+		background: var(--th-accent);
+		border-right-color: rgba(var(--th-white-rgb), 0.18);
+	}
+
+	.fixed-body {
+		height: var(--vip-row-height);
+		min-height: 0;
+	}
+
+	.fixed-body.is-even-row {
+		background: var(--th-card);
+	}
+
+	.fixed-body.is-odd-row {
+		background: rgba(var(--th-accent-rgb), 0.05);
+	}
+
+	.vip-fixed-col .fixed-cell:last-child {
+		border-bottom: 0;
+	}
+
+	.vip-table-scroll {
+		flex: 1;
+		min-width: 0;
+		white-space: nowrap;
+		box-sizing: border-box;
+		padding-right: 10rpx;
+	}
+
+	.vip-table {
+		overflow: hidden;
+	}
+
+	.table-row {
+		display: grid;
+		box-sizing: border-box;
+		height: var(--vip-row-height);
+		min-height: 0;
+		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.09);
+	}
+
+	/* 表体隔行：白 / 极浅绿（对照设计稿） */
+	.table-row.is-even-row {
+		background: var(--th-card);
+	}
+
+	.table-row.is-odd-row {
+		background: rgba(var(--th-accent-rgb), 0.05);
+	}
+
+	.table-row:last-child {
+		border-bottom: 0;
+	}
+
+	/* 表头：深绿实底 + 浅金文字（对照设计稿） */
+	.table-head {
+		height: var(--vip-head-height);
+		min-height: 0;
+		background: var(--th-accent);
+	}
+
+	.cell {
+		display: flex;
+		align-items: center;
+		height: 100%;
+		min-width: 0;
+		padding: 0 14rpx;
+		color: rgba(var(--th-tx-rgb), 0.88);
+		font-size: 21rpx;
+		font-weight: 800;
+		box-sizing: border-box;
+		border-right: 1rpx solid rgba(var(--th-accent-rgb), 0.1);
+		white-space: normal;
+		line-height: 1.2;
+	}
+
+	.table-head .cell {
+		color: var(--th-white);
+		font-size: 20rpx;
+		font-weight: 900;
+		align-items: center;
+		border-right-color: rgba(var(--th-white-rgb), 0.18);
+	}
+
+	.cell:last-child {
+		border-right: 0;
+	}
+
+	.cell-level {
+		color: var(--th-tx-strong);
+		font-weight: 900;
+		background: rgba(var(--th-gold-rgb), 0.06);
+	}
+
+	.level-cell {
+		color: var(--th-gold);
+	}
+
+	/* 奖励列：深绿强调（对照设计稿） */
+	.gold-text {
+		color: var(--th-accent-2);
+		font-weight: 900;
+	}
+
+	.claim-card {
+		background: var(--th-card);
+	}
+
+	.claim-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12rpx;
+	}
+
+	.claim-item {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		padding: 16rpx;
+		border: 1rpx solid rgba(var(--th-accent-rgb), 0.12);
+		border-radius: 16rpx;
+		background: rgba(var(--th-accent-rgb), 0.05);
+	}
+
+	/* 步骤序号：浅绿方底 + 深绿数字（对照设计稿） */
+	.claim-step {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 44rpx;
+		height: 44rpx;
+		border-radius: 14rpx;
+		color: var(--th-accent-2);
+		background: rgba(var(--th-accent-rgb), 0.14);
+		font-size: 22rpx;
+		font-weight: 900;
+	}
+
+	.claim-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 5rpx;
+		min-width: 0;
+	}
+
+	.claim-title {
+		color: var(--th-tx-strong);
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1.25;
+	}
+
+	.claim-desc {
+		color: rgba(var(--th-tx-rgb), 0.8);
+		font-size: 21rpx;
+		font-weight: 700;
+		line-height: 1.42;
+	}
+
+	.rules-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12rpx;
+	}
+
+	/* 规则条：白底纯列表（对照设计稿，不再用灰色底条） */
+	.rule-item {
+		display: flex;
+		gap: 14rpx;
+		padding: 8rpx 4rpx;
+	}
+
+	.rule-bullet {
+		flex-shrink: 0;
+		width: 8rpx;
+		height: 8rpx;
+		margin-top: 12rpx;
+		border-radius: 50%;
+		background: var(--th-accent-2);
+	}
+
+	.rule-text {
+		flex: 1;
+		color: rgba(var(--th-tx-rgb), 0.88);
+		font-size: 22rpx;
+		font-weight: 650;
+		line-height: 1.48;
+	}
+
+	.bottom-pad {
+		height: calc(42rpx + env(safe-area-inset-bottom));
+	}
+</style>

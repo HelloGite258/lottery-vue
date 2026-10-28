@@ -1,0 +1,370 @@
+<template>
+	<view class="detail-page">
+		<view class="page-bg"></view>
+
+		<!-- 头部 -->
+		<view class="page-header">
+			<button class="back-btn" @tap="goBack">
+				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+			</button>
+			<text class="header-title">{{ title }}</text>
+		</view>
+
+		<scroll-view scroll-y class="content-scroll">
+			<view class="page-content">
+
+				<!-- 活动主图 -->
+				<view class="hero-img-wrap" v-if="image">
+					<image
+						class="hero-img"
+						:src="image"
+						mode="widthFix"
+						@error="imageError = true"
+					></image>
+				</view>
+				<view v-else class="hero-placeholder">
+					<uni-icons type="gift" size="80" color="rgba(var(--th-accent-rgb), 0.25)"></uni-icons>
+				</view>
+
+				<!-- 活动标题卡片 -->
+				<view class="info-card">
+					<view class="info-title-row">
+						<text class="info-title">{{ title }}</text>
+						<view class="hot-chip" v-if="isHot">
+							<text class="hot-chip-text">HOT</text>
+						</view>
+					</view>
+					<view class="divider"></view>
+					<text class="info-hint">{{ $t('promotions.detailHint') }}</text>
+				</view>
+
+				<!-- 跳转按钮：有 url 时展示 -->
+				<view v-if="detailUrl" class="action-area">
+					<view class="join-btn" @tap="handleOpen">
+						<text class="join-btn-text">{{ $t('promotions.joinNow') }}</text>
+						<uni-icons type="right" size="16" color="var(--th-tx-strong)"></uni-icons>
+					</view>
+					<text class="join-hint">{{ $t('promotions.joinHint') }}</text>
+				</view>
+
+				<view class="bottom-pad"></view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script>
+	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+
+	export default {
+		name: 'PromotionDetail',
+		data() {
+			return {
+				id: '',
+				title: '',
+				detailUrl: '',
+				image: '',
+				isHot: false,
+				imageError: false
+			}
+		},
+		onLoad(options) {
+			this.id = options.id || ''
+			this.title = decodeURIComponent(options.title || '')
+			this.detailUrl = decodeURIComponent(options.url || '')
+			this.image = decodeURIComponent(options.image || '')
+			this.isHot = options.isHot === 'true'
+		},
+		methods: {
+			goBack() {
+				startDualPageSlide('back')
+				reLaunchWithProgress({ url: '/promotions' })
+			},
+			handleOpen() {
+				const url = this.detailUrl
+				if (!url) return
+
+				// 内部页面路由
+				if (url.startsWith('/')) {
+					uni.navigateTo({ url })
+					return
+				}
+
+				// 外部链接
+				// #ifdef H5
+				window.open(url, '_blank')
+				// #endif
+
+				// #ifdef APP-PLUS
+				try {
+					plus.runtime.openURL(url)
+				} catch (e) {
+					this.copyUrlFallback(url)
+				}
+				// #endif
+
+				// #ifdef MP-WEIXIN
+				uni.setClipboardData({
+					data: url,
+					success: () => {
+						uni.showToast({ title: this.$t('promotions.urlCopied'), icon: 'none', duration: 2000 })
+					}
+				})
+				// #endif
+			},
+			copyUrlFallback(url) {
+				uni.setClipboardData({
+					data: url,
+					success: () => {
+						uni.showToast({ title: this.$t('promotions.urlCopied'), icon: 'none', duration: 2000 })
+					}
+				})
+			}
+		}
+	}
+</script>
+
+<style>
+	page {
+		background: var(--th-bg);
+	}
+</style>
+
+<style scoped>
+	button {
+		padding: 0;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: normal;
+	}
+
+	button::after {
+		display: none;
+	}
+
+	/* ─── 页面结构 ───────────────────────────────────────── */
+
+	.detail-page {
+		position: relative;
+		min-height: 100vh;
+		min-height: 100dvh;
+		background: var(--th-bg);
+		color: var(--th-tx-strong);
+		overflow: hidden;
+	}
+
+	.page-bg {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		z-index: 0;
+		background:
+			radial-gradient(circle at 18% 8%, rgba(var(--th-accent-rgb), 0.18), transparent 28%),
+			radial-gradient(circle at 90% 26%, rgba(var(--th-blue-rgb), 0.13), transparent 24%),
+			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 48%, var(--th-bg) 100%);
+		pointer-events: none;
+	}
+
+	/* ─── 头部 ──────────────────────────────────────────── */
+
+	.page-header {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 12;
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1180px;
+		height: calc(116rpx + env(safe-area-inset-top));
+		margin: 0 auto;
+		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
+		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+	}
+
+	.back-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 72rpx;
+		height: 72rpx;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.header-title {
+		flex: 1;
+		min-width: 0;
+		color: var(--th-tx-strong);
+		font-size: 32rpx;
+		font-weight: 900;
+		line-height: 1.2;
+		/* 超长标题省略 */
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* ─── 滚动内容 ──────────────────────────────────────── */
+
+	.content-scroll {
+		position: relative;
+		z-index: 1;
+		height: 100vh;
+		height: 100dvh;
+	}
+
+	.page-content {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 860rpx;
+		margin: 0 auto;
+		padding-top: calc(120rpx + env(safe-area-inset-top));
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.bottom-pad {
+		height: calc(60rpx + env(safe-area-inset-bottom));
+	}
+
+	/* ─── 主图 ──────────────────────────────────────────── */
+
+	.hero-img-wrap {
+		width: 100%;
+		overflow: hidden;
+	}
+
+	.hero-img {
+		display: block;
+		width: 100%;
+	}
+
+	.hero-placeholder {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 360rpx;
+		background: rgba(var(--th-dk-101e2e-rgb), 0.6);
+	}
+
+	/* ─── 信息卡片 ──────────────────────────────────────── */
+
+	.info-card {
+		margin: 24rpx 28rpx 0;
+		padding: 32rpx;
+		border: 1rpx solid rgba(var(--th-steel-rgb), 0.12);
+		border-radius: 20rpx;
+		background: rgba(var(--th-panel-rgb), 0.9);
+	}
+
+	.info-title-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 16rpx;
+	}
+
+	.info-title {
+		flex: 1;
+		min-width: 0;
+		color: var(--th-tx-strong);
+		font-size: 32rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.hot-chip {
+		flex-shrink: 0;
+		padding: 6rpx 16rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(135deg, #f97316, #ef4444);
+		margin-top: 4rpx;
+	}
+
+	.hot-chip-text {
+		color: var(--th-tx-strong);
+		font-size: 18rpx;
+		font-weight: 900;
+		letter-spacing: 1rpx;
+	}
+
+	.divider {
+		height: 1rpx;
+		background: rgba(var(--th-ink-rgb), 0.07);
+		margin: 24rpx 0;
+	}
+
+	.info-hint {
+		color: rgba(var(--th-tx-rgb), 0.45);
+		font-size: 24rpx;
+		font-weight: 600;
+		line-height: 1.6;
+	}
+
+	/* ─── 参与按钮 ──────────────────────────────────────── */
+
+	.action-area {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16rpx;
+		margin: 32rpx 28rpx 0;
+	}
+
+	.join-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 12rpx;
+		width: 100%;
+		height: 96rpx;
+		border-radius: 20rpx;
+		background: linear-gradient(135deg, var(--th-accent), #08a348);
+		box-shadow: 0 10rpx 32rpx rgba(var(--th-accent-rgb), 0.3);
+	}
+
+	.join-btn:active {
+		opacity: 0.88;
+		transform: scale(0.99);
+	}
+
+	.join-btn-text {
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		font-weight: 900;
+	}
+
+	.join-hint {
+		color: rgba(var(--th-tx-rgb), 0.3);
+		font-size: 21rpx;
+		font-weight: 600;
+		text-align: center;
+	}
+
+	/* ─── 响应式 ────────────────────────────────────────── */
+
+	@media screen and (min-width: 99999px) {
+		.page-header {
+			padding-left: 40rpx;
+			padding-right: 40rpx;
+		}
+
+		.info-card,
+		.action-area {
+			margin-left: 40rpx;
+			margin-right: 40rpx;
+		}
+	}
+</style>

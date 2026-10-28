@@ -1,0 +1,473 @@
+<template>
+	<view class="cpp-page">
+		<view class="page-bg"></view>
+
+		<!-- 顶部导航 -->
+		<view class="page-header">
+			<button class="back-btn" @tap="goBack">
+				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+			</button>
+			<view class="header-copy">
+				<text class="header-title">{{ pageTitle }}</text>
+				<text class="header-desc">{{ $t('changePwd.payPinDesc') }}</text>
+			</view>
+		</view>
+
+		<!-- PIN 区域 -->
+		<view class="pin-area">
+
+			<!-- 步骤指示 -->
+			<view class="step-bar">
+				<view
+					v-for="s in totalSteps"
+					:key="s"
+					:class="['step-dot', { 'is-done': s < step, 'is-active': s === step }]"
+				></view>
+			</view>
+
+			<!-- 当前操作说明 -->
+			<text class="pin-instruction">{{ stepInstruction }}</text>
+
+			<!-- 6位 PIN 格子 -->
+			<view class="pin-row">
+				<view
+					v-for="i in 6"
+					:key="i"
+					:class="['pin-cell', { 'is-filled': digits.length >= i, 'is-focus': digits.length === i - 1 && !errorMsg }]"
+				>
+					<view v-if="digits.length >= i" class="pin-fill"></view>
+					<view v-else-if="digits.length === i - 1 && !errorMsg" class="pin-cursor"></view>
+				</view>
+			</view>
+
+			<!-- 错误提示 -->
+			<view class="pin-error-row">
+				<template v-if="errorMsg">
+					<uni-icons type="info" size="13" color="var(--th-danger)"></uni-icons>
+					<text class="pin-error-text">{{ errorMsg }}</text>
+				</template>
+			</view>
+
+		</view>
+
+		<!-- 数字键盘 -->
+		<view class="numpad">
+			<view
+				v-for="(row, rIdx) in numpadRows"
+				:key="rIdx"
+				:class="['numpad-row', { 'is-last': rIdx === numpadRows.length - 1 }]"
+			>
+				<view
+					v-for="(key, kIdx) in row"
+					:key="kIdx"
+					:class="['numpad-key', {
+						'is-blank': key === '',
+						'is-del': key === 'del',
+						'no-right-border': kIdx === 2
+					}]"
+					@tap="tapNum(key)"
+				>
+					<text v-if="key !== '' && key !== 'del'" class="key-num">{{ key }}</text>
+					<text v-else-if="key === 'del'" class="key-del">⌫</text>
+				</view>
+			</view>
+			<!-- 底部安全区填充 -->
+			<view class="numpad-safe"></view>
+		</view>
+	</view>
+</template>
+
+<script>
+	import { bindPayPassword, changePayPassword } from '@/api/security.js'
+
+	export default {
+		name: 'ChangePayPwdPage',
+		data() {
+			return {
+				mode: 'bind',   // 'bind' | 'change'
+				step: 1,
+				digits: [],
+				firstPwd: '',   // bind 模式第一步暂存
+				oldPwd: '',     // change 模式原密码暂存
+				errorMsg: '',
+				submitting: false,
+				numpadRows: [
+					['1', '2', '3'],
+					['4', '5', '6'],
+					['7', '8', '9'],
+					['',  '0', 'del']
+				]
+			}
+		},
+		computed: {
+			totalSteps() {
+				return 2
+			},
+			pageTitle() {
+				return this.mode === 'bind'
+					? this.$t('changePwd.bindPayTitle')
+					: this.$t('changePwd.changePayTitle')
+			},
+			stepInstruction() {
+				if (this.mode === 'bind') {
+					return this.step === 1
+						? this.$t('changePwd.step1Bind')
+						: this.$t('changePwd.step2Bind')
+				}
+				return this.step === 1
+					? this.$t('changePwd.step1Change')
+					: this.$t('changePwd.step2Change')
+			}
+		},
+		onLoad(options) {
+			this.mode = options.mode === 'change' ? 'change' : 'bind'
+		},
+		methods: {
+			goBack() {
+				if (getCurrentPages().length > 1) {
+					uni.navigateBack({ delta: 1 })
+				} else {
+					uni.reLaunch({ url: '/security' })
+				}
+			},
+
+			tapNum(key) {
+				if (key === '' || this.submitting) return
+				if (key === 'del') {
+					if (this.digits.length > 0) {
+						this.digits = this.digits.slice(0, -1)
+						this.errorMsg = ''
+					}
+					return
+				}
+				if (this.digits.length >= 6) return
+				this.errorMsg = ''
+				this.digits = [...this.digits, key]
+				if (this.digits.length === 6) {
+					setTimeout(() => this.onComplete(), 280)
+				}
+			},
+
+			onComplete() {
+				if (this.mode === 'bind') {
+					if (this.step === 1) {
+						this.firstPwd = this.digits.join('')
+						this.digits = []
+						this.step = 2
+					} else {
+						if (this.digits.join('') !== this.firstPwd) {
+							this.errorMsg = this.$t('changePwd.pinMismatch')
+							this.digits = []
+							return
+						}
+						this.submitBind()
+					}
+				} else {
+					if (this.step === 1) {
+						this.oldPwd = this.digits.join('')
+						this.digits = []
+						this.step = 2
+					} else {
+						this.submitChange()
+					}
+				}
+			},
+
+			async submitBind() {
+				this.submitting = true
+				try {
+					await bindPayPassword(this.firstPwd)
+					uni.showToast({ title: this.$t('changePwd.bindSuccess'), icon: 'success', duration: 2000 })
+					setTimeout(() => this.goBack(), 1800)
+				} catch (e) {
+					const msg = (e && e.message) || this.$t('changePwd.pwdFail')
+					uni.showToast({ title: msg, icon: 'none', duration: 2500 })
+					this.digits = []
+					this.step = 1
+					this.firstPwd = ''
+				} finally {
+					this.submitting = false
+				}
+			},
+
+			async submitChange() {
+				this.submitting = true
+				try {
+					await changePayPassword({
+						oldPassword: this.oldPwd,
+						newPassword: this.digits.join('')
+					})
+					uni.showToast({ title: this.$t('changePwd.changeSuccess'), icon: 'success', duration: 2000 })
+					setTimeout(() => this.goBack(), 1800)
+				} catch (e) {
+					const msg = (e && e.message) || this.$t('changePwd.pwdFail')
+					uni.showToast({ title: msg, icon: 'none', duration: 2500 })
+					// 原密码可能错误，回到第一步
+					this.digits = []
+					this.step = 1
+					this.oldPwd = ''
+				} finally {
+					this.submitting = false
+				}
+			}
+		}
+	}
+</script>
+
+<style>
+	page { background: transparent; }
+
+	html .cpp-page.cpp-page,
+	html .cpp-page.cpp-page .page-bg,
+	html[data-theme='light'] .cpp-page.cpp-page,
+	html[data-theme='light'] .cpp-page.cpp-page .page-bg {
+		background-color: #0a0a0a !important;
+		background-image:
+			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		background-repeat: no-repeat !important;
+		background-position: center center !important;
+		background-size: 100% 100% !important;
+	}
+</style>
+
+<style scoped>
+	button {
+		padding: 0; margin: 0; border: 0; border-radius: 0;
+		background: transparent; color: inherit; font: inherit; line-height: normal;
+	}
+	button::after { display: none; }
+
+	/* ── 页面结构 ── */
+	.cpp-page {
+		position: relative;
+		min-height: 100vh;
+		min-height: 100dvh;
+		background: transparent;
+		color: var(--th-tx-strong);
+	}
+
+	.page-bg {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background-color: #0a0a0a;
+		background-image:
+			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+		pointer-events: none;
+	}
+
+	/* ── 顶部导航 ── */
+	.page-header {
+		position: fixed;
+		left: 0; right: 0; top: 0;
+		z-index: 12;
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1180px;
+		height: calc(116rpx + env(safe-area-inset-top));
+		margin: 0 auto;
+		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
+		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+	}
+
+	.back-btn {
+		display: flex; align-items: center; justify-content: center;
+		flex-shrink: 0;
+		width: 72rpx; height: 72rpx;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.header-copy {
+		display: flex; flex: 1;
+		flex-direction: column; gap: 8rpx; min-width: 0;
+	}
+
+	.header-title {
+		color: var(--th-tx-strong); font-size: 34rpx; font-weight: 900; line-height: 1.1;
+	}
+
+	.header-desc {
+		color: rgba(var(--th-tx-rgb), 0.85); font-size: 22rpx; font-weight: 700; line-height: 1.2;
+	}
+
+	/* ── PIN 区域 ── */
+	.pin-area {
+		position: fixed;
+		left: 0; right: 0;
+		top: calc(116rpx + env(safe-area-inset-top));
+		bottom: calc(370rpx + env(safe-area-inset-bottom));
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 0 40rpx;
+	}
+
+	/* 步骤条 */
+	.step-bar {
+		display: flex;
+		gap: 14rpx;
+		margin-bottom: 36rpx;
+	}
+
+	.step-dot {
+		width: 18rpx; height: 18rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.14);
+		transition: background 0.3s ease, transform 0.3s ease;
+	}
+
+	.step-dot.is-done {
+		background: rgba(var(--th-accent-rgb), 0.48);
+	}
+
+	.step-dot.is-active {
+		background: var(--th-accent);
+		transform: scale(1.25);
+	}
+
+	/* 说明文字 */
+	.pin-instruction {
+		color: var(--th-tx);
+		font-size: 26rpx;
+		font-weight: 700;
+		text-align: center;
+		margin-bottom: 44rpx;
+		line-height: 1.4;
+	}
+
+	/* PIN 格子行 */
+	.pin-row {
+		display: flex;
+		gap: 18rpx;
+		justify-content: center;
+		margin-bottom: 24rpx;
+	}
+
+	.pin-cell {
+		width: 72rpx; height: 72rpx;
+		border-radius: 16rpx;
+		border: 2rpx solid rgba(var(--th-ink-rgb), 0.16);
+		background: rgba(var(--th-ink-rgb), 0.04);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: border-color 0.2s ease, background 0.2s ease;
+	}
+
+	.pin-cell.is-focus {
+		border-color: rgba(var(--th-accent-rgb), 0.78);
+		background: rgba(var(--th-accent-rgb), 0.07);
+	}
+
+	.pin-cell.is-filled {
+		border-color: rgba(var(--th-accent-rgb), 0.56);
+		background: rgba(var(--th-accent-rgb), 0.10);
+	}
+
+	.pin-fill {
+		width: 22rpx; height: 22rpx;
+		border-radius: 50%;
+		background: var(--th-accent);
+	}
+
+	/* 光标闪烁 */
+	.pin-cursor {
+		width: 2rpx; height: 36rpx;
+		background: var(--th-accent);
+		border-radius: 1rpx;
+		animation: blink 1s step-end infinite;
+	}
+
+	@keyframes blink {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0; }
+	}
+
+	/* 错误提示行 */
+	.pin-error-row {
+		height: 36rpx;
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+	}
+
+	.pin-error-text {
+		color: var(--th-danger);
+		font-size: 23rpx;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	/* ── 数字键盘 ── */
+	.numpad {
+		position: fixed;
+		left: 0; right: 0; bottom: 0;
+		z-index: 10;
+		background: var(--th-dk-070f18);
+		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.numpad-row {
+		display: flex;
+	}
+
+	.numpad-key {
+		flex: 1;
+		height: 92rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-right: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+		box-sizing: border-box;
+		transition: background 0.1s;
+	}
+
+	.numpad-key:active {
+		background: rgba(var(--th-ink-rgb), 0.09);
+	}
+
+	.numpad-key.no-right-border {
+		border-right: none;
+	}
+
+	.numpad-row.is-last .numpad-key {
+		border-bottom: none;
+	}
+
+	.numpad-key.is-blank {
+		pointer-events: none;
+	}
+
+	.key-num {
+		color: rgba(var(--th-tx-rgb), 0.92);
+		font-size: 44rpx;
+		font-weight: 400;
+		line-height: 1;
+	}
+
+	.key-del {
+		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 38rpx;
+		line-height: 1;
+	}
+
+	/* 底部安全区 */
+	.numpad-safe {
+		width: 100%;
+		height: env(safe-area-inset-bottom);
+		background: var(--th-dk-070f18);
+	}
+</style>

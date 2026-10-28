@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bullseye">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF59A"/>
+      <stop offset="0.5" stop-color="#FFD64D"/>
+      <stop offset="1" stop-color="#FFB21F"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="1.7" flood-color="#064C2C" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#9B5D00" stroke-width="7">
+      <circle cx="32" cy="32" r="14"/>
+      <circle cx="32" cy="32" r="7"/>
+      <path d="M32 7v9M32 48v9M7 32h9M48 32h9"/>
+    </g>
+    <g stroke="url(#gold)" stroke-width="4.5">
+      <circle cx="32" cy="32" r="14"/>
+      <circle cx="32" cy="32" r="7"/>
+      <path d="M32 7v9M32 48v9M7 32h9M48 32h9"/>
+    </g>
+    <circle cx="32" cy="32" r="2.8" fill="#FFF8BE" stroke="#B56C00" stroke-width="1.8"/>
+  </g>
+</svg>

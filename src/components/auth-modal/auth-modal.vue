@@ -1,0 +1,1397 @@
+<template>
+	<view v-if="visible" :class="['auth-layer', { 'is-page': pageLayout, 'is-doc-open': !!activeDoc, 'is-kb-open': keyboardInset > 0 }]" :style="authLayerStyle" @tap="handleMaskTap">
+		<view class="auth-dialog" @tap.stop>
+			<view v-if="showClose" class="auth-dialog-close" @tap="close">
+				<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.55)"></uni-icons>
+			</view>
+			<view class="auth-dialog-body">
+			<view class="auth-head">
+				<view class="auth-crown"></view>
+				<text class="auth-brand-name">{{ brandTitle }}</text>
+				<text class="auth-brand-tag">{{ $t('auth.brandTag') }}</text>
+			</view>
+
+			<view :class="['auth-tabs', isLogin ? 'is-login' : 'is-register']">
+				<view class="auth-tab-indicator"></view>
+				<view :class="['auth-tab', { active: isLogin }]" @tap="setMode('login')">{{ $t('auth.login') }}</view>
+				<view :class="['auth-tab', { active: !isLogin }]" @tap="setMode('register')">{{ $t('auth.register') }}</view>
+			</view>
+
+			<view class="auth-form">
+				<view class="field">
+					<text class="field-label">{{ isLogin ? $t('auth.loginAccount') : $t('auth.phone') }}</text>
+					<view class="phone-field">
+						<view class="phone-country-prefix">
+							<image class="phone-country-flag" src="/static/country/mx.png" mode="aspectFit"></image>
+							<text class="phone-country-code">+52</text>
+						</view>
+						<view class="phone-country-divider"></view>
+						<!--
+							登录允许手机号或老的用户名账号，所以要用 text：
+							type="number" 在 H5 下会把字母直接吞掉，用户名根本敲不进去。
+							注册不变，仍然只收 10 位手机号。
+						-->
+						<c-input
+							class="phone-number-input"
+							:type="isLogin ? 'text' : 'number'"
+							v-model="form.phone"
+							:maxlength="isLogin ? 32 : 10"
+							:placeholder="isLogin ? $t('auth.loginAccountPlaceholder') : $t('auth.phonePlaceholder')"
+						/>
+					</view>
+					<text v-if="!isLogin && form.phone && !phoneValid" class="field-error">{{ $t('auth.phoneError') }}</text>
+				</view>
+
+				<view v-if="!isLogin" class="field">
+					<text class="field-label">{{ $t('auth.nickname') }}</text>
+					<view class="auth-input-shell">
+						<c-input
+							type="text"
+							v-model="form.nickname"
+							:maxlength="50"
+							:placeholder="$t('auth.nicknamePlaceholder')"
+						/>
+					</view>
+					<text v-if="form.nickname && !nicknameValid" class="field-error">{{ $t('auth.nicknameError') }}</text>
+				</view>
+
+				<!-- <view v-if="!isLogin" class="field">
+					<text class="field-label">{{ $t('auth.username') }}</text>
+					<c-input
+					type="text"
+					v-model="form.username"
+					:maxlength="24"
+					:placeholder="$t('auth.usernamePlaceholder')"
+				/>
+					<text v-if="form.username && !usernameFormatValid" class="field-error">
+						{{ $t('auth.usernameError') }}
+					</text>
+				</view> -->
+
+				<view class="field">
+					<text class="field-label">{{ $t('auth.password') }}</text>
+					<view class="secret-field">
+						<uni-icons class="secret-lock" type="locked" size="18" color="#f6d98a"></uni-icons>
+						<c-input
+							type="password"
+							v-model="form.password"
+							:placeholder="$t('auth.passwordPlaceholder')"
+						/>
+					</view>
+					<view v-if="!isLogin && form.password" class="password-meter">
+						<view class="password-meter-track">
+							<view :class="['password-meter-fill', passwordStrengthClass]"></view>
+						</view>
+						<text :class="['password-meter-text', passwordStrengthClass]">{{ passwordStrengthText }}</text>
+					</view>
+					<view v-if="!isLogin" class="password-rules">
+						<text :class="['password-rule', { pass: passwordRules.length }]">{{ $t('changePwd.pwdRuleLength') }}</text>
+						<!-- <text :class="['password-rule', { pass: passwordRules.upper }]">{{ $t('changePwd.pwdRuleUpper') }}</text>
+						<text :class="['password-rule', { pass: passwordRules.lower }]">{{ $t('changePwd.pwdRuleLower') }}</text>
+						<text :class="['password-rule', { pass: passwordRules.number }]">{{ $t('changePwd.pwdRuleNumber') }}</text>
+						<text :class="['password-rule', { pass: passwordRules.special }]">{{ $t('changePwd.pwdRuleSpecial') }}</text> -->
+					</view>
+				</view>
+
+				<!-- <view v-if="!isLogin" class="field">
+					<text class="field-label">{{ $t('auth.confirmPassword') }}</text>
+					<c-input
+					type="password"
+					v-model="form.confirmPassword"
+					:placeholder="$t('auth.confirmPasswordPlaceholder')"
+					/>
+					<text v-if="form.confirmPassword && !passwordMatched" class="field-error">{{ $t('auth.passwordMismatch') }}</text>
+				</view> -->
+
+				<view v-if="!isLogin" class="field promo-field">
+					<!-- 勾选后才展开邀请码输入框；链接带 inv 时默认已展开 -->
+					<view class="promo-toggle-row" @tap="togglePromoCode">
+						<view :class="['agree-checkbox', 'promo-checkbox', { checked: promoCodeExpanded }]">
+							<view v-if="promoCodeExpanded" class="agree-check-icon"></view>
+						</view>
+						<text class="promo-toggle-label">{{ $t('auth.hasPromoCode') }}</text>
+					</view>
+					<view v-if="promoCodeExpanded" class="promo-input-wrap auth-input-shell">
+						<c-input
+							type="text"
+							v-model="form.promoCode"
+							:disabled="promoCodeLocked"
+							:clearable="!promoCodeLocked"
+							:placeholder="$t('auth.promoCode')"
+						/>
+						<text v-if="promoCodeLocked" class="field-tip">{{ $t('auth.promoLocked') }}</text>
+					</view>
+				</view>
+
+				<view v-if="isLogin" class="remember-row" @tap="rememberMe = !rememberMe">
+					<view :class="['agree-checkbox', { checked: rememberMe }]">
+						<view v-if="rememberMe" class="agree-check-icon"></view>
+					</view>
+					<text class="agree-label">{{ $t('auth.remember') }}</text>
+				</view>
+
+				<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
+					{{ isLogin ? $t('auth.login') : $t('auth.register') }}
+				</button>
+
+				<button class="auth-browse" @tap="browseAsGuest">
+					{{ $t('auth.browse') }}
+				</button>
+
+				<!-- 勾选 + 条款 -->
+				<view class="auth-agreement">
+					<view class="agreement-row" @tap="agreedToTerms = !agreedToTerms">
+						<view :class="['agree-checkbox', { checked: agreedToTerms }]">
+							<view v-if="agreedToTerms" class="agree-check-icon"></view>
+						</view>
+						<text class="agree-label">{{ $t('auth.agreementPrefix') }}</text>
+					</view>
+					<view class="agreement-links">
+						<text class="agreement-link" @tap.stop="showDoc('terms')">{{ $t('auth.terms') }}</text>
+						<text class="agreement-sep">{{ $t('auth.and') }}</text>
+						<text class="agreement-link" @tap.stop="showDoc('privacy')">{{ $t('auth.privacy') }}</text>
+					</view>
+				</view>
+				<view class="auth-trust">
+					<image
+						class="auth-trust-logo"
+						src="/static/confianza.png"
+						mode="widthFix"
+					></image>
+					<text class="auth-age-warning">{{ $t('auth.ageWarning') }}</text>
+				</view>
+			</view>
+			</view>
+		</view>
+		<!-- 服务条款 / 隐私政策 弹窗 -->
+		<transition name="doc-modal">
+			<view v-if="activeDoc" class="doc-overlay" @tap.stop>
+				<view class="doc-sheet">
+				<!-- 内容滚动区：铺满整个 sheet -->
+				<scroll-view scroll-y class="doc-scroll">
+					<view class="doc-content">
+						<view v-for="(sec, i) in currentDocContent" :key="i" class="doc-section">
+							<text class="doc-sec-title">{{ sec.title }}</text>
+							<text class="doc-sec-body">{{ sec.body }}</text>
+						</view>
+						<text class="doc-updated">{{ $t('auth.lastUpdated') }}</text>
+					</view>
+				</scroll-view>
+				<!-- 头部浮层（绝对定位，盖在 scroll 上方） -->
+				<view class="doc-header-overlay">
+					<view class="doc-handle"></view>
+					<view class="doc-header">
+						<text class="doc-title">{{ activeDoc === 'terms' ? $t('auth.terms') : $t('auth.privacy') }}</text>
+						<view class="doc-close-btn" @tap="activeDoc = null">
+							<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.6)"></uni-icons>
+						</view>
+					</view>
+				</view>
+				<!-- 底部浮层（绝对定位，盖在 scroll 下方） -->
+				<view class="doc-footer">
+					<view class="doc-agree-btn" @tap="confirmAndClose">
+						<text class="doc-agree-text">{{ $t('auth.docAgree') }}</text>
+					</view>
+				</view>
+				</view>
+			</view>
+		</transition>
+	</view>
+</template>
+
+<script>
+	import { replaceBrandName } from '@/utils/site-brand.js'
+	import { getInviteReferralCode } from '@/utils/invite-referral.js'
+	import { readAuthCredentials, removeAuthCredentials, saveAuthCredentials } from '@/utils/saved-auth-credentials.js'
+	import { getLocale, onLocaleChange } from '@/i18n/index.js'
+	import { getAuthLegalContent } from '@/utils/auth-legal-content.js'
+	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
+	import siteConfig from '@/config/site.js'
+
+	// 登录账号的最短长度。后端保留了用户名登录，早期虚拟账号是 6 位账号名，
+	// 不能用注册那套「10 位手机号」的规则去卡登录
+	const LOGIN_ACCOUNT_MIN_LENGTH = 6
+
+	export default {
+		name: 'AuthModal',
+		props: {
+			visible: {
+				type: Boolean,
+				default: false
+			},
+			mode: {
+				type: String,
+				default: 'login'
+			},
+			closeOnMask: {
+				type: Boolean,
+				default: true
+			},
+			// 卡片右上角 × 关闭按钮(弹窗式嵌入用,如下注页快捷拉新;登录页保持无按钮)
+			showClose: {
+				type: Boolean,
+				default: false
+			},
+			// 登录页整页使用：卡片跟内容一样高，不用视口把边框裁短
+			pageLayout: {
+				type: Boolean,
+				default: false
+			}
+		},
+		data() {
+			return {
+				currentMode: this.mode,
+				form: {
+					phone: '',
+					username: '',
+					nickname: '',
+					password: '',
+					confirmPassword: '',
+					promoCode: ''
+				},
+				promoCodeLocked: false,
+				promoCodeExpanded: false,
+			rememberMe: false,
+			agreedToTerms: true,
+			activeDoc: null,
+			currentLocale: getLocale(),
+			offLocaleChange: null,
+				keyboardInset: 0,
+				termsContent: [
+					{
+						title: '一、服务协议概述',
+						body: '欢迎使用 TuLotero 彩票平台（以下简称"本平台"）。本服务条款是您与 TuLotero 之间关于使用本平台所提供服务的法律协议。请在使用本平台服务之前仔细阅读本条款。一旦您注册账户或使用本平台的任何服务，即表示您已完整阅读、理解并同意接受本条款的全部约束。'
+					},
+					{
+						title: '二、用户资格与年龄限制',
+						body: '使用本平台服务须满足以下条件：（1）年满18周岁（或您所在地区法律规定的法定博彩年龄）；（2）具有完全民事行为能力；（3）非墨西哥法律或您所在地区法律明确禁止参与彩票游戏的人员。我们有权要求您在任何时候提供年龄及身份证明文件。未成年人严禁使用本平台，一经发现将立即封禁账户并没收相关资金。'
+					},
+					{
+						title: '三、账户注册与安全责任',
+						body: '每位用户只能注册一个账户，禁止使用虚假信息注册。您有责任妥善保管账户密码，禁止向任何第三方透露。账户下发生的所有活动均由账户持有人承担责任。如发现账户被盗用，应立即联系客服并修改密码。本平台有权对涉嫌欺诈、刷单或异常操作的账户采取封号、资金冻结等措施。'
+					},
+					{
+						title: '四、游戏规则与投注限制',
+						body: '本平台提供的彩票游戏均依据墨西哥彩票相关法规运营，开奖结果以官方公告为准。每笔投注须在截止时间前完成，逾期投注无效。单笔投注金额及单日投注上限依账户等级设定，具体限额以平台规则页面公示为准。本平台保留因系统故障、网络问题导致投注异常时取消相关注单的权利，并将全额退款至用户账户余额。'
+					},
+					{
+						title: '五、资金充值、结算与提款',
+						body: '用户充值须使用经本平台认证的支付方式，充值金额实时到账。中奖金额将在开奖后24小时内结算至账户余额。提款须完成身份验证（KYC），提款金额不得低于平台规定的最低金额。提款申请将在1-3个工作日内处理，实际到账时间因银行或支付渠道不同而有所差异。平台不收取充值手续费，提款手续费依具体支付渠道收费标准执行。'
+					},
+					{
+						title: '六、禁止行为',
+						body: '以下行为被严格禁止：使用作弊软件或技术手段干预游戏结果；洗钱、欺诈或任何违法金融操作；冒充他人或使用虚假身份信息；利用系统漏洞进行套利；通过非法途径获取其他用户信息；在平台传播违法内容。一经发现上述行为，本平台将立即封禁账户、没收余额，并保留向相关执法机构举报的权利。'
+					},
+					{
+						title: '七、知识产权',
+						body: '本平台的所有内容，包括但不限于文字、图片、Logo、界面设计、游戏规则及软件代码，均受版权法及其他知识产权法律保护，归 TuLotero 所有。未经书面授权，禁止任何形式的复制、传播、修改或商业使用。'
+					},
+					{
+						title: '八、免责声明与责任限制',
+						body: '本平台不对因不可抗力（包括但不限于网络故障、服务器宕机、自然灾害、政府政策变化）导致的服务中断承担责任。彩票游戏具有偶然性，本平台不对游戏结果作任何形式的担保。在法律允许的最大范围内，本平台对用户因使用服务所遭受的间接损失、利润损失不承担赔偿责任。'
+					},
+					{
+						title: '九、条款修改',
+						body: '本平台有权随时修改本服务条款，修改后的条款将在平台内公告，并于公告之日起生效。如您在条款更新后继续使用本平台服务，视为您接受修改后的条款。建议您定期查看本条款以了解最新版本。'
+					},
+					{
+						title: '十、适用法律与争议解决',
+						body: '本条款受墨西哥联邦法律管辖。因本条款引起或与之相关的任何争议，双方应首先协商解决；协商不成的，提交墨西哥城有管辖权的法院进行诉讼解决。如本条款任何条款被认定为无效或不可执行，其余条款仍然有效。'
+					}
+				],
+				privacyContent: [
+					{
+						title: '一、信息收集范围',
+						body: '我们收集以下类型的信息：（1）您主动提供的注册信息，包括手机号、用户名、密码；（2）实名认证信息，包括姓名、证件号码及证件图片；（3）交易信息，包括充值、提款、投注记录；（4）设备信息，包括设备型号、操作系统、IP地址、浏览器类型；（5）使用行为数据，包括登录时间、页面浏览、游戏偏好等。'
+					},
+					{
+						title: '二、信息使用目的',
+						body: '我们使用收集的信息用于：提供和改进平台服务；验证用户身份及年龄合规；处理充值、提款及中奖结算；向您推送与您相关的活动及优惠信息（您可随时退订）；防范欺诈行为及保障平台安全；遵守适用法律法规的要求；分析用户行为以优化产品体验。'
+					},
+					{
+						title: '三、信息共享与披露',
+						body: '我们不会将您的个人信息出售给第三方。我们可能在以下情况下共享您的信息：与协助提供服务的合作伙伴（支付处理商、身份验证服务商）共享必要数据，这些合作方须遵守严格的保密协议；在法律要求或监管机构指示的情况下披露；在合并、收购等企业重组情形下向新实体转让，届时我们将提前通知您。'
+					},
+					{
+						title: '四、数据安全措施',
+						body: '我们采用行业标准的安全技术保护您的个人信息，包括SSL/TLS加密传输、AES-256数据库加密、双因素认证及定期安全审计。我们的数据中心符合ISO 27001信息安全管理标准。尽管我们竭尽全力保护您的数据，但互联网传输本身存在风险，我们无法保证数据传输的绝对安全。'
+					},
+					{
+						title: '五、Cookie 与追踪技术',
+						body: '我们使用 Cookie 及类似技术来维持您的登录状态、记录您的偏好设置、分析平台使用情况及投放相关广告。您可在浏览器设置中禁用 Cookie，但这可能导致部分功能无法正常使用。我们使用的分析工具可能由第三方提供，这些第三方有各自独立的隐私政策。'
+					},
+					{
+						title: '六、未成年人保护',
+						body: '本平台的服务严禁18周岁以下未成年人使用。我们不会故意收集未成年人的个人信息。如果我们发现误收集了未成年人的个人信息，将立即删除相关数据并关闭其账户。如您认为某账户属于未成年人，请联系我们的客服进行举报。'
+					},
+					{
+						title: '七、您的权利',
+						body: '您对您的个人信息享有以下权利：查阅权（请求获取我们持有的您的个人信息副本）；更正权（要求更正不准确的个人信息）；删除权（在特定条件下要求删除您的个人信息）；限制处理权；数据携带权；反对权（反对将您的数据用于直接营销）。如需行使上述权利，请通过客服渠道联系我们。'
+					},
+					{
+						title: '八、跨境数据传输',
+						body: '由于本平台在多个国家和地区运营，您的个人信息可能被传输至墨西哥境外进行处理和存储。我们将确保此类跨境传输符合适用的数据保护法律，并采取适当的保护措施，例如签订标准合同条款或确认目标国家具有充分的数据保护水平。'
+					},
+					{
+						title: '九、隐私政策更新',
+						body: '我们可能会不定期更新本隐私政策以反映服务变化或法律要求的变更。重大更新将通过平台通知或电子邮件提前告知您。更新后的隐私政策将在平台上公布，并注明生效日期。如您在政策更新后继续使用本平台，视为您接受更新后的隐私政策。'
+					},
+					{
+						title: '十、联系我们',
+						body: '如您对本隐私政策有任何疑问、意见或投诉，请通过平台内客服中心联系我们（7×24小时在线）。我们承诺在收到您的请求后15个工作日内给予回复。'
+					}
+				]
+			}
+		},
+		computed: {
+			siteName() {
+				return siteConfig.name || 'F78'
+			},
+			authLayerStyle() {
+				if (this.pageLayout || !this.keyboardInset) return {}
+				return {
+					paddingBottom: `${this.keyboardInset + 12}px`
+				}
+			},
+			brandTitle() {
+				const name = String(this.siteName || 'F78').trim()
+				return /\.mx$/i.test(name) ? name.toUpperCase() : `${name}.MX`.toUpperCase()
+			},
+			isLogin() {
+				return this.currentMode === 'login'
+			},
+			phoneValid() {
+				return /^\d{10}$/.test(String(this.form.phone || ''))
+			},
+			// 登录放开成「≥6 位」：后端保留了用户名登录，老的虚拟账号是 6 位账号名，
+			// 不是手机号，用注册那套 10 位数字的规则会把它们挡在外面
+			loginAccountValid() {
+				return String(this.form.phone || '').trim().length >= LOGIN_ACCOUNT_MIN_LENGTH
+			},
+			usernameFormatValid() {
+				return /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]{6,}$/.test(String(this.form.username || ''))
+			},
+			// 与后端 UserLeverServiceImpl.checkNickname 保持一致：
+			// 2-50 位，仅英文字母/数字/拉美重音字母，且不能是纯数字
+			nicknameValid() {
+				const nickname = String(this.form.nickname || '').trim()
+				if (/^\d+$/.test(nickname)) return false
+				return /^[A-Za-z0-9áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ]{2,50}$/.test(nickname)
+			},
+			passwordRules() {
+				const password = String(this.form.password || '')
+				return {
+					length: password.length >= 8,
+					upper: /[A-ZÁÉÍÓÚÜÑ]/.test(password),
+					lower: /[a-záéíóúüñ]/.test(password),
+					number: /\d/.test(password),
+					special: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(password)
+				}
+			},
+			passwordScore() {
+				const rules = this.passwordRules
+				return [
+					rules.length,
+					rules.upper,
+					rules.lower,
+					rules.number,
+					rules.special
+				].filter(Boolean).length
+			},
+			passwordStrongValid() {
+				return this.passwordRules.length
+			},
+			passwordStrengthText() {
+				if (this.passwordScore <= 2) return this.$t('changePwd.pwdStrengthWeak')
+				if (this.passwordScore <= 4) return this.$t('changePwd.pwdStrengthMedium')
+				return this.$t('changePwd.pwdStrengthStrong')
+			},
+			passwordStrengthClass() {
+				if (this.passwordScore <= 2) return 'weak'
+				if (this.passwordScore <= 4) return 'medium'
+				return 'strong'
+			},
+			passwordMatched() {
+				return this.form.password && this.form.password === this.form.confirmPassword
+			},
+			canSubmit() {
+				if (!this.agreedToTerms) return false
+				if (this.isLogin) {
+					return this.loginAccountValid && Boolean(this.form.password)
+				}
+				return this.phoneValid && this.nicknameValid && this.passwordStrongValid
+			},
+			currentDocContent() {
+				if (this.currentLocale === 'zh-CN') {
+					return this.withSiteName(this.activeDoc === 'terms' ? this.termsContent : this.privacyContent)
+				}
+				const document = getAuthLegalContent(this.currentLocale, siteConfig.name)
+				return this.activeDoc === 'terms' ? document.terms : document.privacy
+			}
+		},
+		watch: {
+			mode(value) {
+				this.currentMode = value
+				if (value === 'register') {
+					this.applyInviteReferralCode()
+				}
+			}
+		},
+		mounted() {
+			this.loadSavedCredentials()
+			this.applyInviteReferralCode()
+			this.offLocaleChange = onLocaleChange((locale) => {
+				this.currentLocale = locale
+			})
+			this.bindKeyboard()
+		},
+		beforeDestroy() {
+			this.releaseLocaleListener()
+			this.unbindKeyboard()
+		},
+		beforeUnmount() {
+			this.releaseLocaleListener()
+			this.unbindKeyboard()
+		},
+		methods: {
+			withSiteName(sections) {
+				const brandName = String(siteConfig.name || 'F78')
+				return sections.map((section) => ({
+					...section,
+					title: replaceBrandName(section.title, brandName),
+					body: replaceBrandName(section.body, brandName)
+				}))
+			},
+			bindKeyboard() {
+				// 整页登录由 pages/auth 自己垫键盘高度，这里只处理固定定位的快捷弹窗
+				if (this.pageLayout || typeof window === 'undefined') return
+				this._onViewport = () => {
+					const vv = window.visualViewport
+					const inset = vv
+						? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+						: 0
+					this.keyboardInset = inset > 80 ? inset : 0
+				}
+				this._onFocusIn = (event) => {
+					const target = event.target
+					if (!target || typeof target.closest !== 'function' || !target.closest('.auth-dialog')) return
+					setTimeout(() => {
+						if (typeof target.scrollIntoView === 'function') {
+							target.scrollIntoView({ block: 'center', inline: 'nearest' })
+						}
+					}, 280)
+				}
+				this._onViewport()
+				window.addEventListener('resize', this._onViewport)
+				if (window.visualViewport) {
+					window.visualViewport.addEventListener('resize', this._onViewport)
+					window.visualViewport.addEventListener('scroll', this._onViewport)
+				}
+				if (typeof document !== 'undefined') document.addEventListener('focusin', this._onFocusIn)
+			},
+			unbindKeyboard() {
+				if (typeof window !== 'undefined' && this._onViewport) {
+					window.removeEventListener('resize', this._onViewport)
+					if (window.visualViewport) {
+						window.visualViewport.removeEventListener('resize', this._onViewport)
+						window.visualViewport.removeEventListener('scroll', this._onViewport)
+					}
+				}
+				if (typeof document !== 'undefined' && this._onFocusIn) {
+					document.removeEventListener('focusin', this._onFocusIn)
+				}
+				this._onViewport = null
+				this._onFocusIn = null
+			},
+			releaseLocaleListener() {
+				const off = this.offLocaleChange
+				this.offLocaleChange = null
+				if (off) off()
+			},
+			setMode(mode) {
+				this.currentMode = mode
+				this.$emit('update:mode', mode)
+				if (mode === 'register') {
+					this.applyInviteReferralCode()
+					// 切换到注册时清掉从"记住密码"带过来的密码，避免污染注册表单
+					this.form.password = ''
+					this.form.confirmPassword = ''
+				} else {
+					// 切回登录时重新加载已保存凭证
+					this.loadSavedCredentials()
+				}
+			},
+			applyInviteReferralCode() {
+				const inviteCode = getInviteReferralCode()
+				this.promoCodeLocked = Boolean(inviteCode)
+				if (inviteCode) {
+					this.form.promoCode = inviteCode
+					// 地址栏带了 inv：直接展开，让用户看到已自动填入的邀请码
+					this.promoCodeExpanded = true
+				}
+			},
+			togglePromoCode() {
+				// 邀请码由链接带入并锁定时，不允许收起，避免用户以为可以取消
+				if (this.promoCodeLocked) return
+				this.promoCodeExpanded = !this.promoCodeExpanded
+				// 收起即视为放弃填写，清掉已输入的值，避免提交到看不见的内容
+				if (!this.promoCodeExpanded) {
+					this.form.promoCode = ''
+				}
+			},
+			close() {
+				this.$emit('close')
+			},
+			// 去浏览：无论从登录页还是下注页快捷弹窗进来，都必须落回首页
+			browseAsGuest() {
+				this.$emit('browse')
+				saveAppActiveTab('home')
+				uni.reLaunch({
+					url: '/home'
+				})
+			},
+			handleMaskTap() {
+				if (this.closeOnMask) this.close()
+			},
+			showDoc(type) {
+				this.activeDoc = type
+			},
+			confirmAndClose() {
+				this.agreedToTerms = true
+				this.activeDoc = null
+			},
+			loadSavedCredentials() {
+				// 仅登录模式回填账号。密码不落本地，也不从本地填回。
+				if (!this.isLogin) return
+				try {
+					const saved = readAuthCredentials()
+					if (!saved || !saved.phone) return
+					this.form.phone = saved.phone
+					this.rememberMe = true
+				} catch (e) {}
+			},
+			submit() {
+				if (!this.canSubmit) return
+
+				if (this.isLogin) {
+					try {
+						if (this.rememberMe) {
+							saveAuthCredentials({
+								account: String(this.form.phone || '').trim()
+							})
+						} else {
+							removeAuthCredentials()
+						}
+					} catch (e) {}
+				}
+
+				const payload = {
+					phone: this.isLogin ? String(this.form.phone || '').trim() : this.form.phone,
+					user_name: String(this.form.phone || '').trim(),
+					password: this.form.password
+				}
+
+				if (!this.isLogin) {
+					payload.password2 = this.form.password
+					payload.nickname = String(this.form.nickname || '').trim()
+					payload.inviteCode = this.form.promoCode
+				}
+
+				this.$emit(this.isLogin ? 'login' : 'register', payload)
+			}
+		}
+	}
+</script>
+
+<style>
+	.auth-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 120;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		height: 100vh;
+		height: 100dvh;
+		padding: 34rpx 28rpx;
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		background: transparent;
+	}
+
+	.auth-dialog {
+		position: relative;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 700rpx;
+		max-height: calc(100vh - 68rpx);
+		max-height: calc(100dvh - 68rpx);
+		padding: 8rpx 0 0;
+		overflow: visible;
+		border-style: none !important;
+		border-width: 0 !important;
+		border-color: transparent !important;
+		border-radius: 0 !important;
+		border-image: none !important;
+		background-color: transparent !important;
+		background-image: none !important;
+		box-shadow: none !important;
+		backdrop-filter: none;
+	}
+
+	/* 卡片右上角 × 关闭按钮(showClose 时渲染) */
+	.auth-dialog-close {
+		position: absolute;
+		top: 20rpx;
+		right: 20rpx;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56rpx;
+		height: 56rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-tx-rgb), 0.08);
+	}
+	.auth-dialog-close:active { opacity: 0.7; }
+
+	.auth-head {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.auth-crown {
+		display: block;
+		width: 72rpx;
+		height: 44rpx;
+		margin-bottom: 14rpx;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cpath fill='%23f6d98a' d='M2 18 L4 8 L10 13 L18 2 L26 13 L32 8 L34 18 Z'/%3E%3Crect fill='%23f6d98a' x='2' y='18' width='32' height='3'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: contain;
+	}
+
+	.auth-brand-name {
+		display: block;
+		color: #f6d98a;
+		font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+		font-size: 56rpx;
+		font-weight: 700;
+		letter-spacing: 4rpx;
+		line-height: 1.1;
+		background-image: linear-gradient(180deg, #fff4c8 0%, #f6d98a 38%, #d4af37 72%, #b8862b 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.auth-brand-tag {
+		display: block;
+		margin-top: 10rpx;
+		color: rgba(246, 217, 138, 0.88);
+		font-size: 20rpx;
+		font-weight: 700;
+		letter-spacing: 3rpx;
+		line-height: 1.3;
+		text-transform: uppercase;
+	}
+
+	.field-label {
+		display: none;
+	}
+
+	.auth-submit::after,
+	.auth-browse::after {
+		border: 0;
+	}
+
+	.auth-tabs {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 !important;
+		height: 64rpx;
+		margin-top: 28rpx;
+		padding: 0;
+		overflow: hidden;
+		border: 1px solid rgba(212, 175, 55, 0.9) !important;
+		border-radius: 6rpx !important;
+		background: rgba(8, 8, 8, 0.45) !important;
+	}
+
+	.auth-tab-indicator {
+		display: block !important;
+		position: absolute;
+		z-index: 0;
+		top: 0;
+		bottom: 0;
+		width: 56%;
+		background: linear-gradient(180deg, #f8e7b0 0%, #e0bf62 48%, #c9962e 100%);
+	}
+
+	.auth-tabs.is-login .auth-tab-indicator {
+		left: 0;
+		clip-path: polygon(0 0, calc(100% - 26rpx) 0, 100% 100%, 0 100%);
+	}
+
+	.auth-tabs.is-register .auth-tab-indicator {
+		right: 0;
+		left: auto;
+		clip-path: polygon(26rpx 0, 100% 0, 100% 100%, 0 100%);
+	}
+
+	.auth-tab {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		height: 64rpx;
+		padding: 0;
+		overflow: visible !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		border-image: none !important;
+		background: transparent !important;
+		background-image: none !important;
+		box-shadow: none !important;
+		color: #f6d98a !important;
+		font-size: 26rpx;
+		font-weight: 900;
+		clip-path: none !important;
+	}
+
+	.auth-tab.active {
+		color: #1a1408 !important;
+	}
+
+	.auth-form {
+		display: flex;
+		flex-direction: column;
+		gap: 20rpx;
+		margin-top: 28rpx;
+	}
+
+	.field-label {
+		display: none;
+	}
+
+	.auth-input-shell,
+	.phone-field,
+	.secret-field {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		min-height: 72rpx;
+		padding: 0 18rpx 0 20rpx;
+		overflow: visible !important;
+		border: 1px solid rgba(212, 175, 55, 0.78) !important;
+		border-radius: 12rpx !important;
+		border-image: none !important;
+		background: rgba(8, 8, 8, 0.82) !important;
+		background-image: none !important;
+		box-shadow: none !important;
+	}
+
+	.secret-lock {
+		flex-shrink: 0;
+		margin-right: 12rpx;
+	}
+
+	.auth-dialog .ci-wrap,
+	.auth-dialog .ci-wrap.ci--focused,
+	.auth-dialog .ci-wrap.ci--error,
+	.phone-field .ci-wrap,
+	.phone-field .ci-wrap.ci--focused,
+	.phone-field .ci-wrap.ci--error {
+		min-width: 0;
+		flex: 1;
+		min-height: 76rpx;
+		padding: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		border-image: none !important;
+		background: transparent !important;
+		background-image: none !important;
+		box-shadow: none !important;
+	}
+
+	.auth-dialog .ci-native {
+		height: 64rpx;
+		line-height: 64rpx;
+		font-size: 24rpx;
+	}
+
+	.phone-field:focus-within {
+		border-color: #f6d98a !important;
+	}
+
+	.phone-country-prefix {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		padding-left: 22rpx;
+		white-space: nowrap;
+	}
+
+	.phone-country-flag {
+		width: 30rpx;
+		height: 22rpx;
+		border-radius: 3rpx;
+	}
+
+	.phone-country-code {
+		color: rgba(var(--th-tx-rgb), 0.78);
+		font-size: 22rpx;
+		font-weight: 800;
+	}
+
+	.phone-country-divider {
+		width: 1rpx;
+		height: 30rpx;
+		margin: 0 14rpx;
+		background: rgba(var(--th-tx-rgb), 0.22);
+	}
+
+	.phone-field .ci-wrap,
+	.phone-field .ci-wrap.ci--focused,
+	.phone-field .ci-wrap.ci--error {
+		min-width: 0;
+		flex: 1;
+		min-height: 76rpx;
+		padding: 0 6rpx 0 0;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background-color: transparent !important;
+		background-image: none !important;
+		box-shadow: none !important;
+	}
+
+	/*
+	  浏览器 autofill 强制覆盖背景色修复。
+	  用 inset box-shadow 填充背景，-webkit-text-fill-color 还原文字颜色。
+	*/
+	.auth-dialog .ci-native:-webkit-autofill,
+	.auth-dialog .ci-native:-webkit-autofill:hover,
+	.auth-dialog .ci-native:-webkit-autofill:focus,
+	.auth-dialog .ci-native:-webkit-autofill:active {
+		-webkit-box-shadow: 0 0 0 1000px rgba(20, 30, 42, 1) inset !important;
+		-webkit-text-fill-color: rgba(var(--th-ink-rgb), 0.9) !important;
+		caret-color: var(--th-tx-strong);
+		transition: background-color 99999s ease-in-out 0s;
+	}
+	.remember-row {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		margin-top: -6rpx;
+	}
+
+	/* ── 邀请码：勾选后展开 ── */
+	.promo-toggle-row {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		padding: 4rpx 0;
+	}
+
+	.promo-checkbox {
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 6rpx;
+		border-color: #d4af37;
+		background: transparent;
+	}
+
+	.promo-checkbox.checked {
+		border-color: #d4af37;
+		background: #d4af37;
+	}
+
+	.promo-toggle-label {
+		color: #f6d98a;
+		font-size: 24rpx;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.promo-input-wrap {
+		margin-top: 14rpx;
+		animation: promo-expand 200ms ease-out both;
+	}
+
+	@keyframes promo-expand {
+		0% {
+			opacity: 0;
+			transform: translateY(-6rpx);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.field-placeholder {
+		color: rgba(var(--th-tx-rgb), 0.38);
+	}
+
+	.field-error,
+	.field-tip {
+		display: block;
+		margin-top: 8rpx;
+		color: var(--th-orange);
+		font-size: 20rpx;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+
+	.field-tip {
+		color: var(--th-accent);
+	}
+
+	.field-tip.error {
+		color: var(--th-orange);
+	}
+
+	.password-meter {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		margin-top: 12rpx;
+	}
+
+	.password-meter-track {
+		flex: 1;
+		height: 8rpx;
+		border-radius: 999rpx;
+		background: rgba(var(--th-ink-rgb), 0.1);
+		overflow: hidden;
+	}
+
+	.password-meter-fill {
+		height: 100%;
+		border-radius: 999rpx;
+		transition: width 180ms ease, background 180ms ease;
+	}
+
+	.password-meter-fill.weak {
+		width: 34%;
+		background: var(--th-orange-2);
+	}
+
+	.password-meter-fill.medium {
+		width: 68%;
+		background: var(--th-gold-amber);
+	}
+
+	.password-meter-fill.strong {
+		width: 100%;
+		background: var(--th-accent);
+	}
+
+	.password-meter-text {
+		flex-shrink: 0;
+		font-size: 20rpx;
+		font-weight: 900;
+	}
+
+	.password-meter-text.weak {
+		color: var(--th-orange);
+	}
+
+	.password-meter-text.medium {
+		color: var(--th-gold-amber);
+	}
+
+	.password-meter-text.strong {
+		color: var(--th-accent);
+	}
+
+	.password-rules {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10rpx;
+		margin-top: 12rpx;
+	}
+
+	.password-rule {
+		padding: 7rpx 11rpx;
+		border-radius: 999rpx;
+		background: rgba(var(--th-ink-rgb), 0.075);
+		color: rgba(var(--th-tx-rgb), 0.52);
+		font-size: 19rpx;
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.password-rule.pass {
+		background: rgba(var(--th-accent-rgb), 0.14);
+		color: var(--th-accent);
+	}
+
+	.auth-submit {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		height: 72rpx;
+		margin: 12rpx 0 0;
+		padding: 0;
+		overflow: visible !important;
+		border: 0 !important;
+		border-radius: 10rpx !important;
+		border-image: none !important;
+		background: linear-gradient(180deg, #fbe7b0 0%, #f0d48a 18%, #e2c36a 48%, #c9962e 100%) !important;
+		background-image: linear-gradient(180deg, #fbe7b0 0%, #f0d48a 18%, #e2c36a 48%, #c9962e 100%) !important;
+		color: #1a1408 !important;
+		font-size: 28rpx;
+		font-weight: 900;
+		line-height: 1;
+		text-align: center;
+		box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65) !important;
+	}
+
+	.auth-submit.disabled {
+		opacity: 0.48;
+		box-shadow: none;
+	}
+
+	.auth-browse {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		height: 72rpx;
+		margin: 4rpx 0 0;
+		padding: 0;
+		overflow: visible !important;
+		border: 1px solid rgba(212, 175, 55, 0.88) !important;
+		border-radius: 10rpx !important;
+		border-image: none !important;
+		background: transparent !important;
+		background-image: none !important;
+		color: #f6d98a !important;
+		font-size: 28rpx;
+		font-weight: 800;
+		line-height: 1;
+		text-align: center;
+		box-shadow: none !important;
+	}
+
+	.auth-browse:active {
+		opacity: 0.78;
+	}
+
+	/* ─── 勾选 + 条款区域 ──────────────────── */
+
+	.auth-agreement {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10rpx;
+		margin-top: -4rpx;
+	}
+
+	.remember-row,
+	.agreement-row {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+	}
+
+	.agree-checkbox {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32rpx;
+		height: 32rpx;
+		border: 1px solid #d4af37;
+		border-radius: 6rpx;
+		background: transparent;
+	}
+
+	.agree-checkbox.checked {
+		border-color: #d4af37;
+		background: #d4af37;
+	}
+
+	.agree-check-icon {
+		width: 14rpx;
+		height: 8rpx;
+		border-left: 3rpx solid #1a1408;
+		border-bottom: 3rpx solid #1a1408;
+		transform: rotate(-45deg) translate(1rpx, -2rpx);
+	}
+
+	.agree-label {
+		color: #f6d98a;
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.agreement-link {
+		color: #f6d98a;
+		font-size: 22rpx;
+		font-weight: 800;
+		text-decoration: underline;
+	}
+
+	.agreement-sep {
+		color: rgba(255, 255, 255, 0.72);
+		font-size: 22rpx;
+		font-weight: 700;
+	}
+
+	.agreement-links {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+	}
+
+	/* ─── 文档弹窗 ──────────────────────────── */
+
+	.doc-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 160;
+		display: flex;
+		align-items: flex-end;
+		background: rgba(0, 0, 0, 0.65);
+	}
+
+	.doc-modal-enter-active,
+	.doc-modal-leave-active {
+		transition: opacity 240ms ease;
+	}
+
+	.doc-modal-enter-active .doc-sheet,
+	.doc-modal-leave-active .doc-sheet {
+		transition: transform 260ms cubic-bezier(0.2, 0.82, 0.25, 1);
+	}
+
+	.doc-modal-enter,
+	.doc-modal-enter-from,
+	.doc-modal-leave-to {
+		opacity: 0;
+	}
+
+	.doc-modal-enter .doc-sheet,
+	.doc-modal-enter-from .doc-sheet,
+	.doc-modal-leave-to .doc-sheet {
+		transform: translateY(100%);
+	}
+
+	.doc-sheet {
+		position: relative;
+		box-sizing: border-box;
+		width: 100%;
+		height: 88vh;
+		overflow: visible;
+		border-style: solid;
+		border-width: 24rpx;
+		border-color: transparent;
+		border-radius: 0;
+		border-image-source: url('/static/beijn/chouti.webp');
+		border-image-slice: 12 fill;
+		border-image-width: 24rpx;
+		border-image-outset: 0;
+		border-image-repeat: stretch;
+		background-color: transparent;
+		background-image: none;
+		background-clip: padding-box;
+	}
+
+	.doc-header-overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 2;
+		background: transparent;
+		border-radius: 0;
+	}
+
+	.doc-handle {
+		width: 60rpx;
+		height: 6rpx;
+		border-radius: 999rpx;
+		background: rgba(var(--th-ink-rgb), 0.16);
+		margin: 18rpx auto 0;
+	}
+
+	.doc-header {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 56rpx;
+		padding: 18rpx 32rpx 16rpx;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+	}
+
+	.doc-title {
+		position: absolute;
+		top: 50%;
+		left: 96rpx;
+		right: 96rpx;
+		transform: translateY(-50%);
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		font-weight: 900;
+		text-align: center;
+	}
+
+	.doc-close-btn {
+		position: absolute;
+		top: 50%;
+		right: 32rpx;
+		transform: translateY(-50%);
+		width: 56rpx;
+		height: 56rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.07);
+	}
+
+	.doc-scroll {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 100%;
+	}
+
+	.doc-content {
+		padding: 148rpx 32rpx 180rpx;
+	}
+
+	.doc-section {
+		margin-bottom: 28rpx;
+	}
+
+	.doc-sec-title {
+		display: block;
+		margin-bottom: 10rpx;
+		color: var(--th-tx-strong);
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.doc-sec-body {
+		display: block;
+		color: rgba(var(--th-tx-rgb), 0.88);
+		font-size: 22rpx;
+		font-weight: 600;
+		line-height: 1.7;
+	}
+
+	.doc-updated {
+		display: block;
+		margin-top: 8rpx;
+		color: rgba(var(--th-tx-rgb), 0.75);
+		font-size: 20rpx;
+		font-weight: 600;
+		text-align: right;
+	}
+
+	.doc-footer {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 2;
+		background: transparent;
+		padding: 16rpx 32rpx calc(env(safe-area-inset-bottom) + 20rpx);
+		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+	}
+
+	.doc-agree-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 84rpx;
+		border-radius: 16rpx;
+		background: var(--th-accent);
+		box-shadow: 0 8rpx 24rpx rgba(var(--th-accent-rgb), 0.28);
+	}
+
+	.doc-agree-btn:active {
+		opacity: 0.88;
+	}
+
+	.doc-agree-text {
+		color: var(--th-white);
+		font-size: 28rpx;
+		font-weight: 900;
+	}
+
+	.auth-trust {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0;
+		margin-top: 8rpx;
+		padding-top: 8rpx;
+		border-top: 0;
+	}
+
+	.auth-trust-logo {
+		display: none;
+	}
+
+	.auth-age-warning {
+		display: block;
+		color: rgba(255, 255, 255, 0.55);
+		font-size: 20rpx;
+		font-weight: 600;
+		line-height: 1.45;
+		text-align: center;
+	}
+
+	/* 登录页：边框盒跟表单一样高，键盘把视口压短时也不裁边框 */
+	.auth-layer.is-page {
+		position: relative;
+		inset: auto;
+		align-items: center;
+		height: auto;
+		min-height: 100vh;
+		min-height: 100dvh;
+		overflow: visible;
+	}
+
+	.auth-layer.is-page .auth-dialog {
+		height: auto;
+		max-height: none !important;
+		overflow: visible;
+	}
+
+	/* 条款弹层在登录页里，要盖过固定的标题栏 */
+	.auth-layer.is-doc-open {
+		z-index: 200 !important;
+	}
+
+	@media screen and (min-width: 768px) {
+		.auth-layer {
+			justify-content: flex-end;
+			padding: 48px 7vw;
+		}
+
+		.auth-dialog {
+			max-width: 430px;
+			padding: 20rpx 16rpx 16rpx;
+		}
+	}
+</style>

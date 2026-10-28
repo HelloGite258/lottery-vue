@@ -1,0 +1,1614 @@
+<template>
+	<view v-if="shouldRender" :class="['drawer-layer', { 'is-closing': isClosing }]">
+		<view class="drawer-mask" @tap.stop="closeDrawer" @touchmove.stop.prevent></view>
+		<view class="drawer-panel" @tap.stop @touchmove.stop>
+			<view class="drawer-head">
+				<view class="drawer-brand">
+					<image
+						v-if="siteLogo"
+						class="drawer-logo"
+						:src="siteLogo"
+						mode="heightFix"
+					></image>
+					<text v-else class="drawer-brand-text">{{ siteName }}</text>
+				</view>
+				<button class="drawer-close" aria-label="Close" @tap.stop="closeDrawer">&#215;</button>
+			</view>
+
+			<scroll-view scroll-y class="drawer-scroll" :show-scrollbar="false">
+				<view class="drawer-user-card">
+					<view class="drawer-user-main">
+						<image
+							v-if="userAvatar"
+							class="drawer-avatar"
+							:src="userAvatar"
+							mode="aspectFill"
+						></image>
+						<view v-else class="drawer-avatar drawer-avatar-fallback">
+							<text>{{ avatarInitial }}</text>
+						</view>
+						<view class="drawer-user-copy">
+							<view class="drawer-name-row">
+								<text class="drawer-user-name">{{ displayName }}</text>
+								<text v-if="drawerLoggedIn" class="drawer-vip-chip" @tap.stop="goVipCenter">VIP {{ userVipLevel }}</text>
+							</view>
+							<view class="drawer-user-id-row">
+								<text class="drawer-user-id">{{ userSubtitle }}</text>
+								<view v-if="userIdText" class="drawer-id-copy" @tap.stop="copyUserId">
+									<uni-icons custom-prefix="iconfont" type="icon-copy" size="14" color="var(--th-accent-14)"></uni-icons>
+								</view>
+							</view>
+							<view v-if="drawerLoggedIn" class="drawer-user-balance-row">
+								<text class="drawer-user-balance">{{ balanceText }}</text>
+								<view :class="['drawer-balance-refresh', { 'is-spinning': balanceRefreshing }]" @tap.stop="refreshUserInfo">
+									<uni-icons type="refreshempty" size="15" color="var(--th-accent-14)"></uni-icons>
+								</view>
+							</view>
+						</view>
+					</view>
+
+					<view v-if="drawerLoggedIn" class="drawer-wallet-actions">
+						<button class="drawer-wallet-btn is-deposit" @tap.stop="handleWalletAction('deposit')">
+							<text class="wallet-icon is-plus"></text>
+							<text>{{ $t('drawer.user.deposit') }}</text>
+						</button>
+						<button class="drawer-wallet-btn is-withdraw" @tap.stop="handleWalletAction('withdraw')">
+							<text class="wallet-icon is-minus"></text>
+							<text>{{ $t('drawer.user.withdraw') }}</text>
+						</button>
+					</view>
+					<view v-else class="drawer-wallet-actions drawer-auth-actions">
+						<button class="drawer-wallet-btn is-login" @tap.stop="goAuth('login')">
+							<text>{{ $t('auth.login') }}</text>
+						</button>
+						<button class="drawer-wallet-btn is-register" @tap.stop="goAuth('register')">
+							<text>{{ $t('auth.register') }}</text>
+						</button>
+					</view>
+				</view>
+
+				<view class="drawer-section">
+					<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
+					<view class="drawer-menu-row" @tap="goResults">
+						<view class="drawer-menu-icon drawer-menu-icon--jackpot">
+							<uni-icons type="calendar" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('drawer.items.drawHistory') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+					<view class="drawer-menu-row" @tap="goBetRecords">
+						<view class="drawer-menu-icon">
+							<uni-icons type="bars" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('account.betRecords') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+				</view>
+
+				<view class="drawer-section">
+					<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
+					<view class="drawer-menu-row" @tap="goPromotions">
+						<view class="drawer-menu-icon drawer-menu-icon--jackpot">
+							<uni-icons type="gift" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+					<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
+						<view class="drawer-menu-icon">
+							<uni-icons type="headphones" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+					<view class="drawer-menu-row" @tap="handleSimpleAction('', '/responsible-gaming')">
+						<view class="drawer-menu-icon">
+							<uni-icons custom-prefix="iconfont" type="icon-shuzi18" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('drawer.items.responsibleGaming') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+					<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
+					<!-- #ifdef H5 -->
+					<view class="drawer-menu-row" @tap="openInstallGuide">
+						<view class="drawer-menu-icon">
+							<uni-icons type="download" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="drawer-menu-label">{{ $t('drawer.items.addToHome') }}</text>
+						<text class="drawer-menu-arrow">&#8250;</text>
+					</view>
+					<!-- #endif -->
+				</view>
+
+				<view class="drawer-tool-row">
+					<view class="drawer-tool-item" @tap="openLanguageModal">
+						<image class="drawer-tool-language-flag" :src="getLocaleFlag(currentLocale)" mode="aspectFit"></image>
+						<text>{{ currentLocaleLabel || $t('common.language') }}</text>
+					</view>
+					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/play-rules')">
+						<uni-icons type="help" size="15" color="#f6d98a"></uni-icons>
+						<text>{{ $t('bet.rulesBtn') }}</text>
+					</view>
+					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/about')">
+						<uni-icons type="info" size="15" color="#f6d98a"></uni-icons>
+						<text>{{ $t('drawer.items.about') }}</text>
+					</view>
+				</view>
+			</scroll-view>
+		</view>
+
+		<!-- 添加到主屏幕指引：iOS 展示截图（加载失败退回文字步骤），安卓/其它用文字步骤 -->
+		<view v-if="installModalVisible" class="modal-mask" @tap.stop="installModalVisible = false">
+			<view class="modal-box install-modal-box" @tap.stop>
+				<view class="install-modal-head">
+					<view v-if="siteLogo" class="install-modal-logo-wrap">
+						<image class="install-modal-logo" :src="siteLogo" mode="aspectFit"></image>
+					</view>
+					<text class="modal-title">{{ $t('home.pwaInstall.title') }}</text>
+				</view>
+				<!-- 内置浏览器装不了，只给「换浏览器」提示，不给无效步骤 -->
+				<view v-if="installTip" class="install-guide-tip">
+					<uni-icons type="info" size="16" color="var(--th-gold)"></uni-icons>
+					<text class="install-guide-tip-text">{{ installTip }}</text>
+				</view>
+				<image
+					v-else-if="installImage && !installImageFailed"
+					class="install-guide-img"
+					:src="installImage"
+					mode="widthFix"
+					@error="installImageFailed = true"
+				></image>
+				<view v-else class="install-guide-steps">
+					<view v-for="(step, index) in installSteps" :key="index" class="install-guide-step">
+						<text class="install-guide-step-num">{{ index + 1 }}</text>
+						<text class="install-guide-step-text">{{ step }}</text>
+					</view>
+				</view>
+				<button class="modal-btn is-cancel" @tap="installModalVisible = false">
+					{{ $t('home.pwaInstall.gotIt') }}
+				</button>
+			</view>
+		</view>
+
+		<view v-if="langModalVisible" class="modal-mask" @tap.stop="closeLanguageModal">
+			<view class="modal-box lang-modal" @tap.stop>
+				<text class="modal-title">{{ $t('drawer.items.language') }}</text>
+				<view class="lang-list">
+					<view
+						v-for="option in $getLocaleOptions()"
+						:key="option.code"
+						:class="['lang-item', { 'is-active': currentLocale === option.code }]"
+						@tap="selectLanguage(option.code)"
+					>
+						<view class="lang-item-copy">
+							<image class="lang-item-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
+							<text class="lang-item-label">{{ option.label }}</text>
+						</view>
+						<uni-icons
+							v-if="currentLocale === option.code"
+							type="checkmarkempty"
+							size="20"
+							color="var(--th-accent)"
+						></uni-icons>
+					</view>
+				</view>
+				<button class="modal-btn is-cancel" @tap="closeLanguageModal">
+					{{ $t('common.cancel') }}
+				</button>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script>
+	import siteConfig from '@/config/site.js'
+	import { navigateAppTab } from '@/utils/tab-navigation.js'
+	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
+	import { openLoginPage } from '@/utils/auth-navigation.js'
+	import { formatUserBalance, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+	import { refreshGlobalUserInfo } from '@/store/global-state.js'
+	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
+	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
+	import { getLocaleFlag } from '@/utils/locale-flag.js'
+	import { getInstallGuideMode, getInstallGuideImage, isStandalone, hasNativePrompt, showNativePrompt } from '@/utils/pwa-install.js'
+
+	export default {
+		name: 'HomeDrawer',
+		props: {
+			visible: {
+				type: Boolean,
+				default: false
+			},
+			gameModes: {
+				type: Array,
+				default: () => []
+			},
+			userInfo: {
+				type: Object,
+				default: () => ({})
+			},
+			authSession: {
+				type: Object,
+				default: () => ({
+					token: '',
+					userInfo: null
+				})
+			},
+			routeEnabled: {
+				type: Boolean,
+				default: true
+			}
+		},
+		data() {
+			return {
+				shouldRender: this.visible,
+				isClosing: false,
+				closeTimer: null,
+				balanceVisible: true,
+				balanceRefreshing: false,
+				localUserInfo: {},
+				currentLocale: '',
+				langModalVisible: false,
+				installModalVisible: false,
+				installMode: 'iosSafari',
+				installImageFailed: false,
+				authEventOffs: []
+			}
+		},
+		watch: {
+			visible(value) {
+				if (value) {
+					this.openDrawer()
+					return
+				}
+
+				if (this.shouldRender) {
+					this.startCloseAnimation(false)
+				}
+			},
+			userInfo: {
+				immediate: true,
+				deep: true,
+				handler(value) {
+					this.localUserInfo = { ...(value || {}) }
+				}
+			},
+			authSession: {
+				immediate: true,
+				deep: true,
+				handler(session) {
+					if (session && session.userInfo) {
+						this.localUserInfo = { ...session.userInfo }
+					}
+				}
+			}
+		},
+		beforeDestroy() {
+			this.clearCloseTimer()
+			this.clearAuthEventListeners()
+		},
+		beforeUnmount() {
+			this.clearCloseTimer()
+			this.clearAuthEventListeners()
+		},
+		mounted() {
+			this.currentLocale = this.$getLocale()
+			this.bindAuthEventListeners()
+		},
+		computed: {
+			//Safari 与 Chrome 的操作路径不同，各配一张指引图
+			installImage() {
+				return getInstallGuideImage(this.installMode)
+			},
+			//App 内置浏览器两端都装不了，只能引导换浏览器
+			installTip() {
+				if (this.installMode === 'iosInApp') return this.$t('home.pwaInstall.openInSafari')
+				if (this.installMode === 'androidInApp') return this.$t('home.pwaInstall.openInBrowser')
+				return ''
+			},
+			//图未加载出来时的兜底文字步骤，也用于安卓/桌面
+			installSteps() {
+				if (this.installMode === 'android') {
+					return [this.$t('home.pwaInstall.androidStep1'), this.$t('home.pwaInstall.androidStep2')]
+				}
+				if (this.installMode === 'desktop') {
+					return [this.$t('home.pwaInstall.desktopStep1'), this.$t('home.pwaInstall.desktopStep2')]
+				}
+				return [this.$t('home.pwaInstall.iosStep1'), this.$t('home.pwaInstall.iosStep2')]
+			},
+			siteName() {
+				return siteConfig.name
+			},
+			siteLogo() {
+				return siteConfig.logo
+			},
+			effectiveUserInfo() {
+				const candidates = [
+					this.localUserInfo,
+					this.authSession && this.authSession.userInfo,
+					getAuthSession().userInfo
+				]
+				for (let i = 0; i < candidates.length; i += 1) {
+					const info = candidates[i]
+					if (!info || typeof info !== 'object') continue
+					const id = info.id != null ? info.id : info.playerId
+					if ((id != null && id !== '') || String(info.nickname || '').trim()) return info
+				}
+				return {}
+			},
+			drawerLoggedIn() {
+				if (!(isLoggedIn(this.authSession) || isLoggedIn(getAuthSession()))) return false
+				const info = this.effectiveUserInfo
+				const id = info.id != null ? info.id : info.playerId
+				return id != null && id !== ''
+			},
+			userAvatar() {
+				return getUserAvatarPath(ensureUserAvatarIndex())
+			},
+			displayName() {
+				const userInfo = this.effectiveUserInfo
+				if (!this.drawerLoggedIn) return this.$t('drawer.user.guestName')
+				return String(userInfo.nickname || '').trim() || '--'
+			},
+			userVipLevel() {
+				const userInfo = this.effectiveUserInfo
+				return userInfo.vip_lever ?? userInfo.vipLevel ?? 0
+			},
+			userSubtitle() {
+				const userInfo = this.effectiveUserInfo
+				if (this.userIdText) return `ID ${this.userIdText}`
+				return this.$t('drawer.user.guestTip')
+			},
+			userIdText() {
+				const userInfo = this.effectiveUserInfo
+				const id = userInfo.id != null ? userInfo.id : userInfo.playerId
+				return id != null && id !== '' ? String(id) : ''
+			},
+			avatarInitial() {
+				const name = String(this.displayName || '').trim()
+				return name ? name.charAt(0).toUpperCase() : 'U'
+			},
+			balanceText() {
+				if (!this.balanceVisible) return '****'
+				return formatUserBalance(this.effectiveUserInfo)
+			},
+			currentLocaleLabel() {
+				const options = this.$getLocaleOptions()
+				const match = options.find((option) => option.code === this.currentLocale)
+				return match ? match.label : ''
+			}
+		},
+		methods: {
+			getLocaleFlag,
+			openDrawer() {
+				this.clearCloseTimer()
+				this.syncLatestAuthSession()
+				this.shouldRender = true
+				this.isClosing = false
+			},
+			syncLatestAuthSession() {
+				const session = getAuthSession()
+				if (session && session.userInfo) {
+					this.localUserInfo = { ...session.userInfo }
+				}
+			},
+			bindAuthEventListeners() {
+				this.clearAuthEventListeners()
+				this.authEventOffs = [
+					onAppEvent(APP_EVENTS.AUTH_CHANGED, (payload = {}) => {
+						if (payload.userInfo) {
+							this.localUserInfo = { ...payload.userInfo }
+							return
+						}
+						this.syncLatestAuthSession()
+					}),
+					onAppEvent(APP_EVENTS.USER_INFO_UPDATED, (userInfo) => {
+						if (userInfo) this.localUserInfo = { ...userInfo }
+					})
+				]
+			},
+			clearAuthEventListeners() {
+				;(this.authEventOffs || []).forEach((off) => {
+					if (typeof off === 'function') off()
+				})
+				this.authEventOffs = []
+			},
+			closeDrawer() {
+				this.startCloseAnimation(true)
+			},
+			startCloseAnimation(emitClose) {
+				this.clearCloseTimer()
+				this.isClosing = true
+				this.closeTimer = setTimeout(() => {
+					this.shouldRender = false
+					this.isClosing = false
+					this.closeTimer = null
+
+					if (emitClose) {
+						this.$emit('close')
+					}
+				}, 220)
+			},
+			clearCloseTimer() {
+				if (!this.closeTimer) return
+				clearTimeout(this.closeTimer)
+				this.closeTimer = null
+			},
+			toggleBalanceVisible() {
+				this.balanceVisible = !this.balanceVisible
+			},
+			async openInstallGuide() {
+				// 已经从主屏幕图标启动的，不用再教
+				if (isStandalone()) {
+					uni.showToast({ title: this.$t('home.pwaInstall.alreadyAdded'), icon: 'success' })
+					return
+				}
+				// 安卓若已具备原生安装弹窗（注册 SW 后才会有）直接唤起，体验最好
+				if (hasNativePrompt()) {
+					const shown = await showNativePrompt()
+					if (shown) return
+				}
+				this.installMode = getInstallGuideMode()
+				this.installImageFailed = false
+				this.installModalVisible = true
+			},
+			openLanguageModal() {
+				this.currentLocale = this.$getLocale()
+				this.langModalVisible = true
+			},
+			closeLanguageModal() {
+				this.langModalVisible = false
+			},
+			selectLanguage(code) {
+				if (code === this.currentLocale) {
+					this.closeLanguageModal()
+					return
+				}
+				this.$setLocale(code)
+				this.closeLanguageModal()
+				this.closeDrawer()
+				reLaunchWithProgress({ url: '/home' })
+			},
+			copyUserId() {
+				if (!this.userIdText) return
+				uni.setClipboardData({
+					data: this.userIdText,
+					success: () => {
+						uni.showToast({
+							title: this.$t('common.copySuccess'),
+							icon: 'success'
+						})
+					}
+				})
+			},
+			refreshUserInfo() {
+				if (this.balanceRefreshing) return
+				if (!isLoggedIn(getAuthSession())) return
+
+				this.balanceRefreshing = true
+				const minDelay = new Promise(resolve => setTimeout(resolve, 500))
+				Promise.all([refreshGlobalUserInfo({ force: true }), minDelay])
+					.then(([userInfo]) => {
+						if (userInfo) this.localUserInfo = { ...userInfo }
+						this.$emit('session-updated')
+					})
+					.catch(() => {})
+					.finally(() => {
+						this.balanceRefreshing = false
+					})
+			},
+			handleWalletAction(type) {
+				this.$emit('wallet-action', type)
+			},
+			goAuth(mode) {
+				this.closeDrawer()
+				openLoginPage({ mode })
+			},
+			goResults() {
+				this.closeDrawer()
+				navigateToWithProgress({
+					url: '/results-history'
+				})
+			},
+			// VIP 徽章 → 活动页的 VIP 分页
+			goVipCenter() {
+				this.closeDrawer()
+				navigateAppTab('promotions', '', 'tab=1')
+			},
+			goPromotions() {
+				this.closeDrawer()
+				if (!this.routeEnabled) {
+					this.$emit('tab-change', 'promotions')
+					return
+				}
+				navigateAppTab('promotions')
+			},
+			goBetRecords() {
+				this.closeDrawer()
+				navigateToWithProgress({
+					url: '/bet-records'
+				})
+			},
+			handleSimpleAction(label, url) {
+				if (url) {
+					this.closeDrawer()
+					navigateToWithProgress({ url })
+					return
+				}
+				uni.showToast({
+					title: label,
+					icon: 'none'
+				})
+			},
+			handleAction(item) {
+				if (!item) return
+
+				if (item.url) {
+					this.closeDrawer()
+					navigateToWithProgress({
+						url: item.url
+					})
+					return
+				}
+
+				if (item.type === 'tab') {
+					this.$emit('tab-change', item.key)
+					this.closeDrawer()
+					return
+				}
+
+				uni.showToast({
+					title: item.label,
+					icon: 'none'
+				})
+			}
+		}
+	}
+</script>
+
+<style scoped>
+	.drawer-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 80;
+	}
+
+	.drawer-mask {
+		position: absolute;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.58);
+		animation: drawerMaskIn 220ms ease-out both;
+	}
+
+	.drawer-panel {
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		width: 70%;
+		max-width: 550rpx;
+		padding: 36rpx 26rpx 28rpx;
+		overflow: hidden;
+		background-color: #070707;
+		background-image: none;
+		box-shadow: none;
+		animation: drawerIn 220ms ease-out both;
+	}
+
+	.drawer-panel::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: auto;
+		box-sizing: border-box;
+		pointer-events: none;
+		border-style: solid;
+		border-width: 24rpx;
+		border-color: transparent;
+		border-image-source: url('/static/beijn/chouti.webp');
+		border-image-slice: 12 fill;
+		border-image-width: 24rpx;
+		border-image-outset: 0;
+		border-image-repeat: stretch;
+	}
+
+	.drawer-head,
+	.drawer-scroll {
+		position: relative;
+		z-index: 1;
+	}
+
+	.drawer-layer.is-closing .drawer-mask {
+		animation: drawerMaskOut 220ms ease-in both;
+	}
+
+	.drawer-layer.is-closing .drawer-panel {
+		animation: drawerOut 220ms ease-in both;
+	}
+
+	.drawer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20rpx;
+		padding-bottom: 22rpx;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-brand {
+		min-width: 0;
+	}
+
+	.drawer-logo {
+		display: block;
+    height: 66rpx;
+    max-width: 320rpx;
+	}
+
+	.drawer-brand-text {
+		color: var(--th-tx-strong);
+		font-size: 34rpx;
+		font-weight: 900;
+	}
+
+	.drawer-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 52rpx;
+		height: 52rpx;
+		padding: 0;
+		margin: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+		color: rgba(var(--th-ink-rgb), 0.86);
+		font-size: 36rpx;
+		line-height: 1;
+	}
+
+	.drawer-close::after {
+		border: 0;
+	}
+
+	.drawer-scroll {
+		flex: 1;
+		min-height: 0;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+		/* 滚到边缘时不把滚动链传给底下的页面 */
+		overscroll-behavior-y: contain;
+	}
+
+	.drawer-scroll ::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	.drawer-section {
+		padding: 24rpx 0;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-section:last-child {
+		border-bottom: 0;
+	}
+
+	.drawer-section-title {
+		display: block;
+		margin-bottom: 16rpx;
+		color: var(--th-accent);
+		font-size: 22rpx;
+		font-weight: 900;
+		text-transform: uppercase;
+	}
+
+	.drawer-user-card {
+		position: relative;
+		z-index: 1;
+		box-sizing: border-box;
+		margin: 24rpx 0 8rpx;
+		padding: 28rpx 22rpx 22rpx;
+		overflow: visible;
+		border-style: solid;
+		border-width: 24rpx;
+		border-color: transparent;
+		border-radius: 0;
+		border-image-source: url('/static/beijn/tanchuang.webp');
+		border-image-slice: 12 fill;
+		border-image-width: 24rpx;
+		border-image-outset: 0;
+		border-image-repeat: stretch;
+		background-color: rgba(10, 10, 10, 0.82);
+		background-image: none;
+		background-clip: padding-box;
+		box-shadow: none;
+	}
+
+	.drawer-user-main {
+		display: flex;
+		align-items: center;
+		gap: 22rpx;
+	}
+
+	.drawer-avatar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 112rpx;
+		height: 112rpx;
+		border: 3rpx solid rgba(var(--th-ink-rgb), 0.14);
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+		overflow: hidden;
+	}
+
+	.drawer-avatar-fallback {
+		background: linear-gradient(135deg, var(--th-accent), #5de4ff);
+		color: #04110b;
+		font-size: 38rpx;
+		font-weight: 900;
+	}
+
+	.drawer-user-copy {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		gap: 7rpx;
+	}
+
+	.drawer-name-row {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		min-width: 0;
+	}
+
+	.drawer-user-name {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		font-weight: 900;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.drawer-vip-chip {
+		flex-shrink: 0;
+		padding: 7rpx 14rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
+		color: #261100;
+		font-size: 18rpx;
+		font-weight: 900;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.drawer-user-id {
+		color: rgba(var(--th-tx-rgb), 0.84);
+		font-size: 25rpx;
+		font-weight: 850;
+		line-height: 1.25;
+	}
+
+	.drawer-user-id-row {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		min-width: 0;
+	}
+
+	.drawer-id-copy {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 36rpx;
+		height: 36rpx;
+		border-radius: 8rpx;
+		background: rgba(var(--th-ink-rgb), 0.06);
+	}
+
+	.drawer-user-balance {
+		margin-top: 4rpx;
+		color: var(--th-tx-strong);
+		font-size: 38rpx;
+		font-weight: 950;
+		line-height: 1.05;
+		letter-spacing: 0;
+	}
+
+	.drawer-user-balance-row {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		margin-top: 4rpx;
+	}
+
+	.drawer-balance-refresh {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 40rpx;
+		height: 40rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.07);
+	}
+
+	.drawer-balance-refresh.is-spinning {
+		animation: drawerIconSpin 0.8s linear infinite;
+	}
+
+	.drawer-balance-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16rpx;
+		margin-top: 24rpx;
+		padding: 18rpx 20rpx;
+		border-radius: 14rpx;
+		background: rgba(0, 0, 0, 0.18);
+	}
+
+	.drawer-balance-copy {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 6rpx;
+	}
+
+	.drawer-balance-label {
+		color: rgba(var(--th-tx-rgb), 0.56);
+		font-size: 20rpx;
+		font-weight: 800;
+	}
+
+	.drawer-balance-value {
+		color: var(--th-tx-strong);
+		font-size: 34rpx;
+		font-weight: 900;
+		line-height: 1.1;
+	}
+
+	.drawer-eye-btn {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 54rpx;
+		height: 54rpx;
+		padding: 0;
+		margin: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-eye-btn::after {
+		border: 0;
+	}
+
+	.drawer-eye-icon {
+		position: relative;
+		display: block;
+		width: 28rpx;
+		height: 18rpx;
+		border: 3rpx solid rgba(var(--th-tx-rgb), 0.84);
+		border-radius: 50%;
+	}
+
+	.drawer-eye-icon::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 8rpx;
+		height: 8rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-tx-rgb), 0.84);
+		transform: translate(-50%, -50%);
+	}
+
+	.drawer-eye-icon.is-hidden::before {
+		content: '';
+		position: absolute;
+		left: -5rpx;
+		top: 7rpx;
+		width: 38rpx;
+		height: 3rpx;
+		border-radius: 999rpx;
+		background: rgba(var(--th-tx-rgb), 0.92);
+		transform: rotate(-35deg);
+	}
+
+	.drawer-wallet-actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 14rpx;
+		margin-top: 16rpx;
+	}
+
+	.drawer-wallet-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		height: 62rpx;
+		padding: 0 14rpx;
+		margin: 0;
+		border: 0;
+		border-radius: 12rpx;
+		color: #04110b;
+		font-size: 23rpx;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.drawer-wallet-btn::after {
+		border: 0;
+	}
+
+	.drawer-wallet-btn.is-deposit {
+		background: linear-gradient(135deg, var(--th-accent), var(--th-accent-soft));
+	}
+
+	.drawer-wallet-btn.is-withdraw {
+		background: rgba(var(--th-ink-rgb), 0.1);
+		color: rgba(var(--th-ink-rgb), 0.9);
+	}
+
+	.drawer-auth-actions {
+		margin-top: 18rpx;
+	}
+
+	.drawer-wallet-btn.is-login,
+	.drawer-wallet-btn.is-register {
+		box-sizing: border-box;
+		overflow: visible !important;
+		border-style: solid !important;
+		border-width: 12rpx 14rpx !important;
+		border-color: transparent !important;
+		border-radius: 0 !important;
+		border-image-source: url('/static/beijn/youxi.webp') !important;
+		border-image-slice: 8 fill !important;
+		border-image-width: 12rpx 14rpx !important;
+		border-image-outset: 0 !important;
+		border-image-repeat: stretch !important;
+		background-color: transparent !important;
+		background-image: none !important;
+		background-clip: padding-box !important;
+		box-shadow: none !important;
+		color: #f6d98a !important;
+	}
+
+	.wallet-icon {
+		position: relative;
+		display: block;
+		width: 28rpx;
+		height: 28rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-dk-03130a-rgb), 0.16);
+	}
+
+	.wallet-icon::before,
+	.wallet-icon::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		border-radius: 999rpx;
+		background: currentColor;
+		transform: translate(-50%, -50%);
+	}
+
+	.wallet-icon::before {
+		width: 14rpx;
+		height: 3rpx;
+	}
+
+	.wallet-icon.is-plus::after {
+		width: 3rpx;
+		height: 14rpx;
+	}
+
+	.drawer-menu-row {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		min-height: 58rpx;
+		border-radius: 10rpx;
+		color: rgba(var(--th-ink-rgb), 0.86);
+	}
+
+	.drawer-menu-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 42rpx;
+		height: 42rpx;
+		color: rgba(var(--th-tx-rgb), 0.72);
+		font-size: 23rpx;
+		font-weight: 900;
+	}
+
+	.drawer-menu-label {
+		flex: 1;
+		min-width: 0;
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 1.25;
+	}
+
+	.drawer-menu-meta {
+		color: rgba(var(--th-tx-rgb), 0.54);
+		font-size: 21rpx;
+		font-weight: 700;
+	}
+
+	.drawer-menu-arrow {
+		flex-shrink: 0;
+		color: rgba(var(--th-ink-rgb), 0.72);
+		font-size: 34rpx;
+		line-height: 1;
+	}
+
+	.drawer-panel {
+		width: 70%;
+		max-width: 550rpx;
+		padding: 40rpx 32rpx 28rpx;
+		overflow: hidden;
+		background-color: #070707;
+		background-image: none;
+		color: #f6d98a;
+		box-shadow: none;
+	}
+
+	.drawer-head {
+		padding-bottom: 24rpx;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-brand-text {
+		color: var(--th-tx-strong);
+		font-size: 32rpx;
+	}
+
+	.drawer-close {
+		background: rgba(var(--th-ink-rgb), 0.08);
+		color: rgba(var(--th-ink-rgb), 0.86);
+		font-size: 40rpx;
+	}
+
+	.drawer-user-card {
+		position: relative;
+		z-index: 1;
+		box-sizing: border-box;
+		margin: 12rpx 0 28rpx;
+		padding: 28rpx 22rpx 22rpx;
+		overflow: visible;
+		border-style: solid;
+		border-width: 24rpx;
+		border-color: transparent;
+		border-radius: 0;
+		border-image-source: url('/static/beijn/tanchuang.webp');
+		border-image-slice: 12 fill;
+		border-image-width: 24rpx;
+		border-image-outset: 0;
+		border-image-repeat: stretch;
+		background-color: rgba(10, 10, 10, 0.82);
+		background-image: none;
+		background-clip: padding-box;
+		box-shadow: none;
+	}
+
+	.drawer-avatar {
+		width: 112rpx;
+		height: 112rpx;
+		border: 2rpx solid rgba(var(--th-ink-rgb), 0.14);
+		background: rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-avatar-fallback {
+		background: linear-gradient(135deg, var(--th-accent), #5de4ff);
+		color: #04110b;
+		font-size: 38rpx;
+	}
+
+	.drawer-user-name {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.drawer-name-row {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		min-width: 0;
+	}
+
+	.drawer-vip-chip {
+		flex-shrink: 0;
+		padding: 7rpx 14rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
+		color: #261100;
+		font-size: 18rpx;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.drawer-user-id {
+		color: rgba(var(--th-tx-rgb), 0.84);
+		font-size: 25rpx;
+		font-weight: 850;
+	}
+
+	.drawer-user-id-row {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		min-width: 0;
+	}
+
+	.drawer-id-copy {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 36rpx;
+		height: 36rpx;
+		border-radius: 8rpx;
+		background: rgba(var(--th-ink-rgb), 0.06);
+	}
+
+	.drawer-user-balance {
+		margin-top: 4rpx;
+		color: var(--th-tx-strong);
+		font-size: 30rpx;
+		font-weight: 950;
+		line-height: 1.05;
+	}
+
+	.drawer-user-balance-row {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		margin-top: 4rpx;
+	}
+
+	.drawer-balance-refresh {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 40rpx;
+		height: 40rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-ink-rgb), 0.07);
+	}
+
+	.drawer-balance-refresh.is-spinning {
+		animation: drawerIconSpin 0.8s linear infinite;
+	}
+
+	.drawer-wallet-actions {
+		gap: 14rpx;
+		margin-top: 22rpx;
+	}
+
+	.drawer-wallet-btn {
+		height: 64rpx;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border-radius: 10rpx;
+		background: rgba(var(--th-ink-rgb), 0.08);
+		color: var(--th-tx-strong);
+		font-size: 23rpx;
+		font-weight: 850;
+	}
+
+	.drawer-wallet-btn.is-deposit {
+		border-color: rgba(var(--th-accent-rgb), 0.5);
+		background: linear-gradient(135deg, var(--th-accent), #32f27e);
+		color: #031008;
+	}
+
+	.drawer-wallet-btn.is-withdraw {
+		background: rgba(var(--th-ink-rgb), 0.08);
+		color: rgba(var(--th-ink-rgb), 0.9);
+	}
+
+	.drawer-wallet-btn.is-login,
+	.drawer-wallet-btn.is-register {
+		box-sizing: border-box;
+		overflow: visible !important;
+		border-style: solid !important;
+		border-width: 12rpx 14rpx !important;
+		border-color: transparent !important;
+		border-radius: 0 !important;
+		border-image-source: url('/static/beijn/youxi.webp') !important;
+		border-image-slice: 8 fill !important;
+		border-image-width: 12rpx 14rpx !important;
+		border-image-outset: 0 !important;
+		border-image-repeat: stretch !important;
+		background-color: transparent !important;
+		background-image: none !important;
+		background-clip: padding-box !important;
+		box-shadow: none !important;
+		color: #f6d98a !important;
+	}
+
+	.drawer-section {
+		padding: 18rpx 0;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	}
+
+	.drawer-section-title {
+		margin-bottom: 14rpx;
+		color: #e3c56a;
+		font-size: 21rpx;
+		font-weight: 750;
+		text-transform: none;
+	}
+
+	.drawer-menu-row {
+		min-height: 70rpx;
+		border-radius: 0;
+		color: var(--th-tx-strong);
+	}
+
+	.drawer-menu-icon {
+		width: 36rpx;
+		height: 36rpx;
+		color: #f6d98a;
+		font-size: 21rpx;
+	}
+
+	.drawer-menu-label {
+		color: var(--th-tx-strong);
+		font-size: 24rpx;
+		font-weight: 800;
+	}
+
+	.drawer-menu-arrow {
+		color: rgba(var(--th-ink-rgb), 0.62);
+		font-size: 34rpx;
+	}
+
+	.drawer-tool-row {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2rpx;
+		margin: 0 -8rpx;
+		padding-top: 22rpx;
+		color: rgba(var(--th-tx-rgb), 0.72);
+		font-size: 21rpx;
+		font-weight: 500;
+	}
+
+	.drawer-tool-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4rpx;
+		overflow: hidden;
+		text-align: center;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.drawer-tool-language-flag {
+		flex-shrink: 0;
+		width: 24rpx;
+		height: 18rpx;
+		border-radius: 3rpx;
+	}
+
+	.install-modal-head {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		width: 100%;
+	}
+
+	.install-modal-logo-wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 88rpx;
+		height: 88rpx;
+		padding: 8rpx;
+		box-sizing: border-box;
+		border: 2rpx solid rgba(212, 175, 55, 0.7);
+		border-radius: 20rpx;
+		background: radial-gradient(circle at 50% 40%, rgba(72, 56, 22, 0.95), rgba(12, 10, 6, 0.98));
+	}
+
+	.install-modal-logo {
+		display: block;
+		width: 72rpx;
+		height: 72rpx;
+	}
+
+	.install-modal-head .modal-title {
+		flex: 1;
+		min-width: 0;
+		text-align: left;
+	}
+
+	/* 添加到主屏幕指引 */
+	.install-guide-img {
+		/* widthFix 按宽度推高度，所以限宽而不是限高——限高会把图裁掉 */
+		display: block;
+		width: 100%;
+		max-width: 430rpx;
+		margin: 20rpx auto 0;
+		border-radius: 14rpx;
+		background: rgba(var(--th-ink-rgb), 0.04);
+	}
+
+	.install-guide-tip {
+		margin-top: 22rpx;
+		display: flex;
+		align-items: flex-start;
+		gap: 12rpx;
+		padding: 18rpx;
+		border-radius: 12rpx;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.3);
+		background: rgba(var(--th-gold-rgb), 0.1);
+	}
+
+	.install-guide-tip-text {
+		flex: 1;
+		color: var(--th-gold);
+		font-size: 22rpx;
+		line-height: 1.5;
+	}
+
+	.install-guide-steps {
+		margin-top: 22rpx;
+		display: flex;
+		flex-direction: column;
+		gap: 16rpx;
+	}
+
+	.install-guide-step {
+		display: flex;
+		align-items: flex-start;
+		gap: 14rpx;
+	}
+
+	.install-guide-step-num {
+		flex-shrink: 0;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: rgba(var(--th-accent-rgb), 0.16);
+		border: 1rpx solid rgba(var(--th-accent-rgb), 0.42);
+		color: var(--th-accent-2);
+		font-size: 20rpx;
+		font-weight: 900;
+		text-align: center;
+		line-height: 34rpx;
+		box-sizing: border-box;
+	}
+
+	.install-guide-step-text {
+		flex: 1;
+		color: var(--th-tx-strong);
+		font-size: 23rpx;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.modal-mask {
+		position: fixed;
+		inset: 0;
+		z-index: 999;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		background: rgba(0, 0, 0, 0.6);
+		backdrop-filter: blur(6px);
+	}
+
+	.modal-box {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1180px;
+		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
+		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
+		border-radius: 28rpx 28rpx 0 0;
+		background: linear-gradient(180deg, rgba(var(--th-dk-0e1c2a-rgb), 0.99), rgba(var(--th-dk-050c14-rgb), 1));
+		animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		/* 放安装指引长图后可能超屏，允许内部滚动 */
+		max-height: 92vh;
+		overflow-y: auto;
+	}
+
+	.modal-title {
+		color: var(--th-tx-strong);
+		font-size: 34rpx;
+		font-weight: 900;
+		line-height: 1.2;
+	}
+
+	.lang-list {
+		width: 100%;
+		margin-top: 28rpx;
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-radius: 16rpx;
+		overflow: hidden;
+	}
+
+	.lang-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 96rpx;
+		padding: 0 28rpx;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
+		color: rgba(var(--th-ink-rgb), 0.72);
+	}
+
+	.lang-item:last-child {
+		border-bottom: 0;
+	}
+
+	.lang-item:active {
+		background: rgba(var(--th-ink-rgb), 0.04);
+	}
+
+	.lang-item.is-active {
+		color: var(--th-accent);
+	}
+
+	.lang-item-copy {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		min-width: 0;
+	}
+
+	.lang-item-flag {
+		flex-shrink: 0;
+		width: 40rpx;
+		height: 28rpx;
+		border-radius: 4rpx;
+	}
+
+	.lang-item-label {
+		font-size: 28rpx;
+		font-weight: 700;
+	}
+
+	.modal-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 88rpx;
+		margin-top: 20rpx;
+		border-radius: 16rpx;
+		font-size: 28rpx;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.modal-btn.is-cancel {
+		border: 1rpx solid var(--th-accent);
+		background: var(--th-accent);
+		color: var(--th-white);
+	}
+
+	@keyframes drawerIn {
+		0% {
+			transform: translateX(-100%);
+			opacity: 0.9;
+		}
+
+		100% {
+			transform: translateX(0);
+			opacity: 1;
+		}
+	}
+
+	@keyframes drawerOut {
+		0% {
+			transform: translateX(0);
+			opacity: 1;
+		}
+
+		100% {
+			transform: translateX(-100%);
+			opacity: 0.92;
+		}
+	}
+
+	@keyframes drawerMaskIn {
+		0% {
+			opacity: 0;
+		}
+
+		100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes drawerMaskOut {
+		0% {
+			opacity: 1;
+		}
+
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes slideUp {
+		0% {
+			transform: translateY(100%);
+			opacity: 0.6;
+		}
+
+		100% {
+			transform: translateY(0);
+			opacity: 1;
+		}
+	}
+
+	@keyframes drawerIconSpin {
+		0% {
+			transform: rotate(0deg);
+		}
+
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+</style>
+
+<style>
+	/* rpx 布局必须由组件样式编译；颜色仍统一来自 light 主题配置。 */
+	html[data-theme='light'] .drawer-head {
+		position: relative;
+		z-index: 1;
+		flex-shrink: 0;
+		margin: 0;
+		padding-bottom: 22rpx;
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.35);
+		border-radius: 0;
+		background: transparent;
+	}
+
+	/* 左下角"燕尾"：椭圆内凹弧线（椭圆尺寸与盒子一致，弧线上端与头部底边水平相切、
+	   左端与面板左缘垂直相切），金线由 drop-shadow 沿透明边缘描出。
+	   对齐关键：bottom = -(height - 金边厚度) = -31rpx，燕尾顶边与头部金边上沿是同一坐标，
+	   取整后必然同一物理像素；弧线切点处的金线与横向金边(border, 画在盒内 [-5,0] 区间)严格接续 */
+	html[data-theme='light'] .drawer-head::after {
+		content: none;
+		display: none;
+	}
+</style>

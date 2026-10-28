@@ -1,0 +1,600 @@
+/* =====================================================================
+ * 活动详情页共享样式（亏损救济金 / 每日签到 / 投注转盘）
+ * 全部颜色走 static/theme.css 的 --th-* 令牌（App.vue 全局注入），
+ * 与 VIP 活动页 / 活动中心同一视觉体系：深海军蓝底 + 亮金 + 白字。
+ * ===================================================================== */
+
+.campaign-page {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--th-bg);
+	color: var(--th-tx);
+}
+
+/* 背景：金色光绸原图 + 主题蓝黑色罩层压色，使其融入主题 */
+.page-bg {
+	position: fixed;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.72), rgba(var(--th-bg-rgb), 0.5) 42%, rgba(var(--th-bg-rgb), 0.85)),
+		radial-gradient(ellipse at 50% -6%, rgba(var(--th-gold-rgb), 0.14), transparent 44%),
+		url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
+	pointer-events: none;
+}
+
+/* ── 页头 ───────────────────────────────────────────── */
+.page-header {
+	position: relative;
+	flex: 0 0 auto;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 16rpx;
+	padding: calc(22rpx + env(safe-area-inset-top)) 24rpx 20rpx;
+	background: rgba(var(--th-bg-rgb), 0.92);
+	backdrop-filter: blur(12px);
+	box-shadow: 0 1rpx 0 rgba(var(--th-gold-rgb), 0.22), 0 10rpx 24rpx rgba(var(--th-shadow-rgb), 0.45);
+}
+
+.back-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64rpx;
+	height: 64rpx;
+	padding: 0;
+	margin: 0;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.35);
+	border-radius: 50%;
+	background: rgba(var(--th-gold-rgb), 0.08);
+	transition: background 0.2s ease;
+}
+
+.back-btn:active {
+	background: rgba(var(--th-gold-rgb), 0.2);
+}
+
+.header-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.header-title,
+.header-subtitle {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.header-title {
+	color: var(--th-tx);
+	font-size: 32rpx;
+	font-weight: 700;
+	letter-spacing: 1rpx;
+}
+
+.header-subtitle {
+	margin-top: 4rpx;
+	color: rgba(var(--th-gold-rgb), 0.9);
+	font-size: 22rpx;
+}
+
+.content-scroll {
+	position: relative;
+	z-index: 1;
+	flex: 1 1 auto;
+	height: 0;
+	min-height: 0;
+	width: 100%;
+}
+
+.page-content {
+	padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* ── 卡片基底：主题面板蓝 + 金色描边（对齐 VIP 活动页） ── */
+.hero-card,
+.section-card {
+	position: relative;
+	margin-bottom: 24rpx;
+	padding: 30rpx 28rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
+	border-radius: 26rpx;
+	background:
+		linear-gradient(160deg, rgba(var(--th-gold-rgb), 0.07), rgba(var(--th-gold-rgb), 0) 42%),
+		rgba(var(--th-panel-rgb), 0.92);
+	backdrop-filter: blur(12px);
+	box-shadow:
+		inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.1),
+		0 16rpx 36rpx rgba(var(--th-shadow-rgb), 0.4);
+	animation: rise-in 0.45s ease both;
+}
+
+.hero-card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+/* 顶部金色高光弧 */
+.hero-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 12%;
+	right: 12%;
+	height: 1rpx;
+	background: linear-gradient(90deg, transparent, rgba(var(--th-gold-rgb), 0.65), transparent);
+}
+
+/* 进场节奏：英雄卡 → 按钮 → 规则卡依次浮现 */
+.cta {
+	animation: rise-in 0.45s ease 0.08s both;
+}
+
+.section-card {
+	animation: rise-in 0.45s ease 0.16s both;
+}
+
+/* 按钮与下方卡片之间留出呼吸空隙（此前为 0，视觉上贴死/重叠） */
+.section-card {
+	margin-top: 24rpx;
+}
+
+.cta {
+	margin-bottom: 24rpx;
+}
+
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(18rpx);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* ── 英雄区 ─────────────────────────────────────────── */
+.hero-kicker {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	padding: 8rpx 20rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.45);
+	border-radius: 999rpx;
+	background: linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.16), rgba(var(--th-gold-rgb), 0.05));
+	color: var(--th-gold);
+	font-size: 22rpx;
+	font-weight: 700;
+	letter-spacing: 2rpx;
+}
+
+/* 金额：实色亮金 + 轻描边，保证任何背景下清晰可读 */
+.hero-amount {
+	display: block;
+	margin-top: 18rpx;
+	color: var(--th-gold);
+	font-size: 62rpx;
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: 1rpx;
+	text-shadow:
+		0 2rpx 0 rgba(var(--th-shadow-rgb), 0.6),
+		0 0 24rpx rgba(var(--th-gold-rgb), 0.35);
+}
+
+/* 金额下方的金色渐隐装饰线 */
+.hero-card > .hero-amount::after {
+	content: '';
+	display: block;
+	width: 96rpx;
+	height: 4rpx;
+	margin-top: 14rpx;
+	border-radius: 4rpx;
+	background: linear-gradient(90deg, var(--th-gold-deep), rgba(var(--th-gold-rgb), 0));
+}
+
+.stat-row {
+	display: flex;
+	gap: 16rpx;
+	margin-top: 26rpx;
+}
+
+.stat {
+	flex: 1;
+	min-width: 0;
+	padding: 18rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.18);
+	border-radius: 18rpx;
+	background: linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.1), rgba(var(--th-gold-rgb), 0.03));
+}
+
+.stat-label,
+.stat-value {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.stat-label {
+	color: rgba(var(--th-tx-rgb), 0.62);
+	font-size: 22rpx;
+}
+
+.stat-value {
+	margin-top: 8rpx;
+	color: var(--th-tx);
+	font-size: 28rpx;
+	font-weight: 700;
+}
+
+/* ── 签到页进度条 ───────────────────────────────────── */
+.progress-track {
+	position: relative;
+	height: 10rpx;
+	margin-top: 12rpx;
+	border-radius: 999rpx;
+	background: rgba(var(--th-ink-rgb), 0.1);
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	border-radius: 999rpx;
+	background: linear-gradient(90deg, var(--th-gold-deep), var(--th-gold));
+	box-shadow: 0 0 10rpx rgba(var(--th-gold-rgb), 0.55);
+	transition: width 0.5s ease;
+}
+
+/* ── 区块卡 ─────────────────────────────────────────── */
+.section-title {
+	position: relative;
+	display: block;
+	margin-bottom: 20rpx;
+	padding-left: 22rpx;
+	color: var(--th-gold);
+	font-size: 28rpx;
+	font-weight: 700;
+	letter-spacing: 1rpx;
+}
+
+/* 标题左侧金条 */
+.section-title::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 6rpx;
+	height: 26rpx;
+	border-radius: 6rpx;
+	background: linear-gradient(180deg, var(--th-gold), var(--th-gold-deep));
+	transform: translateY(-50%);
+	box-shadow: 0 0 8rpx rgba(var(--th-gold-rgb), 0.5);
+}
+
+/* ── 档位行 / 签到日行 ──────────────────────────────── */
+.level-row,
+.day-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16rpx;
+	margin-bottom: 12rpx;
+	padding: 20rpx 22rpx;
+	border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	border-radius: 18rpx;
+	background: rgba(var(--th-ink-rgb), 0.04);
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.level-row.is-hit,
+.day-card.is-today {
+	border-color: rgba(var(--th-gold-rgb), 0.8);
+	background:
+		linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.18), rgba(var(--th-gold-rgb), 0.05) 60%),
+		rgba(var(--th-panel-rgb), 0.7);
+	box-shadow:
+		inset 0 0 20rpx rgba(var(--th-gold-rgb), 0.1),
+		0 0 18rpx rgba(var(--th-gold-rgb), 0.18);
+}
+
+.level-main,
+.day-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.level-title,
+.day-title {
+	display: block;
+	color: var(--th-tx);
+	font-size: 26rpx;
+	font-weight: 700;
+}
+
+.level-sub,
+.day-sub {
+	display: block;
+	margin-top: 4rpx;
+	color: rgba(var(--th-tx-rgb), 0.6);
+	font-size: 22rpx;
+}
+
+.level-money,
+.day-money {
+	flex-shrink: 0;
+	padding: 6rpx 18rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.4);
+	border-radius: 999rpx;
+	background: rgba(var(--th-gold-rgb), 0.12);
+	color: var(--th-gold);
+	font-size: 26rpx;
+	font-weight: 800;
+}
+
+.is-hit .level-money,
+.is-today .day-money {
+	border-color: rgba(var(--th-gold-rgb), 0.9);
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	color: #221500;
+	box-shadow: 0 4rpx 14rpx rgba(var(--th-amber-rgb), 0.35);
+}
+
+/* ── 主按钮：对齐 VIP 页香槟金渐变，深色字保证对比 ──── */
+.cta {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 92rpx;
+	margin-top: 8rpx;
+	border-radius: 20rpx;
+	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	color: #221500;
+	font-size: 30rpx;
+	font-weight: 800;
+	letter-spacing: 2rpx;
+	box-shadow:
+		inset 0 1rpx 0 rgba(var(--th-white-rgb), 0.5),
+		0 12rpx 30rpx rgba(var(--th-amber-rgb), 0.24);
+	overflow: hidden;
+	transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.cta:active {
+	transform: scale(0.97);
+	box-shadow: 0 6rpx 16rpx rgba(var(--th-amber-rgb), 0.18);
+}
+
+/* 流光：每 2.6s 扫一次，提示可领 */
+.cta::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -60%;
+	width: 40%;
+	background: linear-gradient(105deg, transparent, rgba(var(--th-white-rgb), 0.45), transparent);
+	transform: skewX(-18deg);
+	animation: cta-shine 2.6s ease-in-out infinite;
+}
+
+@keyframes cta-shine {
+	0% {
+		left: -60%;
+	}
+
+	55%,
+	100% {
+		left: 130%;
+	}
+}
+
+.cta.is-disabled {
+	/* 禁用态：实色深底 + 高可读灰白字。禁用可以弱化，但不可以不可读 */
+	background: rgba(var(--th-panel-rgb), 0.92);
+	border: 1rpx solid rgba(var(--th-ink-rgb), 0.14);
+	color: rgba(var(--th-tx-rgb), 0.68);
+	box-shadow: none;
+}
+
+.cta.is-disabled::after {
+	animation: none;
+	opacity: 0;
+}
+
+/* 次级操作（如积分兑换次数）：实色深底 + 金框金字，与主操作拉开层级 */
+.cta.cta-ghost {
+	background: rgba(var(--th-panel-rgb), 0.9);
+	color: var(--th-gold);
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.55);
+	box-shadow: none;
+	font-weight: 700;
+}
+
+.cta.cta-ghost::after {
+	display: none;
+}
+
+.cta.cta-ghost:active {
+	background: rgba(var(--th-panel-rgb), 1);
+	transform: scale(0.97);
+}
+
+.cta.cta-ghost.is-disabled {
+	border-color: rgba(var(--th-ink-rgb), 0.12);
+	background: rgba(var(--th-panel-rgb), 0.92);
+	color: rgba(var(--th-tx-rgb), 0.68);
+	box-shadow: none;
+}
+
+/* ── 规则文案：白字高对比 ───────────────────────────── */
+.desc,
+.desc-line {
+	position: relative;
+	display: block;
+	padding-left: 24rpx;
+	color: rgba(var(--th-tx-rgb), 0.82);
+	font-size: 24rpx;
+	line-height: 1.7;
+}
+
+/* 规则条目前的小金点 */
+.desc-line::before {
+	content: '';
+	position: absolute;
+	left: 2rpx;
+	top: 16rpx;
+	width: 8rpx;
+	height: 8rpx;
+	border-radius: 50%;
+	background: var(--th-gold);
+	box-shadow: 0 0 6rpx rgba(var(--th-gold-rgb), 0.6);
+}
+
+.desc-line + .desc-line {
+	margin-top: 12rpx;
+}
+
+.html-desc {
+	margin-top: 16rpx;
+	padding: 18rpx 20rpx;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.16);
+	border-radius: 14rpx;
+	background: rgba(var(--th-gold-rgb), 0.05);
+}
+
+.html-desc::before {
+	content: none;
+}
+
+.state-text {
+	padding: 80rpx 0;
+	text-align: center;
+	color: rgba(var(--th-tx-rgb), 0.6);
+	letter-spacing: 2rpx;
+}
+
+/* ── 老虎机滚轮（底盘 = static/beijn/zhuanpan.webp，1678x937） ── */
+.roller-wrap {
+	display: flex;
+	justify-content: center;
+	padding: 16rpx 0 8rpx;
+}
+
+.roller {
+	/* 单个奖品格高度 = 滚轮窗口高度（底图 1678x937，内框高约 63.7%） */
+	--reel-h: 246rpx;
+	position: relative;
+	width: 690rpx;
+	height: 386rpx;
+	background: url('/static/beijn/zhuanpan.webp') center / 100% 100% no-repeat;
+}
+
+/* 三个金框内开口：按 zhuanpan.webp 实测比例（含左右不等宽） */
+.roller-reel {
+	position: absolute;
+	top: 18.25%;
+	height: 63.71%;
+	overflow: hidden;
+}
+
+.roller-reel:nth-child(1) {
+	left: 12.34%;
+	width: 21.99%;
+}
+
+.roller-reel:nth-child(2) {
+	left: 38.68%;
+	width: 22.53%;
+}
+
+.roller-reel:nth-child(3) {
+	left: 65.67%;
+	width: 21.99%;
+}
+
+.roller-strip {
+	will-change: transform;
+}
+
+.roller-cell {
+	height: var(--reel-h);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6rpx;
+	padding: 0 10rpx;
+	box-sizing: border-box;
+	color: #ffd16a;
+	font-size: 26rpx;
+	font-weight: 800;
+	text-align: center;
+	line-height: 1.25;
+	/* 允许长文案换行，不截断；flex 纵向居中保证有/无图片、有/无数量时都在框内居中 */
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+	text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.85);
+	overflow: hidden;
+}
+
+/* 中奖格：中间窗口停稳后金色呼吸高亮 */
+.roller-cell.is-win {
+	color: #fff1ae;
+	text-shadow:
+		0 2rpx 8rpx rgba(0, 0, 0, 0.85),
+		0 0 18rpx rgba(255, 209, 106, 0.9);
+	animation: win-pulse 0.9s ease infinite alternate;
+}
+
+/* ── 奖品格 ─────────────────────────────────────────── */
+.prize-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12rpx;
+}
+
+.prize-chip {
+	width: calc(50% - 6rpx);
+	box-sizing: border-box;
+	padding: 18rpx 16rpx;
+	border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
+	border-radius: 16rpx;
+	background: rgba(var(--th-ink-rgb), 0.04);
+	color: rgba(var(--th-tx-rgb), 0.88);
+	font-size: 24rpx;
+	text-align: center;
+	font-weight: 600;
+	transition: all 0.2s ease;
+}
+
+.prize-chip.is-win {
+	border-color: var(--th-gold);
+	background:
+		linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.28), rgba(var(--th-gold-rgb), 0.1)),
+		rgba(var(--th-panel-rgb), 0.7);
+	color: var(--th-gold);
+	font-weight: 800;
+	animation: win-pulse 0.9s ease infinite alternate;
+}
+
+@keyframes win-pulse {
+	from {
+		box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), 0.25);
+	}
+
+	to {
+		box-shadow: 0 0 26rpx rgba(var(--th-gold-rgb), 0.5);
+	}
+}

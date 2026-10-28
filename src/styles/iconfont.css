@@ -1,0 +1,78 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 5152953 */
+  src: url('/static/iconfont/iconfont.ttf?t=1779799852649') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-weight: normal !important;
+  font-style: normal !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-pailie:before {
+  content: "\e663";
+}
+
+.icon-meiyuan1:before {
+  content: "\e892";
+}
+.icon-shoudongtongbu:before {
+  content: "\e60d";
+}
+
+.icon-touzi:before {
+  content: "\e600";
+}
+
+.icon-shuzi18:before {
+  content: "\e8b9";
+}
+/*审核中*/
+.icon-shenhezhong:before {
+  content: "\e6a0";
+}
+/*记录*/
+.icon-jilu:before {
+  content: "\e648";
+}
+
+/*语言*/
+.icon-yuyanqiehuan:before {
+  content: "\e631";
+}
+/*复制*/
+.icon-copy:before {
+  content: "\e7ad";
+}
+/*进度-沙漏*/
+.icon-jindu_shalou:before {
+  content: "\e65d";
+}
+/*上涨*/
+.icon-shangzhang:before {
+  content: "\e6e5";
+}
+/*下跌*/
+.icon-xiadie:before {
+  content: "\e6e6";
+}
+/*空列表*/
+.icon-emptylist:before {
+  content: "\e674";
+}
+/*美元*/
+.icon-meiyuan:before {
+  content: "\eb1a";
+}
+
+.icon-paypassword:before {
+  content: "\e601";
+}
+
+.icon-anquandengji:before {
+  content: "\e64d";
+}
+

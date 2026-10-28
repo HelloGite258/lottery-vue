@@ -1,0 +1,213 @@
+// 语言包按需加载：只有默认语言（西语）随主包打包，中/英在启动时动态加载各自的 chunk。
+// 三份全量静态引入时主包凭空多出 ~500K 源码（gz 后也有上百 K），而每个用户实际只用一份。
+// 动态 chunk 未就绪前 t() 自动回退西语文案；首屏有 F78 加载层遮着，绝大多数情况无感知。
+import esMX from './locales/es-MX.js'
+
+export const DEFAULT_LOCALE = 'es-MX'
+export const LOCALE_STORAGE_KEY = 'app_locale'
+
+export const localeOptions = [
+  { code: 'zh-CN', label: '中文' },
+  { code: 'en-US', label: 'English' },
+  { code: 'es-MX', label: 'Español' }
+]
+
+const localeLoaders = {
+  'zh-CN': () => import('./locales/zh-CN.js'),
+  'en-US': () => import('./locales/en-US.js'),
+  'es-MX': () => Promise.resolve({ default: esMX })
+}
+
+const messages = {
+  'es-MX': esMX
+}
+
+const loadingLocales = {}
+
+let currentLocale = DEFAULT_LOCALE
+const listeners = []
+
+function isKnownLocale(locale) {
+  return !!localeLoaders[locale]
+}
+
+/**
+ * 确保某语言包已就绪：未加载则动态拉取，就绪后通知监听者重渲染。
+ * 加载失败只降级（该语言继续回退西语），不抛错——语言包挂了不该拖死启动。
+ */
+function ensureLocaleLoaded(locale) {
+  if (messages[locale] || !localeLoaders[locale]) return Promise.resolve()
+  if (!loadingLocales[locale]) {
+    loadingLocales[locale] = localeLoaders[locale]()
+      .then((mod) => {
+        messages[locale] = (mod && mod.default) || mod
+        listeners.forEach((listener) => listener(locale))
+      })
+      .catch((error) => {
+        console.warn('load locale failed', locale, error)
+        delete loadingLocales[locale]
+      })
+  }
+  return loadingLocales[locale]
+}
+
+function applyHtmlLang(locale) {
+  // #ifdef H5
+  try {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('lang', locale)
+    }
+  } catch (error) {}
+  // #endif
+}
+
+function readStoredLocale() {
+  try {
+    const locale = uni.getStorageSync(LOCALE_STORAGE_KEY)
+    if (isKnownLocale(locale)) {
+      return locale
+    }
+  } catch (error) {}
+  // 未手动选择过语言时，一律用默认语言（西班牙语），不跟随浏览器语言
+  return DEFAULT_LOCALE
+}
+
+function getValue(source, key) {
+  return key.split('.').reduce((result, segment) => {
+    if (!result || typeof result !== 'object') {
+      return undefined
+    }
+    return result[segment]
+  }, source)
+}
+
+function formatMessage(message, params) {
+  if (!params || typeof message !== 'string') {
+    return message
+  }
+
+  return message.replace(/\{(\w+)\}/g, (match, key) => {
+    return params[key] === undefined ? match : params[key]
+  })
+}
+
+export function initLocale() {
+  currentLocale = readStoredLocale()
+  applyHtmlLang(currentLocale)
+  // 非默认语言在这里异步拉语言包；F78 首屏加载层正好遮住这个窗口
+  ensureLocaleLoaded(currentLocale)
+  return currentLocale
+}
+
+export function getLocale() {
+  return currentLocale
+}
+
+export function getLocaleOptions() {
+  return localeOptions
+}
+
+export function setLocale(locale) {
+  if (!isKnownLocale(locale)) {
+    return currentLocale
+  }
+
+  currentLocale = locale
+
+  try {
+    uni.setStorageSync(LOCALE_STORAGE_KEY, locale)
+  } catch (error) {}
+
+  applyHtmlLang(locale)
+  // 先立即通知（语言选择器的选中态等同步 UI 先走），语言包 chunk 就绪后再通知一次完成重渲染
+  listeners.forEach((listener) => listener(locale))
+  ensureLocaleLoaded(locale)
+  return currentLocale
+}
+
+export function onLocaleChange(listener) {
+  if (typeof listener !== 'function') {
+    return function noop() {}
+  }
+
+  listeners.push(listener)
+
+  return function offLocaleChange() {
+    const index = listeners.indexOf(listener)
+    if (index > -1) {
+      listeners.splice(index, 1)
+    }
+  }
+}
+
+export function t(key, params) {
+  const localeMessage = getValue(messages[currentLocale], key)
+  const fallbackMessage = getValue(messages[DEFAULT_LOCALE], key)
+  // 空字符串是合法译文（比如西语不需要数量单位后缀），不能当成"缺失"回退到 key，
+  // 否则页面上会直接显示 pc.help.countUnit 这种原始键名
+  const message = isFilled(localeMessage)
+    ? localeMessage
+    : (isFilled(fallbackMessage) ? fallbackMessage : key)
+  return formatMessage(message, params)
+}
+
+function isFilled(value) {
+  return value !== undefined && value !== null
+}
+
+export function installI18n(app) {
+  initLocale()
+
+  const i18n = {
+    t,
+    setLocale,
+    getLocale,
+    getLocaleOptions,
+    onLocaleChange,
+    messages,
+    defaultLocale: DEFAULT_LOCALE
+  }
+
+  if (app.config && app.config.globalProperties) {
+    app.config.globalProperties.$t = t
+    app.config.globalProperties.$setLocale = setLocale
+    app.config.globalProperties.$getLocale = getLocale
+    app.config.globalProperties.$getLocaleOptions = getLocaleOptions
+  } else if (app.prototype) {
+    app.prototype.$t = t
+    app.prototype.$setLocale = setLocale
+    app.prototype.$getLocale = getLocale
+    app.prototype.$getLocaleOptions = getLocaleOptions
+  }
+
+  if (typeof app.provide === 'function') {
+    app.provide('i18n', i18n)
+  }
+
+  if (typeof app.mixin === 'function') {
+    app.mixin({
+      data() {
+        return {
+          __localeVersion: 0
+        }
+      },
+      created() {
+        this.__offLocaleChange = onLocaleChange(() => {
+          this.__localeVersion += 1
+        })
+      },
+      beforeDestroy() {
+        if (this.__offLocaleChange) {
+          this.__offLocaleChange()
+        }
+      },
+      beforeUnmount() {
+        if (this.__offLocaleChange) {
+          this.__offLocaleChange()
+        }
+      }
+    })
+  }
+
+  return i18n
+}
