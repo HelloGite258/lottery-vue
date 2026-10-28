@@ -71,8 +71,11 @@
 				<view v-if="loading && !games.length" class="state-text">
 					<text>{{ $t('common.loading') }}</text>
 				</view>
-				<view v-else-if="!filteredGames.length" class="state-text">
-					<text>{{ $t('home.lobby.empty') }}</text>
+				<view v-else-if="!filteredGames.length" class="empty-wrap">
+					<view class="empty-icon-wrap">
+						<text class="iconfont icon-emptylist empty-svg-icon"></text>
+					</view>
+					<text class="empty-title">{{ $t('home.lobby.empty') }}</text>
 				</view>
 				<view v-else class="game-grid">
 					<view
@@ -203,7 +206,11 @@
 				uni.reLaunch({ url: '/home' })
 			},
 			onSearchInput(event) {
-				this.searchKeyword = String((event && event.detail && event.detail.value) || '')
+				const detail = event && event.detail
+				const raw = detail && detail.value != null
+					? detail.value
+					: (event && event.target ? event.target.value : '')
+				this.searchKeyword = String(raw == null ? '' : raw)
 			},
 			clearSearch() {
 				this.searchKeyword = ''
@@ -832,6 +839,44 @@
 		font-size: 26rpx;
 		font-weight: 700;
 		text-align: center;
+	}
+
+	.content-scroll ::v-deep .uni-scroll-view-content {
+		min-height: 100%;
+	}
+
+	.empty-wrap {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-height: 100%;
+		padding: 48rpx 24rpx;
+		text-align: center;
+	}
+
+	.empty-icon-wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 130rpx;
+		height: 130rpx;
+		border: 1px solid rgba(212, 175, 55, 0.45);
+		background: #0a0a0a;
+	}
+
+	.empty-svg-icon {
+		font-size: 56px;
+		color: #f6d98a;
+		line-height: 1;
+	}
+
+	.empty-title {
+		margin-top: 24rpx;
+		color: rgba(255, 255, 255, 0.82);
+		font-size: 26rpx;
+		font-weight: 700;
 	}
 
 	.pager {

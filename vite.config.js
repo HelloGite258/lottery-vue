@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import viteCompression from 'vite-plugin-compression'
 
 function replaceRpx(code) {
   return code.replace(/(-?\d*\.?\d+)rpx/g, (_, value) => `calc(${value} * 100vw / 750)`)
@@ -72,7 +73,17 @@ function rpxPostcssPlugin() {
 rpxPostcssPlugin.postcss = true
 
 export default defineConfig({
-  plugins: [uniTemplate(), vue()],
+  plugins: [
+    uniTemplate(),
+    vue(),
+    // 对齐 brazil-f-f：build 后额外产出 .gz，Nginx gzip_static 可直接吃
+    viteCompression({
+      algorithm: 'gzip',
+      ext: '.gz',
+      threshold: 1024,
+      deleteOriginFile: false
+    })
+  ],
   css: {
     postcss: {
       plugins: [rpxPostcssPlugin()]
