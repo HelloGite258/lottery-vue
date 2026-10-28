@@ -98,3 +98,56 @@ try {
   }
 } catch (e) {}
 
+// ── 全局中奖弹窗（对齐 uniapp App.vue onLaunch / onShow / onHide）────────
+// 「自己中奖/未中奖」= draw-notice；「别人中奖播报」= win-notice-poller
+// 只在 iframe 业务窗启动，PC 外层壳不跑，避免双开
+if (!isShell) {
+  Promise.all([
+    import('@/utils/win-notice-poller.js'),
+    import('@/utils/draw-notice-poller.js'),
+    import('@/utils/draw-notice-host.js'),
+    import('@/utils/balance-refresher.js'),
+    import('@/utils/ws-client.js')
+  ]).then(([
+    { startWinNoticePoller, stopWinNoticePoller, refreshWinNoticePoller },
+    { startDrawNoticePoller, stopDrawNoticePoller, refreshDrawNoticePoller },
+    { mountDrawNoticeHost },
+    { startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow },
+    { wsClient }
+  ]) => {
+    mountDrawNoticeHost()
+    // 延后到首屏之后，避免和主包抢带宽
+    setTimeout(() => {
+      startWinNoticePoller({ immediate: true })
+      startDrawNoticePoller({ immediate: true })
+      startBalanceRefresher({ immediate: true })
+    }, 800)
+
+    wsClient.start()
+    wsClient.onStatus((st) => {
+      if (st.status === 'reconnected') {
+        refreshDrawNoticePoller()
+        refreshBalanceNow()
+      }
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        startWinNoticePoller({ immediate: false })
+        refreshWinNoticePoller()
+        startDrawNoticePoller({ immediate: false })
+        refreshDrawNoticePoller()
+        startBalanceRefresher({ immediate: false })
+        refreshBalanceNow()
+        wsClient.ensure()
+      } else {
+        stopWinNoticePoller()
+        stopDrawNoticePoller()
+        stopBalanceRefresher()
+      }
+    })
+  }).catch((err) => {
+    console.warn('[boot] notice pollers failed to start', err)
+  })
+}
+

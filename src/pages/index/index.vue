@@ -125,11 +125,8 @@
 				nextDrawLoading: false,
 				nextDrawRefreshActive: true,
 				showTurntablePopup: false,
-				// 注意：turntablePopupPending 原由 PC 开屏页关闭时置 true（handleSplashDismissed）。
-				// PC 站下线后该触发点已不存在，当前无人置 true，首入注册奖金弹窗链路实际不生效。
-				// 保留字段与判定逻辑，待产品确认是否恢复 —— 恢复只需在首页就绪处置 true 并调用
-				// tryShowFirstEntryTurntable() 即可。
-				turntablePopupPending: false,
+				// 首入未登录展示「注册就送」：原由 PC 开屏关闭置 true，开屏下线后在 onLoad 直接打开
+				turntablePopupPending: true,
 				turntableActivityReady: false,
 				turntableActivity: null,
 				turntableRewardAmount: 7.77,

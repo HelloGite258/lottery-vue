@@ -105,6 +105,8 @@ export default {
     this.loadGameBaseSet()
     this.loadGamePrizeConfig()
     this.loadGameBetConfig()
+    // 首入未登录展示「注册就送」弹窗（原 PC 开屏关闭后置 pending，开屏下线后这里直接打开）
+    this.turntablePopupPending = true
     this.loadTurntableActivity()
     setTimeout(() => this.prefetchBetDrawSchedule(), 800)
   },

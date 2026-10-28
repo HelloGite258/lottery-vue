@@ -281,8 +281,7 @@ function hideLoading() {
 function createInnerAudioContext() {
 	const audio = new Audio()
 	return {
-		src: '',
-		set src(value) {
+		set src(/** @type {string} */ value) {
 			audio.src = value
 		},
 		get src() {
