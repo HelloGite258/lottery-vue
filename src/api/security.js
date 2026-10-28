@@ -16,7 +16,7 @@ export function changeLoginPassword(data) {
 }
 
 /**
- * 修改支付密码
+ * 修改支付密码。PUT /user/password/pay，原密码和新密码都不能空。
  */
 export function changePayPassword(data) {
 	return request({

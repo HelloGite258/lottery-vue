@@ -29,7 +29,8 @@
 					</view>
 				</view>
 
-				<scroll-view v-else scroll-y class="drawer-scroll">
+				<view v-else class="drawer-scroll">
+					<scroll-view scroll-y class="drawer-scroll-inner">
 					<view class="activity-list">
 						<view
 							v-for="item in activityList"
@@ -59,7 +60,8 @@
 							</view>
 						</view>
 					</view>
-				</scroll-view>
+					</scroll-view>
+				</view>
 			</view>
 		</view>
 	</view>
@@ -297,11 +299,14 @@
 
 	.switch-drawer {
 		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
 		width: 68vw;
 		max-width: 560rpx;
 		min-width: 500rpx;
-		height: 100vh;
-		height: 100dvh;
+		height: var(--real-vh, 100dvh);
+		max-height: var(--real-vh, 100dvh);
+		overflow: hidden;
 		padding: calc(env(safe-area-inset-top) + 28rpx) 24rpx calc(env(safe-area-inset-bottom) + 24rpx);
 		border-left: 1rpx solid rgba(var(--th-steel-rgb), 0.18);
 		background: var(--th-activity-switcher-bg);
@@ -337,6 +342,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		flex-shrink: 0;
 		gap: 18rpx;
 		padding-bottom: 20rpx;
 		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.12);
@@ -373,9 +379,14 @@
 	}
 
 	.drawer-scroll {
-		height: calc(100vh - 154rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-		height: calc(100dvh - 154rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+		flex: 1;
+		height: 0;
+		min-height: 0;
 		margin-top: 20rpx;
+	}
+
+	.drawer-scroll-inner {
+		height: 100%;
 		/* 滚到边缘时不把滚动链传给底下的页面 */
 		overscroll-behavior-y: contain;
 	}
@@ -385,6 +396,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 22rpx;
+		padding-bottom: 28rpx;
 	}
 
 	.activity-item {

@@ -79,6 +79,13 @@
 
 <script>
 	import { bindPayPassword, changePayPassword } from '@/api/security.js'
+	import { patchGlobalUserInfo } from '@/store/global-state.js'
+	import { getAuthSession } from '@/utils/auth-storage.js'
+
+	function readQueryValue(value) {
+		if (Array.isArray(value)) return value[0] || ''
+		return value || ''
+	}
 
 	export default {
 		name: 'ChangePayPwdPage',
@@ -88,7 +95,8 @@
 				step: 1,
 				digits: [],
 				firstPwd: '',   // bind 模式第一步暂存
-				oldPwd: '',     // change 模式原密码暂存
+				oldPwd: '',     // change 模式原密码
+				newPwd: '',     // change 模式新密码
 				errorMsg: '',
 				submitting: false,
 				numpadRows: [
@@ -101,7 +109,7 @@
 		},
 		computed: {
 			totalSteps() {
-				return 2
+				return this.mode === 'change' ? 3 : 2
 			},
 			pageTitle() {
 				return this.mode === 'bind'
@@ -114,15 +122,26 @@
 						? this.$t('changePwd.step1Bind')
 						: this.$t('changePwd.step2Bind')
 				}
-				return this.step === 1
-					? this.$t('changePwd.step1Change')
-					: this.$t('changePwd.step2Change')
+				if (this.step === 1) return this.$t('changePwd.step1Change')
+				if (this.step === 2) return this.$t('changePwd.step2Change')
+				return this.$t('changePwd.step3Change')
 			}
 		},
+		created() {
+			this.syncMode()
+		},
 		onLoad(options) {
-			this.mode = options.mode === 'change' ? 'change' : 'bind'
+			this.syncMode(options)
 		},
 		methods: {
+			syncMode(options) {
+				const query = (this.$route && this.$route.query) || {}
+				const mode = readQueryValue((options && options.mode) || query.mode)
+				const user = getAuthSession().userInfo || {}
+				const alreadySet = Number(user.take_password) === 1 || Number(user.takePassword) === 1
+				// 已设置过必须走 PUT /user/password/pay，不能再打首次绑定
+				this.mode = (mode === 'change' || alreadySet) ? 'change' : 'bind'
+			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack({ delta: 1 })
@@ -162,14 +181,21 @@
 						}
 						this.submitBind()
 					}
+				} else if (this.step === 1) {
+					this.oldPwd = this.digits.join('')
+					this.digits = []
+					this.step = 2
+				} else if (this.step === 2) {
+					this.newPwd = this.digits.join('')
+					this.digits = []
+					this.step = 3
 				} else {
-					if (this.step === 1) {
-						this.oldPwd = this.digits.join('')
+					if (this.digits.join('') !== this.newPwd) {
+						this.errorMsg = this.$t('changePwd.pinMismatch')
 						this.digits = []
-						this.step = 2
-					} else {
-						this.submitChange()
+						return
 					}
+					this.submitChange()
 				}
 			},
 
@@ -177,6 +203,7 @@
 				this.submitting = true
 				try {
 					await bindPayPassword(this.firstPwd)
+					patchGlobalUserInfo({ take_password: 1 })
 					uni.showToast({ title: this.$t('changePwd.bindSuccess'), icon: 'success', duration: 2000 })
 					setTimeout(() => this.goBack(), 1800)
 				} catch (e) {
@@ -195,7 +222,7 @@
 				try {
 					await changePayPassword({
 						oldPassword: this.oldPwd,
-						newPassword: this.digits.join('')
+						newPassword: this.newPwd
 					})
 					uni.showToast({ title: this.$t('changePwd.changeSuccess'), icon: 'success', duration: 2000 })
 					setTimeout(() => this.goBack(), 1800)
@@ -206,6 +233,7 @@
 					this.digits = []
 					this.step = 1
 					this.oldPwd = ''
+					this.newPwd = ''
 				} finally {
 					this.submitting = false
 				}

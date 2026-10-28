@@ -1,6 +1,7 @@
 // 语言包按需加载：只有默认语言（西语）随主包打包，中/英在启动时动态加载各自的 chunk。
 // 三份全量静态引入时主包凭空多出 ~500K 源码（gz 后也有上百 K），而每个用户实际只用一份。
 // 动态 chunk 未就绪前 t() 自动回退西语文案；首屏有 F78 加载层遮着，绝大多数情况无感知。
+import { reactive } from 'vue'
 import esMX from './locales/es-MX.js'
 
 export const DEFAULT_LOCALE = 'es-MX'
@@ -24,8 +25,18 @@ const messages = {
 
 const loadingLocales = {}
 
-let currentLocale = DEFAULT_LOCALE
+// locale 本身和 revision 都必须是响应式的。
+// 计算属性里的 $t() / getLocale() 读不到普通变量，Vue 会把旧译文缓存住；
+// 语言包异步到达时 locale 字符串不变，只靠 revision 才能让这些计算属性再算一次。
+const i18nState = reactive({
+  locale: DEFAULT_LOCALE,
+  revision: 0
+})
 const listeners = []
+
+function touchLocale() {
+  i18nState.revision += 1
+}
 
 function isKnownLocale(locale) {
   return !!localeLoaders[locale]
@@ -41,6 +52,7 @@ function ensureLocaleLoaded(locale) {
     loadingLocales[locale] = localeLoaders[locale]()
       .then((mod) => {
         messages[locale] = (mod && mod.default) || mod
+        touchLocale()
         listeners.forEach((listener) => listener(locale))
       })
       .catch((error) => {
@@ -92,15 +104,16 @@ function formatMessage(message, params) {
 }
 
 export function initLocale() {
-  currentLocale = readStoredLocale()
-  applyHtmlLang(currentLocale)
+  i18nState.locale = readStoredLocale()
+  applyHtmlLang(i18nState.locale)
   // 非默认语言在这里异步拉语言包；F78 首屏加载层正好遮住这个窗口
-  ensureLocaleLoaded(currentLocale)
-  return currentLocale
+  ensureLocaleLoaded(i18nState.locale)
+  return i18nState.locale
 }
 
 export function getLocale() {
-  return currentLocale
+  void i18nState.revision
+  return i18nState.locale
 }
 
 export function getLocaleOptions() {
@@ -109,10 +122,11 @@ export function getLocaleOptions() {
 
 export function setLocale(locale) {
   if (!isKnownLocale(locale)) {
-    return currentLocale
+    return i18nState.locale
   }
 
-  currentLocale = locale
+  i18nState.locale = locale
+  touchLocale()
 
   try {
     uni.setStorageSync(LOCALE_STORAGE_KEY, locale)
@@ -122,7 +136,7 @@ export function setLocale(locale) {
   // 先立即通知（语言选择器的选中态等同步 UI 先走），语言包 chunk 就绪后再通知一次完成重渲染
   listeners.forEach((listener) => listener(locale))
   ensureLocaleLoaded(locale)
-  return currentLocale
+  return i18nState.locale
 }
 
 export function onLocaleChange(listener) {
@@ -141,7 +155,8 @@ export function onLocaleChange(listener) {
 }
 
 export function t(key, params) {
-  const localeMessage = getValue(messages[currentLocale], key)
+  void i18nState.revision
+  const localeMessage = getValue(messages[i18nState.locale], key)
   const fallbackMessage = getValue(messages[DEFAULT_LOCALE], key)
   // 空字符串是合法译文（比如西语不需要数量单位后缀），不能当成"缺失"回退到 key，
   // 否则页面上会直接显示 pc.help.countUnit 这种原始键名

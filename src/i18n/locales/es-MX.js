@@ -2229,6 +2229,7 @@ export default {
     step2Bind: 'Reingresa el PIN para confirmar',
     step1Change: 'Ingresa tu PIN de pago actual',
     step2Change: 'Ingresa tu nuevo PIN de pago',
+    step3Change: 'Vuelve a ingresar tu nuevo PIN de pago',
     pinMismatch: 'Los PINs no coinciden. Inténtalo de nuevo.',
     bindSuccess: 'PIN de pago establecido correctamente',
     changeSuccess: 'PIN de pago cambiado correctamente',

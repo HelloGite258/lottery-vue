@@ -546,6 +546,7 @@
 				homeSideAdsCollapsed: false,
 				homeSideAdRestoreTimer: null,
 				firstDepositPopupVisible: false,
+				firstDepositPopupDismissed: false,
 				selectedFirstDepositDeposit: null,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
@@ -570,10 +571,15 @@
 		watch: {
 			authSession: {
 				deep: true,
-				handler() {
-					this.refreshUnreadMessageCount()
-					if (hasPendingFirstDepositPopup() && this.authSession && this.authSession.token) {
-						this.firstDepositActivity = null
+				handler(session, prev) {
+					const nextToken = session && session.token
+					const prevToken = prev && prev.token
+					// 切页会换一份会话对象，未读数不用跟着重拉；只有登录态变了才查
+					if (nextToken !== prevToken) {
+						this.refreshUnreadMessageCount()
+						if (nextToken) this.firstDepositPopupDismissed = false
+					}
+					if (hasPendingFirstDepositPopup() && nextToken && !this.firstDepositActivity) {
 						this.loadHomeActivities({ forceRefresh: true })
 						return
 					}
@@ -1006,7 +1012,6 @@
 			this.loadHomeActivities()
 			this.initWinNoticeMessages()
 			this.initLuckyNumbers()
-			this.refreshUnreadMessageCount()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
 			this.supportUnreadCount = getTawkUnreadCount()
 			this.offTawkUnread = onTawkUnreadChange(this.handleTawkUnreadChange)
@@ -1021,6 +1026,8 @@
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
 		},
 		activated() {
+			this.refreshUnreadMessageCount()
+			this.tryOpenFirstDepositPopupAfterAuth()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
@@ -1172,25 +1179,25 @@
 				this.firstDepositPopupVisible = true
 			},
 			tryOpenFirstDepositPopupAfterAuth() {
-				if (!hasPendingFirstDepositPopup()) return
+				if (this.firstDepositPopupDismissed || this.firstDepositPopupVisible) return
 				const session = this.authSession || {}
 				if (!session.token) return
 				const userInfo = session.userInfo || {}
-				const rawDepositNum = userInfo.deposit_num
+				const rawDepositNum = userInfo.deposit_num != null ? userInfo.deposit_num : userInfo.depositNum
+				// 充值次数还没到，先留着，等用户信息回来再弹，不要把待弹标记清掉
+				if (rawDepositNum === null || rawDepositNum === undefined || rawDepositNum === '') return
 				const depositNum = Number(rawDepositNum)
-				if (rawDepositNum === null || rawDepositNum === undefined || rawDepositNum === '' || !Number.isFinite(depositNum) || depositNum !== 0) {
+				if (!Number.isFinite(depositNum) || depositNum !== 0) {
 					clearPendingFirstDepositPopup()
 					return
 				}
-				if (!this.firstDepositActivity) {
-					clearPendingFirstDepositPopup()
-					return
-				}
+				if (!this.firstDepositActivity) return
 				clearPendingFirstDepositPopup()
 				this.selectedFirstDepositDeposit = Number(this.recommendedFirstDepositTier && this.recommendedFirstDepositTier.deposit) || null
 				this.firstDepositPopupVisible = true
 			},
 			closeFirstDepositPopup() {
+				this.firstDepositPopupDismissed = true
 				this.firstDepositPopupVisible = false
 			},
 			goFirstDepositDetail() {

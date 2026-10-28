@@ -122,7 +122,7 @@
 
 				<view class="drawer-tool-row">
 					<view class="drawer-tool-item" @tap="openLanguageModal">
-						<image class="drawer-tool-language-flag" :src="getLocaleFlag(currentLocale)" mode="aspectFit"></image>
+						<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
 						<text>{{ currentLocaleLabel || $t('common.language') }}</text>
 					</view>
 					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/play-rules')">
@@ -177,7 +177,7 @@
 					<view
 						v-for="option in $getLocaleOptions()"
 						:key="option.code"
-						:class="['lang-item', { 'is-active': currentLocale === option.code }]"
+						:class="['lang-item', { 'is-active': activeLocale === option.code }]"
 						@tap="selectLanguage(option.code)"
 					>
 						<view class="lang-item-copy">
@@ -185,7 +185,7 @@
 							<text class="lang-item-label">{{ option.label }}</text>
 						</view>
 						<uni-icons
-							v-if="currentLocale === option.code"
+							v-if="activeLocale === option.code"
 							type="checkmarkempty"
 							size="20"
 							color="var(--th-accent)"
@@ -247,7 +247,6 @@
 				balanceVisible: true,
 				balanceRefreshing: false,
 				localUserInfo: {},
-				currentLocale: '',
 				langModalVisible: false,
 				installModalVisible: false,
 				installMode: 'iosSafari',
@@ -292,7 +291,6 @@
 			this.clearAuthEventListeners()
 		},
 		mounted() {
-			this.currentLocale = this.$getLocale()
 			this.bindAuthEventListeners()
 		},
 		computed: {
@@ -372,9 +370,12 @@
 				if (!this.balanceVisible) return '****'
 				return formatUserBalance(this.effectiveUserInfo)
 			},
+			activeLocale() {
+				return typeof this.$getLocale === 'function' ? this.$getLocale() : ''
+			},
 			currentLocaleLabel() {
 				const options = this.$getLocaleOptions()
-				const match = options.find((option) => option.code === this.currentLocale)
+				const match = options.find((option) => option.code === this.activeLocale)
 				return match ? match.label : ''
 			}
 		},
@@ -453,14 +454,13 @@
 				this.installModalVisible = true
 			},
 			openLanguageModal() {
-				this.currentLocale = this.$getLocale()
 				this.langModalVisible = true
 			},
 			closeLanguageModal() {
 				this.langModalVisible = false
 			},
 			selectLanguage(code) {
-				if (code === this.currentLocale) {
+				if (code === this.activeLocale) {
 					this.closeLanguageModal()
 					return
 				}

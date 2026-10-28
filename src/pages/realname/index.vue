@@ -29,27 +29,8 @@
 					</view>
 				</view>
 
-				<!-- 已验证：只读展示 -->
-				<view v-if="verified" class="menu-section">
-					<text class="section-title">{{ $t('realname.infoSection') }}</text>
-					<view class="menu-card">
-						<view class="info-row">
-							<text class="info-label">{{ $t('realname.realName') }}</text>
-							<text class="info-value">{{ info.realName }}</text>
-						</view>
-						<view class="info-row">
-							<text class="info-label">{{ $t('realname.ine') }}</text>
-							<text class="info-value">{{ maskedIne }}</text>
-						</view>
-						<view class="info-row is-last">
-							<text class="info-label">{{ $t('realname.curp') }}</text>
-							<text class="info-value">{{ maskedCurp }}</text>
-						</view>
-					</view>
-				</view>
-
-				<!-- ── 未验证：表单 ── -->
-				<view v-if="!verified" class="menu-section">
+				<!-- 身份信息：已认证也回填到输入框，只是不能再改 -->
+				<view class="menu-section">
 					<text class="section-title">{{ $t('realname.infoSection') }}</text>
 					<view class="menu-card form-card">
 
@@ -59,6 +40,7 @@
 							<c-input
 								v-model="form.realName"
 								:placeholder="$t('realname.realNamePlaceholder')"
+								:disabled="verified"
 								:has-error="showErrors && !realNameValid"
 							/>
 							<text v-if="showErrors && !realNameValid" class="field-error">
@@ -78,6 +60,7 @@
 								v-model="form.ine"
 								:placeholder="$t('realname.inePlaceholder')"
 								:maxlength="18"
+								:disabled="verified"
 								:has-error="showErrors && !ineValid"
 								@input="onIneInput"
 							/>
@@ -98,6 +81,7 @@
 								v-model="form.curp"
 								:placeholder="$t('realname.curpPlaceholder')"
 								:maxlength="18"
+								:disabled="verified"
 								:has-error="showErrors && !curpValid"
 								@input="onCurpInput"
 							/>
@@ -138,6 +122,25 @@
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 
+	function unwrapPayload(res) {
+		let current = res
+		for (let i = 0; i < 3; i += 1) {
+			if (!current || typeof current !== 'object' || Array.isArray(current)) break
+			if (!current.data || typeof current.data !== 'object' || Array.isArray(current.data)) break
+			current = current.data
+		}
+		return current && typeof current === 'object' && !Array.isArray(current) ? current : null
+	}
+
+	function textOf(source, keys) {
+		if (!source) return ''
+		for (let i = 0; i < keys.length; i += 1) {
+			const value = source[keys[i]]
+			if (value != null && String(value).trim()) return String(value).trim()
+		}
+		return ''
+	}
+
 	export default {
 		name: 'RealnamePage',
 		data() {
@@ -174,37 +177,40 @@
 				return v.slice(0, 8) + '****' + v.slice(-2)
 			}
 		},
+		created() {
+			this.bootRealname()
+		},
+		onLoad() {
+			this.bootRealname()
+		},
 		onShow() {
-			// getPlayerRealInfo 没有 @PassToken
-			if (!isLoggedIn(getAuthSession())) {
-				if (!this._loginGateShown) {
-					this._loginGateShown = true
-					requireLoginOrLeave()
-				}
-				return
-			}
-			this._loginGateShown = false
-			if (this._realnameLoaded) return
-			this._realnameLoaded = true
-			this.loadInfo()
+			this.bootRealname()
 		},
 		methods: {
+			bootRealname() {
+				// getPlayerRealInfo 没有 @PassToken
+				if (!isLoggedIn(getAuthSession())) {
+					if (!this._loginGateShown) {
+						this._loginGateShown = true
+						requireLoginOrLeave()
+					}
+					return
+				}
+				this._loginGateShown = false
+				this.loadInfo()
+			},
 			async loadInfo() {
 				try {
 					const res = await getRealInfo()
-					if (res && res.data) {
-						const d = res.data
-						this.info = {
-							realName: d.realName || '',
-							ine: d.ine || '',
-							curp: d.curp || ''
-						}
-						if (d.realName && d.ine && d.curp) {
-							this.verified = true
-						} else {
-							this.form = { ...this.info }
-						}
+					const d = unwrapPayload(res) || {}
+					const info = {
+						realName: textOf(d, ['realName', 'real_name', 'name']),
+						ine: textOf(d, ['ine', 'INE']),
+						curp: textOf(d, ['curp', 'CURP'])
 					}
+					this.info = info
+					this.form = { ...info }
+					this.verified = !!(info.realName && info.ine && info.curp)
 				} catch (e) {
 					// 加载失败时直接展示空表单
 				}

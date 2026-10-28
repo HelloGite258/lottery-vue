@@ -159,6 +159,12 @@
 				return Number.isFinite(count) ? count : 0
 			}
 		},
+		created() {
+			this.bootMessages()
+		},
+		onLoad() {
+			this.bootMessages()
+		},
 		onShow() {
 			this.bootMessages()
 		},

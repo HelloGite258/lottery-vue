@@ -2229,6 +2229,7 @@ export default {
     step2Bind: '请再次输入密码确认',
     step1Change: '请输入原支付密码',
     step2Change: '请输入新支付密码',
+    step3Change: '请再次输入新支付密码',
     pinMismatch: '两次密码不一致，请重新输入',
     bindSuccess: '支付密码设置成功',
     changeSuccess: '支付密码修改成功',
