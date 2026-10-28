@@ -138,6 +138,7 @@
 		},
 		computed: {
 			filters() {
+				void this.__localeVersion
 				return [
 					{ value: 0, label: this.$t('balanceRecords.filters.today') },
 					{ value: 1, label: this.$t('balanceRecords.filters.yesterday') },
@@ -169,18 +170,24 @@
 				return value < 0 ? 'is-expense' : 'is-income'
 			}
 		},
+		created() {
+			this.bootRecords()
+		},
 		onShow() {
-			if (!isLoggedIn(getAuthSession())) {
-				if (!this._loginGateShown) {
-					this._loginGateShown = true
-					requireLoginOrLeave({ fallbackUrl: '/account' })
-				}
-				return
-			}
-			this._loginGateShown = false
-			this.refreshList()
+			this.bootRecords()
 		},
 		methods: {
+			bootRecords() {
+				if (!isLoggedIn(getAuthSession())) {
+					if (!this._loginGateShown) {
+						this._loginGateShown = true
+						requireLoginOrLeave({ fallbackUrl: '/account' })
+					}
+					return
+				}
+				this._loginGateShown = false
+				this.refreshList()
+			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack({ delta: 1 })
@@ -315,8 +322,8 @@
 
 	.records-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		height: 100%;
+		min-height: 0;
 		background: transparent;
 		color: #ffffff;
 		overflow: hidden;
@@ -331,7 +338,7 @@
 	}
 
 	.page-header {
-		position: fixed;
+		position: absolute;
 		left: 0;
 		right: 0;
 		top: 0;
@@ -385,8 +392,8 @@
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		background: transparent;
 	}
 
 	.page-content {

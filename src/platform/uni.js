@@ -5,8 +5,11 @@ import { toCleanUrl } from '@/utils/route-map.js'
 
 let router = null
 const listeners = {}
-let loadingEl = null
 let toastTimer = null
+const LOADING_SHOW = '__gl_show__'
+const LOADING_HIDE = '__gl_hide__'
+/** getImageInfo 缓存的 HTMLImageElement，供 canvas.drawImage 使用（浏览器不能像小程序那样传路径字符串） */
+const imageInfoCache = new Map()
 
 export function bindRouter(nextRouter) {
 	router = nextRouter
@@ -192,6 +195,12 @@ function getSystemInfoSync() {
 	}
 }
 
+function upx2px(value) {
+	const n = Number(value) || 0
+	const width = window.innerWidth || document.documentElement.clientWidth || 375
+	return Math.round(n * width / 750)
+}
+
 function createSelectorQuery() {
 	const tasks = []
 	const query = {
@@ -259,26 +268,14 @@ function createSelectorQuery() {
 	return query
 }
 
-function ensureLoading() {
-	if (loadingEl || typeof document === 'undefined') return loadingEl
-	loadingEl = document.createElement('div')
-	loadingEl.id = 'app-global-loading'
-	loadingEl.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);'
-	loadingEl.innerHTML = '<div style="min-width:96px;padding:16px 18px;border-radius:12px;background:rgba(10,10,10,.92);color:#f6d98a;font-size:13px;text-align:center;">Loading...</div>'
-	document.body.appendChild(loadingEl)
-	return loadingEl
-}
-
+/** 与 utils/loading.js / GlobalLoading 同一事件总线，展示「加载中…」弹窗 */
 function showLoading(options = {}) {
-	const el = ensureLoading()
-	if (!el) return
-	const title = typeof options === 'string' ? options : (options.title || 'Loading...')
-	el.firstChild.textContent = title
-	el.style.display = 'flex'
+	const title = typeof options === 'string' ? options : (options && options.title) || ''
+	uni.$emit(LOADING_SHOW, { title })
 }
 
 function hideLoading() {
-	if (loadingEl) loadingEl.style.display = 'none'
+	uni.$emit(LOADING_HIDE)
 }
 
 function createInnerAudioContext() {
@@ -318,13 +315,38 @@ function createInnerAudioContext() {
 }
 
 function getImageInfo(options = {}) {
+	const src = String(options.src || '')
+	if (!src) {
+		if (typeof options.fail === 'function') options.fail(new Error('empty image src'))
+		if (typeof options.complete === 'function') options.complete()
+		return
+	}
+	const cached = imageInfoCache.get(src)
+	if (cached && cached.complete && cached.naturalWidth) {
+		if (typeof options.success === 'function') {
+			options.success({
+				width: cached.naturalWidth,
+				height: cached.naturalHeight,
+				path: cached,
+				orientation: 'up',
+				type: ''
+			})
+		}
+		if (typeof options.complete === 'function') options.complete()
+		return
+	}
 	const img = new Image()
+	// 同域 static 可画入 canvas；跨域需 CDN 开 CORS，否则 toDataURL 会脏画布
+	try {
+		img.crossOrigin = 'anonymous'
+	} catch (e) {}
 	img.onload = () => {
+		imageInfoCache.set(src, img)
 		if (typeof options.success === 'function') {
 			options.success({
 				width: img.naturalWidth,
 				height: img.naturalHeight,
-				path: options.src,
+				path: img,
 				orientation: 'up',
 				type: ''
 			})
@@ -335,7 +357,82 @@ function getImageInfo(options = {}) {
 		if (typeof options.fail === 'function') options.fail(error)
 		if (typeof options.complete === 'function') options.complete()
 	}
-	img.src = options.src
+	img.src = src
+}
+
+function resolveCanvasElement(canvasId, component) {
+	const id = String(canvasId || '')
+	if (!id || typeof document === 'undefined') return null
+	let el = document.getElementById(id)
+	if (el && el.tagName === 'CANVAS') return el
+	const root = component && (component.$el || component)
+	if (root && typeof root.querySelector === 'function') {
+		el = root.querySelector(`#${CSS.escape ? CSS.escape(id) : id}`)
+			|| root.querySelector(`canvas[canvas-id="${id}"]`)
+		if (el && el.tagName === 'CANVAS') return el
+	}
+	el = document.querySelector(`canvas[canvas-id="${id}"]`)
+	return el && el.tagName === 'CANVAS' ? el : null
+}
+
+function wrapUniCanvasContext(ctx, canvas) {
+	if (!ctx || ctx.__uniCanvasWrapped) return ctx
+	ctx.__uniCanvasWrapped = true
+	ctx.__canvas = canvas
+
+	const nativeDrawImage = ctx.drawImage.bind(ctx)
+	ctx.drawImage = (image, ...args) => {
+		let source = image
+		if (typeof image === 'string') {
+			source = imageInfoCache.get(image) || null
+		}
+		if (!source || typeof source === 'string') {
+			throw new TypeError(
+				"Failed to execute 'drawImage' on 'CanvasRenderingContext2D': invalid image source"
+			)
+		}
+		return nativeDrawImage(source, ...args)
+	}
+
+	ctx.setFillStyle = (value) => {
+		ctx.fillStyle = value
+	}
+	ctx.setStrokeStyle = (value) => {
+		ctx.strokeStyle = value
+	}
+	ctx.setFontSize = (value) => {
+		const size = Number(value) || 12
+		ctx.__fontSize = size
+		const weight = ctx.__fontWeight || 'normal'
+		const family = ctx.__fontFamily || 'Arial, sans-serif'
+		ctx.font = `${weight} ${size}px ${family}`
+	}
+	ctx.setTextAlign = (value) => {
+		ctx.textAlign = value
+	}
+	ctx.setTextBaseline = (value) => {
+		ctx.textBaseline = value
+	}
+	ctx.setShadow = (x = 0, y = 0, blur = 0, color = 'transparent') => {
+		ctx.shadowOffsetX = Number(x) || 0
+		ctx.shadowOffsetY = Number(y) || 0
+		ctx.shadowBlur = Number(blur) || 0
+		ctx.shadowColor = color || 'transparent'
+	}
+	ctx.setGlobalAlpha = (value) => {
+		ctx.globalAlpha = value
+	}
+	ctx.setLineWidth = (value) => {
+		ctx.lineWidth = value
+	}
+	// 小程序 canvas 提交接口；H5 2d 已即时绘制，只回调
+	ctx.draw = (reserve, callback) => {
+		const cb = typeof reserve === 'function' ? reserve : callback
+		if (typeof cb === 'function') {
+			Promise.resolve().then(() => cb())
+		}
+	}
+	return ctx
 }
 
 function showModal(options = {}) {
@@ -399,6 +496,7 @@ const uni = {
 	getSystemInfoSync,
 	getWindowInfo: getSystemInfoSync,
 	createSelectorQuery,
+	upx2px,
 	createInnerAudioContext,
 	getImageInfo,
 	preloadPage(options = {}) {
@@ -444,15 +542,30 @@ const uni = {
 		if (typeof options.success === 'function') options.success({})
 		if (typeof options.complete === 'function') options.complete({})
 	},
-	createCanvasContext() {
-		const canvas = document.createElement('canvas')
+	createCanvasContext(canvasId, component) {
+		let canvas = resolveCanvasElement(canvasId, component)
+		if (!canvas) {
+			canvas = document.createElement('canvas')
+			if (canvasId) canvas.id = String(canvasId)
+		}
+		const attrW = Number(canvas.getAttribute('width'))
+		const attrH = Number(canvas.getAttribute('height'))
+		if (attrW > 0) canvas.width = attrW
+		if (attrH > 0) canvas.height = attrH
 		const ctx = canvas.getContext('2d')
-		return ctx
+		return wrapUniCanvasContext(ctx, canvas)
 	},
-	canvasToTempFilePath(options = {}) {
+	canvasToTempFilePath(options = {}, component) {
 		try {
-			const canvas = options.canvasId ? document.getElementById(options.canvasId) : null
-			const url = canvas && canvas.toDataURL ? canvas.toDataURL('image/png') : ''
+			const canvas = options.canvas
+				|| resolveCanvasElement(options.canvasId, component)
+			if (!canvas || typeof canvas.toDataURL !== 'function') {
+				throw new Error('canvas not found')
+			}
+			const type = options.fileType === 'jpg' || options.fileType === 'jpeg' ? 'image/jpeg' : 'image/png'
+			const quality = typeof options.quality === 'number' ? options.quality : 1
+			const url = canvas.toDataURL(type, quality)
+			if (!url || url === 'data:,') throw new Error('empty canvas export')
 			if (typeof options.success === 'function') options.success({ tempFilePath: url })
 		} catch (error) {
 			if (typeof options.fail === 'function') options.fail(error)

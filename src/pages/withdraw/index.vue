@@ -559,7 +559,10 @@
 				}
 			},
 			handleAmountInput(event) {
-				const value = String(event && event.detail ? event.detail.value : this.amountText)
+				const raw = event && event.detail && event.detail.value != null
+					? event.detail.value
+					: (event && event.target ? event.target.value : this.amountText)
+				const value = String(raw == null ? '' : raw)
 				this.amountText = value
 					.replace(/[^\d.]/g, '')
 					.replace(/^(\d*\.?\d{0,2}).*$/, '$1')
@@ -1055,22 +1058,19 @@
 		background: transparent;
 		background-color: transparent;
 		box-shadow: none;
-		color: #ffffff;
-		-webkit-text-fill-color: #ffffff;
-		caret-color: #f6d98a;
+		color: var(--th-tx-strong);
 		font-size: 56rpx;
 		font-weight: 950;
 		line-height: 66rpx;
 	}
 
 	.amount-input::placeholder {
-		color: rgba(255, 255, 255, 0.28);
-		-webkit-text-fill-color: rgba(255, 255, 255, 0.28);
+		color: rgba(var(--th-ink-rgb), 0.2);
 		opacity: 1;
 	}
 
 	.amount-placeholder {
-		color: rgba(255, 255, 255, 0.28);
+		color: rgba(var(--th-ink-rgb), 0.2);
 	}
 
 	.limit-tip {

@@ -4,7 +4,7 @@
 
 		<view class="page-header">
 			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="#f6d98a"></uni-icons>
+				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
 			</button>
 			<view class="header-copy">
 				<text class="header-title">{{ $t('recharge.title') }}</text>
@@ -12,7 +12,7 @@
 			</view>
 			<!-- 实时客服入口：未配置 Tawk 时不渲染，脚本未就绪时回退到站内客服页 -->
 			<view v-if="tawkReady" class="support-btn" :aria-label="$t('customerService.title')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#ffffff"></uni-icons>
+				<uni-icons type="headphones" size="22" color="var(--th-home-header-text)"></uni-icons>
 				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>
 		</view>
@@ -254,19 +254,25 @@
 				return this.selectedAmount > 0 && !!this.selectedChannelId && !this.submitting
 			}
 		},
+		created() {
+			this.bootRecharge()
+		},
 		onLoad() {
-			this.authSession = getAuthSession()
-			const prefillAmount = consumeRechargePrefillAmount()
-			if (prefillAmount > 0) this.amountText = String(prefillAmount)
-			this.ensureGameBaseSet()
-			this.loadChannels()
-			this.$nextTick(() => {
-				if (this.quickAmounts.length && !this.amountText) {
-					this.selectAmount(this.quickAmounts[0])
-				}
-			})
+			this.bootRecharge()
 		},
 		methods: {
+			bootRecharge() {
+				this.authSession = getAuthSession()
+				const prefillAmount = consumeRechargePrefillAmount()
+				if (prefillAmount > 0) this.amountText = String(prefillAmount)
+				this.ensureGameBaseSet()
+				this.loadChannels()
+				this.$nextTick(() => {
+					if (this.quickAmounts.length && !this.amountText) {
+						this.selectAmount(this.quickAmounts[0])
+					}
+				})
+			},
 			hasQuickReward(item) {
 				return Number(item && item.reward) > 0
 			},
@@ -337,7 +343,10 @@
 				}
 			},
 			handleAmountInput(event) {
-				const value = String(event && event.detail ? event.detail.value : this.amountText)
+				const raw = event && event.detail && event.detail.value != null
+					? event.detail.value
+					: (event && event.target ? event.target.value : this.amountText)
+				const value = String(raw == null ? '' : raw)
 				const normalized = value
 					.replace(/[^\d.]/g, '')
 					.replace(/^(\d*\.?\d{0,2}).*$/, '$1')
@@ -466,8 +475,8 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		min-height: 0;
 		overflow: hidden;
 		color: var(--th-tx-strong);
 		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
@@ -495,7 +504,6 @@
 		padding: calc(var(--status-bar-height, 0px) + 28rpx) 32rpx 18rpx;
 	}
 
-	/* 对齐原版：金环透明底 + 金色箭头，透出大理石底纹 */
 	.back-btn {
 		display: flex;
 		align-items: center;
@@ -503,17 +511,9 @@
 		flex-shrink: 0;
 		width: 78rpx;
 		height: 78rpx;
-		margin: 0;
-		padding: 0;
-		border: 2rpx solid rgba(246, 217, 138, 0.92);
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.14);
 		border-radius: 50%;
-		background: transparent;
-		color: #f6d98a;
-		box-shadow: none;
-	}
-
-	.back-btn::after {
-		border: 0;
+		background: rgba(var(--th-ink-rgb), 0.08);
 	}
 
 	.header-copy {
@@ -524,7 +524,8 @@
 		min-width: 0;
 	}
 
-	/* 客服：半透明深底圆 + 白耳机，对齐原版右侧 */
+	/* 实时客服入口：与 customer-service 页同款。浅色主题下 .page-header 是绿色横幅
+	   （theme.css 全局规则），所以用 home-header 令牌取白色系，不能用会翻转的 ink */
 	.support-btn {
 		position: relative;
 		display: flex;
@@ -533,10 +534,10 @@
 		flex-shrink: 0;
 		width: 70rpx;
 		height: 70rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.22);
+		border: 1rpx solid rgba(var(--th-home-header-ink-rgb), 0.32);
 		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.28);
-		box-shadow: none;
+		background: rgba(var(--th-home-header-ink-rgb), 0.14);
+		box-shadow: inset 0 0 0 1rpx rgba(var(--th-home-header-ink-rgb), 0.05);
 	}
 
 	.support-btn:active {
@@ -565,14 +566,14 @@
 	}
 
 	.header-title {
-		color: #ffffff;
+		color: var(--th-tx-strong);
 		font-size: 34rpx;
 		font-weight: 900;
 		line-height: 1.15;
 	}
 
 	.header-desc {
-		color: #f6d98a;
+		color: rgba(var(--th-tx-rgb), 0.52);
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1.25;
@@ -583,7 +584,7 @@
 		z-index: 1;
 		flex: 1;
 		width: 100%;
-		height: calc(100dvh - 168rpx - env(safe-area-inset-top));
+		height: 0;
 		min-height: 0;
 	}
 
@@ -599,14 +600,14 @@
 		align-items: center;
 		gap: 10rpx;
 		margin-top: 6rpx;
-		color: #f6d98a;
+		color: rgba(var(--th-steel-4-rgb), 0.82);
 		font-size: 23rpx;
 		font-weight: 700;
 	}
 
 	.balance-value {
 		margin-left: 6rpx;
-		color: #f6d98a;
+		color: var(--th-tx-bright);
 		font-size: 23rpx;
 		font-weight: 900;
 	}
@@ -617,25 +618,22 @@
 
 	.section-label {
 		display: block;
-		color: #f6d98a;
+		color: rgba(var(--th-steel-4-rgb), 0.82);
 		font-size: 24rpx;
 		font-weight: 800;
 	}
 
-	/* 对齐 uniapp：金色 $ + 金底线；未输入 0 用暗灰占位，输入后才是大号白字 */
 	.amount-input-row {
 		display: flex;
 		align-items: center;
 		margin-top: 18rpx;
-		padding: 0 0 14rpx;
-		border: 0;
-		border-bottom: 4rpx solid #d4af37;
-		background: transparent;
+		padding-bottom: 14rpx;
+		border-bottom: 4rpx solid var(--th-accent);
 	}
 
 	.currency-symbol {
 		margin-right: 8rpx;
-		color: #d4af37;
+		color: var(--th-accent);
 		font-size: 46rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -647,46 +645,32 @@
 		height: 66rpx;
 		margin: 0;
 		padding: 0;
-		border: 0 !important;
-		border-radius: 0 !important;
-		outline: none !important;
-		background: transparent !important;
-		background-color: transparent !important;
-		box-shadow: none !important;
-		color: #ffffff;
+		border: 0;
+		border-radius: 0;
+		outline: none;
+		background: transparent;
+		box-shadow: none;
+		color: var(--th-tx-strong);
 		font-size: 60rpx;
 		font-weight: 900;
 		line-height: 66rpx;
-		caret-color: #f6d98a;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
-	.amount-input:focus,
-	.amount-input:active {
-		background: transparent !important;
-		background-color: transparent !important;
-	}
-
-	/* H5 原生 input 不吃 placeholder-class，必须用 ::placeholder */
 	.amount-input::placeholder {
-		color: rgba(255, 255, 255, 0.22);
-		-webkit-text-fill-color: rgba(255, 255, 255, 0.22);
-		font-size: 48rpx;
-		font-weight: 600;
+		color: rgba(var(--th-tx-rgb), 0.28);
 		opacity: 1;
 	}
 
 	.amount-placeholder {
-		color: rgba(255, 255, 255, 0.22);
-		font-size: 48rpx;
-		font-weight: 600;
+		color: rgba(var(--th-ink-rgb), 0.2);
 	}
 
 	.limit-tip {
 		display: block;
 		margin-top: 14rpx;
-		color: #f6d98a;
+		color: rgba(var(--th-steel-4-rgb), 0.72);
 		font-size: 22rpx;
 		font-weight: 700;
 	}
@@ -705,24 +689,11 @@
 		justify-content: center;
 		box-sizing: border-box;
 		height: 86rpx;
-		margin: 0;
-		padding: 0;
-		overflow: visible;
-		border: 2rpx solid rgba(212, 175, 55, 0.72);
+		border: 1rpx solid rgba(212, 175, 55, 0.55);
 		border-radius: 16rpx;
 		background: #0a0a0a;
-		color: #ffffff;
+		color: #f6d98a;
 		font-size: 27rpx;
-		font-weight: 900;
-	}
-
-	.quick-btn::after {
-		border: 0;
-	}
-
-	.quick-btn .quick-amount {
-		color: inherit;
-		font-size: 28rpx;
 		font-weight: 900;
 	}
 
@@ -733,32 +704,30 @@
 		box-shadow: none;
 	}
 
-	.quick-btn.active .quick-amount {
-		color: #1a1408;
-	}
-
 	.quick-btn.has-reward {
 		justify-content: flex-start;
 		padding-left: 18rpx;
 	}
 
-	/* 右上角赠送角标：米白底金字，对齐目标稿 */
-	.reward-badge,
-	.reward-badge.is-first-deposit {
+	.reward-badge {
 		position: absolute;
-		top: -8rpx;
-		right: -6rpx;
-		z-index: 2;
-		max-width: 120rpx;
-		padding: 5rpx 10rpx;
-		border: 1rpx solid #e2bd5c;
+		top: 8rpx;
+		right: 8rpx;
+		max-width: 104rpx;
+		padding: 5rpx 9rpx;
 		border-radius: 8rpx;
-		background: #fff1c7;
-		color: #765619;
-		font-size: 18rpx;
-		font-weight: 800;
+		background: linear-gradient(135deg, var(--th-danger-2), #ff9f43);
+		color: var(--th-white);
+		font-size: 19rpx;
+		font-weight: 900;
 		line-height: 1;
-		box-shadow: 0 5rpx 12rpx rgba(190, 145, 43, 0.18);
+		box-shadow: 0 4rpx 10rpx rgba(var(--th-danger-3-rgb), 0.24);
+	}
+
+	.reward-badge.is-first-deposit {
+		background: linear-gradient(135deg, #ffe5a3, #c98d2b);
+		color: #2a1903;
+		box-shadow: 0 8rpx 18rpx rgba(201, 141, 43, 0.3);
 	}
 
 	.reward-card {
@@ -835,10 +804,10 @@
 		box-sizing: border-box;
 		min-height: 92rpx;
 		margin-top: 16rpx;
-		border: 1rpx dashed rgba(212, 175, 55, 0.35);
+		border: 1rpx dashed rgba(var(--th-steel-rgb), 0.22);
 		border-radius: 18rpx;
-		background: #0a0a0a;
-		color: #f6d98a;
+		background: rgba(var(--th-dk-0c1925-rgb), 0.48);
+		color: rgba(var(--th-steel-4-rgb), 0.82);
 		font-size: 23rpx;
 		font-weight: 800;
 	}
@@ -893,7 +862,7 @@
 
 	.channel-name {
 		overflow: hidden;
-		color: #ffffff;
+		color: var(--th-tx-bright);
 		font-size: 26rpx;
 		font-weight: 900;
 		text-overflow: ellipsis;
@@ -902,7 +871,7 @@
 
 	.channel-desc {
 		overflow: hidden;
-		color: #f6d98a;
+		color: rgba(var(--th-steel-4-rgb), 0.68);
 		font-size: 21rpx;
 		font-weight: 700;
 		text-overflow: ellipsis;
@@ -917,7 +886,7 @@
 		z-index: 5;
 		box-sizing: border-box;
 		padding: 20rpx 26rpx calc(22rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(10, 10, 10, 0), #0a0a0a 22%);
+		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0), var(--th-bg) 18%);
 	}
 
 	.submit-btn {
@@ -927,19 +896,12 @@
 		gap: 12rpx;
 		width: 100%;
 		height: 104rpx;
-		margin: 0;
-		padding: 0;
-		border: 0;
 		border-radius: 18rpx;
-		background: linear-gradient(180deg, #e3c56a, #d4af37 45%, #b8922d);
-		color: #1a1408;
+		background: linear-gradient(180deg, var(--th-accent-11), var(--th-accent-5));
+		color: var(--th-on-accent);
 		font-size: 31rpx;
 		font-weight: 950;
-		box-shadow: 0 12rpx 28rpx rgba(212, 175, 55, 0.28);
-	}
-
-	.submit-btn::after {
-		border: 0;
+		box-shadow: 0 16rpx 30rpx rgba(var(--th-accent-rgb), 0.24);
 	}
 
 	.submit-btn.disabled {
@@ -969,7 +931,7 @@
 	.bottom-tip {
 		display: block;
 		margin-top: 18rpx;
-		color: #f6d98a;
+		color: rgba(var(--th-steel-4-rgb), 0.74);
 		font-size: 22rpx;
 		font-weight: 700;
 		text-align: center;

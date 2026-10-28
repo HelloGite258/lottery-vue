@@ -207,6 +207,7 @@
 				return name && name !== '--' ? name.charAt(0).toUpperCase() : 'U'
 			},
 			socialFields() {
+				void this.__localeVersion
 				const optional = ` (${this.$t('profile.optional')})`
 				return [
 					{
@@ -239,6 +240,9 @@
 					}
 				]
 			}
+		},
+		created() {
+			this.bootProfile()
 		},
 		onLoad() {
 			this.bootProfile()
@@ -408,8 +412,8 @@
 
 	.profile-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		height: 100%;
+		min-height: 0;
 		background: transparent;
 		color: var(--th-tx-strong);
 		overflow: hidden;
@@ -435,7 +439,7 @@
 	/* ── 顶部导航 ─────────────────────────────── */
 
 	.page-header {
-		position: fixed;
+		position: absolute;
 		left: 0;
 		right: 0;
 		top: 0;
@@ -491,8 +495,8 @@
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		background: transparent;
 	}
 
 	.page-content {

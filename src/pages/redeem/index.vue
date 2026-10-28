@@ -37,6 +37,7 @@
 							placeholder-style="color: rgba(var(--th-tx-rgb), 0.6); font-size: 28rpx; letter-spacing: 0.08em;"
 							:maxlength="32"
 							@confirm="submitCode"
+							@keydown.enter="submitCode"
 						/>
 					</view>
 
@@ -136,23 +137,30 @@
 		},
 		computed: {
 			rulesList() {
+				void this.__localeVersion
 				return this.$t('redeem.rules') || []
 			}
 		},
+		created() {
+			this.bootRedeem()
+		},
 		onShow() {
-			if (!isLoggedIn(getAuthSession())) {
-				if (!this._loginGateShown) {
-					this._loginGateShown = true
-					requireLoginOrLeave({ fallbackUrl: '/account' })
-				}
-				return
-			}
-			this._loginGateShown = false
-			if (this._redeemLoaded) return
-			this._redeemLoaded = true
-			this.loadRecords(true)
+			this.bootRedeem()
 		},
 		methods: {
+			bootRedeem() {
+				if (!isLoggedIn(getAuthSession())) {
+					if (!this._loginGateShown) {
+						this._loginGateShown = true
+						requireLoginOrLeave({ fallbackUrl: '/account' })
+					}
+					return
+				}
+				this._loginGateShown = false
+				if (this._redeemLoaded) return
+				this._redeemLoaded = true
+				this.loadRecords(true)
+			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack({ delta: 1 })
@@ -297,8 +305,8 @@
 	/* ─── 页面结构 ── */
 	.redeem-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		height: 100%;
+		min-height: 0;
 		background-color: #0a0a0a;
 		background-image:
 			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
@@ -326,7 +334,7 @@
 
 	/* ─── 固定顶部 header ── */
 	.page-header {
-		position: fixed;
+		position: absolute;
 		left: 0; right: 0; top: 0;
 		z-index: 12;
 		display: flex;
@@ -373,8 +381,8 @@
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		background: transparent;
 	}
 
 	.page-content {
@@ -437,6 +445,17 @@
 		font-size: 28rpx;
 		font-weight: 700;
 		letter-spacing: 0.08em;
+		outline: none;
+		-webkit-appearance: none;
+		appearance: none;
+	}
+
+	.code-input::placeholder {
+		color: rgba(var(--th-tx-rgb), 0.6);
+		font-size: 28rpx;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		opacity: 1;
 	}
 
 	.code-input:focus {

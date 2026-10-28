@@ -49,6 +49,15 @@ export default {
       const top = Number(value)
       if (!Number.isFinite(top) || !this.$refs.scroller) return
       this.$refs.scroller.scrollTop = top
+    },
+    scrollIntoView(id) {
+      const scroller = this.$refs.scroller
+      const targetId = String(id || '').trim()
+      if (!targetId || !scroller) return
+      const target = scroller.querySelector('[id="' + targetId.replace(/"/g, '') + '"]')
+      if (!target) return
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+      scroller.scrollTop = Math.max(0, top)
     }
   },
   methods: {

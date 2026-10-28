@@ -270,8 +270,11 @@
 				return [0, CELL_H * (1 % n), CELL_H * (2 % n)]
 			},
 			reelStripStyle(ri) {
+				const n = Number(this.offsets[ri]) || 0
+				const width = window.innerWidth || document.documentElement.clientWidth || 375
+				const y = n * width / 750
 				return {
-					transform: `translateY(-${this.offsets[ri]}rpx)`,
+					transform: `translateY(-${y}px)`,
 					transition: this.reelTransition[ri]
 				}
 			},

@@ -768,11 +768,16 @@ html[data-theme='light'] .lobby-page .content-scroll {
 	background-size: 100% auto !important;
 }
 
-/* 全部游戏 / 活动 / 活动详情：勿套首页 .content-scroll 实心底，否则会盖住 page-bg */
+/* 全部游戏列表透出 page-bg，不套首页 .content-scroll 的实心黑底 */
 html .slot-games-page .content-scroll,
 html[data-theme='light'] .slot-games-page .content-scroll,
 html .slot-games-page .category-side,
 html[data-theme='light'] .slot-games-page .category-side,
+html .slot-games-page .uni-scroll-view,
+html[data-theme='light'] .slot-games-page .uni-scroll-view,
+html .slot-games-page .uni-scroll-view-content,
+html[data-theme='light'] .slot-games-page .uni-scroll-view-content,
+/* 活动 / 活动详情：勿套首页 .content-scroll 实心底，否则会盖住 page-bg（wede 等） */
 html .activity-page .content-scroll,
 html[data-theme='light'] .activity-page .content-scroll,
 html .promo-page.is-embedded .content-scroll,
@@ -780,8 +785,37 @@ html[data-theme='light'] .promo-page.is-embedded .content-scroll,
 html .vip-page.is-embedded .content-scroll,
 html[data-theme='light'] .vip-page.is-embedded .content-scroll,
 html .campaign-page .content-scroll,
-html[data-theme='light'] .campaign-page .content-scroll {
+html[data-theme='light'] .campaign-page .content-scroll,
+html .campaign-page .uni-scroll-view,
+html[data-theme='light'] .campaign-page .uni-scroll-view,
+html .campaign-page .uni-scroll-view-content,
+html[data-theme='light'] .campaign-page .uni-scroll-view-content,
+html .vip-activity-page .content-scroll,
+html[data-theme='light'] .vip-activity-page .content-scroll,
+html .vip-activity-page .uni-scroll-view,
+html[data-theme='light'] .vip-activity-page .uni-scroll-view,
+html .vip-activity-page .uni-scroll-view-content,
+html[data-theme='light'] .vip-activity-page .uni-scroll-view-content,
+html .first-deposit-page .content-scroll,
+html[data-theme='light'] .first-deposit-page .content-scroll,
+html .first-deposit-page .uni-scroll-view,
+html[data-theme='light'] .first-deposit-page .uni-scroll-view,
+html .first-deposit-page .uni-scroll-view-content,
+html[data-theme='light'] .first-deposit-page .uni-scroll-view-content,
+html .invite-chest-page .content-scroll,
+html[data-theme='light'] .invite-chest-page .content-scroll,
+html .invite-chest-page .uni-scroll-view,
+html[data-theme='light'] .invite-chest-page .uni-scroll-view,
+html .invite-chest-page .uni-scroll-view-content,
+html[data-theme='light'] .invite-chest-page .uni-scroll-view-content,
+html .register-gift-page .content-scroll,
+html[data-theme='light'] .register-gift-page .content-scroll,
+html .register-gift-page .uni-scroll-view,
+html[data-theme='light'] .register-gift-page .uni-scroll-view,
+html .register-gift-page .uni-scroll-view-content,
+html[data-theme='light'] .register-gift-page .uni-scroll-view-content {
 	background: transparent !important;
+	background-image: none !important;
 }
 
 html .account-page,
@@ -957,7 +991,7 @@ html[data-theme='light'] .play-page-header {
 	-webkit-backdrop-filter: none !important;
 }
 
-/* 子页面标题栏：金框保留，上下内边距加大，避免标题贴边 */
+/* 子页面标题栏压矮：金框上下 8px，内边距收紧。与 uniapp 一致，避免顶栏盖住正文 */
 html .page-header,
 html .common-page-header,
 html .rh-header,
@@ -969,9 +1003,9 @@ html[data-theme='light'] .rh-header,
 html[data-theme='light'] .games-header,
 html[data-theme='light'] .play-page-header,
 html[data-theme='light'] .invite-page .page-header {
-	border-width: 10px 12px !important;
-	border-image-width: 10px 12px !important;
-	padding: calc(env(safe-area-inset-top) + 10px) 14px 10px !important;
+	border-width: 8px 12px !important;
+	border-image-width: 8px 12px !important;
+	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
 }
 
 html .page-header .back-btn,
@@ -2801,7 +2835,7 @@ html[data-theme='light'] .content-scroll {
 		linear-gradient(180deg, var(--th-bg-top), var(--th-bg) 34%, var(--th-bg));
 }
 
-/* 「我的」「代理」滚动层不铺实心底，否则会盖住 page-bg 的 wede.jpg */
+/* 「我的」「代理」「关于我们」等滚动层不铺实心底，否则会盖住 page-bg */
 html .account-page .content-scroll,
 html[data-theme='light'] .account-page .content-scroll,
 html .account-page .uni-scroll-view,
@@ -2813,9 +2847,87 @@ html[data-theme='light'] .invite-page .content-scroll,
 html .invite-page .uni-scroll-view,
 html[data-theme='light'] .invite-page .uni-scroll-view,
 html .invite-page .uni-scroll-view-content,
-html[data-theme='light'] .invite-page .uni-scroll-view-content {
+html[data-theme='light'] .invite-page .uni-scroll-view-content,
+html .about-page .content-scroll,
+html[data-theme='light'] .about-page .content-scroll,
+html .about-page .uni-scroll-view,
+html[data-theme='light'] .about-page .uni-scroll-view,
+html .about-page .uni-scroll-view-content,
+html[data-theme='light'] .about-page .uni-scroll-view-content,
+html .security-page .content-scroll,
+html[data-theme='light'] .security-page .content-scroll,
+html .faq-page .content-scroll,
+html[data-theme='light'] .faq-page .content-scroll,
+html .settings-page .content-scroll,
+html[data-theme='light'] .settings-page .content-scroll,
+html .customer-page .content-scroll,
+html[data-theme='light'] .customer-page .content-scroll,
+html .profile-page .content-scroll,
+html[data-theme='light'] .profile-page .content-scroll,
+html .redeem-page .content-scroll,
+html[data-theme='light'] .redeem-page .content-scroll,
+html .balance-records-page .content-scroll,
+html[data-theme='light'] .balance-records-page .content-scroll,
+html .order-history-page .content-scroll,
+html[data-theme='light'] .order-history-page .content-scroll {
 	background: transparent !important;
 	background-image: none !important;
+}
+
+/* 个人资料顶栏与 uniapp 同高：金框 8px，副标题半透明金 */
+html .profile-page .page-header,
+html[data-theme='light'] .profile-page .page-header {
+	border-width: 8px 12px !important;
+	border-image-width: 8px 12px !important;
+	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+}
+
+html .profile-page .page-header .header-desc,
+html[data-theme='light'] .profile-page .page-header .header-desc {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
+}
+
+/* 兑换码顶栏与 uniapp 同高：金框 8px，副标题半透明金 */
+html .redeem-page .page-header,
+html[data-theme='light'] .redeem-page .page-header {
+	border-width: 8px 12px !important;
+	border-image-width: 8px 12px !important;
+	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+}
+
+html .redeem-page .page-header .header-sub,
+html[data-theme='light'] .redeem-page .page-header .header-sub {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
+}
+
+/* 余额明细、充值提现记录顶栏与 uniapp 同高：金框 8px，副标题半透明金 */
+html .balance-records-page .page-header,
+html .order-history-page .page-header,
+html[data-theme='light'] .balance-records-page .page-header,
+html[data-theme='light'] .order-history-page .page-header {
+	border-width: 8px 12px !important;
+	border-image-width: 8px 12px !important;
+	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+}
+
+html .balance-records-page .page-header .header-desc,
+html .order-history-page .page-header .header-desc,
+html[data-theme='light'] .balance-records-page .page-header .header-desc,
+html[data-theme='light'] .order-history-page .page-header .header-desc {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
+}
+
+/* 彩票玩法规则顶栏与 uniapp 同高：金框 8px，副标题半透明金 */
+html .rules-page .page-header,
+html[data-theme='light'] .rules-page .page-header {
+	border-width: 8px 12px !important;
+	border-image-width: 8px 12px !important;
+	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+}
+
+html .rules-page .page-header .header-sub,
+html[data-theme='light'] .rules-page .page-header .header-sub {
+	color: rgba(var(--th-gold-rgb), 0.72) !important;
 }
 
 html[data-theme='light'] .home-notice-wrap {
@@ -3274,59 +3386,7 @@ html[data-theme='light'] .recharge-page .payment-title {
 }
 
 html[data-theme='light'] .recharge-page .amount-placeholder {
-	color: rgba(255, 255, 255, 0.22);
-}
-
-html .recharge-page .amount-input-row,
-html[data-theme='light'] .recharge-page .amount-input-row {
-	border-bottom-color: #d4af37 !important;
-	background: transparent !important;
-}
-
-html .recharge-page .currency-symbol,
-html[data-theme='light'] .recharge-page .currency-symbol {
-	color: #d4af37 !important;
-}
-
-html .recharge-page .amount-input,
-html[data-theme='light'] .recharge-page .amount-input {
-	border: 0 !important;
-	border-radius: 0 !important;
-	outline: none !important;
-	background: transparent !important;
-	background-color: transparent !important;
-	box-shadow: none !important;
-	color: #ffffff !important;
-	caret-color: #f6d98a !important;
-}
-
-/* 未输入占位 0：暗灰、略小，不要跟已输入白字一样亮 */
-html .recharge-page .amount-input::placeholder,
-html[data-theme='light'] .recharge-page .amount-input::placeholder {
-	color: rgba(255, 255, 255, 0.22) !important;
-	-webkit-text-fill-color: rgba(255, 255, 255, 0.22) !important;
-	font-size: 48rpx !important;
-	font-weight: 600 !important;
-	opacity: 1 !important;
-}
-
-html .recharge-page .amount-input:-webkit-autofill,
-html .recharge-page .amount-input:-webkit-autofill:hover,
-html .recharge-page .amount-input:-webkit-autofill:focus,
-html[data-theme='light'] .recharge-page .amount-input:-webkit-autofill,
-html[data-theme='light'] .recharge-page .amount-input:-webkit-autofill:hover,
-html[data-theme='light'] .recharge-page .amount-input:-webkit-autofill:focus {
-	-webkit-box-shadow: 0 0 0 1000px #0a0a0a inset !important;
-	-webkit-text-fill-color: #ffffff !important;
-	caret-color: #f6d98a !important;
-	transition: background-color 99999s ease-in-out 0s;
-}
-
-html .recharge-page .submit-btn,
-html[data-theme='light'] .recharge-page .submit-btn {
-	background: linear-gradient(180deg, #e3c56a, #d4af37 45%, #b8922d) !important;
-	color: #1a1408 !important;
-	box-shadow: 0 12rpx 28rpx rgba(212, 175, 55, 0.28) !important;
+	color: rgba(var(--th-tx-rgb), 0.28);
 }
 
 html[data-theme='light'] .recharge-page .quick-btn {
@@ -3469,64 +3529,6 @@ html .withdraw-page .bank-icon,
 html[data-theme='light'] .withdraw-page .bank-icon {
 	background: rgba(212, 175, 55, 0.16) !important;
 	color: #f6d98a !important;
-}
-
-/* 提现金额：H5 原生 input 默认白底/凹边，对齐充值页与 uni-app 透明底线样式 */
-html .withdraw-page .amount-input-row,
-html[data-theme='light'] .withdraw-page .amount-input-row {
-	border-bottom-color: #d4af37 !important;
-	background: transparent !important;
-}
-
-html .withdraw-page .currency-symbol,
-html[data-theme='light'] .withdraw-page .currency-symbol {
-	color: #d4af37 !important;
-}
-
-html .withdraw-page .amount-input,
-html[data-theme='light'] .withdraw-page .amount-input {
-	border: 0 !important;
-	border-radius: 0 !important;
-	outline: none !important;
-	background: transparent !important;
-	background-color: transparent !important;
-	box-shadow: none !important;
-	color: #ffffff !important;
-	-webkit-text-fill-color: #ffffff !important;
-	caret-color: #f6d98a !important;
-}
-
-html .withdraw-page .amount-input::placeholder,
-html[data-theme='light'] .withdraw-page .amount-input::placeholder {
-	color: rgba(255, 255, 255, 0.28) !important;
-	-webkit-text-fill-color: rgba(255, 255, 255, 0.28) !important;
-	opacity: 1 !important;
-}
-
-html .withdraw-page .amount-input:-webkit-autofill,
-html .withdraw-page .amount-input:-webkit-autofill:hover,
-html .withdraw-page .amount-input:-webkit-autofill:focus,
-html[data-theme='light'] .withdraw-page .amount-input:-webkit-autofill,
-html[data-theme='light'] .withdraw-page .amount-input:-webkit-autofill:hover,
-html[data-theme='light'] .withdraw-page .amount-input:-webkit-autofill:focus {
-	-webkit-box-shadow: 0 0 0 1000px #0a0a0a inset !important;
-	-webkit-text-fill-color: #ffffff !important;
-	caret-color: #f6d98a !important;
-	transition: background-color 99999s ease-in-out 0s;
-}
-
-html .withdraw-page .submit-btn,
-html[data-theme='light'] .withdraw-page .submit-btn {
-	background: linear-gradient(180deg, #e3c56a, #d4af37 45%, #b8922d) !important;
-	color: #1a1408 !important;
-	box-shadow: 0 12rpx 28rpx rgba(212, 175, 55, 0.28) !important;
-}
-
-html .withdraw-page .submit-btn.disabled,
-html[data-theme='light'] .withdraw-page .submit-btn.disabled {
-	opacity: 0.45 !important;
-	color: rgba(26, 20, 8, 0.55) !important;
-	box-shadow: none !important;
 }
 
 /* 投注页背景跟「我的」一样的黑金 wash，不用赌场底图 */
@@ -5850,6 +5852,17 @@ html[data-theme='light'] .pc-wallet-dialog {
 	box-shadow: none !important;
 }
 
+/* 安全密码弹层：外框和底纹改用 chouti.webp */
+html .pin-sheet,
+html[data-theme='light'] .pin-sheet {
+	border-width: 12px !important;
+	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-slice: 12 fill !important;
+	border-image-width: 12px !important;
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
 html .pwa-sheet,
 html .install-modal-box,
 html[data-theme='light'] .pwa-sheet,
@@ -6092,7 +6105,10 @@ html[data-theme='light'] .doc-sheet {
 }
 
 /* 底部弹窗离屏幕边留一圈，金框四边都能露出来 */
-html .modal-mask {
+html .modal-mask,
+html .doc-overlay,
+html[data-theme='light'] .modal-mask,
+html[data-theme='light'] .doc-overlay {
 	box-sizing: border-box !important;
 	padding: 28rpx !important;
 }

@@ -163,6 +163,12 @@
 				]
 			}
 		},
+		created() {
+			this.currentLocale = typeof this.$getLocale === 'function' ? this.$getLocale() : 'es-MX'
+			const q = (this.$route && this.$route.query) || {}
+			const doc = q.doc
+			if (doc === 'terms' || doc === 'privacy') this.activeDoc = doc
+		},
 		onLoad(options) {
 			this.currentLocale = typeof this.$getLocale === 'function' ? this.$getLocale() : 'es-MX'
 			const doc = options && options.doc
@@ -217,8 +223,10 @@
 
 	.about-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
 		background: #0a0a0a;
 		color: var(--th-tx);
 		overflow: hidden;
@@ -245,6 +253,7 @@
 		position: relative;
 		z-index: 1;
 		display: flex;
+		flex-shrink: 0;
 		align-items: center;
 		gap: 22rpx;
 		padding: calc(var(--status-bar-height, 0px) + 28rpx) 32rpx 18rpx;
@@ -279,15 +288,18 @@
 		color: rgba(var(--th-tx-rgb), 0.85);
 	}
 
+	/* UniScrollView 内联 height:100% 会把滚动区撑满整页，叠上顶栏后底部被 overflow 裁掉；
+	   用 flex 占满剩余高度，并用 !important 压过内联 height */
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: calc(100vh - 126rpx);
-		height: calc(100dvh - 126rpx);
+		flex: 1 1 auto;
+		min-height: 0 !important;
+		height: auto !important;
 	}
 
 	.about-content {
-		padding: 34rpx 32rpx 64rpx;
+		padding: 34rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
 	}
 
 	.brand-block {
@@ -305,9 +317,10 @@
 		width: 168rpx;
 		height: 168rpx;
 		border-radius: 38rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.24);
-		background: linear-gradient(145deg, rgba(var(--th-accent-rgb), 0.18), rgba(var(--th-dk-0a1922-rgb), 0.92));
-		box-shadow: 0 20rpx 56rpx rgba(var(--th-accent-rgb), 0.14);
+		/* 勿用 --th-dk-0a1922：light 主题里被映射成墨绿(4,22,12)，Logo 背后光会发绿 */
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.35);
+		background: linear-gradient(145deg, rgba(var(--th-gold-rgb), 0.2), rgba(10, 10, 10, 0.96));
+		box-shadow: 0 20rpx 56rpx rgba(var(--th-gold-rgb), 0.22);
 	}
 
 	.brand-logo {
@@ -318,7 +331,7 @@
 	.brand-fallback {
 		font-size: 44rpx;
 		font-weight: 900;
-		color: var(--th-accent);
+		color: var(--th-gold);
 	}
 
 	.brand-name {
@@ -328,7 +341,7 @@
 		color: var(--th-tx-strong);
 	}
 
-	/* 标语胶囊：左侧绿色星标 + 绿字，参照设计稿 */
+	/* 标语胶囊：金星 + 金字（light 黑金主题，不再走会发绿的 accent 旧皮） */
 	.brand-subtitle {
 		display: flex;
 		align-items: center;
@@ -336,9 +349,9 @@
 		margin-top: 18rpx;
 		max-width: 100%;
 		padding: 8rpx 20rpx 8rpx 10rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.28);
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.35);
 		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.07);
+		background: rgba(var(--th-gold-rgb), 0.1);
 	}
 
 	.brand-subtitle-star {
@@ -349,13 +362,13 @@
 		width: 32rpx;
 		height: 32rpx;
 		border-radius: 50%;
-		background: var(--th-accent);
+		background: var(--th-gold);
 	}
 
 	.brand-subtitle-text {
 		font-size: 21rpx;
 		font-weight: 800;
-		color: var(--th-accent);
+		color: var(--th-gold);
 		white-space: nowrap;
 	}
 
@@ -530,6 +543,9 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
+		box-sizing: border-box;
+		/* 与 theme modal-mask 一致：四周留白，chouti 金框四边完整可见 */
+		padding: 28rpx;
 	}
 
 	.doc-mask {
@@ -545,7 +561,8 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-height: 82vh;
+		max-height: calc(100% - 0px);
+		max-height: min(82vh, 100%);
 		border-radius: 30rpx 30rpx 0 0;
 		border: 1rpx solid rgba(var(--th-ink-rgb), 0.10);
 		background: var(--th-bg);
@@ -558,11 +575,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		flex: 0 0 auto;
 		padding: 26rpx 30rpx 22rpx;
 		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
 	}
 
 	.doc-title {
+		display: block;
 		font-size: 32rpx;
 		font-weight: 900;
 		color: var(--th-tx-strong);
@@ -579,9 +598,10 @@
 	}
 
 	.doc-scroll {
-		flex: 1;
+		flex: 1 1 auto;
 		min-height: 0;
-		max-height: calc(82vh - 180rpx);
+		height: 0;
+		width: 100%;
 	}
 
 	.doc-content {
@@ -605,12 +625,14 @@
 	}
 
 	.doc-sec-title {
+		display: block;
 		font-size: 28rpx;
 		font-weight: 900;
 		color: rgba(var(--th-ink-rgb), 0.92);
 	}
 
 	.doc-sec-body {
+		display: block;
 		font-size: 24rpx;
 		line-height: 1.72;
 		font-weight: 600;

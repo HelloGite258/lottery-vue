@@ -158,6 +158,7 @@
 		},
 		computed: {
 			timeOptions() {
+				void this.__localeVersion
 				return [
 					{ value: 0, label: this.$t('orderHistory.today') },
 					{ value: 1, label: this.$t('orderHistory.yesterday') },
@@ -167,6 +168,7 @@
 				]
 			},
 			typeOptions() {
+				void this.__localeVersion
 				return [
 					{ value: null, label: this.$t('orderHistory.all') },
 					{ value: '1', label: this.$t('orderHistory.deposit') },
@@ -185,6 +187,7 @@
 				return this.formatMoney(0)
 			},
 			displayList() {
+				void this.__localeVersion
 				return this.list.map((item, index) => {
 					const isDeposit = this.isDeposit(item)
 					const money = this.formatMoney(item.money)
@@ -215,18 +218,24 @@
 				})
 			}
 		},
+		created() {
+			this.bootRecords()
+		},
 		onShow() {
-			if (!isLoggedIn(getAuthSession())) {
-				if (!this._loginGateShown) {
-					this._loginGateShown = true
-					requireLoginOrLeave({ fallbackUrl: '/account' })
-				}
-				return
-			}
-			this._loginGateShown = false
-			this.refreshList()
+			this.bootRecords()
 		},
 		methods: {
+			bootRecords() {
+				if (!isLoggedIn(getAuthSession())) {
+					if (!this._loginGateShown) {
+						this._loginGateShown = true
+						requireLoginOrLeave({ fallbackUrl: '/account' })
+					}
+					return
+				}
+				this._loginGateShown = false
+				this.refreshList()
+			},
 			onTimeChange(value) {
 				if (this.selectedTime === value) return
 				this.selectedTime = value
@@ -381,8 +390,8 @@
 
 	.records-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		height: 100%;
+		min-height: 0;
 		background: transparent;
 		color: #ffffff;
 		overflow: hidden;
@@ -397,7 +406,7 @@
 	}
 
 	.page-header {
-		position: fixed;
+		position: absolute;
 		left: 0;
 		right: 0;
 		top: 0;
@@ -451,8 +460,8 @@
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		background: transparent;
 	}
 
 	.page-content {

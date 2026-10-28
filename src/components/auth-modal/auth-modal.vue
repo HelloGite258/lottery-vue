@@ -1165,6 +1165,8 @@
 		z-index: 160;
 		display: flex;
 		align-items: flex-end;
+		box-sizing: border-box;
+		padding: 28rpx;
 		background: rgba(0, 0, 0, 0.65);
 	}
 

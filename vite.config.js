@@ -6,13 +6,20 @@ function replaceRpx(code) {
   return code.replace(/(-?\d*\.?\d+)rpx/g, (_, value) => `calc(${value} * 100vw / 750)`)
 }
 
-/** uni-app 的 page 选择器在纯 Vite 里无效，映射到 html/body */
+/**
+ * uni-app 的 page 选择器在纯 Vite 里无效。
+ * 注意：不能把 `:root, page` 扩成 `:root, html, body`——深色 token 写在 body 上后，
+ * light 主题只打在 html 上，body/子树会继续继承深绿，关于我们等页标语/Logo 就会发绿。
+ */
 function replacePageSelector(code) {
   return code
-    // html[data-theme=x] page → html[data-theme=x]（变量已在 html 上）
+    // html[data-theme=x] page → html[data-theme=x]
     .replace(/html\[([^\]]+)\]\s+page\b/g, 'html[$1]')
-    // :root, page / 单独 page → 带上 html, body
-    .replace(/(^|[,{\s])page(\s*[,{])/g, '$1html, body$2')
+    // :root, page / page, :root → 只留 :root（:root 即 html）
+    .replace(/:root\s*,\s*page\b/g, ':root')
+    .replace(/\bpage\s*,\s*:root\b/g, ':root')
+    // 其余单独 page { / page, .x → html
+    .replace(/(^|[,{\s])page(\s*[,{])/g, '$1html$2')
 }
 
 function uniTemplate() {

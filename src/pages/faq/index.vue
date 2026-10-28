@@ -124,8 +124,8 @@
 
 	.faq-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
+		height: 100%;
+		min-height: 100%;
 		background: #0a0a0a;
 		color: #f6d98a;
 		overflow: hidden;
@@ -146,7 +146,7 @@
 	}
 
 	.page-header {
-		position: fixed;
+		position: absolute;
 		left: 0;
 		right: 0;
 		top: 0;
@@ -198,12 +198,18 @@
 	}
 
 	.faq-shell {
-		position: relative;
+		position: absolute;
 		z-index: 1;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
 		box-sizing: border-box;
-		width: 100%;
 		max-width: 760rpx;
 		margin: 0 auto;
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx calc(72rpx + env(safe-area-inset-bottom));
 	}
 
@@ -320,5 +326,14 @@
 		font-size: 24rpx;
 		font-weight: 600;
 		line-height: 1.65;
+	}
+
+	.faq-answer :deep(b) {
+		font-weight: 800;
+	}
+
+	.faq-answer :deep(li) {
+		display: list-item;
+		margin-left: 1.2em;
 	}
 </style>

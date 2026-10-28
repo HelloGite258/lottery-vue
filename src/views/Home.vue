@@ -33,11 +33,21 @@ export default {
       _offAuthChanged: null
     }
   },
-  onLoad() {
+  created() {
+    this.bootHome()
+  },
+  activated() {
+    this.nextDrawRefreshActive = true
     this.refreshAuthSession()
-    this.bindAuthEvents()
-    this.applyCachedHomeDrawSchedule()
-    this.loadHomeDrawSchedule()
+    this.resumeNextDrawRefresh()
+  },
+  beforeUnmount() {
+    this.nextDrawRefreshActive = false
+    this.stopNextDrawTimers()
+    this.unbindAuthEvents()
+  },
+  onLoad() {
+    this.bootHome()
   },
   onShow() {
     this.nextDrawRefreshActive = true
@@ -56,6 +66,12 @@ export default {
   methods: {
     onSwitchTab(key) {
       navigateAppTab(key, 'home')
+    },
+    bootHome() {
+      this.refreshAuthSession()
+      this.bindAuthEvents()
+      this.applyCachedHomeDrawSchedule()
+      this.loadHomeDrawSchedule()
     },
     onQuickSheet() {
       // 底栏在 Main，快选层打开时由页面自行处理；此处预留

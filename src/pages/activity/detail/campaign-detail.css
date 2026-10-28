@@ -34,7 +34,7 @@
 	display: flex;
 	align-items: center;
 	gap: 16rpx;
-	padding: calc(22rpx + env(safe-area-inset-top)) 24rpx 20rpx;
+	padding: calc(18rpx + env(safe-area-inset-top)) 24rpx 18rpx;
 	background: rgba(var(--th-bg-rgb), 0.92);
 	backdrop-filter: blur(12px);
 	box-shadow: 0 1rpx 0 rgba(var(--th-gold-rgb), 0.22), 0 10rpx 24rpx rgba(var(--th-shadow-rgb), 0.45);

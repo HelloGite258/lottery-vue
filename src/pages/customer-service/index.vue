@@ -21,7 +21,7 @@
 			<view class="page-content">
 				<view class="faq-entry" @tap="goFaq">
 					<view class="faq-icon">
-						<uni-icons type="help" size="32" color="var(--th-accent-2)"></uni-icons>
+						<uni-icons type="help" size="32" color="#f6d98a"></uni-icons>
 					</view>
 					<view class="faq-copy">
 						<text class="faq-title">{{ $t('customerService.faqTitle') }}</text>
@@ -160,6 +160,10 @@
 					})
 					.filter(section => section.items.length > 0)
 			}
+		},
+		created() {
+			// Vue Router 下 onLoad 可能不触发，客服列表要在创建时就拉
+			this.loadContacts()
 		},
 		onLoad() {
 			this.loadContacts()
@@ -325,9 +329,9 @@
 
 	.customer-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: 100dvh;
-		background: var(--th-bg);
+		height: 100%;
+		min-height: 0;
+		background: #0a0a0a;
 		color: var(--th-tx-strong);
 		overflow: hidden;
 	}
@@ -448,8 +452,8 @@
 		position: relative;
 		z-index: 1;
 		box-sizing: border-box;
-		height: 100vh;
-		height: 100dvh;
+		height: 100%;
+		background: transparent;
 	}
 
 	.page-content {
@@ -463,7 +467,7 @@
 	.faq-entry,
 	.service-card,
 	.empty-wrap {
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
 		background: var(--th-card);
 		box-shadow: 0 18rpx 50rpx rgba(var(--th-shadow-rgb), 0.1);
 	}
@@ -476,8 +480,8 @@
 		min-height: 112rpx;
 		padding: 20rpx;
 		border-radius: 16rpx;
-		background: rgba(var(--th-accent-rgb), 0.08);
-		border-color: rgba(var(--th-accent-rgb), 0.25);
+		background: rgba(212, 175, 55, 0.08);
+		border-color: rgba(212, 175, 55, 0.45);
 	}
 
 	.faq-icon,
@@ -548,8 +552,8 @@
 	}
 
 	.service-card.is-open {
-		border-color: rgba(var(--th-accent-rgb), 0.38);
-		background: rgba(var(--th-accent-rgb), 0.05);
+		border-color: rgba(212, 175, 55, 0.55);
+		background: rgba(212, 175, 55, 0.08);
 	}
 
 	.service-head {
@@ -682,9 +686,9 @@
 
 	.retry-btn {
 		margin-top: 28rpx;
-		color: var(--th-accent);
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.45);
-		background: rgba(var(--th-accent-rgb), 0.11);
+		color: #f6d98a;
+		border: 1rpx solid rgba(212, 175, 55, 0.55);
+		background: rgba(212, 175, 55, 0.12);
 	}
 
 	.bottom-pad {

@@ -19,6 +19,7 @@ import UniScrollView from '@/compat/UniScrollView.vue'
 import UniSwiper from '@/compat/UniSwiper.vue'
 import UniSwiperItem from '@/compat/UniSwiperItem.vue'
 import UniIcons from '@/compat/UniIcons.vue'
+import UniRichText from '@/compat/UniRichText.vue'
 import CInput from '@/components/c-input/c-input.vue'
 import SvgIcon from '@/components/svg-icon/svg-icon.vue'
 import pageLifecycle from '@/compat/page-lifecycle.js'
@@ -78,6 +79,7 @@ if (!isShell) {
   app.component('swiper', UniSwiper)
   app.component('swiper-item', UniSwiperItem)
   app.component('uni-icons', UniIcons)
+  app.component('rich-text', UniRichText)
   // 对齐 uni easycom：页面/弹窗里可直接写 <c-input> / <svg-icon>
   app.component('c-input', CInput)
   app.component('CInput', CInput)
@@ -88,3 +90,11 @@ app.config.errorHandler = (err, instance, info) => {
   console.error('[vue]', info, err)
 }
 app.use(router).mount('#app')
+
+// 关掉 index.html 的 F78 刷新/冷启动加载层（对齐 uniapp App.vue → window.__appBootOk）
+try {
+  if (typeof window !== 'undefined' && typeof window.__appBootOk === 'function') {
+    window.__appBootOk()
+  }
+} catch (e) {}
+

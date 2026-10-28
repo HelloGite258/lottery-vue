@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="theme-color" content="#0A0A0A" />
     <title>F78</title>
+    <link rel="icon" href="/static/beijn/favicon.webp" />
+    <link rel="shortcut icon" href="/static/beijn/favicon.webp" />
     <script>
       // 首帧前写入主题，避免活动详情等页先闪默认绿色再切金黑
       (function () {
@@ -22,9 +24,158 @@
         } catch (e) {}
       })()
     </script>
+    <style>
+      /* 刷新/冷启动：F78 黑金加载层（对齐 lottery-uniapp index.html） */
+      html, body, #app {
+        margin: 0;
+        min-height: 100%;
+        background: #0a0a0a;
+      }
+      #boot-loader {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2147483646;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        overflow: hidden;
+        flex-direction: column;
+        gap: 22px;
+        background: #050504;
+      }
+      #boot-loader::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.06) 42%, transparent 70%);
+      }
+      .boot-core img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        border-radius: 12px;
+      }
+      .boot-mark {
+        position: relative;
+        z-index: 1;
+        width: 108px;
+        height: 108px;
+      }
+      .boot-ring,
+      .boot-ring-inner {
+        position: absolute;
+        border-radius: 50%;
+        border: 1.5px solid rgba(212, 175, 55, 0.22);
+      }
+      .boot-ring {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border-top-color: #ffe7a3;
+        box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+        animation: boot-spin 1.15s linear infinite;
+      }
+      .boot-ring-inner {
+        top: 14px;
+        right: 14px;
+        bottom: 14px;
+        left: 14px;
+        border-bottom-color: #d4af37;
+        animation: boot-spin 0.85s linear infinite reverse;
+      }
+      .boot-core {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .boot-name {
+        position: relative;
+        z-index: 1;
+        color: #f6d98a;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+      }
+      .boot-name span {
+        display: inline-block;
+        animation: boot-letter 0.9s ease-in-out infinite;
+      }
+      .boot-name span:nth-child(2) { animation-delay: 0.15s; }
+      .boot-name span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes boot-spin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes boot-letter {
+        0%, 100% { transform: translateY(0); }
+        35% { transform: translateY(-14px); }
+        55% { transform: translateY(0); }
+      }
+      html.app-ready #boot-loader {
+        display: none;
+      }
+    </style>
+    <script>
+      // 应用挂载后 main.js 调 window.__appBootOk；等到真实页面 DOM 出现再撤加载层
+      (function () {
+        window.__appBootOk = function () {
+          revealAppBackground()
+        }
+
+        function hasRealPageContent() {
+          if (document.querySelector('.div-iframe, .main-container, .app-shell, .lobby-topbar, .page-header, .page-view, .about-page, .auth-page')) {
+            return true
+          }
+          var route = document.querySelector('.route')
+          return !!(route && route.children.length > 0)
+        }
+
+        function revealAppBackground() {
+          var root = document.documentElement
+          if ((' ' + root.className + ' ').indexOf(' app-ready ') !== -1) return
+          var start = Date.now()
+          function tick() {
+            if (hasRealPageContent() || Date.now() - start > 8000) {
+              root.className += (root.className ? ' ' : '') + 'app-ready'
+              return
+            }
+            if (window.requestAnimationFrame) requestAnimationFrame(tick)
+            else setTimeout(tick, 50)
+          }
+          if (window.requestAnimationFrame) requestAnimationFrame(tick)
+          else setTimeout(tick, 50)
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <div id="boot-loader" aria-hidden="true">
+      <div class="boot-name"><span>F</span><span>7</span><span>8</span></div>
+      <div class="boot-mark">
+        <div class="boot-ring"></div>
+        <div class="boot-ring-inner"></div>
+        <div class="boot-core">
+          <img src="/static/beijn/favicon.webp" alt="" />
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

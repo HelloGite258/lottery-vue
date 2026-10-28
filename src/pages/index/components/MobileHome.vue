@@ -209,10 +209,6 @@
 											mode="aspectFill"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
-										<view class="lobby-online" @tap.stop>
-											<view class="lobby-online-dot"></view>
-											<text class="lobby-online-num">{{ formatOnlineCount(card.onlineCount) }}</text>
-										</view>
 										<game-fav-btn :game-key="gameFavKey(card)" @tap.stop></game-fav-btn>
 									</view>
 									<text class="lobby-tile-name">{{ card.title }}</text>
@@ -1659,7 +1655,7 @@
 			},
 			startPopularOnlineTicker() {
 				this.stopPopularOnlineTicker()
-				if (!this.popularGameList.length && !(this.brandGameSections || []).length) return
+				if (!this.popularGameList.length) return
 				this.popularOnlineTimer = setInterval(() => {
 					this.tickPopularOnlineCounts()
 				}, 2600)
@@ -1682,15 +1678,6 @@
 					if (!card) return
 					const next = bump(card)
 					this.$set(this.popularGameList[index], 'onlineCount', next.onlineCount)
-				})
-				const sections = this.brandGameSections || []
-				sections.forEach((section, sIndex) => {
-					const games = (section && section.games) || []
-					games.forEach((card, gIndex) => {
-						if (!card) return
-						const next = bump(card)
-						this.$set(this.brandGameSections[sIndex].games[gIndex], 'onlineCount', next.onlineCount)
-					})
 				})
 			},
 			pickPopularGameField(item, keys) {
@@ -1833,7 +1820,6 @@
 					key,
 					title,
 					imageUrl: this.normalizeBannerImageUrl(image),
-					onlineCount: this.seedOnlineCount(key, title),
 					raw: item
 				}
 			},

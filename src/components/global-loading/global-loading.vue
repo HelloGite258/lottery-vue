@@ -74,13 +74,14 @@
 		align-items: center;
 		gap: 32rpx;
 		padding: 56rpx 64rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.18);
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
 		border-radius: 28rpx;
-		background: rgba(var(--th-ink-rgb), 0.05);
+		/* 实心底：浅色 token 下 ink 半透明会几乎看不见弹窗 */
+		background: rgba(18, 18, 18, 0.94);
 		box-shadow:
-			0 0 60rpx rgba(var(--th-accent-rgb), 0.08),
-			0 32rpx 80rpx rgba(var(--th-shadow-rgb), 0.5),
-			inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.08);
+			0 0 60rpx rgba(var(--th-gold-rgb), 0.12),
+			0 32rpx 80rpx rgba(0, 0, 0, 0.55),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
 	}
 
 	/* ── spinner wrapper ── */
@@ -99,15 +100,15 @@
 
 	.gl-orbit-outer {
 		inset: 0;
-		border-top-color: var(--th-accent);
-		border-right-color: rgba(var(--th-accent-rgb), 0.3);
+		border-top-color: #f6d98a;
+		border-right-color: rgba(246, 217, 138, 0.35);
 		animation: gl-spin-cw 1s linear infinite;
 	}
 
 	.gl-orbit-inner {
 		inset: 14rpx;
-		border-bottom-color: var(--th-accent-5);
-		border-left-color: rgba(22, 201, 95, 0.3);
+		border-bottom-color: #e8a0a0;
+		border-left-color: rgba(46, 160, 90, 0.45);
 		animation: gl-spin-ccw 0.7s linear infinite;
 	}
 
@@ -124,8 +125,8 @@
 		width: 16rpx;
 		height: 16rpx;
 		border-radius: 50%;
-		background: var(--th-accent);
-		box-shadow: 0 0 12rpx 4rpx rgba(var(--th-accent-rgb), 0.6);
+		background: #f6d98a;
+		box-shadow: 0 0 12rpx 4rpx rgba(246, 217, 138, 0.55);
 		animation: gl-pulse 1.4s ease-in-out infinite;
 	}
 
@@ -134,13 +135,13 @@
 		position: absolute;
 		inset: -10rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-accent-rgb), 0.12) 0%, transparent 70%);
+		background: radial-gradient(circle, rgba(246, 217, 138, 0.16) 0%, transparent 70%);
 		animation: gl-pulse 1.4s ease-in-out infinite;
 	}
 
 	/* ── label ── */
 	.gl-text {
-		color: rgba(var(--th-tx-rgb), 0.78);
+		color: rgba(255, 255, 255, 0.88);
 		font-size: 24rpx;
 		font-weight: 700;
 		letter-spacing: 2rpx;

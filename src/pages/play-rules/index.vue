@@ -414,20 +414,14 @@
 				})
 			}
 		},
-		onLoad(options) {
-			const rawFocus = options && options.focus ? String(options.focus) : ''
-			const focus = rawFocus === 'bsoe' ? 'positionBsoe' : rawFocus
-			const items = this.content.items
-			const found = focus ? items.find(i => i.key === focus) : items[0]
-			if (found) {
-				this.activeKey = found.key
-				this.activeSub = 'how'
-				if (focus) this.scrollToRule(found.key)
-			}
-		},
 		created() {
 			this.offLocaleChange = onLocaleChange((locale) => { this.currentLocale = locale })
 			this.offGpc = subscribeGamePrizeConfig((cfg) => { this.gpc = cfg })
+			// Vue Router 下 onLoad 可能不触发，进页要在这里展开玩法
+			this.applyEntryFocus((this.$route && this.$route.query) || {})
+		},
+		onLoad(options) {
+			this.applyEntryFocus(options || {})
 		},
 		beforeDestroy() { this.removeLocaleListener() },
 		beforeUnmount() { this.removeLocaleListener() },
@@ -495,7 +489,21 @@
 				else uni.reLaunch({ url: '/home' })
 			},
 			fmtCount(n) { return (this.content.countTpl || '{n}').replace('{n}', n) },
-			onSearch(e) { this.query = e.detail.value },
+			applyEntryFocus(options) {
+				const rawFocus = options && options.focus ? String(options.focus) : ''
+				const focus = rawFocus === 'bsoe' ? 'positionBsoe' : rawFocus
+				const items = this.content.items
+				const found = focus ? items.find(i => i.key === focus) : items[0]
+				if (!found) return
+				this.activeKey = found.key
+				this.activeSub = 'how'
+				if (focus) this.scrollToRule(found.key)
+			},
+			onSearch(e) {
+				const detail = e && e.detail
+				const raw = detail && detail.value != null ? detail.value : (e && e.target ? e.target.value : '')
+				this.query = String(raw == null ? '' : raw)
+			},
 			toggle(key) {
 				if (this.activeKey === key) { this.activeKey = ''; return }
 				this.activeKey = key
@@ -550,9 +558,9 @@
 </style>
 
 <style scoped>
-	.rules-page { position: relative; min-height: 100vh; min-height: 100dvh; background: var(--th-bg); color: var(--th-tx-strong); overflow: hidden; }
+	.rules-page { position: relative; height: 100%; min-height: 0; background: var(--th-bg); color: var(--th-tx-strong); overflow: hidden; }
 	.page-bg {
-		position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 0;
+		position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 0;
 		background:
 			radial-gradient(circle at 18% 6%, rgba(var(--th-accent-rgb), 0.2), transparent 26%),
 			radial-gradient(circle at 92% 22%, rgba(var(--th-blue-rgb), 0.16), transparent 22%),
@@ -562,7 +570,7 @@
 
 	/* 顶部导航栏 */
 	.page-header {
-		position: fixed; left: 0; right: 0; top: 0; z-index: 13;
+		position: absolute; left: 0; right: 0; top: 0; z-index: 13;
 		display: flex; align-items: center; gap: 18rpx;
 		box-sizing: border-box; width: 100%; max-width: 760rpx;
 		height: calc(110rpx + env(safe-area-inset-top));
@@ -582,7 +590,7 @@
 	.guide-badge { display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; height: 48rpx; padding: 0 18rpx; border-radius: 999rpx; border: 1px solid rgba(212, 175, 55, 0.7); background: #0a0a0a; }
 	.guide-badge-text { color: #f6d98a; font-size: 21rpx; font-weight: 900; line-height: 1; }
 
-	.rules-scroll { position: relative; z-index: 1; height: 100vh; height: 100dvh; }
+	.rules-scroll { position: relative; z-index: 1; height: 100%; background: transparent; }
 	.rules-shell {
 		box-sizing: border-box; width: 100%; max-width: 760rpx; margin: 0 auto;
 		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
@@ -597,7 +605,13 @@
 		background: #0a0a0a;
 		margin-bottom: 20rpx;
 	}
-	.search-input { flex: 1; height: 76rpx; font-size: 25rpx; color: var(--th-tx-strong); }
+	.search-input {
+		flex: 1; height: 76rpx; margin: 0; padding: 0;
+		border: 0; outline: none; background: transparent;
+		font-size: 25rpx; color: var(--th-tx-strong);
+		-webkit-appearance: none; appearance: none;
+	}
+	.search-input::placeholder { color: rgba(var(--th-tx-rgb), 0.6); font-size: 25rpx; opacity: 1; }
 	.search-ph { color: rgba(var(--th-tx-rgb), 0.6); font-size: 25rpx; }
 
 	/* 分类 tab */
