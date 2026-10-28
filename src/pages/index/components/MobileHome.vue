@@ -7407,7 +7407,8 @@
 	}
 
 	.lobby-grid .lobby-tile-thumb {
-		height: 156rpx;
+		height: auto;
+		aspect-ratio: 1 / 1;
 	}
 
 	.lobby-tile {
@@ -7488,7 +7489,16 @@
 	}
 
 	.lobby-tile-thumb.is-cover {
+		display: block;
 		background: transparent;
+	}
+
+	/* 内容区锁成正方形。横图用 cover 时裁左右，不再把上下裁掉 */
+	.lobby-tile-thumb.is-cover::before {
+		content: '';
+		display: block;
+		width: 100%;
+		padding-top: 100%;
 	}
 
 	/* 左上角在线人数：对齐 lottery-uniapp */
@@ -7546,20 +7556,27 @@
 	}
 
 	.lobby-tile-cover {
-		position: relative;
+		position: absolute;
 		z-index: 0;
-		width: 100%;
-		height: 100%;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: auto;
+		height: auto;
 		border-radius: 0;
 		overflow: hidden;
 	}
 
-	/* 只收封面，不能通配 div，否则在线人数和收藏星会被撑满 */
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover img,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image-img {
-		width: 100%;
-		height: 100%;
+		position: absolute;
+		inset: 0;
+		width: 100% !important;
+		height: 100% !important;
+		object-fit: cover !important;
+		object-position: center center;
 		border-radius: 0;
 	}
 

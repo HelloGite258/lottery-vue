@@ -783,13 +783,22 @@
 		background: transparent;
 	}
 
+	.game-thumb.is-cover::before {
+		content: '';
+		display: block;
+		width: 100%;
+		padding-top: 100%;
+	}
+
 	.game-cover {
 		position: absolute;
 		z-index: 0;
 		left: 0;
 		top: 0;
-		width: 100%;
-		height: 100%;
+		right: 0;
+		bottom: 0;
+		width: auto;
+		height: auto;
 		border-radius: 0;
 		overflow: hidden;
 	}
@@ -802,8 +811,12 @@
 	.game-thumb ::v-deep .game-cover,
 	.game-thumb ::v-deep .game-cover img,
 	.game-thumb ::v-deep .game-cover .uni-image-img {
+		position: absolute;
+		inset: 0;
 		width: 100% !important;
 		height: 100% !important;
+		object-fit: cover !important;
+		object-position: center center;
 		border-radius: 0;
 	}
 

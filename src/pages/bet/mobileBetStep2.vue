@@ -2282,7 +2282,7 @@ export default {
 				{ key: 'direct5', configKey: 'DIRECTA_5', count: 5, startPos: 1, level: 'basic', prizeRate: 50000, mpPrizeRate: 200000, mpStatus: false },
 				{ key: 'direct4', configKey: 'DIRECTA_4', count: 4, startPos: 2, level: 'basic', prizeRate: 5000, mpPrizeRate: 20000, mpStatus: true },
 				{ key: 'direct3', configKey: 'DIRECTA_3', count: 3, startPos: 3, level: 'basic', prizeRate: 500, mpPrizeRate: 2000, mpStatus: true },
-				{ key: 'front2', configKey: 'PAR_INICIAL', count: 2, startPos: 1, level: 'basic', prizeRate: 50, mpPrizeRate: 200, mpStatus: false },
+				{ key: 'front2', configKey: 'PAR_INICIAL', count: 2, startPos: 4, level: 'basic', prizeRate: 50, mpPrizeRate: 200, mpStatus: false },
 				{ key: 'back2', configKey: 'PAR_FINAL', count: 2, startPos: 4, level: 'basic', prizeRate: 50, mpPrizeRate: 200, mpStatus: false },
 				{ key: 'first1', configKey: 'INICIAL', count: 1, startPos: 1, level: 'basic', prizeRate: 5, mpPrizeRate: 20, mpStatus: true },
 				{ key: 'last1', configKey: 'FINAL', count: 1, startPos: 5, level: 'basic', prizeRate: 5, mpPrizeRate: 20, mpStatus: true }
@@ -2307,7 +2307,7 @@ export default {
 				label: this.getModeLabel(key, item.configKey),
 				desc: this.getModeDesc(key, item.configKey),
 				count: Number(item.count || this.inferModeCount(item) || 1),
-				startPos: Number(item.startPos || this.inferModeStartPos(item) || 1),
+				startPos: this.isFront2Mode(item) ? 4 : Number(item.startPos || this.inferModeStartPos(item) || 1),
 				level: item.level || (parent && parent.level) || 'basic',
 				groupKey: parent && parent.key ? parent.key : key,
 				minBetAmount: item.minBetAmount != null ? Number(item.minBetAmount) : 1,
@@ -2462,7 +2462,7 @@ export default {
 		},
 		inferModeStartPos(mode) {
 			const code = String(mode && (mode.configKey || mode.key) || '').toUpperCase()
-			const map = { DIRECTA_5: 1, DIRECTA_4: 2, DIRECTA_3: 3, PAR_INICIAL: 1, PAR_FINAL: 4, INICIAL: 1, FINAL: 5 }
+			const map = { DIRECTA_5: 1, DIRECTA_4: 2, DIRECTA_3: 3, PAR_INICIAL: 4, PAR_FINAL: 4, INICIAL: 1, FINAL: 5 }
 			return map[code] || Math.max(1, 6 - this.inferModeCount(mode))
 		},
 		// 默认玩法:普通页和 solo 落地页都是后二
@@ -2494,6 +2494,8 @@ export default {
 				|| this.modeList[0]
 		},
 		getDefaultPositions(mode) {
+			// 直选2默认后二：D、U，不要落在前两位 DM、UM
+			if (this.isFront2Mode(mode) || this.isBack2Mode(mode)) return [3, 4]
 			const count = Math.max(1, Math.min(5, Number(mode && mode.count) || 1))
 			const start = Math.max(0, Math.min(4, Number(mode && mode.startPos || 1) - 1))
 			const result = []
