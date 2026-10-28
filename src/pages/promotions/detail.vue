@@ -68,14 +68,22 @@
 				imageError: false
 			}
 		},
+		created() {
+			this.applyDetailQuery((this.$route && this.$route.query) || {})
+		},
 		onLoad(options) {
-			this.id = options.id || ''
-			this.title = decodeURIComponent(options.title || '')
-			this.detailUrl = decodeURIComponent(options.url || '')
-			this.image = decodeURIComponent(options.image || '')
-			this.isHot = options.isHot === 'true'
+			this.applyDetailQuery(options || {})
 		},
 		methods: {
+			applyDetailQuery(options) {
+				if (this._detailApplied) return
+				this._detailApplied = true
+				this.id = options.id || ''
+				this.title = decodeURIComponent(options.title || '')
+				this.detailUrl = decodeURIComponent(options.url || '')
+				this.image = decodeURIComponent(options.image || '')
+				this.isHot = options.isHot === 'true'
+			},
 			goBack() {
 				startDualPageSlide('back')
 				reLaunchWithProgress({ url: '/promotions' })

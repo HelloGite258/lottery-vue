@@ -22,21 +22,29 @@
 				rewardAmount: 18.8
 			}
 		},
+		created() {
+			this.loadPreview()
+		},
 		onLoad() {
-			loadHomeActivities()
-				.then((list) => {
-					this.activity = (Array.isArray(list) ? list : []).find((item) => Number(item && item.id) === 12) || null
-					const params = parseRegisterBonusParams(this.activity && this.activity.params)
-					if (params && params.rewardAmount > 0) this.rewardAmount = params.rewardAmount
-				})
-				.catch(() => {
-					this.activity = null
-				})
-				.finally(() => {
-					this.activityReady = true
-				})
+			this.loadPreview()
 		},
 		methods: {
+			loadPreview() {
+				if (this._previewRequested) return
+				this._previewRequested = true
+				loadHomeActivities()
+					.then((list) => {
+						this.activity = (Array.isArray(list) ? list : []).find((item) => Number(item && item.id) === 12) || null
+						const params = parseRegisterBonusParams(this.activity && this.activity.params)
+						if (params && params.rewardAmount > 0) this.rewardAmount = params.rewardAmount
+					})
+					.catch(() => {
+						this.activity = null
+					})
+					.finally(() => {
+						this.activityReady = true
+					})
+			},
 			closePreview() {
 				uni.navigateBack({
 					fail: () => uni.reLaunch({ url: '/home' })

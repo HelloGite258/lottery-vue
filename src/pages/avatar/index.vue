@@ -70,6 +70,9 @@
 				})
 			}
 		},
+		created() {
+			this.selectedIndex = ensureUserAvatarIndex()
+		},
 		onLoad() {
 			this.selectedIndex = ensureUserAvatarIndex()
 		},

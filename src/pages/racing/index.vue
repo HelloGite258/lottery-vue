@@ -1138,43 +1138,11 @@ export default {
 				&& !!this.realPeriodNo && Number(this.betAmount) > 0
 		}
 	},
+	created() {
+		this.bootRacing((this.$route && this.$route.query) || {})
+	},
 	onLoad(options) {
-		// 皮肤解析:?game=car → 赛车;缺省/未知 → 飞机
-		const theme = THEMES[options && options.game] || THEMES.plane
-		this.theme = theme
-		this.produkCode = theme.produkCode
-		this.cars = theme.cars.map((c) => ({ ...c }))
-		this._raf = null
-		this._nextTimer = null      // 无期次时的重试定时器
-		this._stateTimer = null     // 状态机轮询(按服务器时钟推进 phase)
-		this._goTimer = null
-		this._t0 = 0                // 起跑锚点(服务器时钟 ms)
-		this._script = null         // 当前在演比赛的剧本(= _race.script 的别名,帧循环/结果用)
-		this._race = null           // 正在等开跑/在跑/在展示结果的那一期 { periodNo, startMs, ranking, script, commit, seed, placed }
-		this._scriptRetryAt = 0     // 剧本 HTTP 兜底的下次允许时刻(失败/未封盘时退避)
-		this._loading = false       // loadRound 进行中
-		this._scriptFetching = false
-		this.preloadGameImages()
-		this.loadRound()
-		// 投注配置(queryGameBetConfig?gameCode=RACE_PLANE → RANK 赔率组列表):
-		// 面板展示赔率/可赢额 + 下注前限额预校验
-		queryGameBetConfig(this.produkCode)
-			.then((groups) => { this.betConfigGroups = Array.isArray(groups) ? groups : null })
-			.catch(() => {})
-		// 底部 Saldo:先读本地缓存立即显示,同时拉接口取最新(USER_INFO_UPDATED 广播回来后 loadBalance 跟进)
-		this.loadBalance()
-		refreshBalanceNow()
-		this._offUserInfo = onAppEvent(APP_EVENTS.USER_INFO_UPDATED, () => { this.loadBalance() })
-		// WS:期次数据"推即用"——RACE_ROUND 入队(到点零请求切期)、RACE_LOCK 给名次起跑、RACE_DRAW 给种子;
-		// 进入页面只 HTTP 取一次当前期。WS 未启用/断开时,状态机内各处的 HTTP 兜底原样生效。
-		// 断线重连:正在等期次就立刻切期(队列多半已过期→内部回退 HTTP);封盘后还没拿到名次则补一次剧本
-		this._offWsRace = wsClient.subscribe('/topic/race/' + this.produkCode, (msg) => this.handleWsRace(msg))
-		this._offWsStatus = wsClient.onStatus((st) => {
-			if (st.status === 'reconnected') {
-				if (this.noRound || this.phase === 'waiting') this.advanceRound()
-				else if (this._race && !this._race.script) this.fetchScript()
-			}
-		})
+		this.bootRacing(options || {})
 	},
 	onReady() {
 		// 赛车皮肤:量赛道宽,算出路面图一张平铺的渲染高度作为滚动周期(保证滚一周正好一张图,无缝衔接)
@@ -1209,6 +1177,40 @@ export default {
 		refreshDrawNoticePoller()
 	},
 	methods: {
+		bootRacing(options) {
+			if (this._racingBooted) return
+			this._racingBooted = true
+			// 皮肤解析:?game=car → 赛车;缺省/未知 → 飞机
+			const theme = THEMES[options && options.game] || THEMES.plane
+			this.theme = theme
+			this.produkCode = theme.produkCode
+			this.cars = theme.cars.map((c) => ({ ...c }))
+			this._raf = null
+			this._nextTimer = null
+			this._stateTimer = null
+			this._goTimer = null
+			this._t0 = 0
+			this._script = null
+			this._race = null
+			this._scriptRetryAt = 0
+			this._loading = false
+			this._scriptFetching = false
+			this.preloadGameImages()
+			this.loadRound()
+			queryGameBetConfig(this.produkCode)
+				.then((groups) => { this.betConfigGroups = Array.isArray(groups) ? groups : null })
+				.catch(() => {})
+			this.loadBalance()
+			refreshBalanceNow()
+			this._offUserInfo = onAppEvent(APP_EVENTS.USER_INFO_UPDATED, () => { this.loadBalance() })
+			this._offWsRace = wsClient.subscribe('/topic/race/' + this.produkCode, (msg) => this.handleWsRace(msg))
+			this._offWsStatus = wsClient.onStatus((st) => {
+				if (st.status === 'reconnected') {
+					if (this.noRound || this.phase === 'waiting') this.advanceRound()
+					else if (this._race && !this._race.script) this.fetchScript()
+				}
+			})
+		},
 		clearAll() {
 			this.stopRaf()
 			if (this._stateTimer) { clearInterval(this._stateTimer); this._stateTimer = null }

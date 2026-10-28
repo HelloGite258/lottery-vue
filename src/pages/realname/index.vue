@@ -17,20 +17,47 @@
 			<view class="page-content">
 
 				<!-- ── 已验证状态 ── -->
-				<view v-if="verified" class="verified-card">
-					<view class="verified-icon-wrap">
-						<view class="verified-icon">
-							<uni-icons type="checkmarkempty" size="28" color="var(--th-accent)"></uni-icons>
+				<view v-if="verified" class="verified-hero">
+					<view class="verified-seal">
+						<view class="seal-ring"></view>
+						<view class="seal-core">
+							<uni-icons type="checkmarkempty" size="30" color="#0a0a0a"></uni-icons>
 						</view>
 					</view>
-					<view class="verified-copy">
-						<text class="verified-title">{{ $t('realname.verifiedTitle') }}</text>
-						<text class="verified-desc">{{ $t('realname.verifiedDesc') }}</text>
+					<text class="verified-title">{{ $t('realname.verifiedTitle') }}</text>
+					<text class="verified-desc">{{ $t('realname.verifiedDesc') }}</text>
+				</view>
+
+				<!-- 已验证：只读展示 -->
+				<view v-if="verified" class="menu-section">
+					<text class="section-title">{{ $t('realname.infoSection') }}</text>
+					<view class="menu-card">
+						<view class="info-row">
+							<view class="info-label-wrap">
+								<view class="info-dot"></view>
+								<text class="info-label">{{ $t('realname.realName') }}</text>
+							</view>
+							<text class="info-value">{{ info.realName }}</text>
+						</view>
+						<view class="info-row">
+							<view class="info-label-wrap">
+								<view class="info-dot"></view>
+								<text class="info-label">{{ $t('realname.ine') }}</text>
+							</view>
+							<text class="info-value">{{ maskedIne }}</text>
+						</view>
+						<view class="info-row is-last">
+							<view class="info-label-wrap">
+								<view class="info-dot"></view>
+								<text class="info-label">{{ $t('realname.curp') }}</text>
+							</view>
+							<text class="info-value">{{ maskedCurp }}</text>
+						</view>
 					</view>
 				</view>
 
-				<!-- 身份信息：已认证也回填到输入框，只是不能再改 -->
-				<view class="menu-section">
+				<!-- ── 未验证：表单 ── -->
+				<view v-if="!verified" class="menu-section">
 					<text class="section-title">{{ $t('realname.infoSection') }}</text>
 					<view class="menu-card form-card">
 
@@ -40,7 +67,6 @@
 							<c-input
 								v-model="form.realName"
 								:placeholder="$t('realname.realNamePlaceholder')"
-								:disabled="verified"
 								:has-error="showErrors && !realNameValid"
 							/>
 							<text v-if="showErrors && !realNameValid" class="field-error">
@@ -60,7 +86,6 @@
 								v-model="form.ine"
 								:placeholder="$t('realname.inePlaceholder')"
 								:maxlength="18"
-								:disabled="verified"
 								:has-error="showErrors && !ineValid"
 								@input="onIneInput"
 							/>
@@ -81,7 +106,6 @@
 								v-model="form.curp"
 								:placeholder="$t('realname.curpPlaceholder')"
 								:maxlength="18"
-								:disabled="verified"
 								:has-error="showErrors && !curpValid"
 								@input="onCurpInput"
 							/>
@@ -94,6 +118,10 @@
 				</view>
 
 				<!-- 隐私说明 -->
+				<view v-if="verified" class="privacy-note is-verified">
+					<uni-icons type="locked" size="18" color="var(--th-accent)"></uni-icons>
+					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
+				</view>
 				<view v-if="!verified" class="privacy-note">
 					<uni-icons type="locked" size="18" color="rgba(var(--th-tx-rgb), 0.8)"></uni-icons>
 					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
@@ -121,25 +149,6 @@
 	import { getRealInfo, setRealInfo } from '@/api/profile.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
-
-	function unwrapPayload(res) {
-		let current = res
-		for (let i = 0; i < 3; i += 1) {
-			if (!current || typeof current !== 'object' || Array.isArray(current)) break
-			if (!current.data || typeof current.data !== 'object' || Array.isArray(current.data)) break
-			current = current.data
-		}
-		return current && typeof current === 'object' && !Array.isArray(current) ? current : null
-	}
-
-	function textOf(source, keys) {
-		if (!source) return ''
-		for (let i = 0; i < keys.length; i += 1) {
-			const value = source[keys[i]]
-			if (value != null && String(value).trim()) return String(value).trim()
-		}
-		return ''
-	}
 
 	export default {
 		name: 'RealnamePage',
@@ -178,16 +187,16 @@
 			}
 		},
 		created() {
-			this.bootRealname()
+			this.enterRealname()
 		},
 		onLoad() {
-			this.bootRealname()
+			this.enterRealname()
 		},
 		onShow() {
-			this.bootRealname()
+			this.enterRealname()
 		},
 		methods: {
-			bootRealname() {
+			enterRealname() {
 				// getPlayerRealInfo 没有 @PassToken
 				if (!isLoggedIn(getAuthSession())) {
 					if (!this._loginGateShown) {
@@ -197,20 +206,26 @@
 					return
 				}
 				this._loginGateShown = false
+				if (this._realnameLoaded) return
+				this._realnameLoaded = true
 				this.loadInfo()
 			},
 			async loadInfo() {
 				try {
 					const res = await getRealInfo()
-					const d = unwrapPayload(res) || {}
-					const info = {
-						realName: textOf(d, ['realName', 'real_name', 'name']),
-						ine: textOf(d, ['ine', 'INE']),
-						curp: textOf(d, ['curp', 'CURP'])
+					if (res && res.data) {
+						const d = res.data
+						this.info = {
+							realName: d.realName || '',
+							ine: d.ine || '',
+							curp: d.curp || ''
+						}
+						if (d.realName && d.ine && d.curp) {
+							this.verified = true
+						} else {
+							this.form = { ...this.info }
+						}
 					}
-					this.info = info
-					this.form = { ...info }
-					this.verified = !!(info.realName && info.ine && info.curp)
 				} catch (e) {
 					// 加载失败时直接展示空表单
 				}
@@ -259,12 +274,10 @@
 	html[data-theme='light'] .realname-page.realname-page,
 	html[data-theme='light'] .realname-page.realname-page .page-bg {
 		background-color: #0a0a0a !important;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		background-image: url('/static/beijn/wede.jpg') !important;
 		background-repeat: no-repeat !important;
-		background-position: center center !important;
-		background-size: 100% 100% !important;
+		background-position: center bottom !important;
+		background-size: cover !important;
 	}
 </style>
 
@@ -290,12 +303,10 @@
 		inset: 0;
 		z-index: 0;
 		background-color: #0a0a0a;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
+		background-image: url('/static/beijn/wede.jpg');
 		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 100% 100%;
+		background-position: center bottom;
+		background-size: cover;
 		pointer-events: none;
 	}
 
@@ -352,42 +363,81 @@
 
 	.bottom-pad { height: calc(60rpx + env(safe-area-inset-bottom)); }
 
-	/* ── 已验证卡片 ───────────────────────────── */
-	.verified-card {
+	/* ── 已验证卡片（勋章式） ─────────────────── */
+	.verified-hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-bottom: 32rpx;
+		padding: 48rpx 32rpx 44rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border-radius: 28rpx;
+		background:
+			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.24), transparent 64%),
+			linear-gradient(165deg, rgba(46, 38, 20, 0.82), rgba(30, 24, 13, 0.78));
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		box-shadow:
+			0 12rpx 44rpx rgba(0, 0, 0, 0.4),
+			inset 0 1rpx 0 rgba(246, 217, 138, 0.28);
+		animation: rn-fade-up 0.45s ease both;
+	}
+
+	.verified-seal {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 24rpx;
-		margin-bottom: 28rpx;
-		padding: 28rpx 28rpx 28rpx 24rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.28);
-		border-radius: 26rpx;
-		background:
-			linear-gradient(135deg, rgba(var(--th-accent-rgb), 0.14), rgba(var(--th-accent-rgb), 0.04) 60%, transparent),
-			rgba(var(--th-panel-rgb), 0.94);
+		justify-content: center;
+		width: 150rpx;
+		height: 150rpx;
+		margin-bottom: 26rpx;
 	}
 
-	.verified-icon-wrap { flex-shrink: 0; }
-
-	.verified-icon {
-		width: 88rpx; height: 88rpx;
-		border-radius: 24rpx;
-		background: rgba(var(--th-accent-rgb), 0.16);
-		display: flex; align-items: center; justify-content: center;
+	.seal-ring {
+		position: absolute;
+		inset: 0;
+		border: 1rpx dashed rgba(var(--th-accent-rgb), 0.55);
+		border-radius: 50%;
+		animation: rn-spin 16s linear infinite;
 	}
 
-	.verified-copy {
-		display: flex; flex: 1;
-		flex-direction: column; gap: 10rpx; min-width: 0;
+	.seal-core {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 112rpx;
+		height: 112rpx;
+		border-radius: 50%;
+		background: linear-gradient(145deg, #f6d98a, var(--th-accent) 56%, #8a6a1d);
+		box-shadow:
+			0 0 0 10rpx rgba(var(--th-accent-rgb), 0.1),
+			0 10rpx 30rpx rgba(var(--th-accent-rgb), 0.35);
 	}
 
 	.verified-title {
 		color: var(--th-accent);
-		font-size: 28rpx; font-weight: 900; line-height: 1.2;
+		font-size: 32rpx;
+		font-weight: 900;
+		line-height: 1.2;
+		letter-spacing: 2rpx;
 	}
 
 	.verified-desc {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx; font-weight: 700; line-height: 1.4;
+		margin-top: 14rpx;
+		color: rgba(var(--th-tx-rgb), 0.8);
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.4;
+		text-align: center;
+	}
+
+	@keyframes rn-spin {
+		to { transform: rotate(360deg); }
+	}
+
+	@keyframes rn-fade-up {
+		from { opacity: 0; transform: translateY(18rpx); }
+		to { opacity: 1; transform: translateY(0); }
 	}
 
 	/* ── 分区 ─────────────────────────────────── */
@@ -403,9 +453,12 @@
 
 	/* ── 卡片 ─────────────────────────────────── */
 	.menu-card {
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border: 1rpx solid rgba(212, 175, 55, 0.22);
 		border-radius: 22rpx;
-		background: rgba(var(--th-panel-rgb), 0.9);
+		background: linear-gradient(180deg, rgba(44, 37, 21, 0.82), rgba(31, 25, 14, 0.78));
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.3);
 		overflow: hidden;
 	}
 
@@ -415,23 +468,38 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 16rpx;
-		min-height: 88rpx;
-		padding: 20rpx 24rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
+		min-height: 92rpx;
+		padding: 20rpx 26rpx;
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.12);
 		box-sizing: border-box;
 	}
 
 	.info-row.is-last { border-bottom: 0; }
 
-	.info-label {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 24rpx; font-weight: 800;
+	.info-label-wrap {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
 		flex-shrink: 0;
 	}
 
+	.info-dot {
+		width: 10rpx;
+		height: 10rpx;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #f6d98a, var(--th-accent));
+		box-shadow: 0 0 8rpx rgba(246, 217, 138, 0.6);
+	}
+
+	.info-label {
+		color: rgba(255, 255, 255, 0.92);
+		font-size: 24rpx; font-weight: 800;
+	}
+
 	.info-value {
-		color: rgba(var(--th-ink-rgb), 0.9);
-		font-size: 24rpx; font-weight: 700;
+		color: var(--th-tx-strong);
+		font-size: 24rpx; font-weight: 800;
+		letter-spacing: 1rpx;
 		text-align: right;
 		word-break: break-all;
 	}
@@ -487,6 +555,16 @@
 		gap: 10rpx;
 		margin-bottom: 28rpx;
 		padding: 0 4rpx;
+	}
+
+	.privacy-note.is-verified {
+		margin-top: 6rpx;
+		padding: 22rpx 24rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border-radius: 20rpx;
+		background: rgba(40, 33, 19, 0.66);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
 	}
 
 	.privacy-text {

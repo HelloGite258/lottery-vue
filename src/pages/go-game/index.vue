@@ -31,18 +31,26 @@
 				frameSrc: ''
 			}
 		},
+		created() {
+			this.openLobbyFrame()
+		},
 		onLoad() {
-			// 只从 storage 读原始链接，避免 query 二次 decode 把 reurl 里的 %3D 弄坏
-			this.frameSrc = readLobbyGameUrl()
-			if (!this.frameSrc) {
-				uni.showToast({ title: this.$t('home.lobby.gameOpenFail'), icon: 'none' })
-				setTimeout(() => this.leaveGame(false), 400)
-			}
+			this.openLobbyFrame()
 		},
 		onUnload() {
 			clearLobbyGameUrl()
 		},
 		methods: {
+			openLobbyFrame() {
+				if (this._lobbyOpened) return
+				this._lobbyOpened = true
+				// 只从 storage 读原始链接，避免 query 二次 decode 把 reurl 里的 %3D 弄坏
+				this.frameSrc = readLobbyGameUrl()
+				if (!this.frameSrc) {
+					uni.showToast({ title: this.$t('home.lobby.gameOpenFail'), icon: 'none' })
+					setTimeout(() => this.leaveGame(false), 400)
+				}
+			},
 			onFrameLoad() {},
 			handleBack() {
 				uni.showModal({

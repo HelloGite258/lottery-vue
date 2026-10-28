@@ -2066,16 +2066,7 @@ export default {
 		}
 	},
 	onLoad(options) {
-		// 首页入口参数：session（场次）、tab=advanced（扩展玩法）、mode（指定玩法）、
-		// liveFollow=1（幸运号码/实时投注跟单，号码等详情在 LIVE_BET_FOLLOW_PREFILL 存储里）
-		this._entryOptions = options || {}
-		this._entryPrefill = readLiveFollowPrefill(options)
-		this._entrySessionKey = String((options && options.session) || '')
-		this._entryModePending = !!((options && (options.mode || options.tab)) || this._entryPrefill)
-		// 配置异步刷新会重新随机号码，宽限期内每次刷新后重套入口号码
-		this._entryPrefillDeadline = Date.now() + 8000
-		this.applyEntrySessionIntent()
-		this.applyEntryModeIntent()
+		this.applyStep1Entry(options || {})
 	},
 	onShow() {
 		// #ifdef H5
@@ -2089,6 +2080,7 @@ export default {
 		// #endif
 	},
 	created() {
+		if (!this.embedded) this.applyStep1Entry((this.$route && this.$route.query) || {})
 		this.activeSession = this.sessions[0] || null
 		this.activeMode = this.modeList[0] || this.getFallbackModes()[0]
 		this.normalizeNumberPositions()
@@ -2132,6 +2124,17 @@ export default {
 		clearTimeout(this._positionWarningTimer)
 	},
 	methods: {
+		applyStep1Entry(options) {
+			if (this._step1EntryApplied) return
+			this._step1EntryApplied = true
+			this._entryOptions = options || {}
+			this._entryPrefill = readLiveFollowPrefill(options)
+			this._entrySessionKey = String((options && options.session) || '')
+			this._entryModePending = !!((options && (options.mode || options.tab)) || this._entryPrefill)
+			this._entryPrefillDeadline = Date.now() + 8000
+			this.applyEntrySessionIntent()
+			this.applyEntryModeIntent()
+		},
 		moveBasicTailGroups(groups) {
 			const tailOrder = (group) => {
 				const keys = [group && group.key]

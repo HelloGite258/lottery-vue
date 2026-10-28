@@ -21,7 +21,16 @@
 
 	export default {
 		name: 'QuickRedirect',
+		created() {
+			this.redirectQuick((this.$route && this.$route.query) || {})
+		},
 		onLoad(options) {
+			this.redirectQuick(options || {})
+		},
+		methods: {
+			redirectQuick(options) {
+			if (this._quickRedirected) return
+			this._quickRedirected = true
 			const m = String((options && (options.m || options.mode)) || '').toLowerCase()
 			const mode = MODE_MAP[m] || String((options && options.mode) || 'PAR_FINAL').toUpperCase()
 			const game = String((options && options.g) || '').toLowerCase() === 'fast' ? 'TRIS_FAST' : ''
@@ -30,6 +39,7 @@
 			uni.redirectTo({
 				url: `/solo?mode=${mode}&quick=1&solo=1${game ? '&game=' + game : ''}${inv}`
 			})
+			}
 		}
 	}
 </script>

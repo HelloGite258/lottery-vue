@@ -2144,31 +2144,7 @@ export default {
 		}
 	},
 	onLoad(options) {
-		// 兼容 sessions=（多选逗号分隔）与首页旧参数 session=
-		const raw = String((options && (options.sessions || options.session)) || '')
-		this.entrySessions = raw ? raw.split(',').map(key => key.trim()).filter(Boolean) : []
-		// 首页入口参数：mode（指定玩法）、tab=advanced（进阶玩法）、liveFollow=1（幸运号码/跟单预填）
-		this._entryOptions = options || {}
-		// 首页玩法卡片带来的选位（0-based，逗号分隔），玩法定稿后套用
-		this._entryPositions = String((options && options.positions) || '')
-			.split(',')
-			.map((item) => Number(item))
-			.filter((item) => Number.isInteger(item) && item >= 0 && item < 5)
-		this._entryPrefill = readLiveFollowPrefill(options)
-		this._entryModePending = !!((options && (options.mode || options.tab)) || this._entryPrefill)
-		this._entryPrefillDeadline = Date.now() + 8000
-		// 快捷拉新链路:?quick=1(配合 ?mode=PAR_FINAL/PAR_INICIAL 直落玩法),未登录选完号自动弹注册
-		this.quickFunnel = String((options && options.quick) || '') === '1'
-		// 独立落地页(pages/solo 路由复用本组件):?solo=1 → 玩法只留前2/后2、隐藏返回、跳过新手引导
-		this.soloMode = String((options && options.solo) || '') === '1'
-		// URL 带玩法直达/快捷参数时,URL 指令优先:跳过本地票据草稿恢复(否则缓存里上次的玩法会顶掉 URL 指定的玩法)
-		this._skipTicketRestore = this.quickFunnel || !!(options && options.mode)
-		// 快捷模式的选号草稿要在任何 persist 之前同步读出来(persist 有 300ms 防抖,不会先覆盖)
-		if (this.quickFunnel) this._quickDraft = this.readQuickDraft()
-		// ?game=TRIS_FAST 等自营 DIGITS 游戏复用本页;created 先于 onLoad,游戏相关初始化统一在这里做
-		const game = String((options && options.game) || '').trim().toUpperCase()
-		this.initGameContext(game && game !== 'TRIS' ? game : 'TRIS')
-		this.applyEntryModeIntent()
+		this.bootStep2(options || {})
 	},
 	onShow() {
 		this.refreshCachedBalance()
@@ -2190,9 +2166,10 @@ export default {
 		// #endif
 	},
 	created() {
-		// 游戏相关初始化(配置/期次/票据)统一走 initGameContext:独立页在 onLoad(拿到 ?game=)后调,
-		// 内嵌模式没有 onLoad,这里直接按 TRIS 初始化
+		// 游戏相关初始化(配置/期次/票据)统一走 initGameContext。
+		// 独立页 created 先读路由 query，避免 onLoad 没触发时不拉配置和期次。
 		if (this.embedded) this.initGameContext('TRIS')
+		else this.bootStep2((this.$route && this.$route.query) || {})
 		// 订阅全局登录态：登录/登出/余额刷新时同步底栏余额
 		this._unsubGlobalState = subscribeGlobalState((state) => {
 			this.authUserInfo = state.userInfo || null
@@ -2232,6 +2209,27 @@ export default {
 		this.teardownStep2()
 	},
 	methods: {
+		bootStep2(options) {
+			if (this._step2Booted) return
+			this._step2Booted = true
+			const raw = String((options && (options.sessions || options.session)) || '')
+			this.entrySessions = raw ? raw.split(',').map(key => key.trim()).filter(Boolean) : []
+			this._entryOptions = options || {}
+			this._entryPositions = String((options && options.positions) || '')
+				.split(',')
+				.map((item) => Number(item))
+				.filter((item) => Number.isInteger(item) && item >= 0 && item < 5)
+			this._entryPrefill = readLiveFollowPrefill(options)
+			this._entryModePending = !!((options && (options.mode || options.tab)) || this._entryPrefill)
+			this._entryPrefillDeadline = Date.now() + 8000
+			this.quickFunnel = String((options && options.quick) || '') === '1'
+			this.soloMode = String((options && options.solo) || '') === '1'
+			this._skipTicketRestore = this.quickFunnel || !!(options && options.mode)
+			if (this.quickFunnel) this._quickDraft = this.readQuickDraft()
+			const game = String((options && options.game) || '').trim().toUpperCase()
+			this.initGameContext(game && game !== 'TRIS' ? game : 'TRIS')
+			this.applyEntryModeIntent()
+		},
 		// 头部右上角:solo 落地页 = 开奖历史(独立 result 页),普通页 = 我的注单
 		onHeaderRecords() {
 			if (this.soloMode) {

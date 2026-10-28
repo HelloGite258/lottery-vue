@@ -254,11 +254,19 @@
 				return this.scrollTableColumns.map(() => '178rpx').join(' ')
 			}
 		},
+		created() {
+			this.enterVipActivity((this.$route && this.$route.query) || {})
+		},
 		onLoad(options = {}) {
-			this.activityTitle = decodeURIComponent(options.title || '') || this.$t('vipActivity.title')
-			this.loadVipList()
+			this.enterVipActivity(options)
 		},
 		methods: {
+			enterVipActivity(options = {}) {
+				if (this._vipActivityEntered) return
+				this._vipActivityEntered = true
+				this.activityTitle = decodeURIComponent(options.title || '') || this.$t('vipActivity.title')
+				this.loadVipList()
+			},
 			loadVipList() {
 				this.loading = true
 				getVipList()

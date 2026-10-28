@@ -162,82 +162,21 @@
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
-	import { getUserInfo } from '@/api/auth.js'
-	import { getPlayerInfo, getPlayerState, getRealInfo } from '@/api/profile.js'
-	import { patchGlobalUserInfo } from '@/store/global-state.js'
-
-	function isFlagOn(value) {
-		return value === true || Number(value) === 1
-	}
-
-	function unwrapPayload(res) {
-		let current = res
-		for (let i = 0; i < 3; i += 1) {
-			if (!current || typeof current !== 'object' || Array.isArray(current)) break
-			if (!current.data || typeof current.data !== 'object' || Array.isArray(current.data)) break
-			current = current.data
-		}
-		if (!current || typeof current !== 'object' || Array.isArray(current)) return null
-		// 还停在 { success, code, data: null } 这种外壳上，不能当成绑定资料
-		if (current.success != null && current.code != null && current.mobile == null && current.email == null && current.realName == null && current.bindMobile == null) {
-			return null
-		}
-		return current
-	}
-
-	function filled(value) {
-		return String(value == null ? '' : value).trim()
-	}
-
-	function pickText(sources, keys) {
-		for (let i = 0; i < sources.length; i += 1) {
-			const source = sources[i]
-			if (!source || typeof source !== 'object') continue
-			for (let j = 0; j < keys.length; j += 1) {
-				const text = filled(source[keys[j]])
-				if (text) return text
-			}
-		}
-		return ''
-	}
-
-	function pickFlag(sources, keys) {
-		for (let i = 0; i < sources.length; i += 1) {
-			const source = sources[i]
-			if (!source || typeof source !== 'object') continue
-			for (let j = 0; j < keys.length; j += 1) {
-				const value = source[keys[j]]
-				if (value === true || Number(value) === 1) return true
-			}
-		}
-		return false
-	}
+	import { getPlayerState } from '@/api/profile.js'
 
 	export default {
 		name: 'SecurityPage',
 		data() {
 			return {
 				userInfo: null,
-				playerState: null,
-				playerBinding: null,
-				realInfo: null
+				playerState: null
 			}
 		},
 		computed: {
-			boundPhone() {
-				return pickText(
-					[this.playerBinding, this.playerState, this.userInfo],
-					['mobile', 'phone']
-				)
-			},
-			boundEmail() {
-				return pickText(
-					[this.playerBinding, this.playerState, this.userInfo],
-					['email', 'mailAddress', 'mail']
-				)
-			},
 			maskedPhone() {
-				const phone = this.boundPhone
+				const phone = String(
+					(this.userInfo && (this.userInfo.mobile || this.userInfo.phone)) || ''
+				)
 				if (!phone) return '--'
 				if (phone.length <= 7) return phone
 				return phone.slice(0, 3) + '****' + phone.slice(-4)
@@ -252,45 +191,26 @@
 				return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 			},
 			phoneIsBound() {
-				// 有号码，或任一接口明确标了已绑定，都算绑过。空的绑定对象不能把另一份结果盖成未绑定。
-				return !!this.boundPhone || pickFlag(
-					[this.playerState, this.playerBinding, this.userInfo],
-					['bindMobile', 'mobileBound', 'phoneBound']
-				)
+				if (this.playerState) return !!this.playerState.bindMobile
+				return !!(this.userInfo && (this.userInfo.mobile || this.userInfo.phone))
 			},
 			emailIsBound() {
-				return !!this.boundEmail || pickFlag(
-					[this.playerState, this.playerBinding, this.userInfo],
-					['bindEmail', 'emailBound']
-				)
-			},
-			boundRealName() {
-				return pickText(
-					[this.realInfo, this.playerState, this.userInfo],
-					['realName', 'name']
-				)
+				if (this.playerState) return !!this.playerState.bindEmail
+				return !!(this.userInfo && this.userInfo.email)
 			},
 			realNameVerified() {
-				const info = this.realInfo || {}
-				const hasPapers = !!(filled(info.ine) && filled(info.curp))
-					|| !!(filled(info.INE) && filled(info.CURP))
-				return !!this.boundRealName || hasPapers || pickFlag(
-					[this.playerState, this.realInfo, this.userInfo],
-					['bindRealName', 'realNameBound', 'verified']
-				)
+				if (this.playerState) return !!this.playerState.bindRealName
+				return !!(this.userInfo && (this.userInfo.realName || this.userInfo.curp || this.userInfo.ine || this.userInfo.idCard || this.userInfo.verified))
 			},
 			payPwdSet() {
-				const user = this.userInfo || {}
-				const state = this.playerState || {}
-				// gameUser.take_password 为 1 表示已设置。
-				// 缓存里的 0 不能盖掉 getPlayerSate 的 bindSafePassword，库里已经写过密码时这里仍是 true。
-				return isFlagOn(user.take_password)
-					|| isFlagOn(user.takePassword)
-					|| isFlagOn(state.bindSafePassword)
-					|| !!(user.hasPayPwd || user.payPwdSet)
+				if (this.playerState) return !!this.playerState.bindSafePassword
+				return !!(this.userInfo && (this.userInfo.hasPayPwd || this.userInfo.payPwdSet))
 			},
-			// 手机、邮箱、实名以各自接口为准，等级按这四项实际完成数计算
+			// 优先使用后端返回的 safeLevel（0-4），否则本地计算
 			securityScore() {
+				if (this.playerState && this.playerState.safeLevel != null) {
+					return this.playerState.safeLevel
+				}
 				return [this.phoneIsBound, this.emailIsBound, this.realNameVerified, this.payPwdSet]
 					.filter(Boolean).length
 			},
@@ -361,14 +281,16 @@
 				]
 			},
 			bindingItems() {
-				const realName = this.boundRealName
+				const s = this.playerState || {}
 				return [
 					{
 						key: 'bind-phone',
 						icon: 'phone-filled',
 						tone: 'blue',
 						label: this.$t('security.bindPhone'),
-						desc: this.phoneIsBound ? this.maskedPhone : this.$t('security.bindPhoneDesc'),
+						desc: s.mobile
+							? s.mobile
+							: (this.phoneIsBound ? this.maskedPhone : this.$t('security.bindPhoneDesc')),
 						bound: this.phoneIsBound,
 						url: '/profile'
 					},
@@ -377,7 +299,9 @@
 						icon: 'email-filled',
 						tone: 'gold',
 						label: this.$t('security.bindEmail'),
-						desc: this.emailIsBound ? this.boundEmail : this.$t('security.bindEmailDesc'),
+						desc: s.email
+							? s.email
+							: (this.emailIsBound ? (this.userInfo && this.userInfo.email || '') : this.$t('security.bindEmailDesc')),
 						bound: this.emailIsBound,
 						url: '/profile'
 					},
@@ -386,7 +310,9 @@
 						icon: 'person',
 						tone: 'cyan',
 						label: this.$t('security.realName'),
-						desc: this.realNameVerified ? (realName || this.$t('security.verified')) : this.$t('security.realNameDesc'),
+						desc: s.realName
+							? s.realName
+							: (this.realNameVerified ? this.$t('security.verified') : this.$t('security.realNameDesc')),
 						bound: this.realNameVerified,
 						url: '/realname'
 					}
@@ -411,17 +337,18 @@
 			}
 		},
 		created() {
-			this.bootSecurity()
+			this.enterSecurity()
 		},
 		onLoad() {
-			this.bootSecurity()
+			this.enterSecurity()
 		},
 		onShow() {
-			this.bootSecurity()
+			this.enterSecurity()
 		},
 		methods: {
-			bootSecurity() {
-				// getPlayerSate / getPlayerInfoBinding / getPlayerRealInfo 都没有免登录。
+			enterSecurity() {
+				this.userInfo = getAuthSession().userInfo || this.userInfo
+				// getPlayerSate 没有 @PassToken。每次显示都刷新，未登录先拦住。
 				if (!isLoggedIn(getAuthSession())) {
 					if (!this._loginGateShown) {
 						this._loginGateShown = true
@@ -430,43 +357,17 @@
 					return
 				}
 				this._loginGateShown = false
-				this.userInfo = getAuthSession().userInfo || this.userInfo
 				this.fetchPlayerState()
-				this.fetchBindingInfo()
-				this.fetchRealInfo()
-				this.refreshUserPayFlag()
-			},
-			refreshUserPayFlag() {
-				getUserInfo().then((userInfo) => {
-					if (!userInfo || typeof userInfo !== 'object') return
-					this.userInfo = userInfo
-					patchGlobalUserInfo(userInfo)
-				}).catch(() => {})
-			},
-			async fetchBindingInfo() {
-				if (!isLoggedIn(getAuthSession())) return
-				try {
-					const res = await getPlayerInfo()
-					const data = unwrapPayload(res)
-					if (data) this.playerBinding = data
-				} catch (e) {}
-			},
-			async fetchRealInfo() {
-				if (!isLoggedIn(getAuthSession())) return
-				try {
-					const res = await getRealInfo()
-					const data = unwrapPayload(res)
-					if (data) this.realInfo = data
-				} catch (e) {}
 			},
 			async fetchPlayerState() {
 				if (!isLoggedIn(getAuthSession())) return
 				try {
 					const res = await getPlayerState()
-					const data = unwrapPayload(res)
-					if (data) this.playerState = data
+					if (res && res.data) {
+						this.playerState = res.data
+					}
 				} catch (e) {
-					// 接口失败时保持已有资料
+					// 接口失败时保持 userInfo 兜底
 				}
 			},
 			goBack() {

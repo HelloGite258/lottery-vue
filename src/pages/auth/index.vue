@@ -49,24 +49,11 @@
 				return style
 			}
 		},
+		created() {
+			this.enterAuth((this.$route && this.$route.query) || {})
+		},
 		onLoad(query) {
-			const mode = query && query.mode === 'register' ? 'register' : 'login'
-			this.resumeAfterAuth = !!(query && String(query.resume) === '1')
-			if (!this.resumeAfterAuth) clearAuthReturnUrl()
-			if (isLoggedIn(getAuthSession())) {
-				this.leaving = true
-				this.finishAuth(0)
-				return
-			}
-			if (isPcViewport()) {
-				navigateToLogin({ mode })
-				return
-			}
-
-			if (mode === 'register') {
-				this.mode = 'register'
-			}
-			this.bindKeyboard()
+			this.enterAuth(query || {})
 		},
 		onUnload() {
 			this.unbindKeyboard()
@@ -78,6 +65,26 @@
 			this.unbindKeyboard()
 		},
 		methods: {
+			enterAuth(query) {
+				if (this._authEntered) return
+				this._authEntered = true
+				const mode = query && query.mode === 'register' ? 'register' : 'login'
+				this.resumeAfterAuth = !!(query && String(query.resume) === '1')
+				if (!this.resumeAfterAuth) clearAuthReturnUrl()
+				if (isLoggedIn(getAuthSession())) {
+					this.leaving = true
+					this.finishAuth(0)
+					return
+				}
+				if (isPcViewport()) {
+					navigateToLogin({ mode })
+					return
+				}
+				if (mode === 'register') {
+					this.mode = 'register'
+				}
+				this.bindKeyboard()
+			},
 			bindKeyboard() {
 				if (typeof window === 'undefined' || typeof document === 'undefined') return
 				this._onViewport = () => {

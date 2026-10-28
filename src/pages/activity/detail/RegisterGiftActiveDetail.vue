@@ -171,17 +171,25 @@
 				return this.$t('registerGiftActivity.depositNow')
 			}
 		},
+		created() {
+			this.enterRegisterGift()
+		},
 		onLoad() {
-			this.userInfo = getAuthSession().userInfo || null
-			this.pageUrl = this.getCurrentPageUrl()
-			const context = getActivityDetailContext('register-gift')
-			if (context) this.applyActivity(context)
-			else this.loadActivityConfig()
+			this.enterRegisterGift()
 		},
 		onShow() {
 			this.userInfo = getAuthSession().userInfo || null
 		},
 		methods: {
+			enterRegisterGift() {
+				if (this._registerGiftEntered) return
+				this._registerGiftEntered = true
+				this.userInfo = getAuthSession().userInfo || null
+				this.pageUrl = this.getCurrentPageUrl()
+				const context = getActivityDetailContext('register-gift')
+				if (context) this.applyActivity(context)
+				else this.loadActivityConfig()
+			},
 			loadActivityConfig() {
 				getGiftList()
 					.then((data) => {

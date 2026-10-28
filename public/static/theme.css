@@ -725,7 +725,7 @@ html[data-theme='light'] uni-page-body {
 html[data-theme='light'] .page-bg,
 html[data-theme='light'] .page {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	background-image: url('../static/beijn/mxg.png') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -749,7 +749,7 @@ html[data-theme='light'] .lobby-page {
 html .lobby-page .content-scroll,
 html[data-theme='light'] .lobby-page .content-scroll {
 	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	background-image: url('../static/beijn/mxg.png') !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
 	background-size: 100% auto !important;
@@ -780,7 +780,7 @@ html[data-theme='light'] .recharge-page .page-bg,
 html[data-theme='light'] .withdraw-page,
 html[data-theme='light'] .withdraw-page .page-bg {
 	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/wede.jpg') !important;
+	background-image: url('../static/beijn/wede.jpg') !important;
 	background-repeat: no-repeat !important;
 	background-position: center bottom !important;
 	background-size: cover !important;
@@ -869,7 +869,7 @@ html[data-theme='light'] .invite-page .page-header {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -891,7 +891,7 @@ html[data-theme='light'] .play-page-header {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -1019,7 +1019,7 @@ html .lobby-topbar {
 	border-width: 8px 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 8px 12px !important;
 	border-image-outset: 0 !important;
@@ -1185,7 +1185,7 @@ html[data-theme='light'] .manual-header .header-record-btn [class*='uniui-'] {
 /* ── 底部导航：黑底金框。中间投注圆钮不走这套格子 ── */
 html[data-theme='light'] .bottom-nav {
 	border-top: 0;
-	background: url('/static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
+	background: url('../static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
 	box-shadow: none;
 }
 
@@ -1353,7 +1353,7 @@ html[data-theme='light'] .drawer-panel::before {
 	border-style: solid !important;
 	border-width: 12px !important;
 	border-color: transparent !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -1383,7 +1383,7 @@ html[data-theme='light'] .drawer-user-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -1414,7 +1414,7 @@ html[data-theme='light'] .topbar .top-auth-btn.solid {
 	border: 0;
 	border-radius: 0;
 	background-color: transparent;
-	background-image: url('/static/beijn/youxi.webp');
+	background-image: url('../static/beijn/youxi.webp');
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: 100% 100%;
@@ -1436,7 +1436,7 @@ html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-register {
 	border-width: 6px 7px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
+	border-image-source: url('../static/beijn/youxi.webp') !important;
 	border-image-slice: 8 fill !important;
 	border-image-width: 6px 7px !important;
 	border-image-outset: 0 !important;
@@ -1457,7 +1457,7 @@ html .lobby-auth-btn.solid {
 	border-width: 10rpx 14rpx !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
+	border-image-source: url('../static/beijn/youxi.webp') !important;
 	border-image-slice: 8 fill !important;
 	border-image-width: 10rpx 14rpx !important;
 	border-image-outset: 0 !important;
@@ -1538,7 +1538,7 @@ html[data-theme='light'] .drawer-quick-card {
 	border-width: 6px 7px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
+	border-image-source: url('../static/beijn/youxi.webp') !important;
 	border-image-slice: 8 fill !important;
 	border-image-width: 6px 7px !important;
 	border-image-outset: 0 !important;
@@ -1569,7 +1569,7 @@ html[data-theme='light'] .mp-info-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -2116,7 +2116,7 @@ html[data-theme='light'] .auth-submit {
 html .auth-page::before,
 html[data-theme='light'] .auth-page::before {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/loginbeijin.jpg') !important;
+	background-image: url('../static/beijn/loginbeijin.jpg') !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
 	background-repeat: no-repeat !important;
@@ -2807,7 +2807,7 @@ html[data-theme='light'] .bet-play-card.gold {
 
 html[data-theme='light'] .bottom-nav {
 	border-top: 0;
-	background: url('/static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
+	background: url('../static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
 	backdrop-filter: none;
 }
 
@@ -3153,7 +3153,7 @@ html[data-theme='light'] .messages-page .detail-content {
 html[data-theme='light'] .recharge-page {
 	color: var(--th-tx-strong);
 	background-color: #0a0a0a;
-	background-image: url('/static/beijn/wede.jpg');
+	background-image: url('../static/beijn/wede.jpg');
 	background-repeat: no-repeat;
 	background-position: center bottom;
 	background-size: cover;
@@ -3161,7 +3161,7 @@ html[data-theme='light'] .recharge-page {
 
 html[data-theme='light'] .recharge-page .page-bg {
 	background-color: #0a0a0a;
-	background-image: url('/static/beijn/wede.jpg');
+	background-image: url('../static/beijn/wede.jpg');
 	background-repeat: no-repeat;
 	background-position: center bottom;
 	background-size: cover;
@@ -3348,7 +3348,7 @@ html[data-theme='light'] .manual-page .editor-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -3367,7 +3367,7 @@ html[data-theme='light'] .manual-page .amount-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -3421,7 +3421,7 @@ html[data-theme='light'] .activity-page .tabs-inner {
 	border: 0;
 	border-radius: 0;
 	background-color: transparent;
-	background-image: url('/static/beijn/hengfu.webp');
+	background-image: url('../static/beijn/hengfu.webp');
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: 100% 100%;
@@ -3870,7 +3870,7 @@ html[data-theme='light'] .invite-page,
 html .invite-page .page-bg,
 html[data-theme='light'] .invite-page .page-bg {
 	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/wede.jpg') !important;
+	background-image: url('../static/beijn/wede.jpg') !important;
 	background-repeat: no-repeat !important;
 	background-position: center bottom !important;
 	background-size: cover !important;
@@ -4564,7 +4564,7 @@ html[data-theme='light'] .results-page .date-step,
 html[data-theme='light'] .results-page .date-picker-trigger {
 	border: 0 !important;
 	border-radius: 0 !important;
-	background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
+	background: url('../static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
 	box-shadow: none !important;
 	overflow: visible !important;
 }
@@ -4583,7 +4583,7 @@ html[data-theme='light'] .results-page .date-panel {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -4646,7 +4646,7 @@ html[data-theme='light'] .results-page .official-source-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5120,7 +5120,7 @@ html .menu-row {
 	border-width: 0 !important;
 	border-image: none !important;
 	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-image: url('../static/beijn/zhanghu.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -5186,7 +5186,7 @@ html .account-sheet.is-guest .menu-row {
 	border-width: 0 !important;
 	border-image: none !important;
 	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-image: url('../static/beijn/zhanghu.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -5279,7 +5279,7 @@ html[data-theme='light'] .about-page .menu-row {
 	border-width: 0 !important;
 	border-image: none !important;
 	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-image: url('../static/beijn/zhanghu.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -5378,7 +5378,7 @@ html[data-theme='light'] .settings-page .menu-row {
 	border-width: 0 !important;
 	border-image: none !important;
 	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-image: url('../static/beijn/zhanghu.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -5487,7 +5487,7 @@ html .lobby-page .draw-hub-card.draw-board {
 	border-width: 28rpx !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image: url('/static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch !important;
+	border-image: url('../static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch !important;
 	background-color: #0a0a0a !important;
 	background-image: none !important;
 	background-clip: padding-box !important;
@@ -5614,7 +5614,7 @@ html[data-theme='light'] .pc-wallet-dialog {
 	border-width: 8px 11px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/biankuang2.webp') !important;
+	border-image-source: url('../static/beijn/biankuang2.webp') !important;
 	border-image-slice: 8 fill !important;
 	border-image-width: 8px 11px !important;
 	border-image-outset: 0 !important;
@@ -5630,7 +5630,7 @@ html .install-modal-box,
 html[data-theme='light'] .pwa-sheet,
 html[data-theme='light'] .install-modal-box {
 	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	background-color: transparent !important;
@@ -5641,7 +5641,7 @@ html[data-theme='light'] .install-modal-box {
 html .poster-modal-panel,
 html[data-theme='light'] .poster-modal-panel {
 	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	background-color: transparent !important;
@@ -5652,7 +5652,7 @@ html[data-theme='light'] .poster-modal-panel {
 html .dnw-card,
 html[data-theme='light'] .dnw-card {
 	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	background-color: transparent !important;
@@ -5717,7 +5717,7 @@ html[data-theme='light'] .position-help-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5736,7 +5736,7 @@ html[data-theme='light'] .mode-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5755,7 +5755,7 @@ html[data-theme='light'] .result-select-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5774,7 +5774,7 @@ html[data-theme='light'] .modal-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5787,7 +5787,7 @@ html[data-theme='light'] .modal-sheet {
 
 html .result-select-sheet.is-period,
 html[data-theme='light'] .result-select-sheet.is-period {
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 }
 
 html .modal-box.lang-modal,
@@ -5798,7 +5798,7 @@ html[data-theme='light'] .modal-box.lang-modal {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
+	border-image-source: url('../static/beijn/tanchuang.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5817,7 +5817,7 @@ html[data-theme='light'] .first-deposit-popup {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5836,7 +5836,7 @@ html[data-theme='light'] .home-announcement-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -5855,7 +5855,7 @@ html[data-theme='light'] .doc-sheet {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -6386,7 +6386,7 @@ html[data-theme='light'] .bet-records-page .detail-card {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -6418,7 +6418,7 @@ html[data-theme='light'] .bet-records-page .number-modal {
 	border-width: 12px !important;
 	border-color: transparent !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
+	border-image-source: url('../static/beijn/chouti.webp') !important;
 	border-image-slice: 12 fill !important;
 	border-image-width: 12px !important;
 	border-image-outset: 0 !important;
@@ -6543,7 +6543,7 @@ html[data-theme='light'] .bet-records-page .detail-page-current {
 	border: 0 !important;
 	border-image: none !important;
 	border-radius: 0 !important;
-	background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
+	background: url('../static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
 	box-shadow: none !important;
 	color: #f6d98a !important;
 }
@@ -6574,7 +6574,7 @@ html .rg-page .page-bg,
 html[data-theme='light'] .rg-page,
 html[data-theme='light'] .rg-page .page-bg {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	background-image: url('../static/beijn/mxg.png') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;

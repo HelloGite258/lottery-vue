@@ -307,8 +307,11 @@
 				return Array.isArray(rules) ? rules : []
 			}
 		},
+		created() {
+			this.enterVip()
+		},
 		onLoad() {
-			if (!this.embedded) this.loadVip()
+			this.enterVip()
 		},
 		mounted() {
 			this._offAuth = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
@@ -338,6 +341,11 @@
 			}
 		},
 		methods: {
+			enterVip() {
+				if (this.embedded || this._vipEntered) return
+				this._vipEntered = true
+				this.loadVip()
+			},
 			loadVip() {
 				// /user/vipLever 没有 @PassToken。/user/vipList 才对游客开放，但这页用的是玩家进度。
 				if (!isLoggedIn(getAuthSession())) {
