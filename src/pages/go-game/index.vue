@@ -1,6 +1,5 @@
 <template>
 	<view class="go-game-page">
-		<!-- #ifdef H5 -->
 		<iframe
 			v-if="frameSrc"
 			class="go-game-iframe"
@@ -9,10 +8,6 @@
 			frameborder="0"
 			@load="onFrameLoad"
 		></iframe>
-		<!-- #endif -->
-		<!-- #ifndef H5 -->
-		<web-view v-if="frameSrc" class="go-game-webview" :src="frameSrc"></web-view>
-		<!-- #endif -->
 
 		<view class="go-game-back" @tap="handleBack">
 			<uni-icons type="left" size="22" color="#ffffff"></uni-icons>
