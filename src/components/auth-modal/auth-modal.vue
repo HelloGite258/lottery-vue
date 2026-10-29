@@ -165,9 +165,15 @@
 		</view>
 		<!-- 服务条款 / 隐私政策 弹窗 -->
 		<transition name="doc-modal">
-			<view v-if="activeDoc" class="doc-overlay" @tap.stop>
-				<view class="doc-sheet">
-				<!-- 内容滚动区：铺满整个 sheet -->
+			<view v-if="activeDoc" class="doc-overlay" @click.stop>
+				<view class="doc-sheet" @click.stop>
+				<view class="doc-header">
+					<view class="doc-header-spacer"></view>
+					<text class="doc-title">{{ activeDoc === 'terms' ? $t('auth.terms') : $t('auth.privacy') }}</text>
+					<view class="doc-close-btn" @click.stop="closeDoc">
+						<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.85)"></uni-icons>
+					</view>
+				</view>
 				<scroll-view scroll-y class="doc-scroll">
 					<view class="doc-content">
 						<view v-for="(sec, i) in currentDocContent" :key="i" class="doc-section">
@@ -177,19 +183,8 @@
 						<text class="doc-updated">{{ $t('auth.lastUpdated') }}</text>
 					</view>
 				</scroll-view>
-				<!-- 头部浮层（绝对定位，盖在 scroll 上方） -->
-				<view class="doc-header-overlay">
-					<view class="doc-handle"></view>
-					<view class="doc-header">
-						<text class="doc-title">{{ activeDoc === 'terms' ? $t('auth.terms') : $t('auth.privacy') }}</text>
-						<view class="doc-close-btn" @tap="activeDoc = null">
-							<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.6)"></uni-icons>
-						</view>
-					</view>
-				</view>
-				<!-- 底部浮层（绝对定位，盖在 scroll 下方） -->
 				<view class="doc-footer">
-					<view class="doc-agree-btn" @tap="confirmAndClose">
+					<view class="doc-agree-btn" @click.stop="confirmAndClose">
 						<text class="doc-agree-text">{{ $t('auth.docAgree') }}</text>
 					</view>
 				</view>
@@ -555,6 +550,9 @@
 			},
 			showDoc(type) {
 				this.activeDoc = type
+			},
+			closeDoc() {
+				this.activeDoc = null
 			},
 			confirmAndClose() {
 				this.agreedToTerms = true
@@ -1195,9 +1193,12 @@
 	.doc-sheet {
 		position: relative;
 		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		direction: ltr;
 		width: 100%;
 		height: 88vh;
-		overflow: visible;
+		overflow: hidden;
 		border-style: solid;
 		border-width: 24rpx;
 		border-color: transparent;
@@ -1212,71 +1213,61 @@
 		background-clip: padding-box;
 	}
 
-	.doc-header-overlay {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 2;
-		background: transparent;
-		border-radius: 0;
-	}
-
-	.doc-handle {
-		width: 60rpx;
-		height: 6rpx;
-		border-radius: 999rpx;
-		background: rgba(var(--th-ink-rgb), 0.16);
-		margin: 18rpx auto 0;
-	}
-
 	.doc-header {
 		position: relative;
+		z-index: 3;
 		display: flex;
+		flex-direction: row;
 		align-items: center;
-		justify-content: center;
-		min-height: 56rpx;
-		padding: 18rpx 32rpx 16rpx;
+		flex: 0 0 auto;
+		min-height: 88rpx;
+		padding: 20rpx 20rpx 16rpx 32rpx;
 		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
 	}
 
+	.doc-header-spacer {
+		flex: 0 0 64rpx;
+		width: 64rpx;
+		height: 64rpx;
+	}
+
 	.doc-title {
-		position: absolute;
-		top: 50%;
-		left: 96rpx;
-		right: 96rpx;
-		transform: translateY(-50%);
+		flex: 1 1 auto;
+		min-width: 0;
 		color: var(--th-tx-strong);
 		font-size: 30rpx;
 		font-weight: 900;
+		line-height: 1.3;
 		text-align: center;
 	}
 
 	.doc-close-btn {
-		position: absolute;
-		top: 50%;
-		right: 32rpx;
-		transform: translateY(-50%);
-		width: 56rpx;
-		height: 56rpx;
+		position: relative;
+		z-index: 4;
+		flex: 0 0 64rpx;
+		width: 64rpx;
+		height: 64rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.07);
+		background: rgba(var(--th-ink-rgb), 0.12);
+		cursor: pointer;
+		pointer-events: auto;
 	}
 
 	.doc-scroll {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		height: 100%;
+		position: relative;
+		flex: 1 1 auto;
+		min-height: 0;
+		height: auto;
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.doc-content {
-		padding: 148rpx 32rpx 180rpx;
+		padding: 24rpx 32rpx 28rpx;
 	}
 
 	.doc-section {
@@ -1310,11 +1301,9 @@
 	}
 
 	.doc-footer {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 2;
+		position: relative;
+		z-index: 3;
+		flex: 0 0 auto;
 		background: transparent;
 		padding: 16rpx 32rpx calc(env(safe-area-inset-bottom) + 20rpx);
 		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
