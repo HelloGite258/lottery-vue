@@ -19,8 +19,8 @@ export function queryLossRelief() {
 	return call('/lossRelief/query', 'GET')
 }
 
-export function receiveLossRelief() {
-	return call('/lossRelief/receive', 'POST')
+export function queryLinkJump() {
+	return request({ url: '/linkJump/query', method: 'GET', toastError: false }).then(unwrap)
 }
 
 export function queryDailySignIn() {

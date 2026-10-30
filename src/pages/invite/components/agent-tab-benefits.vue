@@ -1,210 +1,36 @@
 <template>
 	<view class="ag-lv">
-		<!-- ── 未解锁：顶栏 + 进度 + 权益 + CTA ── -->
-		<template v-if="myLevel < 1">
-			<view class="ag-lv-hero">
-				<view class="ag-lv-hero-copy">
-					<text class="ag-lv-hero-title">{{ b.unlockTitle }}</text>
-					<text class="ag-lv-hero-desc">{{ unlockDescText }}</text>
-				</view>
-				<image class="ag-lv-logo" src="/static/beijn/dailitubiao.png" mode="aspectFit"></image>
+		<view class="ag-lv-hero">
+			<view class="ag-lv-hero-copy">
+				<text class="ag-lv-hero-title">{{ copy.title }}</text>
+				<text class="ag-lv-hero-desc">{{ copy.subtitle }}</text>
 			</view>
-
-			<view class="ag-lv-card">
-				<view v-for="row in unlockRows" :key="row.key" class="ag-lv-bar">
-					<view class="ag-lv-bar-icon">
-						<text>{{ row.key === 'team' ? '◎' : '◈' }}</text>
-					</view>
-					<view class="ag-lv-bar-main">
-						<view class="ag-lv-bar-head">
-							<text class="ag-lv-bar-label">{{ row.label }}</text>
-							<text class="ag-lv-bar-num">{{ row.countText }} ({{ row.percent }}%)</text>
-						</view>
-						<view class="ag-lv-track">
-							<view :class="['ag-lv-fill', { 'is-done': row.done }]" :style="{ width: row.percent + '%' }"></view>
-						</view>
-					</view>
-				</view>
-			</view>
-
-			<view class="ag-lv-card ag-lv-perk-card">
-				<view class="ag-lv-perk-copy">
-					<text class="ag-lv-perk-title">{{ b.becomeAgentTitle }}</text>
-					<view v-for="perk in b.becomePerks" :key="perk" class="ag-lv-perk">
-						<text class="ag-lv-check">✓</text>
-						<text class="ag-lv-perk-text">{{ perk }}</text>
-					</view>
-				</view>
-				<image class="ag-lv-perk-gift" src="/static/active/inviteGift.webp" mode="aspectFit"></image>
-			</view>
-
-			<button class="ag-lv-cta" @tap="$emit('go-invite')">
-				<text class="ag-lv-cta-text">{{ unlockCtaText }}</text>
-			</button>
-		</template>
-
-		<!-- ── 已是代理：当前等级头卡 ── -->
-		<template v-else>
-			<view class="ag-lv-hero">
-				<view class="ag-lv-hero-copy">
-					<text class="ag-lv-hero-title">{{ currentLevelName }}</text>
-					<text class="ag-lv-hero-desc">{{ isMaxed ? b.maxDesc : b.activatedDesc }}</text>
-				</view>
-				<image
-					v-if="myLevel >= 1"
-					class="ag-lv-logo is-rank"
-					:src="rankIconPath(myLevel)"
-					mode="aspectFit"
-				></image>
-				<image v-else class="ag-lv-logo" src="/static/beijn/dailitubiao.png" mode="aspectFit"></image>
-			</view>
-
-			<view class="ag-lv-card">
-				<text class="ag-lv-card-label">{{ b.currentRatesTitle }}</text>
-				<view class="ag-lv-rate-table">
-					<view v-for="(rate, i) in currentRates" :key="i" class="ag-lv-rate-row">
-						<text class="ag-lv-rate-lv">{{ b.rateLevelLabels[i] }}</text>
-						<text class="ag-lv-rate-val">{{ rate }}</text>
-					</view>
-				</view>
-				<view v-if="isMaxed" class="ag-lv-max-list">
-					<view v-for="perk in b.maxPerks" :key="perk" class="ag-lv-perk">
-						<text class="ag-lv-check">✓</text>
-						<text class="ag-lv-perk-text">{{ perk }}</text>
-					</view>
-				</view>
-			</view>
-
-			<view v-if="!isMaxed" class="ag-lv-card">
-				<view class="ag-lv-next-line">
-					<text class="ag-lv-card-label">{{ b.nextLevelTitle }}</text>
-					<text class="ag-lv-next-name">{{ nextLevelName }}</text>
-				</view>
-				<view v-for="row in nextRows" :key="row.key" class="ag-lv-bar">
-					<view class="ag-lv-bar-icon">
-						<text>{{ row.key === 'team' ? '◎' : '◈' }}</text>
-					</view>
-					<view class="ag-lv-bar-main">
-						<view class="ag-lv-bar-head">
-							<text class="ag-lv-bar-label">{{ row.label }}</text>
-							<text class="ag-lv-bar-num">{{ row.countText }} ({{ row.percent }}%)</text>
-						</view>
-						<view class="ag-lv-track">
-							<view :class="['ag-lv-fill', { 'is-done': row.done }]" :style="{ width: row.percent + '%' }"></view>
-						</view>
-					</view>
-				</view>
-				<text class="ag-lv-hint">{{ nextHintText }}</text>
-				<button class="ag-lv-cta" @tap="$emit('go-invite')">
-					<text class="ag-lv-cta-text">{{ b.nextCta }}</text>
-				</button>
-			</view>
-
-			<view v-else class="ag-lv-card">
-				<text class="ag-lv-card-label">{{ b.growthTitle }}</text>
-				<view class="ag-lv-growth">
-					<view v-for="cell in growthCells" :key="cell.label" class="ag-lv-growth-cell">
-						<text class="ag-lv-growth-value">{{ cell.value }}</text>
-						<text class="ag-lv-growth-label">{{ cell.label }}</text>
-					</view>
-				</view>
-				<button class="ag-lv-cta" @tap="$emit('go-invite')">
-					<text class="ag-lv-cta-text">{{ b.maxCta }}</text>
-				</button>
-			</view>
-		</template>
-
-		<!-- ── 等级路线（横向步进） ── -->
-		<view class="ag-lv-section">
-			<text class="ag-lv-section-title">{{ b.routeTitle }}</text>
-			<scroll-view scroll-x class="ag-lv-route-scroll" :show-scrollbar="false">
-				<view class="ag-lv-route">
-					<template v-for="(node, ni) in routeNodes" :key="'n-' + node.level">
-						<view
-							:class="['ag-lv-step', 'is-' + node.state, { 'is-selected': node.level === viewLevel }]"
-							@tap="selectRouteLevel(node.level)"
-						>
-							<view class="ag-lv-step-mark">
-								<uni-icons
-									v-if="node.level === 0"
-									type="person-filled"
-									:size="22"
-									:color="node.level === viewLevel ? '#f6d98a' : 'rgba(246,217,138,0.75)'"
-								></uni-icons>
-								<image
-									v-else
-									class="ag-lv-step-img"
-									:src="rankIconPath(node.level)"
-									mode="aspectFit"
-								></image>
-							</view>
-							<text class="ag-lv-step-name">{{ node.name }}</text>
-						</view>
-						<text
-							v-if="ni < routeNodes.length - 1"
-							class="ag-lv-step-arrow"
-						>›</text>
-					</template>
-				</view>
-			</scroll-view>
+			<image class="ag-lv-logo" src="/static/beijn/dailitubiao.png" mode="aspectFit"></image>
 		</view>
 
-		<!-- ── 选中等级详情 ── -->
-		<view
-			class="ag-lv-card"
-			@touchstart="onRouteTouchStart"
-			@touchend="onRouteTouchEnd"
-		>
-			<view class="ag-lv-detail-head">
-				<text class="ag-lv-detail-name">{{ levelNameOf(viewLevel) }}</text>
-				<text class="ag-lv-lv-badge">Lv.{{ viewLevel }}</text>
-			</view>
+		<view v-if="!tiers.length" class="ag-lv-card">
+			<text class="ag-lv-req-text">{{ copy.empty }}</text>
+		</view>
 
-			<view v-if="!(isMaxed && viewLevel === maxLevel) && detailReqs.length" class="ag-lv-detail-block">
-				<text class="ag-lv-card-label">{{ b.reqTitle }}</text>
-				<text class="ag-lv-req-text">{{ detailReqs.join('，') }}</text>
-			</view>
-			<view v-else-if="isMaxed && viewLevel === maxLevel" class="ag-lv-detail-block">
-				<text class="ag-lv-req-text is-gold">✓ {{ b.maxBadge }}</text>
-			</view>
-
-			<view class="ag-lv-detail-block">
-				<text class="ag-lv-card-label">{{ b.ratesTitle }}</text>
-				<view class="ag-lv-rate-table">
-					<view v-for="(rate, i) in detailRateChanges" :key="i" class="ag-lv-rate-row">
-						<text class="ag-lv-rate-lv">{{ b.rateLevelLabels[i] }}</text>
-						<view class="ag-lv-rate-right">
-							<text v-if="rate.from" class="ag-lv-rate-old">{{ rate.from }}</text>
-							<text v-if="rate.from" class="ag-lv-rate-arrow">→</text>
-							<text class="ag-lv-rate-val">{{ rate.to }}</text>
-						</view>
-					</view>
+		<view v-else class="ag-lv-card">
+			<text class="ag-lv-card-label">{{ copy.title }}</text>
+			<view class="ag-lv-rate-table">
+				<view v-for="row in tiers" :key="row.level" class="ag-lv-rate-row">
+					<text class="ag-lv-rate-lv">{{ row.text }}</text>
+					<text class="ag-lv-rate-val">{{ row.rate }}</text>
 				</view>
 			</view>
 		</view>
 
-		<!-- ── 团队等级明细表 ── -->
-		<view class="ag-lv-card">
-			<view class="ag-lv-table">
-				<view class="ag-lv-tr is-head">
-					<text class="ag-lv-td is-level">{{ b.levelTableCols[0] }}</text>
-					<text class="ag-lv-td is-team">{{ b.levelTableCols[1] }}</text>
-					<text class="ag-lv-td is-bet">{{ b.levelTableCols[2] }}</text>
-				</view>
-				<view
-					v-for="row in levelTableRows"
-					:key="row.level"
-					:class="['ag-lv-tr', { 'is-current': row.isCurrent }]"
-				>
-					<text class="ag-lv-td is-level">{{ row.name }}</text>
-					<text class="ag-lv-td is-team">{{ row.team }}</text>
-					<text class="ag-lv-td is-bet">{{ row.bet }}</text>
-				</view>
-			</view>
+		<view v-if="notes.length" class="ag-lv-card">
 			<view class="ag-lv-notes">
-				<text v-for="note in b.levelTableNotes" :key="note" class="ag-lv-note">{{ note }}</text>
+				<text v-for="note in notes" :key="note" class="ag-lv-note">{{ note }}</text>
 			</view>
 		</view>
+
+		<button class="ag-lv-cta" @tap="$emit('go-invite')">
+			<text class="ag-lv-cta-text">{{ ac.apply.keepInviting }}</text>
+		</button>
 	</view>
 </template>
 
@@ -215,225 +41,66 @@
 	export default {
 		name: 'AgentTabBenefits',
 		props: {
-			agentData: {
+			linkJump: {
 				type: Object,
 				default: null
-			}
-		},
-		data() {
-			return {
-				selectedLevel: -1,
-				routeTransitionName: 'route-forward',
-				routeTouchStartX: 0,
-				routeTouchStartY: 0
 			}
 		},
 		computed: {
 			ac() {
 				return getAgentCenterContent(getLocale())
 			},
-			b() {
-				return this.ac.benefits
-			},
-			maxLevel() {
-				return Math.max(0, this.b.levelNames.length - 1)
-			},
-			myLevel() {
-				const d = this.agentData || {}
-				const n = Number(d.agentLevel)
-				return Number.isFinite(n) && n > 0 ? n : 0
-			},
-			rawLevel() {
-				const d = this.agentData || {}
-				const n = Number(d.agentLevel)
-				return Number.isFinite(n) ? n : -1
+			copy() {
+				return this.ac.commissionTiers || {}
 			},
 			levels() {
-				const d = this.agentData || {}
-				return Array.isArray(d.levels) ? d.levels : []
+				const list = this.linkJump && Array.isArray(this.linkJump.levels) ? this.linkJump.levels : []
+				return list.slice().sort((a, b) => Number(a.level) - Number(b.level))
 			},
-			isMaxed() {
-				const d = this.agentData || {}
-				return this.myLevel >= this.maxLevel || (this.myLevel > 0 && d.nextLevel == null)
-			},
-			currentLevelName() {
-				if (this.rawLevel < 0) return this.b.levelNone
-				return this.levelNameOf(this.rawLevel)
-			},
-			nextLevelNum() {
-				const d = this.agentData || {}
-				const n = Number(d.nextLevel)
-				return Number.isFinite(n) && n > 0 ? n : Math.min(this.myLevel + 1, this.maxLevel)
-			},
-			nextLevelName() {
-				return this.levelNameOf(this.nextLevelNum)
-			},
-			unlockRows() {
-				const d = this.agentData || {}
-				const lv1 = this.cfgOf(1)
-				const rows = [
-					{ key: 'team', label: this.b.progressTeam, now: d.teamCount, target: lv1 && lv1.team },
-					{ key: 'bet', label: this.b.progressBet, now: d.teamBetAmount, target: lv1 && lv1.bet, money: true }
-				]
-				return rows.map((r) => this.buildRow(r)).filter((r) => r.hasTarget)
-			},
-			unlockDescText() {
-				const lv1 = this.cfgOf(1)
-				const n = lv1 && lv1.team != null ? lv1.team : '--'
-				return this.fmt(this.b.unlockDesc, { n })
-			},
-			unlockCtaText() {
-				return this.b.unlockCta
-			},
-			currentRates() {
-				return this.ratesOf(this.myLevel)
-			},
-			nextRows() {
-				const d = this.agentData || {}
-				const cfg = this.cfgOf(this.nextLevelNum)
-				const rows = [
-					{ key: 'team', label: this.b.progressTeam, now: d.teamCount, target: cfg && cfg.team },
-					{ key: 'bet', label: this.b.progressBet, now: d.teamBetAmount, target: cfg && cfg.bet, money: true }
-				]
-				return rows.map((r) => this.buildRow(r)).filter((r) => r.hasTarget)
-			},
-			nextHintText() {
-				return this.fmt(this.b.nextHint, { name: this.nextLevelName })
-			},
-			growthCells() {
-				const d = this.agentData || {}
-				const reward = parseFloat(d.reward)
-				const agentDays = Number(d.agentDays)
-				return [
-					{ label: this.b.growthDirect, value: d.directCount != null ? String(d.directCount) : '--' },
-					{ label: this.b.growthTeam, value: d.totalTeamCount != null ? String(d.totalTeamCount) : '--' },
-					{ label: this.b.growthReward, value: '$' + (Number.isFinite(reward) ? reward : 0).toFixed(2) },
-					{ label: this.b.growthAgentDays, value: Number.isFinite(agentDays) && agentDays >= 0 ? String(Math.floor(agentDays)) : '--' }
-				]
-			},
-			routeNodes() {
-				const target = this.rawLevel < 0 ? 0 : this.nextLevelNum
-				return this.b.levelNames.map((name, index) => {
-					const level = index
-					let state = 'locked'
-					if (level <= this.rawLevel) {
-						state = 'done'
-					} else if (!this.isMaxed && level === target) {
-						state = 'next'
+			tiers() {
+				const copy = this.copy
+				return this.levels.map((level) => {
+					const n = Number(level.level)
+					const tpl = n === 1 ? copy.row1 : copy.row23
+					return {
+						level: n,
+						rate: this.rateText(level.commissionRate),
+						text: this.fill(tpl, {
+							level: n,
+							team: level.teamCount,
+							valid: level.validCount
+						})
 					}
-					return { level, name, state, isMax: this.isMaxed && level === this.maxLevel }
 				})
 			},
-			viewLevel() {
-				if (this.selectedLevel >= 0) return this.selectedLevel
-				if (this.rawLevel < 0) return 0
-				return Math.min(this.maxLevel, Math.max(0, this.rawLevel))
-			},
-			detailReqs() {
-				const cfg = this.cfgOf(this.viewLevel)
-				const reqs = []
-				if (cfg && Number(cfg.team) > 0) reqs.push(this.fmt(this.b.reqTeam, { n: cfg.team }))
-				if (cfg && Number(cfg.bet) > 0) reqs.push(this.fmt(this.b.reqBet, { n: this.fmtMoney(cfg.bet) }))
-				return reqs
-			},
-			detailRates() {
-				return this.ratesOf(this.viewLevel)
-			},
-			levelTableRows() {
-				return this.levels
-					.filter((lv) => Number.isFinite(Number(lv.level)))
-					.slice()
-					.sort((a, b) => Number(a.level) - Number(b.level))
-					.map((lv) => {
-						const level = Number(lv.level)
-						return {
-							level,
-							name: this.levelNameOf(level),
-							team: lv.team != null ? String(lv.team) : '--',
-							bet: lv.bet != null ? this.fmtMoney(lv.bet) : '--',
-							isCurrent: level === this.rawLevel
-						}
-					})
-			},
-			detailRateChanges() {
-				const current = this.detailRates
-				const previous = this.viewLevel > 0 ? this.ratesOf(this.viewLevel - 1) : []
-				return current.map((rate, index) => ({
-					from: previous[index] && previous[index] !== '--' ? previous[index] : '',
-					to: rate
-				}))
+			notes() {
+				if (!this.levels.length) return []
+				const copy = this.copy
+				const cfg = this.linkJump || {}
+				const notes = [this.fill(copy.validUser, {
+					deposit: this.money(cfg.validDepositAmount),
+					bet: this.money(cfg.validBetAmount)
+				})]
+				if (cfg.excludeSameDevice !== false) notes.push(copy.device)
+				if (cfg.excludeSameIp !== false) notes.push(copy.ip)
+				if (copy.stop) notes.push(copy.stop)
+				if (cfg.requirePositiveNgr !== false) notes.push(copy.ngr)
+				return notes.filter(Boolean)
 			}
 		},
 		methods: {
-			selectRouteLevel(level) {
-				const next = Math.min(this.maxLevel, Math.max(0, Number(level) || 0))
-				if (next === this.viewLevel) return
-				this.routeTransitionName = next > this.viewLevel ? 'route-forward' : 'route-backward'
-				this.selectedLevel = next
-			},
-			onRouteTouchStart(event) {
-				const touch = event && event.touches && event.touches[0]
-				if (!touch) return
-				this.routeTouchStartX = touch.clientX
-				this.routeTouchStartY = touch.clientY
-			},
-			onRouteTouchEnd(event) {
-				const touch = event && event.changedTouches && event.changedTouches[0]
-				if (!touch) return
-				const deltaX = touch.clientX - this.routeTouchStartX
-				const deltaY = touch.clientY - this.routeTouchStartY
-				if (Math.abs(deltaX) < 44 || Math.abs(deltaX) <= Math.abs(deltaY)) return
-				this.selectRouteLevel(this.viewLevel + (deltaX < 0 ? 1 : -1))
-			},
-			rankIconPath(level) {
-				const n = Math.min(this.maxLevel, Math.max(1, Number(level) || 1))
-				// 资源：rank-1-star.webp，rank-2-stars.webp … rank-5-stars.webp
-				return `/static/invite/rank-${n}-${n === 1 ? 'star' : 'stars'}.webp`
-			},
-			levelNameOf(level) {
-				const n = Number(level)
-				return (Number.isFinite(n) && n >= 0 ? this.b.levelNames[n] : '') || '--'
-			},
-			cfgOf(level) {
-				return this.levels.find((lv) => Number(lv.level) === Number(level)) || null
-			},
-			ratesOf(level) {
-				const cfg = this.cfgOf(level) || {}
-				return [this.formatRate(cfg.rate1), this.formatRate(cfg.rate2), this.formatRate(cfg.rate3)]
-			},
-			formatRate(val) {
-				const n = parseFloat(val)
-				if (!Number.isFinite(n)) return '--'
-				return parseFloat((n / 10000).toFixed(4)) + '%'
-			},
-			fmt(tpl, map) {
-				let out = String(tpl || '')
-				Object.keys(map).forEach((key) => {
-					out = out.replace('{' + key + '}', map[key])
+			fill(tpl, map) {
+				return String(tpl || '').replace(/\{(\w+)\}/g, (matched, name) => {
+					return map[name] != null ? map[name] : matched
 				})
-				return out
 			},
-			buildRow(row) {
-				const now = Number(row.now)
-				const target = Number(row.target)
-				const hasNow = Number.isFinite(now)
-				const hasTarget = Number.isFinite(target) && target > 0
-				const percent = hasNow && hasTarget ? Math.min(100, Math.round((now / target) * 100)) : 0
-				const done = hasNow && hasTarget && now >= target
-				const show = (value) => (row.money ? this.fmtMoney(value) : value)
-				return {
-					key: row.key,
-					label: row.label,
-					hasTarget,
-					percent,
-					done,
-					countText: this.fmt(this.b.progressOf, {
-						now: hasNow ? show(now) : '--',
-						target: hasTarget ? show(target) : '--'
-					})
-				}
+			rateText(value) {
+				const n = Number(value)
+				if (!Number.isFinite(n)) return '--'
+				const text = Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)
+				return text + '%'
 			},
-			fmtMoney(value) {
+			money(value) {
 				const n = Number(value)
 				if (!Number.isFinite(n)) return '--'
 				return '$' + Math.round(n).toLocaleString('en-US')

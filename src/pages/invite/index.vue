@@ -60,89 +60,34 @@
 						</view>
 					</view>
 
-					<!-- 代理计划：纵向信息栈 -->
+					<!-- 三级流水佣金：按活动配置展示，不走星级升级 -->
 					<view class="ag-program">
 						<view class="ag-program-top">
 							<view class="ag-program-copy">
-								<text class="ag-kicker">{{ agentContent.apply.program }}</text>
-								<template v-if="!isAgent">
-									<text class="ag-program-title">{{ agentContent.apply.unlockTitle }}</text>
-									<text class="ag-program-desc">{{ agentUnlockDesc }}</text>
-								</template>
-								<template v-else>
-									<template v-if="isMaxAgent">
-										<text class="ag-program-badge">{{ agentContent.benefits.maxBadge }}</text>
-										<text class="ag-program-desc">{{ agentContent.benefits.maxDesc }}</text>
-									</template>
-									<template v-else>
-										<text class="ag-program-title">{{ agentContent.apply.activated }}</text>
-										<text class="ag-program-desc">{{ agentContent.apply.activatedDesc }}</text>
-									</template>
-								</template>
+								<text class="ag-kicker">{{ tierCopy.title }}</text>
+								<text class="ag-program-title">{{ linkJumpTitle }}</text>
+								<text class="ag-program-desc">{{ tierCopy.subtitle }}</text>
 							</view>
-							<image class="ag-program-art" :src="agentCardArt" mode="aspectFit"></image>
+							<image class="ag-program-art" src="/static/invite/beAgent.webp" mode="aspectFit"></image>
 						</view>
 
-						<view v-if="!isAgent" class="ag-link-rows">
-							<view class="ag-link-row" @tap="switchTab('benefits')">
-								<text class="ag-link-row-text">{{ agentContent.apply.chipLevels }}</text>
-								<text class="ag-link-row-go">›</text>
-							</view>
-							<view class="ag-link-row" @tap="switchTab('benefits')">
-								<text class="ag-link-row-text">{{ agentContent.apply.chipPerks }}</text>
-								<text class="ag-link-row-go">›</text>
-							</view>
+						<view v-if="!overviewTiers.length" class="ag-tip">{{ tierCopy.empty }}</view>
+						<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="switchTab('benefits')">
+							<text class="ag-link-row-text">{{ row.text }}</text>
+							<text class="ag-link-row-go">{{ row.rate }}</text>
 						</view>
+						<text v-if="overviewValidText" class="ag-tip">{{ overviewValidText }}</text>
 
-						<view v-if="isAgent" class="ag-level-board" @tap="switchTab('benefits')">
-							<view class="ag-level-cell">
-								<text class="ag-level-label">{{ agentContent.apply.currentLevel }}</text>
-								<text class="ag-level-value">{{ agentLevelDisplay }}</text>
-							</view>
-							<view v-if="agentNextLevelName" class="ag-level-cell">
-								<text class="ag-level-label">{{ agentContent.apply.nextLevelLabel }}</text>
-								<text class="ag-level-value is-next">{{ agentNextLevelDisplay }}</text>
-							</view>
-						</view>
-
-						<view v-if="isMaxAgent" class="ag-perk-list">
-							<text v-for="perk in agentContent.benefits.maxPerks" :key="perk" class="ag-perk-item">{{ perk }}</text>
-						</view>
-						<template v-else>
-							<view
-								v-for="row in agentProgressRows"
-								:key="row.key"
-								:class="['ag-progress', row.done ? 'is-done' : 'is-pending']"
-							>
-								<view class="ag-progress-head">
-									<view class="ag-progress-titles">
-										<text class="ag-progress-title">{{ row.label }}</text>
-										<text v-if="row.reqText" class="ag-progress-sub">{{ row.reqText }}</text>
-									</view>
-									<view class="ag-progress-nums">
-										<text class="ag-progress-count">{{ row.countText }}</text>
-										<text v-if="row.noteText" class="ag-progress-note">{{ row.noteText }}</text>
-									</view>
-								</view>
-								<view class="ag-progress-track">
-									<view class="ag-progress-fill" :style="{ width: row.percent + '%' }"></view>
-								</view>
-							</view>
-						</template>
-
-						<button class="ag-cta" @tap="onAgentCtaTap">
-							<text class="ag-cta-text">{{ agentCtaText }}</text>
+						<button class="ag-cta" @tap="flashInviteCard">
+							<text class="ag-cta-text">{{ agentContent.apply.keepInviting }}</text>
 						</button>
-						<text v-if="notActivated" class="ag-tip ag-tip--row" @tap.stop="showRewardSettlementInfo">
-							{{ agentContent.apply.activationHint }}
-						</text>
 					</view>
 
 					<!-- 规则 + 关系树 -->
 					<view class="ag-block">
 						<text class="ag-kicker">{{ content.rulesTitle }}</text>
 						<view class="ag-rule-list">
-							<view v-for="(rule, ri) in content.hierarchyRules" :key="rule" class="ag-rule">
+							<view v-for="(rule, ri) in displayRules" :key="ri" class="ag-rule">
 								<text class="ag-rule-idx">{{ ri + 1 }}</text>
 								<text class="ag-rule-text">{{ rule }}</text>
 							</view>
@@ -198,7 +143,7 @@
 									</view>
 								</view>
 							</view>
-							<text class="tree-rate-note">{{ content.treeRateNote }}</text>
+							<text class="tree-rate-note">{{ treeRateNote }}</text>
 						</view>
 					</view>
 
@@ -206,7 +151,7 @@
 
 					<agent-tab-team v-else-if="currentTab === 'team'" :agent-data="agentData" />
 					<agent-tab-commission v-else-if="currentTab === 'commission'" />
-					<agent-tab-benefits v-else-if="currentTab === 'benefits'" :agent-data="agentData" @go-invite="switchTab('overview')" @go-commission="switchTab('commission')" />
+					<agent-tab-benefits v-else-if="currentTab === 'benefits'" :link-jump="linkJump" @go-invite="switchTab('overview')" />
 
 					<view class="bottom-pad"></view>
 						</view>
@@ -236,6 +181,7 @@
 	import { getGameBaseSet as getCachedGameBaseSet } from '@/store/app-store.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
 	import { getAgentConfig, getAgentBenefit, applyAgent } from '@/api/invite.js'
+	import { queryLinkJump } from '@/api/campaigns.js'
 	import AgentTabTeam from './components/agent-tab-team.vue'
 	import AgentTabCommission from './components/agent-tab-commission.vue'
 	import AgentTabBenefits from './components/agent-tab-benefits.vue'
@@ -289,6 +235,7 @@
 				pageUrl: '',
 				agentData: null,
 				agentConfig: null,
+				linkJump: null,
 				applyingAgent: false,
 				currentTab: 'overview',
 				tabTransitionName: 'tab-slide-forward',
@@ -335,13 +282,79 @@
 				const n = Number(a.agentLevel)
 				return Number.isFinite(n) && n >= 0
 			},
-			// 有效邀请门槛：下级需达到的累计充值/累计有效投注，取自 gameBaseSet.base
+			// 有效邀请门槛：优先用链接跳转活动配置，没有活动时退回站点基础配置
 			validRuleParams() {
+				const cfg = this.linkJump
+				if (cfg && (cfg.validDepositAmount != null || cfg.validBetAmount != null)) {
+					return {
+						deposit: this.fmtAmount(cfg.validDepositAmount),
+						bet: this.fmtAmount(cfg.validBetAmount)
+					}
+				}
 				const base = (getCachedGameBaseSet() || {}).base || {}
 				return {
 					deposit: this.fmtAmount(base.agent_activation_deposit_amount),
 					bet: this.fmtAmount(base.agent_effective_turnover)
 				}
+			},
+			linkJumpLevels() {
+				const levels = this.linkJump && Array.isArray(this.linkJump.levels) ? this.linkJump.levels : []
+				return levels.slice().sort((a, b) => Number(a.level) - Number(b.level))
+			},
+			tierCopy() {
+				return this.agentContent.commissionTiers || {}
+			},
+			linkJumpTitle() {
+				const name = this.linkJump && this.linkJump.activityName
+				return name || this.tierCopy.title
+			},
+			overviewTiers() {
+				const copy = this.tierCopy
+				return this.linkJumpLevels.map((level) => {
+					const n = Number(level.level)
+					const tpl = n === 1 ? copy.row1 : copy.row23
+					return {
+						level: n,
+						rate: this.rateText(level.commissionRate),
+						text: this.fillTpl(tpl, {
+							level: n,
+							team: level.teamCount,
+							valid: level.validCount
+						})
+					}
+				})
+			},
+			overviewValidText() {
+				if (!this.linkJumpLevels.length) return ''
+				return this.fillTpl(this.tierCopy.validUser, {
+					deposit: this.fmtAmount(this.linkJump && this.linkJump.validDepositAmount),
+					bet: this.fmtAmount(this.linkJump && this.linkJump.validBetAmount)
+				})
+			},
+			displayRules() {
+				const levels = this.linkJumpLevels
+				const copy = this.content.linkJump
+				if (!levels.length || !copy) return this.content.hierarchyRules
+				const cfg = this.linkJump
+				const rules = levels.map((level) => {
+					const n = Number(level.level)
+					const tpl = n === 2 ? copy.level2 : n === 3 ? copy.level3 : copy.level1
+					return this.fillTpl(tpl, {
+						team: level.teamCount,
+						valid: level.validCount,
+						rate: this.rateText(level.commissionRate)
+					})
+				})
+				rules.push(this.fillTpl(copy.validUser, {
+					deposit: this.fmtAmount(cfg.validDepositAmount),
+					bet: this.fmtAmount(cfg.validBetAmount)
+				}))
+				if (cfg.excludeSameDevice !== false) rules.push(copy.sameDevice)
+				if (cfg.excludeSameIp !== false) rules.push(copy.sameIp)
+				rules.push(copy.stop)
+				if (cfg.requirePositiveNgr !== false) rules.push(copy.ngr)
+				rules.push(copy.settle)
+				return rules
 			},
 			// 尚未激活分销（玩家表 agent_level 默认 -1）：此时投注只计入激活要求、不产生佣金
 			notActivated() {
@@ -571,9 +584,19 @@
 				return '/static/userAvatar/avatar14.webp'
 			},
 			treeRatePills() {
-				const levels = this.content.treeLevels || []
-				const rates = this.content.treeRates || ['8%', '6%', '3%']
-				return [0, 1, 2].map((i) => `${levels[i] || ''} · ${rates[i] || ''}`)
+				const labels = this.content.treeLevels || []
+				const live = this.linkJumpLevels
+				const fallback = this.content.treeRates || ['8%', '6%', '3%']
+				return [0, 1, 2].map((i) => {
+					const rate = live[i] ? this.rateText(live[i].commissionRate) : (fallback[i] || '')
+					return `${labels[i] || ''} · ${rate}`
+				})
+			},
+			treeRateNote() {
+				if (this.linkJumpLevels.length && this.content.linkJump) {
+					return this.content.linkJump.treeRateNote
+				}
+				return this.content.treeRateNote
 			},
 			treeGroups() {
 				// 示意树：每支最多 2 个下级，保证三列宽度内不撑破边框
@@ -642,6 +665,7 @@
 				}
 				this.userInfo = getAuthSession().userInfo || null
 				this.pageUrl = this.getCurrentPageUrl()
+				this.loadLinkJump()
 				if (!isLoggedIn(getAuthSession())) {
 					this.$nextTick(() => showLoginRequiredConfirm({
 						mode: 'login',
@@ -712,6 +736,22 @@
 			syncInviteSession() {
 				this.userInfo = getAuthSession().userInfo || null
 				if (this.userId) this.loadAgentData()
+			},
+			loadLinkJump() {
+				queryLinkJump().then((data) => {
+					this.linkJump = data || null
+				}).catch(() => {})
+			},
+			fillTpl(tpl, map) {
+				return String(tpl || '').replace(/\{(\w+)\}/g, (matched, name) => {
+					return map[name] != null ? map[name] : matched
+				})
+			},
+			rateText(value) {
+				const n = Number(value)
+				if (!Number.isFinite(n)) return '--'
+				const text = Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)
+				return text + '%'
 			},
 			loadAgentData() {
 				// /user/agent/benefit 和 /user/agent/config 都没有 @PassToken
