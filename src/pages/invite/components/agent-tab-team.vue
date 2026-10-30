@@ -177,15 +177,16 @@
 			</view>
 		</view>
 
-		<!-- 成员详情 -->
-		<view v-if="detailVisible" class="ag-tm-mask" @tap.stop="detailVisible = false">
-			<view class="ag-tm-modal" @tap.stop>
-				<view class="ag-tm-modal-head">
-					<text class="ag-tm-modal-title">{{ ac.team.detailTitle }}</text>
-					<text class="ag-tm-modal-close" @tap="detailVisible = false">✕</text>
-				</view>
+		<!-- 成员详情：Teleport 到 body，避免被滚动容器/层叠上下文劫持 fixed 定位（否则头部和底栏点得到） -->
+		<teleport to="body">
+			<view v-if="detailVisible" class="ag-tm-mask" @tap.stop="detailVisible = false">
+				<view class="ag-tm-modal" @tap.stop>
+					<view class="ag-tm-modal-head">
+						<text class="ag-tm-modal-title">{{ ac.team.detailTitle }}</text>
+						<text class="ag-tm-modal-close" @tap="detailVisible = false">✕</text>
+					</view>
 
-				<view v-if="detailItem" class="ag-tm-modal-body">
+					<view v-if="detailItem" class="ag-tm-modal-body">
 					<view class="ag-tm-user">
 						<text class="ag-tm-user-id">ID: {{ detailItem.sonId }} · {{ memberLevelLabel(detailItem) }}</text>
 						<text :class="['ag-tm-user-state', { 'is-on': detailItem.activeStatus }]">
@@ -237,9 +238,10 @@
 						<text class="ag-tm-last-label">{{ ac.team.lastActivity }}</text>
 						<text class="ag-tm-last-value">{{ detailItem.loginTime || '--' }}</text>
 					</view>
+					</view>
 				</view>
 			</view>
-		</view>
+		</teleport>
 	</view>
 </template>
 
@@ -850,96 +852,143 @@
 		inset: 0;
 		z-index: 1000;
 		display: flex;
-		align-items: flex-end;
+		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		/* 底栏 143rpx，中间金币还往上冒一截，和页面内容同一留白 */
-		padding-bottom: calc(208rpx + env(safe-area-inset-bottom));
-		background: rgba(0, 0, 0, 0.72);
+		padding: 40rpx 32rpx;
+		background: rgba(0, 0, 0, 0.78);
 	}
 
 	.ag-tm-modal {
+		display: flex;
+		flex-direction: column;
 		width: 100%;
-		max-height: 100%;
-		padding: 28rpx 28rpx 32rpx;
-		border-radius: 20rpx 20rpx 0 0;
-		border-top: 1rpx solid rgba(212, 175, 55, 0.35);
-		background: #0a0a0a;
-		overflow-y: auto;
+		max-width: 620rpx;
+		max-height: 80vh;
+		border: 1rpx solid rgba(212, 175, 55, 0.42);
+		border-radius: 24rpx;
+		background:
+			radial-gradient(circle at 88% 0%, rgba(212, 175, 55, 0.14), transparent 44%),
+			#0d0b08;
+		box-shadow: 0 30rpx 80rpx rgba(0, 0, 0, 0.6);
+		overflow: hidden;
 	}
 
 	.ag-tm-modal-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 24rpx;
+		flex-shrink: 0;
+		padding: 24rpx 24rpx 20rpx;
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
 	}
 
 	.ag-tm-modal-title {
+		position: relative;
+		padding-left: 20rpx;
 		color: #f6d98a;
 		font-size: 30rpx;
 		font-weight: 900;
 	}
 
+	.ag-tm-modal-title::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 6rpx;
+		height: 28rpx;
+		border-radius: 999rpx;
+		transform: translateY(-50%);
+		background: linear-gradient(180deg, #fff1c4, #e0a43a);
+	}
+
 	.ag-tm-modal-close {
-		color: rgba(255, 255, 255, 0.55);
-		font-size: 28rpx;
-		padding: 8rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 52rpx;
+		height: 52rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.18);
+		border-radius: 50%;
+		color: rgba(255, 255, 255, 0.65);
+		font-size: 24rpx;
+	}
+
+	.ag-tm-modal-body {
+		padding: 24rpx;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.ag-tm-user {
 		display: flex;
-		flex-direction: column;
-		gap: 8rpx;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12rpx;
 		margin-bottom: 22rpx;
-		padding-bottom: 18rpx;
-		border-bottom: 1rpx solid rgba(255, 255, 255, 0.08);
 	}
 
 	.ag-tm-user-id {
+		min-width: 0;
 		color: #fff;
 		font-size: 28rpx;
 		font-weight: 850;
 	}
 
 	.ag-tm-user-state {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 22rpx;
-		font-weight: 700;
+		flex-shrink: 0;
+		padding: 6rpx 18rpx;
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.08);
+		color: rgba(255, 255, 255, 0.6);
+		font-size: 20rpx;
+		font-weight: 750;
 	}
 
 	.ag-tm-user-state.is-on {
+		background: rgba(212, 175, 55, 0.14);
 		color: #f6d98a;
 	}
 
 	.ag-tm-group {
-		display: block;
-		margin: 8rpx 0 14rpx;
-		color: rgba(246, 217, 138, 0.75);
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		margin: 20rpx 0 14rpx;
+		color: rgba(246, 217, 138, 0.8);
 		font-size: 20rpx;
 		font-weight: 750;
 		letter-spacing: 2rpx;
 		text-transform: uppercase;
 	}
 
+	.ag-tm-group::before {
+		content: '';
+		width: 6rpx;
+		height: 20rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(180deg, #fff1c4, #e0a43a);
+	}
+
 	.ag-tm-detail-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 12rpx;
-		margin-bottom: 18rpx;
 	}
 
 	.ag-tm-detail-cell {
-		padding: 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.22);
-		border-radius: 10rpx;
-		background: #12100c;
+		padding: 16rpx 18rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border-radius: 12rpx;
+		background: #14110b;
 	}
 
 	.ag-tm-detail-label {
 		display: block;
-		color: rgba(255, 255, 255, 0.42);
-		font-size: 18rpx;
+		color: rgba(255, 255, 255, 0.45);
+		font-size: 19rpx;
 		font-weight: 650;
 		margin-bottom: 8rpx;
 	}
@@ -947,8 +996,9 @@
 	.ag-tm-detail-value {
 		display: block;
 		color: #fff;
-		font-size: 26rpx;
+		font-size: 28rpx;
 		font-weight: 900;
+		line-height: 1.15;
 	}
 
 	.ag-tm-detail-value.is-gold {
@@ -960,10 +1010,11 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12rpx;
-		padding: 16rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.08);
-		border-radius: 10rpx;
-		background: #12100c;
+		margin-top: 14rpx;
+		padding: 18rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border-radius: 12rpx;
+		background: #14110b;
 	}
 
 	.ag-tm-last-label {
