@@ -8,6 +8,10 @@ export const agentCenterContentMap = {
 			commission: '佣金记录',
 			benefits: '佣金层级'
 		},
+		overview: {
+			rulesMore: '查看全部规则',
+			rulesLess: '收起规则'
+		},
 		team: {
 			levelTabs: ['1级', '2级', '3级'],
 			summaryDirect: '直属下级',
@@ -166,6 +170,10 @@ export const agentCenterContentMap = {
 			commission: 'Commissions',
 			benefits: 'Commission tiers'
 		},
+		overview: {
+			rulesMore: 'Show all rules',
+			rulesLess: 'Show less'
+		},
 		team: {
 			levelTabs: ['Level 1', 'Level 2', 'Level 3'],
 			summaryDirect: 'Direct',
@@ -323,6 +331,10 @@ export const agentCenterContentMap = {
 			team: 'Mi equipo',
 			commission: 'Comisiones',
 			benefits: 'Niveles de comisión'
+		},
+		overview: {
+			rulesMore: 'Ver todas las reglas',
+			rulesLess: 'Ver menos'
 		},
 		team: {
 			levelTabs: ['Nivel 1', 'Nivel 2', 'Nivel 3'],

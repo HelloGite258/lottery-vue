@@ -68,13 +68,18 @@
 								<text class="ag-program-title">{{ linkJumpTitle }}</text>
 								<text class="ag-program-desc">{{ tierCopy.subtitle }}</text>
 							</view>
-							<image class="ag-program-art" src="/static/invite/beAgent.webp" mode="aspectFit"></image>
+							<image class="ag-program-art" src="/static/invite/rank-3-stars.webp" mode="aspectFit"></image>
 						</view>
 
 						<view v-if="!overviewTiers.length" class="ag-tip">{{ tierCopy.empty }}</view>
-						<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="switchTab('benefits')">
-							<text class="ag-link-row-text">{{ row.text }}</text>
-							<text class="ag-link-row-go">{{ row.rate }}</text>
+						<view class="ag-link-rows">
+							<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="switchTab('benefits')">
+								<text class="ag-link-row-text">{{ row.text }}</text>
+								<view class="ag-link-row-end">
+									<text class="ag-link-row-rate">{{ row.rate }}</text>
+									<text class="ag-link-row-go">›</text>
+								</view>
+							</view>
 						</view>
 						<text v-if="overviewValidText" class="ag-tip">{{ overviewValidText }}</text>
 
@@ -87,10 +92,14 @@
 					<view class="ag-block">
 						<text class="ag-kicker">{{ content.rulesTitle }}</text>
 						<view class="ag-rule-list">
-							<view v-for="(rule, ri) in displayRules" :key="ri" class="ag-rule">
+							<view v-for="(rule, ri) in displayRulesShown" :key="ri" class="ag-rule">
 								<text class="ag-rule-idx">{{ ri + 1 }}</text>
 								<text class="ag-rule-text">{{ rule }}</text>
 							</view>
+						</view>
+						<view v-if="displayRules.length > rulesCollapsedCount" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
+							<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
+							<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
 						</view>
 						<view class="ag-tree">
 							<view class="ag-tree-rates">
@@ -243,7 +252,9 @@
 				lastScrollTop: 0,
 				inviteCardFlash: false,
 				scrollTopTarget: 0,
-				qrModalVisible: false
+				qrModalVisible: false,
+				showAllRules: false,
+				rulesCollapsedCount: 4
 			}
 		},
 		computed: {
@@ -260,9 +271,6 @@
 			userId() {
 				const user = this.userInfo || {}
 				return user.id || user.userId || user.playerId || ''
-			},
-			inviteCodeText() {
-				return this.userId ? String(this.userId) : '--'
 			},
 			inviteLinkText() {
 				return this.userId ? this.inviteLink : '--'
@@ -356,6 +364,11 @@
 				rules.push(copy.settle)
 				return rules
 			},
+			// 规则默认收起，避免 9 条文字墙淹没概览
+			displayRulesShown() {
+				if (this.showAllRules) return this.displayRules
+				return this.displayRules.slice(0, this.rulesCollapsedCount)
+			},
 			// 尚未激活分销（玩家表 agent_level 默认 -1）：此时投注只计入激活要求、不产生佣金
 			notActivated() {
 				const a = this.agentData || {}
@@ -363,8 +376,8 @@
 				return !Number.isFinite(n) || n < 0
 			},
 			agentCardArt() {
-				// 0 级已经是代理，但没有 rank-0 素材，继续使用默认团队插图。
-				if (!this.isAgent || this.myAgentLevel === 0) return '/static/invite/beAgent.webp'
+				// 0 级（普通会员）与未激活：没有对应徽章素材，身份卡用皇冠占位
+				if (!this.isAgent || this.myAgentLevel === 0) return ''
 				const suffix = this.myAgentLevel === 1 ? 'star' : 'stars'
 				return `/static/invite/rank-${this.myAgentLevel}-${suffix}.webp`
 			},
@@ -407,10 +420,6 @@
 					: (Array.isArray(a.levels) ? a.levels : [])
 				const level0 = levels.find((lv) => Number(lv.level) === 0)
 				return level0 && level0.team != null ? Number(level0.team) : null
-			},
-			agentUnlockDesc() {
-				const n = this.agentNeedTeam
-				return this.agentContent.apply.unlockDesc.replace('{num}', n != null ? n : '--')
 			},
 			// 进度条数据：0级=解锁进度；>=1级=升下一级进度；满级=100%
 			agentProgress() {
@@ -570,7 +579,10 @@
 				// 取 /user/agent/benefit，整个团队（1~3级）口径：totalTeamCount=累计邀请、teamCount=有效好友、reward=累计奖励
 				const a = this.agentData || {}
 				const reward = parseFloat(a.reward)
-				const rewardText = '$' + (Number.isFinite(reward) ? reward : 0).toFixed(2)
+				const rewardText = '$' + (Number.isFinite(reward) ? reward : 0).toLocaleString('en-US', {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2
+				})
 				return [
 					{ key: 'invited', label: this.content.stats[0], value: String(a.totalTeamCount ?? '--'), icon: 'staff', iconSize: 24, theme: 'purple' },
 					{ key: 'valid',   label: this.content.stats[1], value: String(a.teamCount ?? '--'), icon: 'checkbox-filled', iconSize: 25, theme: 'green', tip: 'validRule', tipColor: 'var(--th-accent)' },
@@ -697,9 +709,6 @@
 				if (!Number.isFinite(n)) return '--'
 				return '$' + Math.round(n).toLocaleString('en-US')
 			},
-			showRewardSettlementInfo() {
-				this.showStatTip(this.content.rewardSettlement)
-			},
 			onStatTipTap(item) {
 				if (!item || !item.tip) return
 				if (item.tip === 'validRule') {
@@ -791,16 +800,11 @@
 					}
 				}).catch(() => {
 					// request 层已统一 toast
-				}).finally(() => {
-					this.applyingAgent = false
-				})
-			},
-			formatMoney(val) {
-				const n = parseFloat(val)
-				if (!Number.isFinite(n)) return String(val)
-				return String(parseFloat(n.toFixed(2)))
-			},
-			// 滚回顶部并闪烁邀请链接卡片，提示用户继续邀请
+			}).finally(() => {
+				this.applyingAgent = false
+			})
+		},
+		// 滚回顶部并闪烁邀请链接卡片，提示用户继续邀请
 			flashInviteCard() {
 				if (this.lastScrollTop > 0) {
 					this.scrollTopTarget = this.lastScrollTop
@@ -895,10 +899,6 @@
 				if (this.userId) return true
 				uni.showToast({ title: this.content.needLogin, icon: 'none' })
 				return false
-			},
-			copyInviteCode() {
-				if (!this.ensureInviteReady()) return
-				this.copyText(String(this.userId))
 			},
 			copyInviteLink() {
 				if (!this.ensureInviteReady()) return
@@ -1302,7 +1302,7 @@
 		color: #ffffff;
 		font-size: 34rpx;
 		font-weight: 900;
-		line-height: 1.25;
+		line-height: 1.4;
 	}
 
 	.ag-program-badge {
@@ -1318,11 +1318,11 @@
 
 	.ag-program-desc {
 		display: block;
-		margin-top: 10rpx;
+		margin-top: 14rpx;
 		color: rgba(255, 255, 255, 0.62);
 		font-size: 24rpx;
 		font-weight: 600;
-		line-height: 1.45;
+		line-height: 1.65;
 	}
 
 	.ag-program-art {
@@ -1334,8 +1334,14 @@
 	.ag-link-rows {
 		display: flex;
 		flex-direction: column;
-		gap: 10rpx;
-		margin-top: 22rpx;
+		gap: 12rpx;
+		/* 与卡片内 tip/CTA 的 24rpx 节奏保持一致 */
+		margin-top: 24rpx;
+	}
+
+	/* 卡片内提示行与上方内容的间距也统一到 24rpx */
+	.ag-program .ag-tip {
+		margin-top: 24rpx;
 	}
 
 	.ag-link-row {
@@ -1352,11 +1358,48 @@
 		color: #f6d98a;
 		font-size: 24rpx;
 		font-weight: 750;
+		line-height: 1.5;
 	}
 
 	.ag-link-row-go {
 		color: rgba(246, 217, 138, 0.55);
 		font-size: 32rpx;
+		line-height: 1;
+	}
+
+	.ag-link-row-end {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		flex-shrink: 0;
+	}
+
+	.ag-link-row-rate {
+		color: #f6d98a;
+		font-size: 28rpx;
+		font-weight: 850;
+	}
+
+	.ag-rules-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		margin-top: 18rpx;
+		padding: 14rpx 0;
+		border-radius: 10rpx;
+		border: 1rpx dashed rgba(212, 175, 55, 0.35);
+	}
+
+	.ag-rules-toggle-text {
+		color: #f6d98a;
+		font-size: 22rpx;
+		font-weight: 750;
+	}
+
+	.ag-rules-toggle-arrow {
+		color: rgba(246, 217, 138, 0.7);
+		font-size: 20rpx;
 		line-height: 1;
 	}
 
@@ -1501,7 +1544,7 @@
 	.ag-rule-list {
 		display: flex;
 		flex-direction: column;
-		gap: 14rpx;
+		gap: 20rpx;
 	}
 
 	.ag-rule {
@@ -1528,7 +1571,7 @@
 		color: rgba(255, 255, 255, 0.78);
 		font-size: 24rpx;
 		font-weight: 650;
-		line-height: 1.45;
+		line-height: 1.65;
 	}
 
 	/* ─── Scroll / content ───────────────────────── */
