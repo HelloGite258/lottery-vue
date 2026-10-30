@@ -1033,6 +1033,8 @@ export default {
     heroDesc: '注册成功后奖励实时到账，提现前需完成对应有效投注流水。',
     rewardLabel: '奖励',
     claimRewardPrefix: '注册领取您的专属福利',
+    claimRewardAmount: '注册即可领取 {amount}',
+    heroLead: '注册即可领取',
     availableReward: '可得奖励',
     depositRequired: '需充值',
     depositRequiredDesc: '充值至少 {amount} 后可参与此活动。',
@@ -1050,11 +1052,16 @@ export default {
     rulesTitle: '活动规则',
     summary: {
       reward: '奖励金额',
-      rollover: '流水倍数',
+      rollover: '打码倍数',
+      rolloverValue: '{odd}倍',
+      rolloverNote: '需有效投注 {turnover}',
       validity: '领取有效期'
     },
     steps: {
-      depositBonusDesc: '完成最低 {amount} 的充值后，奖金将自动发放至您的账户。',
+      depositBonusDesc: '完成最低 {amount} 的充值后，{reward} 将自动发放至您的账户。',
+      rewardCreditDesc: '注册成功后，{amount} 将发放至您的账户。',
+      turnoverDesc: '打码倍数 {odd} 倍，提现前需完成有效投注 {turnover}。',
+      depositOnlyDesc: '完成最低 {amount} 的充值后即可参与此活动。',
       items: [
         {
           title: '注册账号',
@@ -1073,10 +1080,14 @@ export default {
     rules: {
       items: [
         '本活动仅限新用户参与，重复注册无效。',
-        '{odd}倍流水是指需要完成奖励金额{odd}倍的有效投注金额。',
+        '奖励 {amount} 发放到账户后即可使用。',
         '异常注册、重复账号或恶意套利将取消奖励资格。',
         '平台保留本活动最终解释权。'
-      ]
+      ],
+      sameIp: '同一 IP 最多可领取 {count} 次。',
+      sameDevice: '同一设备最多可领取 {count} 次。',
+      wager: '打码倍数为 {odd} 倍，需完成有效投注 {turnover} 后才可提现。',
+      wagerMultiple: '打码倍数为 {odd} 倍，提现前需按该倍数完成有效投注。'
     }
   },
   registerBonusActivity: {

@@ -23,11 +23,13 @@
 						<text class="hero-title">{{ $t('firstDepositDetail.heroTitleFirst') }}<br />{{ $t('firstDepositDetail.heroTitleSecond') }} <text class="hero-title-accent">{{ $t('firstDepositDetail.heroTitleHighlight') }}</text></text>
 						<text class="hero-desc">{{ $t('firstDepositDetail.heroDesc') }}</text>
 					</view>
-					<image class="hero-art" src="/static/active/activity-gift-chest-transparent.webp" mode="aspectFit"></image>
-					<view class="hero-bonus">
-						<text class="hero-bonus-label">{{ $t('firstDepositDetail.upTo') }}</text>
-						<text class="hero-bonus-value">{{ highestReward }}</text>
-						<text v-if="highestRewardLabel" class="hero-bonus-suffix">{{ highestRewardLabel }}</text>
+					<view class="hero-art-wrap">
+						<image class="hero-art" src="/static/active/activity-gift-chest-transparent.webp" mode="aspectFit"></image>
+						<view class="hero-bonus">
+							<text class="hero-bonus-label">{{ $t('firstDepositDetail.upTo') }}</text>
+							<text class="hero-bonus-value">{{ highestReward }}</text>
+							<text v-if="highestRewardLabel" class="hero-bonus-suffix">{{ highestRewardLabel }}</text>
+						</view>
 					</view>
 				</view>
 
@@ -219,7 +221,8 @@
 	.hero-orb-one { top: -78rpx; right: -50rpx; width: 220rpx; height: 220rpx; background: rgba(var(--th-gold-rgb), .18); }
 	.hero-orb-two { right: 72rpx; bottom: -78rpx; width: 150rpx; height: 150rpx; background: rgba(var(--th-gold-rgb), .12); }
 	.hero-copy { position: relative; z-index: 2; width: 60%; }
-	.hero-art { position: absolute; z-index: 1; top: 10rpx; right: -22rpx; width: 300rpx; height: 258rpx; opacity: .92; filter: drop-shadow(0 12rpx 16rpx rgba(var(--th-shadow-rgb), .35)); }
+	.hero-art-wrap { position: absolute; z-index: 1; top: 8rpx; right: 4rpx; width: 252rpx; height: 230rpx; }
+	.hero-art { position: absolute; left: 0; bottom: 0; width: 210rpx; height: 198rpx; opacity: .96; filter: drop-shadow(0 12rpx 16rpx rgba(var(--th-shadow-rgb), .35)); }
 	.eyebrow { display: flex; align-items: center; gap: 8rpx; color: #f6d98a; font-size: 26rpx; font-weight: 900; letter-spacing: 1.2rpx; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 	.hero-title { display: block; margin-top: 16rpx; color: #ffffff; font-size: 39rpx; font-weight: 900; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
 	.hero-title-accent { color: #f6d98a; }
@@ -227,20 +230,22 @@
 	.hero-bonus {
 		position: absolute;
 		z-index: 2;
-		right: 22rpx;
-		bottom: 28rpx;
+		top: 4rpx;
+		right: 2rpx;
 		display: flex;
 		flex-direction: column;
-		align-items: flex-end;
-		padding: 10rpx 16rpx 12rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.45);
-		border-radius: 18rpx;
-		background: rgba(4, 12, 8, 0.82);
-		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.35);
+		align-items: center;
+		justify-content: center;
+		min-width: 78rpx;
+		padding: 8rpx 12rpx 7rpx;
+		border-radius: 16rpx;
+		background: linear-gradient(165deg, #fff6d4 0%, #f6d27a 46%, #e0a43a 100%);
+		box-shadow: 0 8rpx 16rpx rgba(42, 22, 4, 0.28), inset 0 1rpx 0 rgba(255, 255, 255, 0.85);
+		transform: rotate(6deg);
 	}
-	.hero-bonus-label { color: rgba(255, 255, 255, 0.88); font-size: 22rpx; font-weight: 800; letter-spacing: 1rpx; }
-	.hero-bonus-value { margin-top: 2rpx; color: #f6d98a; font-size: 66rpx; font-weight: 900; line-height: 1; text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.65); }
-	.hero-bonus-suffix { color: #f6d98a; font-size: 18rpx; font-weight: 900; }
+	.hero-bonus-label { color: #8a5314; font-size: 15rpx; font-weight: 800; letter-spacing: 0.4rpx; line-height: 1; }
+	.hero-bonus-value { margin-top: 2rpx; color: #3d2408; font-size: 28rpx; font-weight: 900; line-height: 1; }
+	.hero-bonus-suffix { margin-top: 1rpx; color: #8a5314; font-size: 13rpx; font-weight: 800; line-height: 1; }
 	.how-card, .tiers-card, .rules-card { margin-top: 22rpx; padding: 26rpx; border: 1rpx solid rgba(var(--th-accent-rgb), .18); border-radius: 24rpx; background: var(--th-card); }
 	.section-title-row { display: flex; align-items: center; gap: 10rpx; }
 	.section-mark { width: 7rpx; height: 30rpx; border-radius: 999rpx; background: var(--th-gold); box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), .4); }

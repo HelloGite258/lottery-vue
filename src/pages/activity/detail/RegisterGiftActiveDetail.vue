@@ -24,7 +24,9 @@
 									<svg-icon name="gift" :size="30" class="hero-kicker-svg" />
 									<text>{{ $t('registerGiftActivity.kicker') }}</text>
 								</view>
-								<text class="hero-title">{{ $t('registerGiftActivity.claimRewardPrefix') }}</text>
+								<text class="hero-title">{{ heroLead }}</text>
+								<text v-if="Number(rewardAmount) > 0" class="hero-amount">{{ money(rewardAmount) }}</text>
+								<text v-if="Number(withdrawLimitOdd) > 0" class="hero-meta">{{ wagerMeta }}</text>
 							</view>
 							<view class="hero-art">
 								<image class="hero-art-img" src="/static/active/registerGift.webp" mode="aspectFit"></image>
@@ -37,29 +39,8 @@
 					</view>
 				</view>
 
-				<view class="summary-grid">
-					<view class="summary-card">
-						<view class="summary-icon">
-							<svg-icon name="gauge" :size="40" class="summary-icon-svg" />
-						</view>
-						<view class="summary-copy">
-							<text class="summary-title">{{ $t('registerGiftActivity.summary.rollover') }}</text>
-							<text class="summary-value">{{ withdrawLimitOdd }}x</text>
-						</view>
-					</view>
-					<view class="summary-card">
-						<view class="summary-icon">
-							<svg-icon name="calendar" :size="40" class="summary-icon-svg" />
-						</view>
-						<view class="summary-copy">
-							<text class="summary-title">{{ $t('registerGiftActivity.summary.validity') }}</text>
-							<text class="summary-value">{{ $t('registerGiftActivity.validDays', { days: validDays }) }}</text>
-						</view>
-					</view>
-				</view>
-
 				<view class="section-card">
-					<view class="section-head section-head-accent">
+					<view class="section-head">
 						<view class="section-accent"></view>
 						<text class="section-title">{{ $t('registerGiftActivity.howTitle') }}</text>
 					</view>
@@ -76,9 +57,7 @@
 
 				<view class="section-card rules-card">
 					<view class="section-head">
-						<view class="section-icon">
-							<uni-icons type="info" size="15" color="var(--th-gold)"></uni-icons>
-						</view>
+						<view class="section-accent"></view>
 						<text class="section-title">{{ $t('registerGiftActivity.rulesTitle') }}</text>
 					</view>
 					<view class="rules-list">
@@ -89,7 +68,7 @@
 					</view>
 				</view>
 
-				<view v-if="hasDepositRequirement" class="bottom-pad"></view>
+				<view :class="['bottom-pad', { 'is-cta': hasDepositRequirement }]"></view>
 			</view>
 		</scroll-view>
 
@@ -123,9 +102,11 @@
 			return {
 				REGISTER_ACTIVITY_ID,
 				activityTitle: '',
-				withdrawLimitOdd: 5,
+				rewardAmount: 0,
+				withdrawLimitOdd: 0,
 				needDeposit: 0,
-				validDays: 7,
+				sameIpClickNum: 0,
+				sameDeviceClickNum: 0,
 				userInfo: null,
 				pageUrl: ''
 			}
@@ -137,22 +118,69 @@
 			hasDepositRequirement() {
 				return Number(this.needDeposit) > 0
 			},
+			turnoverAmount() {
+				const reward = Number(this.rewardAmount) || 0
+				const odd = Number(this.withdrawLimitOdd) || 0
+				if (!reward || !odd) return 0
+				return reward * odd
+			},
+			heroLead() {
+				if (Number(this.rewardAmount) > 0) return this.$t('registerGiftActivity.heroLead')
+				return this.$t('registerGiftActivity.claimRewardPrefix')
+			},
+			wagerMeta() {
+				const odd = this.formatOdd(this.withdrawLimitOdd)
+				const multiple = this.$t('registerGiftActivity.summary.rolloverValue', { odd })
+				const label = this.$t('registerGiftActivity.summary.rollover')
+				if (this.turnoverAmount > 0) {
+					const note = this.$t('registerGiftActivity.summary.rolloverNote', {
+						turnover: this.money(this.turnoverAmount)
+					})
+					return `${label} ${multiple} · ${note}`
+				}
+				return `${label} ${multiple}`
+			},
 			stepsList() {
 				const list = this.$t('registerGiftActivity.steps.items')
 				if (!Array.isArray(list)) return []
 				return list.map((item, index) => {
-					if (index !== 1 || !this.hasDepositRequirement) return item
-					return {
-						...item,
-						desc: this.$t('registerGiftActivity.steps.depositBonusDesc', {
-							amount: this.money(this.needDeposit)
-						})
+					if (index === 1 && this.hasDepositRequirement) {
+						const amount = this.money(this.needDeposit)
+						const desc = Number(this.rewardAmount) > 0
+							? this.$t('registerGiftActivity.steps.depositBonusDesc', {
+								amount,
+								reward: this.money(this.rewardAmount)
+							})
+							: this.$t('registerGiftActivity.steps.depositOnlyDesc', { amount })
+						return { ...item, desc }
 					}
+					if (index === 1 && Number(this.rewardAmount) > 0) {
+						return {
+							...item,
+							desc: this.$t('registerGiftActivity.steps.rewardCreditDesc', {
+								amount: this.money(this.rewardAmount)
+							})
+						}
+					}
+					return item
 				})
 			},
 			rulesList() {
 				const list = this.$t('registerGiftActivity.rules.items')
-				return Array.isArray(list) ? list : []
+				const rules = Array.isArray(list) ? list.slice() : []
+				const visible = rules.filter((rule) => {
+					const text = String(rule)
+					if (Number(this.withdrawLimitOdd) <= 0 && text.indexOf('{odd}') !== -1) return false
+					if (Number(this.rewardAmount) <= 0 && text.indexOf('{amount}') !== -1) return false
+					return true
+				})
+				if (Number(this.sameIpClickNum) > 0) {
+					visible.push(this.$t('registerGiftActivity.rules.sameIp', { count: this.sameIpClickNum }))
+				}
+				if (Number(this.sameDeviceClickNum) > 0) {
+					visible.push(this.$t('registerGiftActivity.rules.sameDevice', { count: this.sameDeviceClickNum }))
+				}
+				return visible
 			},
 			userId() {
 				const user = this.userInfo || {}
@@ -188,7 +216,7 @@
 				this.pageUrl = this.getCurrentPageUrl()
 				const context = getActivityDetailContext('register-gift')
 				if (context) this.applyActivity(context)
-				else this.loadActivityConfig()
+				this.loadActivityConfig()
 			},
 			loadActivityConfig() {
 				getGiftList()
@@ -220,15 +248,29 @@
 					const parsed = typeof rawParams === 'string' ? JSON.parse(rawParams) : rawParams
 					const params = Array.isArray(parsed) ? parsed[0] : parsed
 					if (!params || typeof params !== 'object') return
+					const reward = Number(params.rewardAmount)
 					const odd = Number(params.withdrawLimitOdd)
 					const deposit = Number(params.needDeposit)
-					if (Number.isFinite(odd) && odd > 0) this.withdrawLimitOdd = odd
+					const sameIp = Number(params.sameIpClickNum)
+					const sameDevice = Number(params.sameDeviceClickNum)
+					this.rewardAmount = Number.isFinite(reward) && reward > 0 ? reward : 0
+					this.withdrawLimitOdd = Number.isFinite(odd) && odd > 0 ? odd : 0
 					this.needDeposit = Number.isFinite(deposit) && deposit > 0 ? deposit : 0
+					this.sameIpClickNum = Number.isFinite(sameIp) && sameIp > 0 ? sameIp : 0
+					this.sameDeviceClickNum = Number.isFinite(sameDevice) && sameDevice > 0 ? sameDevice : 0
 				} catch (e) {}
+			},
+			formatOdd(value) {
+				const num = Number(value)
+				if (!Number.isFinite(num)) return '0'
+				return num % 1 === 0 ? String(num) : String(Math.round(num * 100) / 100)
 			},
 			formatRule(text) {
 				return String(text || '')
 					.replace(/\{odd\}/g, String(this.withdrawLimitOdd))
+					.replace(/\{amount\}/g, this.money(this.rewardAmount))
+					.replace(/\{turnover\}/g, this.money(this.turnoverAmount))
+					.replace(/\{deposit\}/g, this.money(this.needDeposit))
 			},
 			money(value) {
 				const num = Number(value)
@@ -344,7 +386,10 @@
 
 	.register-gift-page {
 		position: relative;
-		min-height: var(--real-vh, 100%);
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
 		background: var(--th-bg);
 		color: var(--th-tx-strong);
 		overflow: hidden;
@@ -427,11 +472,16 @@
 		flex-shrink: 0;
 	}
 
+	/* UniScrollView 内联 height:100% 会把滚动区撑满整页，底部被根节点 overflow 裁掉 */
 	.content-scroll {
 		position: relative;
 		z-index: 1;
-		height: var(--real-vh, 100%);
-		min-height: 0;
+		flex: 1 1 auto;
+		height: auto !important;
+		min-height: 0 !important;
+		overflow-x: hidden;
+		overflow-y: auto !important;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.page-content {
@@ -442,38 +492,39 @@
 		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
 	}
 
-	/* 参照 InviteChest 顶卡的浅色金调 */
 	.hero-card {
 		position: relative;
 		overflow: hidden;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
-		border-radius: 30rpx;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.34);
+		border-radius: 32rpx;
 		background:
-			linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.09), rgba(var(--th-gold-rgb), 0.03) 58%, rgba(var(--th-gold-rgb), 0.12)),
+			radial-gradient(circle at 88% 18%, rgba(var(--th-gold-rgb), 0.22), transparent 34%),
+			linear-gradient(160deg, rgba(var(--th-gold-rgb), 0.14), rgba(8, 12, 10, 0.2) 42%, rgba(var(--th-gold-rgb), 0.06)),
 			var(--th-card);
-		box-shadow: 0 24rpx 56rpx rgba(var(--th-shadow-rgb), 0.12);
+		box-shadow: 0 20rpx 48rpx rgba(var(--th-shadow-rgb), 0.16);
 	}
 
 	.hero-glow {
 		position: absolute;
-		top: -100rpx;
-		right: -80rpx;
-		width: 280rpx;
-		height: 280rpx;
+		top: -80rpx;
+		right: -40rpx;
+		width: 320rpx;
+		height: 320rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.24), transparent 62%);
+		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.28), transparent 68%);
+		pointer-events: none;
 	}
 
 	.hero-content {
 		position: relative;
-		padding: 26rpx 24rpx 26rpx 34rpx;
+		padding: 28rpx 24rpx 24rpx 32rpx;
 	}
 
 	.hero-main {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 6rpx;
+		gap: 12rpx;
 	}
 
 	.hero-copy {
@@ -488,27 +539,26 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 270rpx;
-		height: 246rpx;
-		margin-right: -20rpx;
-		border-radius: 42rpx;
-		background: radial-gradient(circle at 58% 48%, rgba(var(--th-gold-rgb), 0.18), rgba(var(--th-gold-rgb), 0.06) 42%, transparent 72%);
+		width: 210rpx;
+		height: 196rpx;
 	}
 
 	.hero-art-img {
 		display: block;
-		width: 384rpx;
-		filter: drop-shadow(0 14rpx 24rpx rgba(var(--th-shadow-rgb), 0.28));
+		width: 210rpx;
+		height: 196rpx;
+		filter: drop-shadow(0 16rpx 22rpx rgba(var(--th-shadow-rgb), 0.35));
 	}
 
 	.hero-kicker {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
-		margin-bottom: 12rpx;
+		gap: 8rpx;
+		margin-bottom: 10rpx;
 		color: var(--th-gold);
-		font-size: 26rpx;
-		font-weight: 600;
+		font-size: 22rpx;
+		font-weight: 800;
+		letter-spacing: 1rpx;
 	}
 
 	.hero-kicker-svg {
@@ -520,81 +570,32 @@
 
 	.hero-title {
 		display: block;
-		color: var(--th-tx-strong);
-		max-width: 500rpx;
-		font-size: 35rpx;
-		font-weight: 900;
-		line-height: 1.12;
-		letter-spacing: -0.5rpx;
-	}
-
-	.hero-desc {
-		display: block;
-		max-width: 660rpx;
-		margin: 16rpx auto 0;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 24rpx;
-		font-weight: 700;
-		line-height: 1.55;
-		text-align: center;
-	}
-
-	.summary-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16rpx;
-		margin-top: 18rpx;
-	}
-
-	/* 摘要卡：左侧浅绿圆角方图标 + 右侧绿标签/深色数值（对照设计稿） */
-	.summary-card {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		min-height: 96rpx;
-		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
-		border-radius: 20rpx;
-		background: var(--th-card);
-	}
-
-	.summary-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 76rpx;
-		height: 76rpx;
-		border-radius: 20rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent-2);
-	}
-
-	.summary-icon-svg {
-		display: block;
-		width: 40rpx;
-		height: 40rpx;
-	}
-
-	.summary-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 6rpx;
-		min-width: 0;
-	}
-
-	.summary-title {
-		display: block;
-		color: var(--th-accent-2);
-		font-size: 22rpx;
+		color: rgba(var(--th-tx-rgb), 0.88);
+		max-width: 420rpx;
+		font-size: 26rpx;
 		font-weight: 800;
+		line-height: 1.25;
 	}
 
-	.summary-value {
+	.hero-amount {
 		display: block;
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
+		margin-top: 8rpx;
+		color: var(--th-gold);
+		font-size: 64rpx;
 		font-weight: 900;
+		line-height: 1;
+		letter-spacing: -1rpx;
+		text-shadow: 0 8rpx 24rpx rgba(var(--th-gold-rgb), 0.28);
+	}
+
+	.hero-meta {
+		display: block;
+		max-width: 420rpx;
+		margin-top: 16rpx;
+		color: rgba(var(--th-tx-rgb), 0.78);
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.4;
 	}
 
 	.deposit-notice {
@@ -629,10 +630,13 @@
 
 	.section-title {
 		display: block;
+		flex: 0 1 auto;
+		margin: 0;
 		color: var(--th-tx-strong);
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
+		text-align: left;
 	}
 
 	.section-desc {
@@ -647,8 +651,10 @@
 	.section-head {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
-		margin-bottom: 16rpx;
+		justify-content: flex-start;
+		gap: 12rpx;
+		width: 100%;
+		margin-bottom: 8rpx;
 	}
 
 	.section-accent {
@@ -659,36 +665,33 @@
 		box-shadow: 0 0 14rpx rgba(var(--th-gold-rgb), 0.32);
 	}
 
-	.section-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-gold-rgb), 0.12);
-	}
-
 	.steps-list,
 	.rules-list {
 		display: flex;
 		flex-direction: column;
-		gap: 12rpx;
 	}
 
-	.step-item,
+	.steps-list {
+		margin-top: 6rpx;
+	}
+
+	.step-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 16rpx;
+		padding: 18rpx 0;
+		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
+	}
+
+	.step-item:last-child {
+		border-bottom: none;
+		padding-bottom: 2rpx;
+	}
+
 	.rule-item {
 		display: flex;
-		gap: 14rpx;
-		padding: 16rpx;
-		border-radius: 16rpx;
-		background: rgba(var(--th-ink-rgb), 0.035);
-	}
-
-	/* 规则条：金色 tint 底条（对照设计稿） */
-	.rule-item {
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.25);
-		background: rgba(var(--th-gold-rgb), 0.07);
+		gap: 12rpx;
+		padding: 12rpx 0;
 	}
 
 	.step-index {
@@ -696,13 +699,14 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 38rpx;
-		height: 38rpx;
-		border-radius: 12rpx;
-		color: var(--th-white);
-		background: var(--th-gold);
-		font-size: 21rpx;
+		width: 44rpx;
+		height: 44rpx;
+		border-radius: 50%;
+		color: #2a1b04;
+		background: linear-gradient(160deg, #fff1c4, #e0a43a);
+		font-size: 22rpx;
 		font-weight: 900;
+		box-shadow: 0 6rpx 14rpx rgba(var(--th-gold-rgb), 0.28);
 	}
 
 	.rule-bullet {
@@ -718,8 +722,9 @@
 	.step-copy {
 		display: flex;
 		flex-direction: column;
-		gap: 6rpx;
+		gap: 4rpx;
 		min-width: 0;
+		padding-top: 4rpx;
 	}
 
 	.step-title {
@@ -737,13 +742,15 @@
 	}
 
 	.rules-card {
-		background:
-			linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.06), transparent 38%),
-			rgba(var(--th-panel-rgb), 0.88);
+		background: rgba(var(--th-panel-rgb), 0.88);
 	}
 
 	.bottom-pad {
-		height: calc(150rpx + env(safe-area-inset-bottom));
+		height: calc(48rpx + env(safe-area-inset-bottom));
+	}
+
+	.bottom-pad.is-cta {
+		height: calc(240rpx + env(safe-area-inset-bottom));
 	}
 
 	.fixed-cta {

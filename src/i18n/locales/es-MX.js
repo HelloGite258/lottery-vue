@@ -1033,6 +1033,8 @@ export default {
     heroDesc: 'Crea una cuenta nueva y recibe el bono al instante. Completa el rollover requerido antes de retirar.',
     rewardLabel: 'Bono',
     claimRewardPrefix: 'Regístrate y recibe beneficios exclusivos',
+    claimRewardAmount: 'Regístrate y recibe {amount}',
+    heroLead: 'Regístrate y recibe',
     availableReward: 'Bono',
     depositRequired: 'Depósito requerido',
     depositRequiredDesc: 'Deposita al menos {amount} para participar en esta promoción.',
@@ -1050,11 +1052,16 @@ export default {
     rulesTitle: 'Reglas',
     summary: {
       reward: 'Monto del bono',
-      rollover: 'Requisito de apuesta',
+      rollover: 'Multiplicador de apuesta',
+      rolloverValue: '{odd}x',
+      rolloverNote: 'Apuestas válidas: {turnover}',
       validity: 'Vigencia'
     },
     steps: {
-      depositBonusDesc: 'Al completar un depósito mínimo de {amount}, el bono se acreditará automáticamente en tu cuenta.',
+      depositBonusDesc: 'Al depositar al menos {amount}, {reward} se acredita automáticamente en tu cuenta.',
+      rewardCreditDesc: 'Al registrarte, {amount} se acredita en tu cuenta.',
+      turnoverDesc: 'El multiplicador es {odd}x. Completa {turnover} en apuestas válidas antes de retirar.',
+      depositOnlyDesc: 'Deposita al menos {amount} para participar en esta promoción.',
       items: [
         {
           title: 'Regístrate',
@@ -1073,10 +1080,14 @@ export default {
     rules: {
       items: [
         'Promoción solo para usuarios nuevos. Cada jugador puede cobrarla una vez.',
-        'Un rollover de {odd}x significa que debes completar apuestas válidas por un total de {odd} veces el monto del bono.',
+        'El bono de {amount} se acredita en tu cuenta.',
         'Registro duplicado no es válido. Registros anormales o abuso pueden cancelar el bono.',
         'La plataforma conserva la interpretación final de esta promoción.'
-      ]
+      ],
+      sameIp: 'La misma IP puede cobrar este bono hasta {count} veces.',
+      sameDevice: 'El mismo dispositivo puede cobrar este bono hasta {count} veces.',
+      wager: 'El multiplicador de apuesta es {odd}x. Completa {turnover} en apuestas válidas antes de retirar.',
+      wagerMultiple: 'El multiplicador de apuesta es {odd}x. Completa ese múltiplo en apuestas válidas antes de retirar.'
     }
   },
   registerBonusActivity: {

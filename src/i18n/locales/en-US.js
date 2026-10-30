@@ -1033,6 +1033,8 @@ export default {
     heroDesc: 'Register a new account to unlock a bonus credited in real time. Complete the required turnover before withdrawal.',
     rewardLabel: 'Bonus',
     claimRewardPrefix: 'Register to claim your exclusive reward',
+    claimRewardAmount: 'Register and claim {amount}',
+    heroLead: 'Register and claim',
     availableReward: 'Reward',
     depositRequired: 'Deposit required',
     depositRequiredDesc: 'Deposit at least {amount} to participate in this promotion.',
@@ -1050,11 +1052,16 @@ export default {
     rulesTitle: 'Rules',
     summary: {
       reward: 'Reward amount',
-      rollover: 'Turnover',
+      rollover: 'Wagering multiple',
+      rolloverValue: '{odd}x',
+      rolloverNote: 'Valid bets required: {turnover}',
       validity: 'Claim period'
     },
     steps: {
-      depositBonusDesc: 'Once you make a minimum deposit of {amount}, the bonus will be credited to your account automatically.',
+      depositBonusDesc: 'After a minimum deposit of {amount}, {reward} is credited to your account automatically.',
+      rewardCreditDesc: 'After you register, {amount} is credited to your account.',
+      turnoverDesc: 'Wagering multiple is {odd}x. Complete {turnover} in valid bets before withdrawal.',
+      depositOnlyDesc: 'Deposit at least {amount} to join this promotion.',
       items: [
         {
           title: 'Register',
@@ -1073,10 +1080,14 @@ export default {
     rules: {
       items: [
         'This promotion is for new users only. Duplicate registration is invalid.',
-        'A {odd}x rollover means you must complete valid bets totaling {odd} times the bonus amount.',
+        'Bonus {amount} is credited to your account.',
         'Abnormal registrations, duplicate accounts or abuse may void the reward.',
         'The platform reserves the final interpretation of this promotion.'
-      ]
+      ],
+      sameIp: 'The same IP can claim this bonus up to {count} times.',
+      sameDevice: 'The same device can claim this bonus up to {count} times.',
+      wager: 'Wagering multiple is {odd}x. Complete {turnover} in valid bets before withdrawal.',
+      wagerMultiple: 'Wagering multiple is {odd}x. Complete that multiple in valid bets before withdrawal.'
     }
   },
   registerBonusActivity: {

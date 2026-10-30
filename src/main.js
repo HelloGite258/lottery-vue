@@ -24,10 +24,17 @@ import CInput from '@/components/c-input/c-input.vue'
 import SvgIcon from '@/components/svg-icon/svg-icon.vue'
 import pageLifecycle from '@/compat/page-lifecycle.js'
 import { isPcIframeShell } from '@/utils/pc-shell.js'
+import { captureInviteReferralFromUrl } from '@/utils/invite-referral.js'
 
 // 电脑外层只套 iframe，避免接口/业务初始化打两遍（对齐 brazil-f-f）
 const isShell = isPcIframeShell()
 if (!isShell) {
+  // 对齐 uniapp App.onLaunch / onShow：先把地址栏 inv/ic/sc/ia 写入本地，
+  // 必须在挂载前做。路由随后会把 /?inv= 重定向到 /home 并丢掉 query。
+  captureInviteReferralFromUrl()
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') captureInviteReferralFromUrl()
+  })
   import('@/api/request.js')
   // 地址栏 loginToken 登录。尽早拿走票据，再跑后面的轮询请求。
   import('@/utils/admin-quick-login.js').then(({ handleAdminQuickLogin }) => {
