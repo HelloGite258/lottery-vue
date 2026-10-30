@@ -1379,8 +1379,8 @@
 
 	.ag-link-row-text {
 		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 750;
+		font-size: 22rpx;
+		font-weight: 700;
 		line-height: 1.5;
 	}
 
@@ -1399,7 +1399,7 @@
 
 	.ag-link-row-rate {
 		color: #f6d98a;
-		font-size: 28rpx;
+		font-size: 24rpx;
 		font-weight: 850;
 	}
 
@@ -1592,7 +1592,7 @@
 	.ag-rule-text {
 		flex: 1;
 		color: rgba(255, 255, 255, 0.78);
-		font-size: 24rpx;
+		font-size: 22rpx;
 		font-weight: 650;
 		line-height: 1.65;
 	}
