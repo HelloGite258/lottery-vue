@@ -87,8 +87,8 @@ export const invitePageContentMap = {
 			level2: '三级团队人数合计达到 {team}，且二级有效用户达到 {valid}。一级不计入二级。按二级有效用户昨天流水的 {rate} 计算佣金。',
 			level3: '三级团队人数合计达到 {team}，且三级有效用户达到 {valid}。二级不计入三级。按三级有效用户昨天流水的 {rate} 计算佣金。',
 			validUser: '有效用户须同时达到累计充值 {deposit} 和累计流水 {bet}。',
-			sameDevice: '同设备只保留玩家 ID 最小的一个有效用户，空设备号不去重。',
-			sameIp: '同 IP 只保留玩家 ID 最小的一个有效用户，空 IP 不去重。',
+			sameDevice: '同一设备注册的多个账号最多只计一个有效用户，是否有效以平台风控判定为准。',
+			sameIp: '同一网络环境下的多个账号可能被判定为关联账号，是否有效以平台风控判定为准。',
 			stop: '某一级团队人数或有效人数不够，该级和更高级不发。',
 			ngr: '已解锁层级昨天的 NGR 合计不大于 0 时，整笔佣金不发。',
 			settle: '每天结算昨天的流水，同一天只发一次。',
@@ -201,8 +201,8 @@ export const invitePageContentMap = {
 			level2: 'Reach {team} members across all 3 levels and {valid} valid level-2 users. Level 1 does not count toward level 2. Commission is {rate} of those valid users’ turnover from yesterday.',
 			level3: 'Reach {team} members across all 3 levels and {valid} valid level-3 users. Level 2 does not count toward level 3. Commission is {rate} of those valid users’ turnover from yesterday.',
 			validUser: 'A valid user must reach {deposit} in total deposits and {bet} in total turnover.',
-			sameDevice: 'Only the lowest player ID on the same device counts as valid. An empty device ID is not deduplicated.',
-			sameIp: 'Only the lowest player ID on the same IP counts as valid. An empty IP is not deduplicated.',
+			sameDevice: 'Multiple accounts registered on the same device count as one valid user at most, as determined by our risk-control checks.',
+			sameIp: 'Multiple accounts sharing the same network may be treated as related; validity is determined by our risk-control checks.',
 			stop: 'If a level misses its team size or valid-user count, that level and every higher level pay nothing.',
 			ngr: 'If yesterday’s NGR across unlocked levels is 0 or less, the whole commission is not paid.',
 			settle: 'Yesterday’s turnover is settled once each day.',
@@ -315,8 +315,8 @@ export const invitePageContentMap = {
 			level2: 'Alcanza {team} miembros en los 3 niveles y {valid} usuarios válidos de nivel 2. El nivel 1 no cuenta para el nivel 2. La comisión es {rate} de su volumen de ayer.',
 			level3: 'Alcanza {team} miembros en los 3 niveles y {valid} usuarios válidos de nivel 3. El nivel 2 no cuenta para el nivel 3. La comisión es {rate} de su volumen de ayer.',
 			validUser: 'Un usuario válido debe alcanzar {deposit} en depósitos totales y {bet} en volumen total.',
-			sameDevice: 'En el mismo dispositivo solo cuenta el ID de jugador más bajo. Un dispositivo vacío no se deduplica.',
-			sameIp: 'En la misma IP solo cuenta el ID de jugador más bajo. Una IP vacía no se deduplica.',
+			sameDevice: 'Varias cuentas registradas en el mismo dispositivo cuentan como un solo usuario válido, según la evaluación de riesgo de la plataforma.',
+			sameIp: 'Varias cuentas que compartan la misma red pueden considerarse relacionadas; la validez la determina el control de riesgo de la plataforma.',
 			stop: 'Si un nivel no alcanza el tamaño del equipo o los usuarios válidos, ese nivel y los superiores no pagan.',
 			ngr: 'Si el NGR de ayer de los niveles desbloqueados es 0 o menor, no se paga ninguna comisión.',
 			settle: 'El volumen de ayer se liquida una vez al día.',
@@ -336,7 +336,7 @@ export const invitePageContentMap = {
 		faq: [
 			{
 				q: '¿Cuándo recibo mis recompensas y comisiones?',
-				a: 'La recompensa por invitación se acreditará automáticamente cuando tu invitado cumpla todos los requisitos. Las comisiones generadas durante el día se liquidarán y acreditarán al día siguiente a las 00:00, hora de Ciudad de México.'
+				a: 'La recompensa por invitación se acreditará automáticamente cuando tu invitado cumpla todos los requisitos. Las comisiones generadas durante el día se liquidarán y acreditarán al día siguiente a las 02:00.'
 			},
 			{
 				q: '¿Qué hace válida una invitación?',
@@ -369,17 +369,17 @@ export const invitePageContentMap = {
 const inviteRewardSettlementContentMap = {
 	'zh-CN': {
 		title: '佣金结算',
-		content: '当日产生的佣金将在次日墨西哥城时间 00:00 结算并入账。',
+		content: '当日产生的佣金将在次日 02:00 结算并入账。',
 		confirm: '知道了'
 	},
 	'en-US': {
 		title: 'Commission settlement',
-		content: 'Commissions generated during the day will be settled and credited at 00:00 the following day, Mexico City time.',
+		content: 'Commissions generated during the day will be settled and credited at 02:00 the following day.',
 		confirm: 'Got it'
 	},
 	'es-MX': {
 		title: 'Liquidación de comisiones',
-		content: 'Las comisiones generadas durante el día se liquidarán y acreditarán al día siguiente a las 00:00, hora de Ciudad de México.',
+		content: 'Las comisiones generadas durante el día se liquidarán y acreditarán al día siguiente a las 02:00.',
 		confirm: 'Entendido'
 	}
 }

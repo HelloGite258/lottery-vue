@@ -73,7 +73,7 @@
 
 						<view v-if="!overviewTiers.length" class="ag-tip">{{ tierCopy.empty }}</view>
 						<view class="ag-link-rows">
-							<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="switchTab('benefits')">
+							<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="jumpToRules">
 								<text class="ag-link-row-text">{{ row.text }}</text>
 								<view class="ag-link-row-end">
 									<text class="ag-link-row-rate">{{ row.rate }}</text>
@@ -89,7 +89,7 @@
 					</view>
 
 					<!-- 规则 + 关系树 -->
-					<view class="ag-block">
+					<view :class="['ag-block', { 'is-flashing': rulesFlash }]">
 						<text class="ag-kicker">{{ content.rulesTitle }}</text>
 						<view class="ag-rule-list">
 							<view v-for="(rule, ri) in displayRulesShown" :key="ri" class="ag-rule">
@@ -160,7 +160,6 @@
 
 					<agent-tab-team v-else-if="currentTab === 'team'" :agent-data="agentData" />
 					<agent-tab-commission v-else-if="currentTab === 'commission'" />
-					<agent-tab-benefits v-else-if="currentTab === 'benefits'" :link-jump="linkJump" @go-invite="switchTab('overview')" />
 
 					<view class="bottom-pad"></view>
 						</view>
@@ -193,12 +192,11 @@
 	import { queryLinkJump } from '@/api/campaigns.js'
 	import AgentTabTeam from './components/agent-tab-team.vue'
 	import AgentTabCommission from './components/agent-tab-commission.vue'
-	import AgentTabBenefits from './components/agent-tab-benefits.vue'
 	import InvitePosterModal from '@/components/invite-poster-modal/invite-poster-modal.vue'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 	import { homeMock } from '@/mock/home.js'
 
-	const TAB_KEYS = ['overview', 'team', 'commission', 'benefits']
+	const TAB_KEYS = ['overview', 'team', 'commission']
 	const AGENT_RANK_ICON_PATHS = [1, 2, 3, 4, 5].map((level) => (
 		`/static/invite/rank-${level}-${level === 1 ? 'star' : 'stars'}.webp`
 	))
@@ -227,7 +225,6 @@
 		components: {
 			AgentTabTeam,
 			AgentTabCommission,
-			AgentTabBenefits,
 			InvitePosterModal,
 			AppTabbar
 		},
@@ -254,7 +251,8 @@
 				scrollTopTarget: 0,
 				qrModalVisible: false,
 				showAllRules: false,
-				rulesCollapsedCount: 4
+				rulesCollapsedCount: 4,
+				rulesFlash: false
 			}
 		},
 		computed: {
@@ -313,8 +311,8 @@
 				return this.agentContent.commissionTiers || {}
 			},
 			linkJumpTitle() {
-				const name = this.linkJump && this.linkJump.activityName
-				return name || this.tierCopy.title
+				// 不用后端 activityName：那是运营配置的单语言字符串，多语言站点会穿帮
+				return this.tierCopy.programTitle || this.tierCopy.title
 			},
 			overviewTiers() {
 				const copy = this.tierCopy
@@ -791,7 +789,7 @@
 					if (d.success) {
 						uni.showToast({ title: this.agentContent.apply.success, icon: 'success' })
 						this.loadAgentData()
-						this.switchTab('benefits')
+						this.scrollPageToTop()
 					} else {
 						const msg = this.agentContent.apply.notEnough
 							.replace('{valid}', d.teamCount != null ? d.teamCount : 0)
@@ -820,6 +818,30 @@
 				this._flashTimer = setTimeout(() => {
 					this.inviteCardFlash = false
 				}, 2600)
+			},
+			// 概览费率行 → 展开规则、闪烁并滚动到规则卡（原「佣金层级」tab 已并入概览）
+			jumpToRules() {
+				this.showAllRules = true
+				this.rulesFlash = false
+				this.$nextTick(() => {
+					this.rulesFlash = true
+				})
+				clearTimeout(this._rulesFlashTimer)
+				this._rulesFlashTimer = setTimeout(() => {
+					this.rulesFlash = false
+				}, 2600)
+				this.$nextTick(() => {
+					try {
+						const container = document.querySelector('.content-scroll')
+						const target = document.querySelector('.ag-block')
+						if (!container || !target || typeof container.scrollTo !== 'function') return
+						const top = target.getBoundingClientRect().top
+							- container.getBoundingClientRect().top
+							+ container.scrollTop
+							- 12
+						container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+					} catch (e) {}
+				})
 			},
 			switchTab(key) {
 				const nextIndex = TAB_KEYS.indexOf(key)
@@ -1156,7 +1178,8 @@
 		background: rgba(10, 10, 10, 0.88);
 	}
 
-	.ag-invite.is-flashing {
+	.ag-invite.is-flashing,
+	.ag-block.is-flashing {
 		animation: agFlash 900ms ease;
 	}
 
