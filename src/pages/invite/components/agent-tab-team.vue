@@ -852,13 +852,16 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
+		box-sizing: border-box;
+		/* 底栏 143rpx，中间金币还往上冒一截，和页面内容同一留白 */
+		padding-bottom: calc(208rpx + env(safe-area-inset-bottom));
 		background: rgba(0, 0, 0, 0.72);
 	}
 
 	.ag-tm-modal {
 		width: 100%;
-		max-height: 82vh;
-		padding: 28rpx 28rpx 40rpx;
+		max-height: 100%;
+		padding: 28rpx 28rpx 32rpx;
 		border-radius: 20rpx 20rpx 0 0;
 		border-top: 1rpx solid rgba(212, 175, 55, 0.35);
 		background: #0a0a0a;

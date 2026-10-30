@@ -363,7 +363,7 @@
 						scroll-y
 						:show-scrollbar="false"
 						class="first-deposit-tier-grid"
-						:style="{ height: firstDepositTierViewportHeight }"
+						:style="{ '--tier-viewport': firstDepositTierViewportHeight }"
 					>
 						<view class="first-deposit-tier-list">
 							<view
@@ -782,7 +782,8 @@
 				const cardHeight = 78
 				const gap = 8
 				const topInset = 10
-				return `${visibleCount * cardHeight + Math.max(0, visibleCount - 1) * gap + topInset}rpx`
+				const bottomInset = 8
+				return `${visibleCount * cardHeight + Math.max(0, visibleCount - 1) * gap + topInset + bottomInset}rpx`
 			},
 			recommendedFirstDepositTier() {
 				return this.firstDepositPopupTiers.find((item) => item.isRecommended) || null
@@ -6531,11 +6532,11 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		overflow: visible !important;
+		overflow: hidden !important;
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 620rpx;
-		max-height: none;
+		max-height: calc(var(--real-vh, 100dvh) - 210rpx);
 		padding: 16px 12px 12px;
 		border-style: solid !important;
 		border-width: 12px !important;
@@ -6672,12 +6673,16 @@
 	}
 
 	.first-deposit-tier-grid {
-		flex-shrink: 1;
+		flex: 1 1 auto;
 		box-sizing: border-box;
 		width: 100%;
-		min-height: 88rpx;
+		height: auto !important;
+		min-height: 0;
+		max-height: var(--tier-viewport, 430rpx);
 		margin-top: 22rpx;
-		overflow: hidden;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.first-deposit-tier-list {
@@ -6686,6 +6691,7 @@
 		box-sizing: border-box;
 		gap: 8rpx;
 		padding-top: 10rpx;
+		padding-bottom: 6rpx;
 	}
 
 	.first-deposit-tier-card {
