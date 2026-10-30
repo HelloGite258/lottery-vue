@@ -496,35 +496,47 @@
 		position: relative;
 		overflow: hidden;
 		border: 1rpx solid rgba(var(--th-gold-rgb), 0.34);
-		border-radius: 32rpx;
+		border-radius: 28rpx;
 		background:
-			radial-gradient(circle at 88% 18%, rgba(var(--th-gold-rgb), 0.22), transparent 34%),
-			linear-gradient(160deg, rgba(var(--th-gold-rgb), 0.14), rgba(8, 12, 10, 0.2) 42%, rgba(var(--th-gold-rgb), 0.06)),
+			radial-gradient(circle at 86% 30%, rgba(var(--th-gold-rgb), 0.26), transparent 40%),
+			linear-gradient(150deg, rgba(var(--th-gold-rgb), 0.16), rgba(8, 12, 10, 0.24) 46%, rgba(var(--th-gold-rgb), 0.05)),
 			var(--th-card);
 		box-shadow: 0 20rpx 48rpx rgba(var(--th-shadow-rgb), 0.16);
+	}
+
+	/* 顶部金色渐变发丝线 */
+	.hero-card::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 8%;
+		right: 8%;
+		height: 2rpx;
+		background: linear-gradient(90deg, transparent, rgba(var(--th-gold-rgb), 0.75), transparent);
+		pointer-events: none;
 	}
 
 	.hero-glow {
 		position: absolute;
 		top: -80rpx;
 		right: -40rpx;
-		width: 320rpx;
-		height: 320rpx;
+		width: 340rpx;
+		height: 340rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.28), transparent 68%);
+		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.3), transparent 68%);
 		pointer-events: none;
 	}
 
 	.hero-content {
 		position: relative;
-		padding: 28rpx 24rpx 24rpx 32rpx;
+		padding: 30rpx 28rpx 26rpx;
 	}
 
 	.hero-main {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
+		gap: 20rpx;
 	}
 
 	.hero-copy {
@@ -535,28 +547,46 @@
 	}
 
 	.hero-art {
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 210rpx;
-		height: 196rpx;
+		width: 248rpx;
+		height: 232rpx;
+	}
+
+	.hero-art::before {
+		content: '';
+		position: absolute;
+		bottom: 4rpx;
+		left: 50%;
+		width: 190rpx;
+		height: 56rpx;
+		border-radius: 50%;
+		transform: translateX(-50%);
+		background: radial-gradient(ellipse, rgba(var(--th-gold-rgb), 0.34), transparent 70%);
+		pointer-events: none;
 	}
 
 	.hero-art-img {
+		position: relative;
 		display: block;
-		width: 210rpx;
-		height: 196rpx;
+		width: 240rpx;
+		height: 224rpx;
 		filter: drop-shadow(0 16rpx 22rpx rgba(var(--th-shadow-rgb), 0.35));
 	}
 
 	.hero-kicker {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		gap: 8rpx;
-		margin-bottom: 10rpx;
+		padding: 8rpx 18rpx;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.32);
+		border-radius: 999rpx;
+		background: rgba(var(--th-gold-rgb), 0.12);
 		color: var(--th-gold);
-		font-size: 22rpx;
+		font-size: 21rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
 	}
@@ -570,61 +600,69 @@
 
 	.hero-title {
 		display: block;
-		color: rgba(var(--th-tx-rgb), 0.88);
+		margin-top: 14rpx;
+		color: rgba(var(--th-tx-rgb), 0.92);
 		max-width: 420rpx;
-		font-size: 26rpx;
-		font-weight: 800;
-		line-height: 1.25;
+		font-size: 32rpx;
+		font-weight: 900;
+		line-height: 1.3;
 	}
 
 	.hero-amount {
 		display: block;
 		margin-top: 8rpx;
-		color: var(--th-gold);
-		font-size: 64rpx;
+		font-size: 72rpx;
 		font-weight: 900;
-		line-height: 1;
+		line-height: 1.05;
 		letter-spacing: -1rpx;
-		text-shadow: 0 8rpx 24rpx rgba(var(--th-gold-rgb), 0.28);
+		background: linear-gradient(180deg, #fff0c0 8%, #f6d98a 46%, #dfa63e 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
 	}
 
 	.hero-meta {
-		display: block;
+		display: inline-block;
 		max-width: 420rpx;
 		margin-top: 16rpx;
-		color: rgba(var(--th-tx-rgb), 0.78);
-		font-size: 22rpx;
+		padding: 10rpx 18rpx;
+		border-radius: 10rpx;
+		background: rgba(var(--th-gold-rgb), 0.1);
+		box-sizing: border-box;
+		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 21rpx;
 		font-weight: 700;
-		line-height: 1.4;
+		line-height: 1.45;
 	}
 
 	.deposit-notice {
 		display: flex;
-		align-items: flex-start;
-		gap: 8rpx;
-		margin-top: 8rpx;
-		padding-top: 16rpx;
-		border-top: 1rpx solid rgba(var(--th-gold-rgb), 0.16);
+		align-items: center;
+		gap: 10rpx;
+		margin-top: 16rpx;
+		padding: 14rpx 18rpx;
+		border: 1rpx dashed rgba(var(--th-gold-rgb), 0.32);
+		border-radius: 12rpx;
+		background: rgba(var(--th-gold-rgb), 0.06);
 	}
 
 	.deposit-notice :deep(.uni-icons) {
 		flex-shrink: 0;
-		margin-top: 2rpx;
 	}
 
 	.deposit-notice-text {
 		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 19rpx;
+		font-size: 21rpx;
 		font-weight: 650;
-		line-height: 1.35;
+		line-height: 1.45;
 	}
 
 	.section-card {
-		margin-top: 20rpx;
-		padding: 22rpx;
+		margin-top: 24rpx;
+		padding: 26rpx 24rpx;
 		border: 1rpx solid rgba(var(--th-steel-rgb), 0.13);
-		border-radius: 24rpx;
-		background: rgba(var(--th-panel-rgb), 0.88);
+		border-radius: 28rpx;
+		background: rgba(var(--th-panel-rgb), 0.96);
 		box-sizing: border-box;
 	}
 
@@ -654,7 +692,7 @@
 		justify-content: flex-start;
 		gap: 12rpx;
 		width: 100%;
-		margin-bottom: 8rpx;
+		margin-bottom: 12rpx;
 	}
 
 	.section-accent {
@@ -676,22 +714,29 @@
 	}
 
 	.step-item {
+		position: relative;
 		display: flex;
 		align-items: flex-start;
-		gap: 16rpx;
-		padding: 18rpx 0;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
+		gap: 18rpx;
+		padding: 20rpx 0;
 	}
 
-	.step-item:last-child {
-		border-bottom: none;
-		padding-bottom: 2rpx;
+	/* 步骤连接虚线 */
+	.step-item:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		left: 21rpx;
+		top: 74rpx;
+		bottom: -8rpx;
+		width: 0;
+		border-left: 2rpx dashed rgba(var(--th-gold-rgb), 0.32);
+		pointer-events: none;
 	}
 
 	.rule-item {
 		display: flex;
-		gap: 12rpx;
-		padding: 12rpx 0;
+		gap: 14rpx;
+		padding: 14rpx 0;
 	}
 
 	.step-index {
@@ -701,21 +746,22 @@
 		flex-shrink: 0;
 		width: 44rpx;
 		height: 44rpx;
-		border-radius: 50%;
+		border-radius: 14rpx;
 		color: #2a1b04;
 		background: linear-gradient(160deg, #fff1c4, #e0a43a);
 		font-size: 22rpx;
 		font-weight: 900;
-		box-shadow: 0 6rpx 14rpx rgba(var(--th-gold-rgb), 0.28);
+		box-shadow: 0 6rpx 14rpx rgba(var(--th-gold-rgb), 0.28), 0 0 0 4rpx rgba(var(--th-gold-rgb), 0.12);
 	}
 
 	.rule-bullet {
 		flex-shrink: 0;
-		width: 8rpx;
-		height: 8rpx;
+		width: 10rpx;
+		height: 10rpx;
 		margin-top: 14rpx;
-		border-radius: 50%;
-		background: var(--th-gold);
+		border-radius: 3rpx;
+		transform: rotate(45deg);
+		background: linear-gradient(160deg, #fff1c4, #e0a43a);
 		box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), 0.42);
 	}
 
