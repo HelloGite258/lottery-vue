@@ -122,22 +122,16 @@
 					</button>
 				</view>
 				<view class="payment-frame-wrap">
-					<!-- #ifdef H5 -->
-					<iframe
-						v-if="paymentUrl"
-						class="payment-frame"
-						:src="paymentUrl"
-						frameborder="0"
-						allowpaymentrequest
-					></iframe>
-					<!-- #endif -->
-					<!-- #ifndef H5 -->
-					<view class="payment-native-tip">
-						<uni-icons type="info" size="22" color="var(--th-accent)"></uni-icons>
-						<text>{{ $t('recharge.paymentNativeTip') }}</text>
-					</view>
-					<!-- #endif -->
-				</view>
+				<!-- 纯 Vite 项目没有 uni 条件编译，#ifdef 只是普通注释；本页曾因 #ifndef 分支同时渲染出
+				     全屏 payment-native-tip 盖住 iframe 和底部按钮（看得见点不着），已删除 App 分支 -->
+				<iframe
+					v-if="paymentUrl"
+					class="payment-frame"
+					:src="paymentUrl"
+					frameborder="0"
+					allowpaymentrequest
+				></iframe>
+			</view>
 				<view class="payment-actions">
 					<button class="payment-action secondary" @tap="openPaymentExternal">
 						{{ $t('recharge.openExternal') }}
@@ -419,12 +413,7 @@
 			},
 			openPaymentExternal() {
 				if (!this.paymentUrl) return
-				// #ifdef H5
 				window.open(this.paymentUrl, '_blank', 'noopener,noreferrer')
-				// #endif
-				// #ifndef H5
-				plus.runtime.openURL(this.paymentUrl)
-				// #endif
 			},
 			closePaymentModal() {
 				this.paymentModalVisible = false
@@ -945,13 +934,13 @@
 	.payment-modal-mask {
 		position: fixed;
 		inset: 0;
-		z-index: 80;
+		z-index: 1000;
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
 		box-sizing: border-box;
 		padding: 0;
-		background: rgba(0, 0, 0, 0.72);
+		background: rgba(0, 0, 0, 0.7);
 		backdrop-filter: blur(12rpx);
 	}
 
@@ -962,9 +951,10 @@
 		width: 100%;
 		height: 90%;
 		max-height: 90vh;
-		border: 1rpx solid rgba(60, 96, 127, 0.62);
+		border: 1rpx solid rgba(var(--th-steel-rgb), 0.22);
 		border-radius: 28rpx 28rpx 0 0;
-		background: var(--th-dk-071522);
+		/* 注意别用 --th-dk-071522：黑金主题下它是半透明色，iframe 内容会从弹窗背后透出来 */
+		background: var(--th-card);
 		box-shadow: 0 30rpx 80rpx rgba(var(--th-shadow-rgb), 0.46);
 		animation: paymentSheetUp 220ms ease-out;
 	}
@@ -984,7 +974,7 @@
 		justify-content: space-between;
 		gap: 18rpx;
 		box-sizing: border-box;
-		padding: 24rpx 24rpx 20rpx;
+		padding: 26rpx 28rpx 22rpx;
 		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
 	}
 
@@ -992,12 +982,12 @@
 		display: flex;
 		min-width: 0;
 		flex-direction: column;
-		gap: 4rpx;
+		gap: 6rpx;
 	}
 
 	.payment-title {
 		color: var(--th-tx-strong);
-		font-size: 30rpx;
+		font-size: 32rpx;
 		font-weight: 950;
 		line-height: 1.2;
 	}
@@ -1034,40 +1024,24 @@
 		background: var(--th-white);
 	}
 
-	.payment-native-tip {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 14rpx;
-		box-sizing: border-box;
-		height: 100%;
-		padding: 40rpx;
-		background: var(--th-dk-071522);
-		color: rgba(var(--th-tx-rgb), 0.82);
-		font-size: 24rpx;
-		font-weight: 800;
-		text-align: center;
-	}
-
 	.payment-actions {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0;
+		gap: 20rpx;
 		flex-shrink: 0;
 		box-sizing: border-box;
-		padding: 0 0 env(safe-area-inset-bottom);
+		padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
 		border-top: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
-		background: linear-gradient(180deg, rgba(var(--th-dk-0a1c2b-rgb), 0.98), rgba(var(--th-dk-06121d-rgb), 0.98));
-		box-shadow: 0 -10rpx 24rpx rgba(var(--th-shadow-rgb), 0.18);
+		background: var(--th-card);
 	}
 
 	.payment-action {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 96rpx;
-		border-radius: 0;
-		font-size: 26rpx;
+		height: 92rpx;
+		border-radius: 18rpx;
+		font-size: 27rpx;
 		font-weight: 950;
 		line-height: 1;
 		letter-spacing: 0;
@@ -1078,13 +1052,14 @@
 	}
 
 	.payment-action.secondary {
-		border-right: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
-		background: rgba(var(--th-tx-rgb), 0.06);
-		color: rgba(var(--th-tx-rgb), 0.78);
+		border: 1rpx solid rgba(var(--th-steel-rgb), 0.32);
+		background: transparent;
+		color: rgba(var(--th-tx-rgb), 0.85);
 	}
 
 	.payment-action.primary {
 		background: linear-gradient(180deg, var(--th-accent-11), var(--th-accent-5));
 		color: var(--th-on-accent);
+		box-shadow: 0 12rpx 24rpx rgba(var(--th-accent-rgb), 0.22);
 	}
 </style>

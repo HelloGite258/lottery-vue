@@ -778,12 +778,15 @@
 			},
 			firstDepositTierViewportHeight() {
 				const visibleCount = Math.min(5, this.firstDepositPopupTiers.length)
-				if (!visibleCount) return '0rpx'
+				if (!visibleCount) return '0px'
 				const cardHeight = 78
 				const gap = 8
-				const topInset = 10
+				const topInset = 14
 				const bottomInset = 8
-				return `${visibleCount * cardHeight + Math.max(0, visibleCount - 1) * gap + topInset + bottomInset}rpx`
+				const total = visibleCount * cardHeight + Math.max(0, visibleCount - 1) * gap + topInset + bottomInset
+				// 内联 style 不走构建期的 rpx→vw 转换，直接写 "Nrpx" 是非法值会让 max-height 整条失效（列表无法滚动），
+				// 这里用 calc + vw 等价换算（1rpx = 100vw / 750）
+				return `calc(${total} * 100vw / 750)`
 			},
 			recommendedFirstDepositTier() {
 				return this.firstDepositPopupTiers.find((item) => item.isRecommended) || null
@@ -6690,7 +6693,7 @@
 		flex-direction: column;
 		box-sizing: border-box;
 		gap: 8rpx;
-		padding-top: 10rpx;
+		padding-top: 14rpx;
 		padding-bottom: 6rpx;
 	}
 
