@@ -12,7 +12,6 @@
 		:inactive="!active"
 		:amount="amountText"
 		:amount-note="amountNote"
-		:action="actionText"
 		:total="total"
 		:duration="rainDuration"
 		:claiming="claiming"
@@ -46,9 +45,15 @@
 		onMoneyRainOpenRequest
 	} from '@/utils/money-rain.js'
 
-	// 轮询间隔：有可参与场次时勤一点，没有场次/本场已领时放慢，别白刷接口
+	// 轮询间隔：有可参与场次、且本场还没结论时勤一点（20 秒）
 	const POLL_ACTIVE = 20000
-	const POLL_IDLE = 60000
+	// 今天已经没有下一场了：慢查，只为跨天/运营改配置时能发现
+	const POLL_IDLE = 180000
+	// 已知下一场开始时刻（nextPeriod）/ 本场已有结论时，睡到指定时刻再查。
+	// 上限 30 分钟兜底：万一运营临时改场次（提前开始、加场、改时段），最多 30 分钟内也能发现
+	const POLL_MAX_SLEEP = 1800 * 1000
+	// 抖动：把同一时刻醒来的客户端摊开，避免场次开始瞬间几千人同时打接口
+	const POLL_JITTER = 3000
 
 	export default {
 		name: 'MoneyRainHost',
@@ -58,6 +63,11 @@
 				visible: false,
 				info: null,
 				remainSeconds: 0,
+				// 本场结束时刻（查询那一刻 + remainSeconds）。用它算剩余时间，
+				// 不依赖本地倒计时是否在跑（弹窗关掉后倒计时会停）
+				periodEndAt: 0,
+				// 下一场开始时刻（查询那一刻 + nextPeriod.remainSeconds，接口没给下一场则为 0）
+				nextStartAt: 0,
 				countdownTimer: null,
 				pollTimer: null,
 				// 本场总额（第一下点钞票时调接口拿到，null = 还没领）
@@ -72,7 +82,8 @@
 				_offOpenRequest: null,
 				_offAuthChanged: null,
 				_offAuthExpired: null,
-				_offBlockChanged: null
+				_offBlockChanged: null,
+				_onVisibility: null
 			}
 		},
 		computed: {
@@ -83,14 +94,24 @@
 			},
 			// 金额区：未开抢显示本场倒计时；开抢后显示已抢累计；已领显示实际到账金额（组件用 claimedAmount）
 			amountText() {
-				if (this.claimed) return ''
+				if (this.claimed) return this.claimedAmount || '—'
 				if (!this.active) return '--:--'
 				if (this.total !== null) return formatRainMoney(this.grabbed)
 				return formatCountdown(this.remainSeconds)
 			},
 			amountNote() {
 				const period = this.info && this.info.period
-				if (!period) return this.$t('home.moneyRain.notStartedNote')
+				if (!period) {
+					// 接口给了下一场时间就不说「请留意场次时间」这种空话，直接告诉他几点开始
+					const next = this.info && this.info.nextPeriod
+					if (next && next.startTime) {
+						return this.$t('home.moneyRain.nextPeriodNote', {
+							start: next.startTime,
+							end: next.endTime
+						})
+					}
+					return this.$t('home.moneyRain.notStartedNote')
+				}
 				if (!this.active) return this.$t('home.moneyRain.endedNote')
 				if (this.total !== null) {
 					return this.$t('home.moneyRain.remainLeft', {
@@ -107,13 +128,6 @@
 				const left = Math.floor(Number(this.remainSeconds) || 0)
 				if (left <= 0) return 30
 				return Math.min(30, Math.max(10, left))
-			},
-			// 按钮：还没开抢 = 立即抢红包；已开抢 = 收下累计金额
-			actionText() {
-				if (this.total === null || this.claimed) return ''
-				return this.$t('home.moneyRain.takeAll', {
-					amount: formatRainMoney(this.total)
-				})
 			}
 		},
 		watch: {
@@ -156,11 +170,22 @@
 				this.open()
 				return
 			}
+			// 从后台切回前台：立刻补查一次（后台期间定时器可能被浏览器冻结/延迟）
+			if (typeof document !== 'undefined') {
+				this._onVisibility = () => {
+					if (document.hidden || this.visible) return
+					this.scheduleCheck(1200)
+				}
+				document.addEventListener('visibilitychange', this._onVisibility)
+			}
 			this.scheduleCheck(1500)
 		},
 		beforeUnmount() {
 			this.stopScheduler()
 			this.stopCountdown()
+			if (this._onVisibility && typeof document !== 'undefined') {
+				document.removeEventListener('visibilitychange', this._onVisibility)
+			}
 			if (this._offOpenRequest) this._offOpenRequest()
 			if (this._offAuthChanged) this._offAuthChanged()
 			if (this._offAuthExpired) this._offAuthExpired()
@@ -188,11 +213,43 @@
 					this.checkOnce()
 				}, wait)
 			},
+			// 本场还剩多少毫秒（用查询时刻记下的结束时间算，弹窗关掉后也准）
+			periodLeftMs() {
+				if (!this.periodEndAt) return 0
+				return Math.max(0, this.periodEndAt - Date.now())
+			},
+			// 下一场还有多少毫秒开始（接口没给 nextPeriod 则为 0）
+			nextStartMs() {
+				if (!this.nextStartAt) return 0
+				return Math.max(0, this.nextStartAt - Date.now())
+			},
+			// 加 0~3 秒随机抖动，避免所有客户端在同一秒醒来
+			withJitter(ms) {
+				return ms + Math.round(Math.random() * POLL_JITTER)
+			},
+			// 睡到「再过 ms 毫秒」再查（下限 3 秒防打转，上限 30 分钟兜底改配置）
+			sleepFor(ms) {
+				const wait = Math.min(Math.max(Math.round(ms), 3000), POLL_MAX_SLEEP)
+				return this.withJitter(wait)
+			},
 			nextInterval() {
 				const period = this.info && this.info.period
-				if (!period) return POLL_IDLE
-				if (period.claimed) return POLL_IDLE
-				return POLL_ACTIVE
+				// 1) 本场进行中，但已经有结论（已领取 / 已自动弹过——玩家关掉了）：
+				//    本场剩余时间内绝不会再弹，直接睡到本场结束
+				if (period && this.periodLeftMs() > 0) {
+					if (period.claimed || hasAutoShownThisPeriod(period)) {
+						return this.sleepFor(this.periodLeftMs() + 3000)
+					}
+					return this.withJitter(POLL_ACTIVE)
+				}
+				// 2) 当前不在场次内：接口给了下一场开始时刻，就睡到那时再查
+				//    （之前只能 60 秒盲查，一场间隔几小时等于白刷几百次）
+				const nextLeft = this.nextStartMs()
+				if (nextLeft > 0) return this.sleepFor(nextLeft + 1000)
+				// 3) 今天没有下一场了：慢查，等跨天或运营改配置
+				if (!period) return this.withJitter(POLL_IDLE)
+				// 4) 本场已到点但接口还没切场次：勤查一下等新场次
+				return this.withJitter(POLL_ACTIVE)
 			},
 			stopScheduler() {
 				if (this.pollTimer) {
@@ -209,12 +266,24 @@
 					.then((data) => {
 						const info = normalizeRedMoneyInfo(data)
 						this.info = info
+						this.syncPeriodClock(info)
 						this.scheduleCheck()
 						if (this.shouldAutoOpen(info)) this.show(info, true)
 					})
 					.catch(() => {
 						this.scheduleCheck(POLL_IDLE)
 					})
+			},
+			// 记下本场结束时刻 / 下一场开始时刻（下一次调度靠它们算「睡多久」）；
+			// 弹窗没开时顺便把剩余秒数刷成后端最新值（弹窗开着由本地倒计时接管，别往回跳）
+			syncPeriodClock(info) {
+				const period = info && info.period
+				const next = info && info.nextPeriod
+				const left = period ? Math.max(0, Number(period.remainSeconds) || 0) : 0
+				const nextLeft = next ? Math.max(0, Number(next.remainSeconds) || 0) : 0
+				this.periodEndAt = left > 0 ? Date.now() + left * 1000 : 0
+				this.nextStartAt = nextLeft > 0 ? Date.now() + nextLeft * 1000 : 0
+				if (!this.visible) this.remainSeconds = left
 			},
 			shouldAutoOpen(info) {
 				const period = info && info.period
@@ -231,11 +300,11 @@
 			resetState(info) {
 				this.info = info
 				this.claimed = !!(info && info.period && info.period.claimed)
-				this.claimedAmount = ''
+				// claimedAmount 不清：接口不返回已领金额，留着才能让「已领取」态继续显示本场到账数额
 				this.total = null
 				this.grabbed = 0
 				this.claiming = false
-				this.remainSeconds = info && info.period ? info.period.remainSeconds : 0
+				this.syncPeriodClock(info)
 			},
 			show(info, auto) {
 				if (this.visible) return
@@ -257,6 +326,8 @@
 					.catch((error) => {
 						this.info = null
 						this.remainSeconds = 0
+						this.periodEndAt = 0
+						this.nextStartAt = 0
 						uni.showToast({
 							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
 							icon: 'none'
@@ -264,6 +335,13 @@
 					})
 			},
 			close() {
+				// 已经开抢过的场次（额度在下雨前就已入账）：中途关掉也算本场已领，
+				// 否则回到「待开抢」会让玩家以为自己没领到
+				if (this.total !== null) {
+					this.claimed = true
+					if (!this.claimedAmount) this.claimedAmount = formatRainMoney(this.total)
+					if (this.info && this.info.period) this.info.period.claimed = true
+				}
 				this.visible = false
 				this.autoOpened = false
 				this.stopCountdown()
@@ -311,15 +389,16 @@
 				if (!this.active) return
 				this.requestReward()
 			},
-			// 面板按钮：没开抢就发起领取；已开抢就是「收下」
+			// 面板按钮：待开抢 = 发起领取；结算面板 = 确认关闭（钱在开抢前就已入账）
 			handleAction() {
 				if (this.claiming || this.claimed) return
-				if (!this.active) return
-				if (this.total === null) {
-					this.requestReward()
+				if (this.total !== null) {
+					// 已拿到本场额度：场次是否刚好到点都允许确认收面板
+					this.settle()
 					return
 				}
-				this.settle()
+				if (!this.active) return
+				this.requestReward()
 			},
 			// 组件逐笔揭示金额后回传累计
 			handleGrabbed(payload) {
@@ -363,17 +442,15 @@
 						this.claiming = false
 					})
 			},
-			// 结算：显示本场共抢到多少（金额以接口真实到账为准）
+			// 结算收尾：本场金额在开抢前就已随机入账，这里没有「领取」动作，
+			// 只标记本场已领 + 刷新余额 + 收起面板
 			settle() {
 				if (this.claimed || this.total === null) return
 				this.claimed = true
 				this.claimedAmount = formatRainMoney(this.total)
 				if (this.info && this.info.period) this.info.period.claimed = true
-				uni.showToast({
-					title: this.$t('home.moneyRain.claimSuccess'),
-					icon: 'none'
-				})
 				refreshGlobalUserInfo().catch(() => {})
+				this.close()
 			}
 		}
 	}

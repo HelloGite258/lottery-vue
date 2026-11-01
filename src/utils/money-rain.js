@@ -1,35 +1,45 @@
 // 红包雨：场次数据整理 + 倒计时格式化
 //
 // 后端接口（E:/game/game-f-b 的 RedMoneyController）：
-//   GET  /redMoney/queryRedMoney    → { nowTime, period: { startTime, endTime, remainSeconds, claimed } }
-//                                     period 为 null：活动未配置或当前不在任何 timeList 时段内
+//   GET  /redMoney/queryRedMoney    → { nowTime,
+//                                       period:     { startTime, endTime, remainSeconds, claimed },
+//                                       nextPeriod: { startTime, endTime, remainSeconds } }
+//                                     period 为空：当前不在任何 timeList 时段内
+//                                     nextPeriod 为空：今天没有下一场了
+//                                     period.remainSeconds = 距结束秒数；nextPeriod.remainSeconds = 距开始秒数
 //   POST /redMoney/getRedMoneyReward → 无入参，返回本场随机红包金额（BigDecimal，可能为 0）
 // 弹窗文案（标题/说明）不再由接口提供，走 i18n 静态文案。
 
 // 活动列表里代表红包雨的活动 id（与 brazil-f-f 的 item.id === 15 对齐）
 export const RED_MONEY_ACTIVITY_ID = 15
 
-// 场次信息归一：只认 period，period 为空即「当前没有可参与场次」
+// 场次信息归一：
+//   period     = 当前命中的场次（remainSeconds = 距结束秒数）
+//   nextPeriod = 下一场（remainSeconds = 距开始秒数，没有下一场则为空）
+// 两个都为空的含义不同：period 空 = 现在不在场次内；nextPeriod 空 = 今天没有下一场了
+function normalizePeriod(period) {
+	const remain = Number(period && period.remainSeconds)
+	return {
+		startTime: (period && period.startTime) || '',
+		endTime: (period && period.endTime) || '',
+		remainSeconds: Number.isFinite(remain) && remain > 0 ? Math.floor(remain) : 0,
+		claimed: !!period && !!period.claimed
+	}
+}
+
+function isObject(value) {
+	return !!value && typeof value === 'object'
+}
+
 export function normalizeRedMoneyInfo(raw) {
 	const data = raw && typeof raw === 'object' ? raw : null
-	const period = data && data.period && typeof data.period === 'object' ? data.period : null
-	if (!period) {
-		return {
-			nowTime: (data && data.nowTime) || '',
-			period: null,
-			active: false
-		}
-	}
-	const remain = Number(period.remainSeconds)
+	const period = data && isObject(data.period) ? normalizePeriod(data.period) : null
+	const nextPeriod = data && isObject(data.nextPeriod) ? normalizePeriod(data.nextPeriod) : null
 	return {
-		nowTime: data.nowTime || '',
-		period: {
-			startTime: period.startTime || '',
-			endTime: period.endTime || '',
-			remainSeconds: Number.isFinite(remain) && remain > 0 ? Math.floor(remain) : 0,
-			claimed: !!period.claimed
-		},
-		active: true
+		nowTime: (data && data.nowTime) || '',
+		period,
+		nextPeriod,
+		active: !!period
 	}
 }
 
@@ -131,7 +141,10 @@ const AUTO_SHOWN_KEY = 'moneyRainAutoShownKey'
 
 function currentPeriodKey(period) {
 	if (!period) return ''
-	const day = new Date().toISOString().slice(0, 10)
+	// 必须按本地日期取：toISOString() 是 UTC，东八区 0~8 点会算成前一天，
+	// 跨本地 8 点的场次（如 06:00-10:00）同一场会得到两个 key，导致「关掉后不再弹」失效
+	const now = new Date()
+	const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
 	return `${day}_${period.startTime || ''}_${period.endTime || ''}`
 }
 

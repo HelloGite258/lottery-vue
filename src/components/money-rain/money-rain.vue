@@ -68,8 +68,8 @@
 
 				<button
 					class="mr-action"
-					:class="{ 'mr-action-done': claimed || inactive, 'mr-action-loading': claiming }"
-					:disabled="claiming || claimed || inactive"
+					:class="{ 'mr-action-done': claimed || (inactive && !isOver), 'mr-action-loading': claiming }"
+					:disabled="claiming || claimed || (inactive && !isOver)"
 					@tap="onAction"
 				>{{ actionText }}</button>
 			</view>
@@ -242,12 +242,10 @@
 			actionText() {
 				if (this.claimed) return this.$t('home.moneyRain.claimed')
 				if (this.claiming) return this.$t('home.moneyRain.claiming')
+				// 结算确认优先于场次到点：抢钱结束时场次往往刚好归零（inactive=true），
+				// 此时按钮必须是「知道了」，不能被「未到活动时间」抢走
+				if (this.isOver) return this.action || this.$t('home.moneyRain.overConfirm')
 				if (this.inactive) return this.action || this.$t('home.moneyRain.notStarted')
-				if (this.isOver) {
-					return this.action || this.$t('home.moneyRain.takeAll', {
-						amount: formatRainMoney(this.total)
-					})
-				}
 				return this.action || this.$t('home.moneyRain.action')
 			}
 		},
@@ -366,8 +364,10 @@
 			},
 			startRain() {
 				if (this.spawnTimer) return
-				for (let i = 0; i < 8; i++) this.spawnPacket(true)
-				this.spawnTimer = setInterval(() => this.spawnPacket(false), SPAWN_INTERVAL)
+				// 开场钞票一律从屏幕上方落下，只用一点延迟错开（不能再用负延迟，
+				// 负延迟等于把动画快进到中段，钞票会凭空出现在屏幕中间）
+				for (let i = 0; i < 8; i++) this.spawnPacket(randomBetween(0, 1.1))
+				this.spawnTimer = setInterval(() => this.spawnPacket(0), SPAWN_INTERVAL)
 			},
 			// 只停生成，不清理已生成的（收尾阶段让它们自然落完）
 			stopSpawn() {
@@ -380,7 +380,7 @@
 				this.stopSpawn()
 				this.packets = []
 			},
-			spawnPacket(preloaded) {
+			spawnPacket(startDelay) {
 				if (!this.visible || this.phase !== 'playing') return
 				if (this.packets.length >= MAX_PACKETS) return
 				const id = this.seq++
@@ -389,6 +389,7 @@
 				const width = randomBetween(16, 24)
 				const height = width * randomBetween(0.72, 0.92)
 				const duration = randomBetween(3.4, 6.2)
+				const delay = Math.max(0, Number(startDelay) || 0)
 				const rotate = Math.round(randomBetween(180, 700)) * (Math.random() < 0.5 ? 1 : -1)
 				const drift = randomBetween(-8, 8)
 				const style = {
@@ -397,15 +398,14 @@
 					height: height.toFixed(2) + 'vw',
 					backgroundImage: 'url(' + NOTE_SOURCES[id % NOTE_SOURCES.length] + ')',
 					animationDuration: duration.toFixed(2) + 's',
-					// 预生成的钞票已经在半空，避免开场一片空白
-					animationDelay: (preloaded ? -randomBetween(0, duration) : 0).toFixed(2) + 's',
+					animationDelay: delay.toFixed(2) + 's',
 					'--mr-rotate': rotate + 'deg',
 					'--mr-drift': drift.toFixed(2) + 'vw'
 				}
 				this.packets.push({ id, style })
 				setTimeout(() => {
 					this.packets = this.packets.filter((item) => item.id !== id)
-				}, (duration + 1.2) * 1000)
+				}, (duration + delay + 1.2) * 1000)
 			},
 			onClose() {
 				this.$emit('close')
@@ -593,7 +593,8 @@
 		animation-name: mr-fall;
 		animation-timing-function: linear;
 		animation-iteration-count: 1;
-		animation-fill-mode: forwards;
+		/* both：延迟期间就套用 0% 帧（停在屏幕上方外），不然会有一张静止钞票贴在顶部 */
+		animation-fill-mode: both;
 		/* 父层 pointer-events:none，这里单独打开：钞票本身可点 */
 		pointer-events: auto;
 		cursor: pointer;
