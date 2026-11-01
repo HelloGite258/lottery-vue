@@ -153,6 +153,7 @@
 	import { getGameBaseSet as fetchGameBaseSet } from '@/api/game-config.js'
 	import { getDepositChannels, submitDepositOrder } from '@/api/wallet-transaction.js'
 	import { startRechargeBalanceWatch } from '@/utils/recharge-balance-watcher.js'
+	import { setMoneyRainPaymentBlocked } from '@/utils/money-rain.js'
 	import { navigateBackWithProgress } from '@/utils/route-progress.js'
 	import tawkEntry from '@/mixins/tawk-entry.js'
 
@@ -247,6 +248,15 @@
 			canSubmit() {
 				return this.selectedAmount > 0 && !!this.selectedChannelId && !this.submitting
 			}
+		},
+		watch: {
+			// 支付链接弹层打开期间告诉红包雨宿主「现在别弹」；关掉弹层再放开
+			paymentModalVisible(value) {
+				setMoneyRainPaymentBlocked(value)
+			}
+		},
+		beforeUnmount() {
+			setMoneyRainPaymentBlocked(false)
 		},
 		created() {
 			this.bootRecharge()

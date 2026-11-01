@@ -22,6 +22,9 @@
       :current="activeTab"
       :route-enabled="true"
     />
+
+    <!-- 红包雨全局宿主：登录态 + 场次时间内 + 不在游戏/充值页 → 自动降红包雨 -->
+    <MoneyRainHost />
   </div>
 </template>
 
@@ -38,6 +41,7 @@ import {
 } from '@/store/app-store.js'
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
+import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import { tabFromRoute } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 
@@ -47,7 +51,8 @@ const TAB_ORDER = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
 export default {
   name: 'MainShell',
   components: {
-    AppTabbar
+    AppTabbar,
+    MoneyRainHost
   },
   data() {
     return {

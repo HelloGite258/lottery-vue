@@ -71,35 +71,13 @@
 		</scroll-view>
 
 		<app-tabbar v-if="!embedded" :items="navItems" current="promotions" />
-
-		<!-- 红包雨：点活动卡（id=15）触发，参考 brazil-f-f 的 Eventos → MoneyRain 链路 -->
-		<MoneyRain
-			:visible="moneyRainVisible"
-			:inactive="!moneyRainActive"
-			:amount="moneyRainAmount"
-			:amount-note="moneyRainAmountNote"
-			:claiming="moneyRainClaiming"
-			:claimed="moneyRainClaimed"
-			:claimed-amount="moneyRainRewardAmount"
-			@close="closeMoneyRain"
-			@action="handleMoneyRainAction"
-		/>
 	</view>
 </template>
 
 <script>
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
-	import MoneyRain from '@/components/money-rain/money-rain.vue'
 	import { getGiftList } from '@/api/promotions.js'
-	import { getRedMoneyReward, queryRedMoney } from '@/api/red-money.js'
-	import { refreshGlobalUserInfo } from '@/store/global-state.js'
-	import {
-		RED_MONEY_ACTIVITY_ID,
-		formatCountdown,
-		hasMoneyRainPreviewParam,
-		normalizeRedMoneyInfo,
-		normalizeRedMoneyReward
-	} from '@/utils/money-rain.js'
+	import { RED_MONEY_ACTIVITY_ID, requestOpenMoneyRain } from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
@@ -109,7 +87,7 @@
 
 	export default {
 		name: 'PromotionsPage',
-		components: { AppTabbar, MoneyRain },
+		components: { AppTabbar },
 		props: {
 			active: { type: Boolean, default: true },
 			embedded: { type: Boolean, default: false }
@@ -119,49 +97,16 @@
 				navItems: homeMock.navItems,
 				list: [],
 				loading: true,
-				loaded: false,
-				// 红包雨：场次信息来自 /redMoney/queryRedMoney，倒计时本地走秒
-				moneyRainVisible: false,
-				moneyRainInfo: null,
-				moneyRainRemainSeconds: 0,
-				moneyRainTimer: null,
-				moneyRainClaiming: false,
-				moneyRainClaimed: false,
-				moneyRainRewardAmount: ''
+				loaded: false
 			}
 		},
 		computed: {
 			sortedList() {
 				return this.list
-			},
-			// 是否处于可参与场次：接口命中 timeList 时段且本场还有剩余秒数
-			moneyRainActive() {
-				const info = this.moneyRainInfo
-				return !!(info && info.active && this.moneyRainRemainSeconds > 0)
-			},
-			// 金额区：可领时显示本场倒计时，已领显示实际到账金额（组件用 claimedAmount），无场次显示 --:--
-			moneyRainAmount() {
-				if (this.moneyRainClaimed) return ''
-				if (!this.moneyRainActive) return '--:--'
-				return formatCountdown(this.moneyRainRemainSeconds)
-			},
-			moneyRainAmountNote() {
-				const period = this.moneyRainInfo && this.moneyRainInfo.period
-				if (!period) return this.$t('home.moneyRain.notStartedNote')
-				if (!this.moneyRainActive) return this.$t('home.moneyRain.endedNote')
-				return this.$t('home.moneyRain.periodRange', {
-					start: period.startTime,
-					end: period.endTime
-				})
 			}
 		},
 		onLoad() {
 			if (!this.embedded) this.loadList()
-			// ?moneyRain=1 预览红包雨（联调用，不需要点活动卡）
-			if (hasMoneyRainPreviewParam()) this.openMoneyRain()
-		},
-		beforeUnmount() {
-			this.stopMoneyRainTimer()
 		},
 		watch: {
 			active: {
@@ -171,101 +116,12 @@
 						this.loaded = true
 						this.loadList()
 					}
-					// 本页在 ActivityPage 里是 embedded 子组件，compat 层的 onLoad 只对路由页根触发，
-					// ?moneyRain=1 预览要在 active 变化里兜一手
-					if (value && hasMoneyRainPreviewParam()) this.openMoneyRain()
 				}
 			}
 		},
 		methods: {
 			isJumpActivity(item) {
 				return [998, 999].includes(Number(item && item.id))
-			},
-			// 打开红包雨：先拉场次信息（GET /redMoney/queryRedMoney）
-			// 返回 period 为空说明当前不在任何 timeList 时段，弹窗照开但按钮置灰（提示不在活动时间）
-			openMoneyRain() {
-				if (this.moneyRainVisible) return
-				this.moneyRainClaimed = false
-				this.moneyRainRewardAmount = ''
-				queryRedMoney()
-					.then((data) => {
-						const info = normalizeRedMoneyInfo(data)
-						this.moneyRainInfo = info
-						this.moneyRainClaimed = !!(info.period && info.period.claimed)
-						this.moneyRainRemainSeconds = info.period ? info.period.remainSeconds : 0
-						this.moneyRainVisible = true
-						this.startMoneyRainTimer()
-					})
-					.catch((error) => {
-						this.moneyRainInfo = null
-						this.moneyRainRemainSeconds = 0
-						uni.showToast({
-							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
-							icon: 'none'
-						})
-					})
-			},
-			// 本场倒计时：后端只给查询那一刻的 remainSeconds，之后本地走秒，归零即视为本场结束
-			startMoneyRainTimer() {
-				this.stopMoneyRainTimer()
-				if (!this.moneyRainActive) return
-				this.moneyRainTimer = setInterval(() => {
-					this.moneyRainRemainSeconds = Math.max(0, this.moneyRainRemainSeconds - 1)
-					if (this.moneyRainRemainSeconds <= 0) this.stopMoneyRainTimer()
-				}, 1000)
-			},
-			stopMoneyRainTimer() {
-				if (this.moneyRainTimer) {
-					clearInterval(this.moneyRainTimer)
-					this.moneyRainTimer = null
-				}
-			},
-			closeMoneyRain() {
-				this.moneyRainVisible = false
-				this.stopMoneyRainTimer()
-			},
-			handleMoneyRainAction() {
-				if (this.moneyRainClaiming || this.moneyRainClaimed) return
-				if (!this.moneyRainActive) return
-				this.moneyRainClaiming = true
-				// 后端从登录态取用户，无入参；返回本场随机金额，可能为 0（没抢到）
-				getRedMoneyReward()
-					.then((res) => {
-						const reward = normalizeRedMoneyReward(res)
-						if (!reward.amount) {
-							uni.showToast({
-								title: this.$t('home.moneyRain.claimEmpty'),
-								icon: 'none'
-							})
-							return
-						}
-						this.moneyRainClaimed = true
-						this.moneyRainRewardAmount = reward.amountText
-						if (this.moneyRainInfo && this.moneyRainInfo.period) {
-							this.moneyRainInfo.period.claimed = true
-						}
-						uni.showToast({
-							title: this.$t('home.moneyRain.claimSuccess'),
-							icon: 'none'
-						})
-						refreshGlobalUserInfo().catch(() => {})
-					})
-					.catch((error) => {
-						// 1004 = 本场已领过（多端/重复点击），把按钮同步成已领取态
-						if (String(error && error.code) === '1004') {
-							this.moneyRainClaimed = true
-							if (this.moneyRainInfo && this.moneyRainInfo.period) {
-								this.moneyRainInfo.period.claimed = true
-							}
-						}
-						uni.showToast({
-							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
-							icon: 'none'
-						})
-					})
-					.finally(() => {
-						this.moneyRainClaiming = false
-					})
 			},
 			promoItemKey(item, index) {
 				return `${item && item.id != null ? item.id : 'promo'}-${index}-${item && item.image ? item.image : ''}`
@@ -324,9 +180,9 @@
 					this.navigateToDetail('/activity/register-gift')
 					return
 				}
-				// 红包雨活动：不进详情页，直接开雨（对齐 brazil-f-f 的 item.id === 15 触发）
+				// 红包雨活动：不进详情页，直接请求全局红包雨宿主开雨（玩家不在游戏/充值页时它也会自己降）
 				if (Number(item && item.id) === RED_MONEY_ACTIVITY_ID) {
-					this.openMoneyRain()
+					requestOpenMoneyRain()
 					return
 				}
 				const campaignUrl = campaignDetailUrl(item)
