@@ -84,7 +84,7 @@ export const invitePageContentMap = {
 		treeRateNote: '图中返点比例仅为示意，实际以平台当前设定为准。',
 		linkJump: {
 			level1: '直推人数达到 {team}，且直推有效用户达到 {valid}，按这些有效用户昨天流水的 {rate} 计算佣金。',
-			level2: '三级团队人数合计达到 {team}，且二级有效用户达到 {valid}。一级不计入二级。按二级有效用户昨天流水的 {rate} 计算佣金。',
+			level2: '二级团队人数合计达到 {team}，且二级有效用户达到 {valid}。一级不计入二级。按二级有效用户昨天流水的 {rate} 计算佣金。',
 			level3: '三级团队人数合计达到 {team}，且三级有效用户达到 {valid}。二级不计入三级。按三级有效用户昨天流水的 {rate} 计算佣金。',
 			validUser: '有效用户须同时达到累计充值 {deposit} 和累计流水 {bet}。',
 			sameDevice: '同一设备注册的多个账号最多只计一个有效用户，是否有效以平台风控判定为准。',
@@ -198,7 +198,7 @@ export const invitePageContentMap = {
 		treeRateNote: 'Rates in the diagram are for illustration only; current platform rates apply.',
 		linkJump: {
 			level1: 'Reach {team} direct members and {valid} valid direct users. Commission is {rate} of those valid users’ turnover from yesterday.',
-			level2: 'Reach {team} members across all 3 levels and {valid} valid level-2 users. Level 1 does not count toward level 2. Commission is {rate} of those valid users’ turnover from yesterday.',
+			level2: 'Reach {team} members in your level-2 team and {valid} valid level-2 users. Level 1 does not count toward level 2. Commission is {rate} of those valid users’ turnover from yesterday.',
 			level3: 'Reach {team} members across all 3 levels and {valid} valid level-3 users. Level 2 does not count toward level 3. Commission is {rate} of those valid users’ turnover from yesterday.',
 			validUser: 'A valid user must reach {deposit} in total deposits and {bet} in total turnover.',
 			sameDevice: 'Multiple accounts registered on the same device count as one valid user at most, as determined by our risk-control checks.',
@@ -312,7 +312,7 @@ export const invitePageContentMap = {
 		treeRateNote: 'Los porcentajes del diagrama son ilustrativos; La tasa de comisión puede variar según tu nivel y las condiciones vigentes.',
 		linkJump: {
 			level1: 'Alcanza {team} referidos directos y {valid} usuarios válidos directos. La comisión es {rate} del volumen de ayer de esos usuarios válidos.',
-			level2: 'Alcanza {team} miembros en los 3 niveles y {valid} usuarios válidos de nivel 2. El nivel 1 no cuenta para el nivel 2. La comisión es {rate} de su volumen de ayer.',
+			level2: 'Alcanza {team} miembros en tu equipo de nivel 2 y {valid} usuarios válidos de nivel 2. El nivel 1 no cuenta para el nivel 2. La comisión es {rate} de su volumen de ayer.',
 			level3: 'Alcanza {team} miembros en los 3 niveles y {valid} usuarios válidos de nivel 3. El nivel 2 no cuenta para el nivel 3. La comisión es {rate} de su volumen de ayer.',
 			validUser: 'Un usuario válido debe alcanzar {deposit} en depósitos totales y {bet} en volumen total.',
 			sameDevice: 'Varias cuentas registradas en el mismo dispositivo cuentan como un solo usuario válido, según la evaluación de riesgo de la plataforma.',
