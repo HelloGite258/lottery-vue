@@ -71,12 +71,38 @@
 		</scroll-view>
 
 		<app-tabbar v-if="!embedded" :items="navItems" current="promotions" />
+
+		<!-- 红包雨：点活动卡（id=15）触发，参考 brazil-f-f 的 Eventos → MoneyRain 链路 -->
+		<MoneyRain
+			:visible="moneyRainVisible"
+			:title="moneyRainTitle"
+			:subtitle="moneyRainSubtitle"
+			:lines="moneyRainLines"
+			:amount="moneyRainAmount"
+			:amount-note="moneyRainAmountNote"
+			:claiming="moneyRainClaiming"
+			:claimed="moneyRainClaimed"
+			:claimed-amount="moneyRainRewardAmount"
+			@close="closeMoneyRain"
+			@action="handleMoneyRainAction"
+		/>
 	</view>
 </template>
 
 <script>
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
+	import MoneyRain from '@/components/money-rain/money-rain.vue'
 	import { getGiftList } from '@/api/promotions.js'
+	import { getRedMoneyReward, queryRedMoney } from '@/api/red-money.js'
+	import { refreshGlobalUserInfo } from '@/store/global-state.js'
+	import {
+		RED_MONEY_ACTIVITY_ID,
+		formatMoney,
+		hasMoneyRainPreviewParam,
+		markMoneyRainClaimed,
+		normalizeRedMoneyInfo,
+		normalizeRedMoneyReward
+	} from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
@@ -86,7 +112,7 @@
 
 	export default {
 		name: 'PromotionsPage',
-		components: { AppTabbar },
+		components: { AppTabbar, MoneyRain },
 		props: {
 			active: { type: Boolean, default: true },
 			embedded: { type: Boolean, default: false }
@@ -96,16 +122,43 @@
 				navItems: homeMock.navItems,
 				list: [],
 				loading: true,
-				loaded: false
+				loaded: false,
+				// 红包雨
+				moneyRainVisible: false,
+				moneyRainInfo: null,
+				moneyRainClaiming: false,
+				moneyRainClaimed: false,
+				moneyRainRewardAmount: ''
 			}
 		},
 		computed: {
 			sortedList() {
 				return this.list
+			},
+			moneyRainTitle() {
+				return (this.moneyRainInfo && this.moneyRainInfo.title) || ''
+			},
+			moneyRainSubtitle() {
+				return (this.moneyRainInfo && this.moneyRainInfo.subtitle) || ''
+			},
+			moneyRainLines() {
+				const rules = (this.moneyRainInfo && this.moneyRainInfo.rules) || []
+				return Array.isArray(rules) ? rules.slice(0, 4) : []
+			},
+			moneyRainAmount() {
+				const amount = this.moneyRainInfo && this.moneyRainInfo.amount
+				if (amount === null || amount === undefined || amount === '') return ''
+				const num = Number(amount)
+				return Number.isFinite(num) ? formatMoney(num) : String(amount)
+			},
+			moneyRainAmountNote() {
+				return (this.moneyRainInfo && this.moneyRainInfo.amountNote) || ''
 			}
 		},
 		onLoad() {
 			if (!this.embedded) this.loadList()
+			// ?moneyRain=1 预览红包雨（联调用，不需要点活动卡）
+			if (hasMoneyRainPreviewParam()) this.openMoneyRain()
 		},
 		watch: {
 			active: {
@@ -121,6 +174,53 @@
 		methods: {
 			isJumpActivity(item) {
 				return [998, 999].includes(Number(item && item.id))
+			},
+			// 打开红包雨：先拉活动基本信息（GET /redMoney/queryRedMoney），有数据就开雨
+			openMoneyRain() {
+				if (this.moneyRainVisible) return
+				this.moneyRainClaimed = false
+				this.moneyRainRewardAmount = ''
+				queryRedMoney()
+					.then((data) => {
+						this.moneyRainInfo = normalizeRedMoneyInfo(data)
+						this.moneyRainVisible = true
+					})
+					.catch((error) => {
+						this.moneyRainInfo = null
+						uni.showToast({
+							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
+							icon: 'none'
+						})
+					})
+			},
+			closeMoneyRain() {
+				this.moneyRainVisible = false
+			},
+			handleMoneyRainAction() {
+				if (this.moneyRainClaiming || this.moneyRainClaimed) return
+				if (!this.moneyRainInfo) return
+				const payload = {}
+				if (this.moneyRainInfo.id !== null && this.moneyRainInfo.id !== undefined) {
+					payload.activityId = this.moneyRainInfo.id
+				}
+				this.moneyRainClaiming = true
+				getRedMoneyReward(payload)
+					.then((res) => {
+						const reward = normalizeRedMoneyReward(res)
+						this.moneyRainClaimed = true
+						this.moneyRainRewardAmount = reward.amountText
+						markMoneyRainClaimed()
+						refreshGlobalUserInfo().catch(() => {})
+					})
+					.catch((error) => {
+						uni.showToast({
+							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
+							icon: 'none'
+						})
+					})
+					.finally(() => {
+						this.moneyRainClaiming = false
+					})
 			},
 			promoItemKey(item, index) {
 				return `${item && item.id != null ? item.id : 'promo'}-${index}-${item && item.image ? item.image : ''}`
@@ -177,6 +277,11 @@
 				if (Number(item && item.id) === 12) {
 					saveActivityDetailContext('register-gift', item)
 					this.navigateToDetail('/activity/register-gift')
+					return
+				}
+				// 红包雨活动：不进详情页，直接开雨（对齐 brazil-f-f 的 item.id === 15 触发）
+				if (Number(item && item.id) === RED_MONEY_ACTIVITY_ID) {
+					this.openMoneyRain()
 					return
 				}
 				const campaignUrl = campaignDetailUrl(item)

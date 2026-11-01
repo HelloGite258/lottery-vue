@@ -1848,6 +1848,20 @@ export default {
 			action: 'Depositar ${amount} y recibir ${bonus} de bono',
 			mobileAction: 'Recibir bono de ${bonus}'
     },
+    moneyRain: {
+      title: '¡Llegó la lluvia de sobres!',
+      subtitle: 'Tiempo limitado: atrápalos antes de que se acaben',
+      line1: 'Durante el evento la lluvia de sobres se activa a la hora programada: atrapa los billetes.',
+      line2: 'Los sobres obtenidos se acreditan según las reglas de la plataforma y sirven para apostar.',
+      amount: '$7,777',
+      amountNote: 'Pozo total de esta ronda',
+      action: '¡Atrapar ahora!',
+      claiming: 'Reclamando…',
+      claimed: 'Reclamado',
+      claimedNote: 'La recompensa ya se abonó a tu saldo',
+      claimSuccess: '¡Reclamado con éxito! Recompensa abonada',
+      comingSoon: 'El evento está por comenzar, mantente atento'
+    },
     nextDraw: 'Próximo Sorteo',
     previousResult: 'Resultado Anterior',
     todayDraws: 'Sorteos oficiales de TRIS',

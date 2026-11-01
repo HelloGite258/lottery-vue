@@ -402,6 +402,8 @@
 			@session-updated="$emit('session-updated')"
 		/>
 
+		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹 -->
+
 
 		<app-tabbar v-if="!embedded" :class="{ 'tab-nav-faded': quickSheetOpen }" :items="homeData.navItems" :current="activeTab" />
 	</view>
@@ -1014,6 +1016,7 @@
 			this.loadLiveGameBetConfig()
 			this.loadHomeLiveStream()
 			this.loadHomeActivities()
+
 			this.initWinNoticeMessages()
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)

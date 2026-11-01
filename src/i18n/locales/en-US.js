@@ -1849,6 +1849,20 @@ export default {
 			action: 'Deposit ${amount} and get ${bonus}',
 			mobileAction: 'Claim ${bonus} bonus'
     },
+    moneyRain: {
+      title: 'Red packet rain is here',
+      subtitle: 'Limited time — grab it before it’s gone',
+      line1: 'During the event a red packet rain starts on schedule — grab the banknotes.',
+      line2: 'Claimed packets are credited under the platform rules and can be used to bet.',
+      amount: '$7,777',
+      amountNote: 'Prize pool for this round',
+      action: 'Grab now',
+      claiming: 'Claiming…',
+      claimed: 'Claimed',
+      claimedNote: 'Reward has been credited to your balance',
+      claimSuccess: 'Claimed successfully — reward credited',
+      comingSoon: 'The event is about to start — stay tuned'
+    },
     nextDraw: 'Next Draw',
     previousResult: 'Previous Result',
     todayDraws: 'Today Draws',

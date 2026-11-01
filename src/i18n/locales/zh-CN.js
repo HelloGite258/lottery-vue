@@ -1849,6 +1849,20 @@ export default {
 			action: '充值 ${amount}，领取 ${bonus} 奖励',
 			mobileAction: '领取 ${bonus} 奖金'
     },
+    moneyRain: {
+      title: '红包雨来了',
+      subtitle: '限时开抢，先到先得',
+      line1: '活动期间红包雨定时开启，全场钞票雨随便抢。',
+      line2: '抢到的红包按平台规则入账，可直接用于投注。',
+      amount: '$7,777',
+      amountNote: '本场红包雨总奖池',
+      action: '立即抢红包',
+      claiming: '领取中…',
+      claimed: '已领取',
+      claimedNote: '奖励已发放到账户余额',
+      claimSuccess: '领取成功，奖励已到账',
+      comingSoon: '活动即将开始，敬请期待'
+    },
     nextDraw: '下期开奖',
     previousResult: '上期开奖结果',
     todayDraws: '今日开奖',
