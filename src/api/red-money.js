@@ -14,7 +14,8 @@ function unwrapRedMoneyResult(result) {
 /**
  * 红包雨活动基本信息
  * GET /redMoney/queryRedMoney
- * @returns {Promise<object>}
+ * 返回 { nowTime, period: { startTime, endTime, remainSeconds, claimed } }，period 为 null 表示当前不在任何场次
+ * @returns {Promise<object|null>}
  */
 export function queryRedMoney() {
 	return request({
@@ -27,14 +28,13 @@ export function queryRedMoney() {
 /**
  * 领取红包雨奖励
  * POST /redMoney/getRedMoneyReward
- * @param {object} data 领取参数（活动 id 等，按后端要求传）
- * @returns {Promise<any>}
+ * 后端从登录态取用户，无入参；返回本场随机红包金额（BigDecimal，可能为 0）
+ * @returns {Promise<number>}
  */
-export function getRedMoneyReward(data = {}) {
+export function getRedMoneyReward() {
 	return request({
 		url: '/redMoney/getRedMoneyReward',
 		method: 'POST',
-		data,
 		loading: true
 	}).then(unwrapRedMoneyResult)
 }

@@ -39,8 +39,8 @@
 
 				<button
 					class="mr-action"
-					:class="{ 'mr-action-done': claimed, 'mr-action-loading': claiming }"
-					:disabled="claiming || claimed"
+					:class="{ 'mr-action-done': claimed || inactive, 'mr-action-loading': claiming }"
+					:disabled="claiming || claimed || inactive"
 					@tap="onAction"
 				>{{ actionText }}</button>
 			</view>
@@ -107,6 +107,11 @@
 			claimedAmount: {
 				type: String,
 				default: ''
+			},
+			// 当前不在活动场次时段：按钮置灰不可点
+			inactive: {
+				type: Boolean,
+				default: false
 			}
 		},
 		emits: ['close', 'action'],
@@ -128,9 +133,10 @@
 				if (this.lines && this.lines.length) return this.lines
 				return [this.$t('home.moneyRain.line1'), this.$t('home.moneyRain.line2')]
 			},
+			// 金额区：可领时是场次倒计时，已领后换成实际到账金额
 			amountText() {
 				if (this.claimed && this.claimedAmount) return this.claimedAmount
-				return this.amount || this.$t('home.moneyRain.amount')
+				return this.amount || '--:--'
 			},
 			amountNoteText() {
 				if (this.claimed) return this.$t('home.moneyRain.claimedNote')
@@ -139,6 +145,7 @@
 			actionText() {
 				if (this.claimed) return this.$t('home.moneyRain.claimed')
 				if (this.claiming) return this.$t('home.moneyRain.claiming')
+				if (this.inactive) return this.action || this.$t('home.moneyRain.notStarted')
 				return this.action || this.$t('home.moneyRain.action')
 			}
 		},
