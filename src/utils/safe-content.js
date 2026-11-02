@@ -39,7 +39,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/results-history',
 	'/go-game',
 	'/solo',
-	'/home-register-bonus',
 	'/q',
 	'/activity/vip',
 	'/activity/sign-in',

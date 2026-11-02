@@ -1846,17 +1846,6 @@ export default {
       claimBonus: 'Claim your bonus',
       winMessage: 'Congratulations! You won {amount}'
     },
-    registerBonusPopup: {
-      title: 'Registration Bonus',
-      amountHint: 'A random reward for new users',
-      newUsers: 'New users',
-      free: 'Free',
-      pendingAmount: '$?.??',
-      claimMyBonus: 'Claim my registration bonus',
-      revealingBonus: 'Revealing your bonus…',
-      registerNow: 'Register now',
-      registerHint: 'Register free and claim your bonus'
-    },
     firstDepositPopup: {
       badge: 'Welcome offer',
       title: 'First deposit bonus',

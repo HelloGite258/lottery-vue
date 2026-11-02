@@ -1846,17 +1846,6 @@ export default {
       claimBonus: '领取奖励',
       winMessage: '恭喜获得 {amount}'
     },
-    registerBonusPopup: {
-      title: '注册奖励',
-      amountHint: '新用户随机奖励金额',
-      newUsers: '新用户',
-      free: '免费领取',
-      pendingAmount: '$?.??',
-      claimMyBonus: '领取我的注册奖金',
-      revealingBonus: '正在领取奖金…',
-      registerNow: '立即注册',
-      registerHint: '免费注册并领取奖励'
-    },
     firstDepositPopup: {
       badge: '新用户专享',
       title: '首充赠送',

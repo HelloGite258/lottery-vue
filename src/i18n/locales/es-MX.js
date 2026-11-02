@@ -1845,17 +1845,6 @@ export default {
       claimBonus: 'Reclama tu bono',
       winMessage: '¡Felicidades! Ganaste {amount}'
     },
-    registerBonusPopup: {
-      title: 'Juega por',
-      amountHint: 'Monto aleatorio para nuevos usuarios',
-      newUsers: 'Nuevos usuarios',
-      free: 'Gratis',
-      pendingAmount: '$?.??',
-      claimMyBonus: 'Obtener mi bono',
-      revealingBonus: 'Revelando tu bono…',
-      registerNow: 'Registrarse ahora',
-      registerHint: 'Regístrate gratis y recibe tu bono'
-    },
     firstDepositPopup: {
       badge: 'Oferta de bienvenida',
       title: 'Bono por el primer depósito',
