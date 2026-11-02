@@ -9,17 +9,25 @@
     <meta name="theme-color" content="#0A0A0A" />
     <title>F78</title>
     <meta name="description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
+    <!-- Open Graph：Facebook / WhatsApp / Telegram 分享卡片（爬虫不执行 JS，必须写在原始 HTML）
+         og:image 必须是公网可访问的绝对 HTTPS 地址，建议 1200x630 jpg/png。
+         放 CDN 而不是主域名：主域名换了或被墙时这个地址依然有效，分享卡片不会裂图。
+         换图时传一个新文件名（别覆盖同名文件），各平台的预览缓存很难主动刷掉；
+         必要时用 https://developers.facebook.com/tools/debug/ 强制重抓。
+         不写 og:url：写死后平台会把卡片跳转指回该域名，换域名/被墙时反而有害。 -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://f78.mx/" />
-    <meta property="og:title" content="F78" />
+    <meta property="og:site_name" content="F78" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content="F78 | Máquinas tragamonedas, retiro rápido" />
     <meta property="og:description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
-    <meta property="og:image" content="https://d3bs86mjgil1jw.cloudfront.net/978dd5d130a74aa3b00ac83bf2a41577.webp" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="F78" />
+    <meta property="og:image" content="https://d3bs86mjgil1jw.cloudfront.net/66bb2a8563f54727bf893caef88996a7.webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="800" />
+    <!-- X (Twitter) 卡片 -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="F78 | Máquinas tragamonedas, retiro rápido" />
     <meta name="twitter:description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
-    <meta name="twitter:image" content="https://d3bs86mjgil1jw.cloudfront.net/978dd5d130a74aa3b00ac83bf2a41577.webp" />
+    <meta name="twitter:image" content="https://d3bs86mjgil1jw.cloudfront.net/66bb2a8563f54727bf893caef88996a7.webp" />
     <link rel="icon" href="/static/beijn/favicon.webp" />
     <link rel="shortcut icon" href="/static/beijn/favicon.webp" />
     <script>
