@@ -42,7 +42,6 @@ const aliases = {
   '/pages/go-game/index': '/go-game',
   '/pages/solo/index': '/solo',
   '/pages/home-register-bonus/index': '/home-register-bonus',
-  '/pages/home-turntable/index': '/home-turntable',
   '/pages/q/index': '/q',
   '/pages/activity/detail/VipActiveDetail': '/activity/vip',
   '/pages/activity/detail/SignInActiveDetail': '/activity/sign-in',

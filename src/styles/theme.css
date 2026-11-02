@@ -2960,7 +2960,6 @@ html[data-theme='light'] .home-notice-wrap {
 }
 
 html[data-theme='light'] .app-shell .panel,
-html[data-theme='light'] .app-shell .jackpot-card,
 html[data-theme='light'] .app-shell .feature-bar {
 	border-color: rgba(var(--th-home-border-rgb), 0.96);
 	background:

@@ -3306,7 +3306,6 @@
 	}
 
 	.panel,
-	.jackpot-card,
 	.feature-bar {
 		box-sizing: border-box;
 		border: 1rpx solid rgba(var(--th-steel-rgb), 0.16);
@@ -4691,22 +4690,6 @@
 		transform-origin: 50% 50%;
 		animation: ctaHeartbeat 2.4s ease-in-out infinite;
 		white-space: nowrap;
-	}
-
-	.jackpot-card {
-		position: relative;
-		display: flex;
-		align-items: flex-start;
-		justify-content: center;
-		aspect-ratio: 2172 / 820;
-		min-height: 0;
-		padding: 28rpx 26rpx;
-		overflow: hidden;
-		background: url('/static/jackpot/jk1.webp') center / 100% 100% no-repeat;
-	}
-
-	.jackpot-card::after {
-		display: none;
 	}
 
 	.jackpot-label {
