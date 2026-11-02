@@ -96,10 +96,11 @@
 							</view>
 							<view class="lobby-action lobby-action-results" @tap="handleViewAllResults">
 								<view class="lobby-action-copy">
-									<text class="lobby-action-title">{{ $t('home.lobby.results') }}</text>
-									<text class="lobby-action-sub">{{ $t('home.lobby.resultsSub') }}</text>
+									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
+									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
+									<text class="lobby-action-sub">{{ $t('home.lobby.playHispazooSub') }}</text>
 									<view class="lobby-action-cta">
-										<text>{{ $t('home.lobby.resultsCta') }}</text>
+										<text>{{ $t('home.lobby.playHispazooCta') }}</text>
 										<text class="lobby-action-cta-arrow">›</text>
 									</view>
 								</view>
