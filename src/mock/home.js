@@ -9,35 +9,30 @@ export const homeMock = {
       id: 'position-dan',
       title: 'Acierto',
       desc: 'Números por posición',
-      icon: '/static/gameMode/gameMode5.webp',
       tone: 'blue'
     },
     {
       id: 'extend',
       title: '3D',
       desc: '3 formas de jugar',
-      icon: '/static/gameMode/gameMode2.webp',
       tone: 'blue'
     },
     {
       id: 'tris',
       title: 'TRIS',
       desc: '5 modalidades',
-      icon: '/static/gameMode/gameMode1.webp',
       tone: 'green'
     },
     {
       id: 'packs',
       title: 'Packs',
       desc: 'Aumenta posibilidades',
-      icon: '/static/gameMode/gameMode3.webp',
       tone: 'purple'
     },
     {
       id: 'gran-lock',
       title: 'Gran & Lock',
       desc: 'Todas las combinaciones',
-      icon: '/static/gameMode/gameMode4.webp',
       tone: 'gold'
     }
   ],
