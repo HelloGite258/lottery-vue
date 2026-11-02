@@ -7959,6 +7959,14 @@
 		border: none;
 		padding: 0;
 		line-height: 56rpx;
+		appearance: textfield;
+		-moz-appearance: textfield;
+	}
+
+	.stepper-input::-webkit-outer-spin-button,
+	.stepper-input::-webkit-inner-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
 	}
 
 	.prize-preview-card {

@@ -725,10 +725,46 @@
 					</view>
 				</view>
 
+				<view class="form-row">
+					<view class="mp-label-wrap">
+						<image class="mp-img" src="/static/game/multiplier-simple.png" mode="aspectFit"></image>
+						<text>{{ $t('bet.mobileStep.mpPerBet') }}</text>
+						<view class="small-help" @tap.stop="mpInfoVisible = true">
+							<uni-icons type="help" size="21" color="rgba(var(--th-tx-rgb), 0.68)"></uni-icons>
+						</view>
+					</view>
+					<view class="stepper amount-stepper">
+						<view :class="['mini-btn', { disabled: !canDecreaseMpAmount }]" @tap="changeMpAmount(-1)">
+							<text>-</text>
+						</view>
+						<input
+							:key="'mp-amount-' + mpAmountInputKey"
+							:class="['stepper-value', 'stepper-input', 'amount-stepper-input', { muted: !mpEnabled }]"
+							v-model="mpAmountStr"
+							type="number"
+							min="0"
+							inputmode="decimal"
+							:disabled="!mpEnabled"
+							@input="onMpAmountInput"
+							@change="onMpAmountChange"
+							@blur="onMpAmountBlur"
+							@confirm="onMpAmountBlur"
+						/>
+						<view :class="['mini-btn', 'strong', { disabled: !canIncreaseMpAmount }]" @tap="changeMpAmount(1)">
+							<text>+</text>
+						</view>
+					</view>
+				</view>
+
 				<view class="prize-row">
 					<view class="prize-cell">
 						<text class="prize-title">{{ $t('bet.mobileStep.basePrize') }}</text>
 						<text class="prize-money">{{ showCurrentPrizeValues ? '$' + basePrizeText : '-' }}</text>
+					</view>
+					<text class="prize-symbol">+</text>
+					<view class="prize-cell">
+						<text class="prize-title">{{ $t('bet.mobileStep.mpPrize') }}</text>
+						<text class="prize-money">{{ showCurrentPrizeValues ? mpPrizeText : '-' }}</text>
 					</view>
 					<text class="prize-symbol">=</text>
 					<view class="prize-cell strong">
@@ -6820,6 +6856,14 @@ export default {
 	border: 0;
 	font-weight: 800;
 	box-sizing: border-box;
+	appearance: textfield;
+	-moz-appearance: textfield;
+}
+
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
 }
 
 .amount-stepper-input {
@@ -7279,7 +7323,7 @@ export default {
 
 .prize-row {
 	display: grid;
-	grid-template-columns: 1fr 30rpx 1fr;
+	grid-template-columns: 1fr 30rpx 1fr 30rpx 1.1fr;
 	align-items: center;
 	padding: 18rpx 18rpx 22rpx;
 	background: rgba(var(--th-dk-050d16-rgb), 0.62);

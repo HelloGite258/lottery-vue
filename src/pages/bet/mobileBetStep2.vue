@@ -713,10 +713,39 @@
 							<view :class="['stepper-btn', { disabled: !canIncreaseBase }]" @tap="changeBaseAmount(1)"><text>+</text></view>
 						</view>
 					</view>
+					<view :class="['amount-control', 'mp-control', { disabled: !mpEnabled }]">
+						<view class="mp-label-wrap">
+							<image class="mp-logo" src="/static/game/multiplier-simple.png" mode="aspectFit"></image>
+							<text>{{ $t('bet.mobileStep.mpPerBet') }}</text>
+							<uni-icons type="help" size="16" color="var(--th-accent)" @tap="mpInfoVisible = true"></uni-icons>
+						</view>
+						<view class="stepper">
+							<view :class="['stepper-btn', { disabled: !canDecreaseMp }]" @tap="changeMpAmount(-1)"><text>−</text></view>
+							<input
+								:key="currentTicket.id + '-mp-' + currentTicket.mpAmountInputKey"
+								:class="['stepper-value', 'stepper-input', { muted: !mpEnabled }]"
+								v-model="currentTicket.mpAmountStr"
+								type="number"
+								min="0"
+								inputmode="decimal"
+								:disabled="!mpEnabled"
+								@input="onMpAmountInput"
+								@change="onMpAmountChange"
+								@blur="onMpAmountBlur"
+								@confirm="onMpAmountBlur"
+							/>
+							<view :class="['stepper-btn', { disabled: !canIncreaseMp }]" @tap="changeMpAmount(1)"><text>+</text></view>
+						</view>
+					</view>
 					<view class="prize-preview">
 						<view class="prize-column">
 							<text>{{ $t('bet.mobileStep.basePrize') }}</text>
 							<strong>${{ formatMoney(basePrize) }}</strong>
+						</view>
+						<text class="math-sign">+</text>
+						<view class="prize-column">
+							<text>{{ $t('bet.mobileStep.mpPrize') }}</text>
+							<strong>{{ mpPrize > 0 ? '$' + formatMoney(mpPrize) : '-' }}</strong>
 						</view>
 						<text class="math-sign">=</text>
 						<view class="prize-column prize-total">
@@ -7023,7 +7052,9 @@ page,
 }
 .stepper-btn.disabled text { color: rgba(var(--th-tx-rgb), 0.48); }
 .stepper-value { min-width: 74rpx; color: var(--th-accent-14); font-size: 31rpx; font-weight: 800; text-align: center; }
-.stepper-input { width: 100%; height: 58rpx; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; line-height: 58rpx; box-sizing: border-box; }
+.stepper-input { width: 100%; height: 58rpx; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; line-height: 58rpx; box-sizing: border-box; appearance: textfield; -moz-appearance: textfield; }
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper-input.muted { color: rgba(var(--th-tx-rgb), 0.32); }
 /* 选号卡内底部分区（原在金额卡内），顶部分隔线与卡内其他区块对齐 */
 .combo-section {
@@ -7083,7 +7114,7 @@ page,
 .combo-perm-chip text { color: rgba(var(--th-tx-rgb), 0.82); font-size: 26rpx; font-weight: 800; line-height: 1; }
 .combo-perm-grid.is-unpos .combo-perm-chip { flex-basis: calc((100% - 24rpx) / 3); min-height: 52rpx; height: auto; padding: 6rpx 8rpx; }
 
-	.prize-preview { display: grid; grid-template-columns: 1fr 30rpx 1fr; align-items: center; padding: 20rpx 16rpx 24rpx; }
+	.prize-preview { display: grid; grid-template-columns: 1fr 30rpx 1fr 30rpx 1fr; align-items: center; padding: 20rpx 16rpx 24rpx; }
 .prize-column { min-width: 0; text-align: center; }
 .prize-column text { display: block; color: rgba(var(--th-tx-rgb), 0.75); font-size: 20rpx; }
 .prize-column strong { display: block; margin-top: 6rpx; color: var(--th-tx-5); font-size: 23rpx; }

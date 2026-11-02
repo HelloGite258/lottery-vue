@@ -2881,7 +2881,9 @@ export default {
 .stepper-btn.disabled { pointer-events: none; background: rgba(var(--th-tx-rgb), 0.12); }
 .stepper-btn.disabled text { color: rgba(var(--th-tx-rgb), 0.48); }
 .stepper-value { min-width: 74rpx; color: var(--th-accent-14); font-size: 31rpx; font-weight: 800; text-align: center; }
-.stepper-input { width: 100%; height: 58rpx; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; line-height: 58rpx; box-sizing: border-box; }
+.stepper-input { width: 100%; height: 58rpx; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; line-height: 58rpx; box-sizing: border-box; appearance: textfield; -moz-appearance: textfield; }
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* 注数 · 赔率 = 可赢 三列 */
 .prize-preview { display: grid; grid-template-columns: 1fr 30rpx 1fr 30rpx 1fr; align-items: center; padding: 20rpx 16rpx 24rpx; }
