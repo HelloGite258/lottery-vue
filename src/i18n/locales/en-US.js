@@ -3767,7 +3767,8 @@ export default {
   },
   hispazoo: {
     pageTitle: 'Play CHISPAZOO',
-    headline: 'CHISPAZOO {issue} · Win up to ${amount}',
+    heroIssue: 'CHISPAZOO {issue}',
+    winUpTo: 'Win up to',
     sub: 'Pick numbers · Live draw · Today {time}',
     rtp: 'RTP 85%+',
     pickTitle: 'Select numbers',
@@ -3775,6 +3776,8 @@ export default {
     selectedEmpty: 'Selected: none',
     pickSummary: '{count} picked · {bets} bets',
     comboCount: '{count} combinations',
+    showAll: 'Show all ({count})',
+    showLess: 'Show less',
     clear: 'Clear',
     random: 'Random',
     payoutTitle: 'Payouts by hits',

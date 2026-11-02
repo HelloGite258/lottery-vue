@@ -11,11 +11,13 @@
 
 		<view class="hz-scroll">
 			<view class="hz-hero">
-				<text class="hz-headline">{{ $t('hispazoo.headline', { issue: drawIssue, amount: formatMoney(maxWin) }) }}</text>
-				<view class="hz-meta">
-					<text class="hz-meta-text">{{ $t('hispazoo.sub', { time: drawTime }) }}</text>
+				<view class="hz-hero-top">
+					<text class="hz-hero-issue">{{ $t('hispazoo.heroIssue', { issue: drawIssue }) }}</text>
 					<text class="hz-rtp">{{ $t('hispazoo.rtp') }}</text>
 				</view>
+				<text class="hz-hero-win">{{ $t('hispazoo.winUpTo') }}</text>
+				<text class="hz-hero-amount">${{ formatMoney(maxWin) }}</text>
+				<text class="hz-hero-sub">{{ $t('hispazoo.sub', { time: drawTime }) }}</text>
 			</view>
 
 			<view class="hz-section-head">
@@ -23,8 +25,8 @@
 				<view class="hz-info" @tap="showRule">
 					<uni-icons type="info" size="16" color="#f6d98a"></uni-icons>
 				</view>
-				<text class="hz-summary">{{ summaryText }}</text>
 			</view>
+			<text class="hz-summary">{{ summaryText }}</text>
 
 			<view class="hz-payout">
 				<view
@@ -61,10 +63,21 @@
 				</view>
 			</view>
 
+			<view class="hz-rules">
+				<view class="hz-rules-icon">
+					<uni-icons type="info" size="16" color="#f6d98a"></uni-icons>
+				</view>
+				<text class="hz-rules-text">{{ $t('hispazoo.rule') }}</text>
+			</view>
+
 			<view v-if="listedNumbers.length" class="hz-combo">
-				<text class="hz-combo-count">{{ $t('hispazoo.comboCount', { count: listedNumbers.length }) }}</text>
-				<view class="hz-combo-box">
-					<text v-for="item in listedNumbers" :key="item" class="hz-chip">{{ item }}</text>
+				<text class="hz-combo-count">{{ $t('hispazoo.comboCount', { count: combosTotal }) }}</text>
+				<view :class="['hz-combo-box', { 'is-expanded': comboExpanded }]">
+					<text v-for="(item, index) in visibleCombinations" :key="index" class="hz-chip">{{ item }}</text>
+				</view>
+				<view v-if="showComboToggle" class="hz-combo-toggle" @tap="toggleCombo">
+					<text>{{ comboExpanded ? $t('hispazoo.showLess') : $t('hispazoo.showAll', { count: combosTotal }) }}</text>
+					<uni-icons :type="comboExpanded ? 'top' : 'bottom'" size="14" color="#f6d98a"></uni-icons>
 				</view>
 			</view>
 		</view>
@@ -80,25 +93,41 @@
 
 <script>
 	const NUMBER_MAX = 28
+	// 收起态展示的组合条数（3 列 × 4 行）
+	const COMBO_PREVIEW = 12
+	// 组合列表渲染上限：再多 DOM 会卡，超出部分用组合公式计数，不影响注数
+	const COMBO_LIST_MAX = 1000
 
-	function joinedCombinations(values, size) {
+	function joinedCombinations(values, size, max) {
 		if (size <= 1) return values.map((value) => String(value))
 		if (values.length < size) return []
 		const result = []
 		const path = []
 		const walk = (start) => {
+			if (result.length >= max) return
 			if (path.length === size) {
-				result.push(path.join('-'))
+				result.push(path.join(','))
 				return
 			}
 			for (let i = start; i < values.length; i += 1) {
 				path.push(values[i])
 				walk(i + 1)
 				path.pop()
+				if (result.length >= max) return
 			}
 		}
 		walk(0)
 		return result
+	}
+
+	// 组合数 C(n, k)，用于显示真实注数（列表本身有渲染上限，不能靠 length）
+	function combinationCount(n, k) {
+		if (k <= 0 || k > n) return 0
+		let result = 1
+		for (let i = 1; i <= k; i += 1) {
+			result = (result * (n - k + i)) / i
+		}
+		return Math.round(result)
 	}
 
 	export default {
@@ -108,6 +137,7 @@
 				numbers: Array.from({ length: NUMBER_MAX }, (_, index) => index + 1),
 				selected: [],
 				selectedHits: 1,
+				comboExpanded: false,
 				drawIssue: '5/28',
 				drawTime: '21:00',
 				maxWin: 835380,
@@ -125,19 +155,30 @@
 				return this.payouts.find((row) => row.hits === this.selectedHits) || this.payouts[0]
 			},
 			canPlay() {
-				return this.listedNumbers.length > 0
+				return this.combosTotal > 0
+			},
+			combosTotal() {
+				if (!this.selected.length) return 0
+				if (this.selectedHits <= 1) return this.selected.length
+				return combinationCount(this.selected.length, this.selectedHits)
 			},
 			listedNumbers() {
 				const values = this.selected.slice().sort((a, b) => a - b)
 				if (!values.length) return []
 				if (this.selectedHits <= 1) return values.map((value) => String(value))
-				return joinedCombinations(values, this.selectedHits)
+				return joinedCombinations(values, this.selectedHits, COMBO_LIST_MAX)
+			},
+			visibleCombinations() {
+				return this.comboExpanded ? this.listedNumbers : this.listedNumbers.slice(0, COMBO_PREVIEW)
+			},
+			showComboToggle() {
+				return this.combosTotal > COMBO_PREVIEW
 			},
 			summaryText() {
 				if (!this.selected.length) return this.$t('hispazoo.selectedEmpty')
 				return this.$t('hispazoo.pickSummary', {
 					count: this.selected.length,
-					bets: this.listedNumbers.length
+					bets: this.combosTotal
 				})
 			}
 		},
@@ -166,6 +207,10 @@
 			},
 			clearSelection() {
 				this.selected = []
+				this.comboExpanded = false
+			},
+			toggleCombo() {
+				this.comboExpanded = !this.comboExpanded
 			},
 			pickRandom() {
 				const pool = this.numbers.slice()
@@ -188,7 +233,7 @@
 				uni.showToast({
 					title: this.$t('hispazoo.pickSummary', {
 						count: this.selected.length,
-						bets: this.listedNumbers.length
+						bets: this.combosTotal
 					}),
 					icon: 'none'
 				})
@@ -265,31 +310,62 @@
 	}
 
 	.hz-hero {
-		padding: 0 4rpx 16rpx;
+		margin-bottom: 22rpx;
+		padding: 24rpx 26rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(227, 197, 106, 0.35);
+		border-radius: 24rpx;
+		background:
+			radial-gradient(ellipse at 88% -20%, rgba(212, 175, 55, 0.22), transparent 55%),
+			rgba(14, 12, 6, 0.72);
 	}
 
-	.hz-headline {
-		display: block;
-		color: #f6d98a;
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.25;
-	}
-
-	.hz-meta {
+	.hz-hero-top {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 12rpx;
-		margin-top: 12rpx;
 	}
 
-	.hz-meta-text {
+	.hz-hero-issue {
 		flex: 1;
 		min-width: 0;
-		color: rgba(244, 239, 226, 0.72);
+		color: rgba(244, 239, 226, 0.9);
+		font-size: 26rpx;
+		font-weight: 800;
+		letter-spacing: 2rpx;
+		line-height: 1.2;
+	}
+
+	.hz-hero-win {
+		display: block;
+		margin-top: 16rpx;
+		color: rgba(244, 239, 226, 0.62);
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.hz-hero-amount {
+		display: block;
+		margin-top: 4rpx;
+		background: linear-gradient(180deg, #ffe9a8 8%, #f6d98a 46%, #c9962e 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		font-size: 64rpx;
+		font-weight: 900;
+		line-height: 1.1;
+		letter-spacing: 1rpx;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hz-hero-sub {
+		display: block;
+		margin-top: 10rpx;
+		color: rgba(244, 239, 226, 0.55);
 		font-size: 22rpx;
 		font-weight: 600;
-		line-height: 1.45;
+		line-height: 1.4;
 	}
 
 	.hz-rtp {
@@ -307,12 +383,12 @@
 		display: flex;
 		align-items: center;
 		gap: 10rpx;
-		margin-bottom: 16rpx;
+		margin-bottom: 8rpx;
 	}
 
 	.hz-section-title {
 		color: #f6d98a;
-		font-size: 32rpx;
+		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
 	}
@@ -326,12 +402,44 @@
 	}
 
 	.hz-summary {
-		margin-left: auto;
+		display: block;
+		margin-bottom: 16rpx;
+		color: rgba(244, 239, 226, 0.6);
+		font-size: 21rpx;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	.hz-rules {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		margin-top: 20rpx;
+		padding: 20rpx 22rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(227, 197, 106, 0.22);
+		border-radius: 18rpx;
+		background: rgba(12, 12, 12, 0.45);
+	}
+
+	.hz-rules-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 40rpx;
+		height: 40rpx;
+		border: 1rpx solid rgba(227, 197, 106, 0.4);
+		border-radius: 50%;
+	}
+
+	.hz-rules-text {
+		flex: 1;
+		min-width: 0;
 		color: rgba(244, 239, 226, 0.72);
 		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.3;
-		text-align: right;
+		font-weight: 600;
+		line-height: 1.5;
 	}
 
 	.hz-combo {
@@ -348,10 +456,9 @@
 	}
 
 	.hz-combo-box {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10rpx;
-		max-height: 240rpx;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12rpx;
 		margin-top: 0;
 		padding: 16rpx;
 		overflow-x: hidden;
@@ -363,22 +470,49 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
+	/* 展开态给个滚动上限，避免超长列表把页面撑爆（渲染侧另有 1000 条封顶） */
+	.hz-combo-box.is-expanded {
+		max-height: 640rpx;
+	}
+
+	.hz-combo-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		margin-top: 14rpx;
+		padding: 16rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(227, 197, 106, 0.4);
+		border-radius: 999rpx;
+		background: rgba(12, 12, 12, 0.55);
+		color: #f6d98a;
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+
 	.hz-chip {
-		flex: none;
-		padding: 8rpx 14rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		padding: 10rpx 8rpx;
 		border: 1rpx solid rgba(227, 197, 106, 0.45);
 		border-radius: 999rpx;
 		color: #f6d98a;
-		font-size: 22rpx;
+		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
 	.hz-grid {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 12rpx;
+		gap: 14rpx;
 	}
 
 	.hz-cell {
@@ -386,11 +520,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: calc((100% - 72rpx) / 7);
-		height: 84rpx;
+		width: calc((100% - 84rpx) / 7);
+		aspect-ratio: 1 / 1;
 		box-sizing: border-box;
 		border: 2rpx solid rgba(227, 197, 106, 0.55);
-		border-radius: 16rpx;
+		border-radius: 18rpx;
 		background: rgba(20, 16, 8, 0.92);
 	}
 
@@ -402,7 +536,7 @@
 
 	.hz-cell-num {
 		color: #f6d98a;
-		font-size: 30rpx;
+		font-size: 34rpx;
 		font-weight: 800;
 		line-height: 1;
 	}
@@ -424,7 +558,7 @@
 	.hz-tools {
 		display: flex;
 		gap: 16rpx;
-		margin-top: 22rpx;
+		margin-top: 26rpx;
 	}
 
 	.hz-tool {
@@ -432,7 +566,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8rpx;
-		height: 76rpx;
+		height: 82rpx;
 		border-radius: 18rpx;
 		font-size: 26rpx;
 		font-weight: 800;
@@ -456,7 +590,7 @@
 	.hz-payout {
 		display: flex;
 		gap: 10rpx;
-		margin-bottom: 18rpx;
+		margin-bottom: 22rpx;
 	}
 
 	.hz-payout-card {
@@ -465,10 +599,10 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 6rpx;
+		gap: 8rpx;
 		min-width: 0;
-		min-height: 92rpx;
-		padding: 10rpx 4rpx;
+		min-height: 104rpx;
+		padding: 12rpx 4rpx;
 		box-sizing: border-box;
 		border: 1rpx solid rgba(227, 197, 106, 0.35);
 		border-radius: 16rpx;
@@ -494,9 +628,10 @@
 
 	.hz-pay {
 		color: #f6d98a;
-		font-size: 18rpx;
+		font-size: 19rpx;
 		font-weight: 800;
 		line-height: 1.1;
+		white-space: nowrap;
 	}
 
 	.hz-dock {

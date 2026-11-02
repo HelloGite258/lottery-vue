@@ -3767,7 +3767,8 @@ export default {
   },
   hispazoo: {
     pageTitle: '玩 CHISPAZOO',
-    headline: 'CHISPAZOO {issue} · 最高赢 ${amount}',
+    heroIssue: 'CHISPAZOO 第 {issue} 期',
+    winUpTo: '最高可赢',
     sub: '选择号码参与 · 现场开奖 · 今天 {time}',
     rtp: 'RTP 85%+',
     pickTitle: '选择号码',
@@ -3775,6 +3776,8 @@ export default {
     selectedEmpty: '已选号码：未选择',
     pickSummary: '已选 {count} 个 · {bets} 注',
     comboCount: '共 {count} 个组合',
+    showAll: '展开全部（{count}）',
+    showLess: '收起',
     clear: '清空选择',
     random: '随机',
     payoutTitle: '命中赔付',

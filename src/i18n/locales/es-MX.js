@@ -3767,7 +3767,8 @@ export default {
   },
   hispazoo: {
     pageTitle: 'Juega CHISPAZOO',
-    headline: 'CHISPAZOO {issue} · Gana hasta ${amount}',
+    heroIssue: 'CHISPAZOO {issue}',
+    winUpTo: 'Gana hasta',
     sub: 'Selecciona números · Sorteo en vivo · Hoy {time}',
     rtp: 'RTP 85%+',
     pickTitle: 'Selecciona números',
@@ -3775,6 +3776,8 @@ export default {
     selectedEmpty: 'Números seleccionados: ninguno',
     pickSummary: '{count} elegidos · {bets} jugadas',
     comboCount: '{count} combinaciones',
+    showAll: 'Ver todas ({count})',
+    showLess: 'Mostrar menos',
     clear: 'Limpiar selección',
     random: 'Aleatorio',
     payoutTitle: 'Pagos por aciertos',
