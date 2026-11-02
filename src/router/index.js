@@ -28,7 +28,6 @@ const stackChildren = [
   { path: 'slot-games', name: 'SlotGames', component: page('slot-games/index'), meta: { hideTabbar: true } },
   { path: 'racing', name: 'Racing', component: page('racing/index'), meta: { hideTabbar: true } },
   { path: 'bet', name: 'Bet', component: page('bet/index'), meta: { hideTabbar: true } },
-  { path: 'bet/step1', name: 'BetStep1', component: page('bet/mobileBetStep1'), meta: { hideTabbar: true } },
   { path: 'bet/step2', name: 'BetStep2', component: page('bet/mobileBetStep2'), meta: { hideTabbar: true } },
   { path: 'bet-records', name: 'BetRecords', component: page('bet-records/index'), meta: { hideTabbar: true } },
   { path: 'balance-records', name: 'BalanceRecords', component: page('balance-records/index'), meta: { hideTabbar: true } },

@@ -18,7 +18,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/slot-games',
 	'/racing',
 	'/bet',
-	'/bet/step1',
 	'/bet/step2',
 	'/bet-records',
 	'/balance-records',

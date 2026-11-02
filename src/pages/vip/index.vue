@@ -456,7 +456,7 @@
 				navigateToWithProgress({ url: '/recharge' })
 			},
 			goBet() {
-				navigateToWithProgress({ url: '/bet/step1' })
+				navigateToWithProgress({ url: '/tris' })
 			},
 			async handleVipLeverUp() {
 				if (!isLoggedIn(getAuthSession())) {

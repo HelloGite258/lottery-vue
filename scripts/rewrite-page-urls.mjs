@@ -20,7 +20,6 @@ const aliases = {
   '/pages/slot-games/index': '/slot-games',
   '/pages/racing/index': '/racing',
   '/pages/bet/index': '/bet',
-  '/pages/bet/mobileBetStep1': '/bet/step1',
   '/pages/bet-records/index': '/bet-records',
   '/pages/balance-records/index': '/balance-records',
   '/pages/order-history/index': '/order-history',

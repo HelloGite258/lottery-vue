@@ -1053,7 +1053,7 @@
 <script>
 import { refreshGameBetConfig, subscribeGameBetConfig } from '@/store/app-store.js'
 import { refreshGlobalUserInfo, subscribeGlobalState } from '@/store/global-state.js'
-import { navigateToWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+import { navigateToWithProgress } from '@/utils/route-progress.js'
 import { openLoginPage } from '@/utils/auth-navigation.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { playerLotteryBet } from '@/api/bet.js'
@@ -1187,7 +1187,6 @@ export default {
 			guideStepIndex: 0,
 			guideRect: null,
 			guideSteps: [
-				// step1（手动/机选切换）随切换按钮一起下线，避免引导定位不到元素直接中断
 				{ textKey: 'step2', selector: '.session-strip' },
 				{ textKey: 'stepMode', selector: '.mode-hscroll' },
 				{ textKey: 'step3', selector: '.number-panel,.advanced-panel' },
@@ -5277,11 +5276,6 @@ export default {
 				duration
 			})
 		},
-		goQuickBet() {
-			// 前往 Step1 快捷（机选）投注
-			this.persistTickets()
-			this.navigateBackToStep1()
-		},
 		// ===== 首次进入分步引导（H5）=====
 		startGuide() {
 			this.guideStepIndex = 0
@@ -5699,20 +5693,6 @@ export default {
 					if (!requestStarted) this.submitting = false
 				}
 			})
-		},
-		navigateBackToStep1() {
-			// 全站不再使用 navigateBack：切换机选一律 redirectTo 替换当前页，页面栈不增长
-			this.resetViewportScroll()
-			const sessions = (this.selectedKeys || []).map(key => String(key)).join(',')
-			const step1Url = '/bet/step1' + (sessions ? '?sessions=' + sessions : '')
-			// 切换器中机选在右侧，切换动画从右滑入
-			startDualPageSlide('forward')
-			if (this.embedded) {
-				// 内嵌 tab：机选页以独立页面压栈打开，返回按钮会 reLaunch 回首页
-				navigateToWithProgress({ url: step1Url })
-				return
-			}
-			uni.redirectTo({ url: step1Url })
 		},
 		resetViewportScroll() {
 			// #ifdef H5
