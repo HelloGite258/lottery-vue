@@ -7112,7 +7112,7 @@
 	}
 
 	.lobby-action-results {
-		background-image: url('/static/beijn/finance.webp');
+		background-image: url('/static/beijn/HisPAzO.webp');
 	}
 
 	.lobby-action-copy {
