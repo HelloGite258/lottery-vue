@@ -7,9 +7,7 @@ import { t } from '@/i18n/index.js'
 
 const POLL_INTERVAL = 20 * 1000
 const DRAW_NOTICE_WINDOW = 2 * 60 * 1000
-const SHOWN_DRAW_STORAGE_KEY = 'globalWinNoticeShownDrawKeys'
 const SHOWN_DAY_STORAGE_KEY = 'globalWinNoticeShownDay'
-const MAX_STORED_DRAW_KEYS = 80
 // 兜底色板；实际取值优先读 theme.css 的 --th-win-confetti-1..6（深浅色各一套）
 const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
 const CONFETTI_COLOR_COUNT = 6
@@ -27,9 +25,8 @@ let cardEl = null
 let initialized = false
 let confettiColors = CONFETTI_FALLBACK_COLORS
 const observedDrawKeys = new Set()
-const scheduledDrawKeys = new Set()
 const scheduledTimers = new Map()
-const shownDrawKeys = new Set(readShownDrawKeys())
+let dailyNoticeArmed = false
 
 function formatMoney(value) {
 	const num = Number(value)
@@ -38,23 +35,6 @@ function formatMoney(value) {
 		minimumFractionDigits: 0,
 		maximumFractionDigits: 0
 	})
-}
-
-function readShownDrawKeys() {
-	try {
-		const value = uni.getStorageSync(SHOWN_DRAW_STORAGE_KEY)
-		return Array.isArray(value) ? value.filter(Boolean).slice(-MAX_STORED_DRAW_KEYS) : []
-	} catch (error) {
-		return []
-	}
-}
-
-function persistShownDrawKey(key) {
-	if (!key) return
-	shownDrawKeys.add(key)
-	try {
-		uni.setStorageSync(SHOWN_DRAW_STORAGE_KEY, Array.from(shownDrawKeys).slice(-MAX_STORED_DRAW_KEYS))
-	} catch (error) {}
 }
 
 function todayKey() {
@@ -559,19 +539,19 @@ async function checkWinNotice() {
 			// 省得它再单独起一条定频轮询去猜什么时候该查。
 			// 注意放在下面的 return 之前：那几个 return 管的是假中奖播报的去重，与真实开奖无关
 			emitAppEvent(APP_EVENTS.DRAW_COMPLETED, { key, draw })
-			if (hasShownWinNoticeToday() || shownDrawKeys.has(key) || scheduledDrawKeys.has(key)) return
+			// 当天弹过一次就停，不再按期次各排一个
+			if (hasShownWinNoticeToday() || dailyNoticeArmed) return
 
-			scheduledDrawKeys.add(key)
+			dailyNoticeArmed = true
 			const delay = Math.floor(Math.random() * DRAW_NOTICE_WINDOW)
 			const timer = setTimeout(() => {
-				scheduledTimers.delete(key)
-				if (!visible && !hasShownWinNoticeToday()) {
-					persistShownDrawKey(key)
-					persistShownToday()
-					showWinNotice(createRandomNotice(draw))
-				}
+				dailyNoticeArmed = false
+				scheduledTimers.delete('today')
+				if (visible || hasShownWinNoticeToday()) return
+				persistShownToday()
+				showWinNotice(createRandomNotice(draw))
 			}, delay)
-			scheduledTimers.set(key, timer)
+			scheduledTimers.set('today', timer)
 		})
 	} catch (error) {
 		// Keep silent. Win notice should never interrupt normal browsing.
@@ -593,7 +573,7 @@ export function stopWinNoticePoller() {
 	}
 	scheduledTimers.forEach((timer) => clearTimeout(timer))
 	scheduledTimers.clear()
-	scheduledDrawKeys.clear()
+	dailyNoticeArmed = false
 	closeDomNotice()
 	polling = false
 }
