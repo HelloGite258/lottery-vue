@@ -50,6 +50,7 @@ const stackChildren = [
   { path: 'go-game', name: 'GoGame', component: page('go-game/index'), meta: { hideTabbar: true } },
   { path: 'solo', name: 'Solo', component: page('solo/index'), meta: { hideTabbar: true } },
   { path: 'q', name: 'Q', component: page('q/index'), meta: { hideTabbar: true } },
+  { path: 'hispazoo', name: 'Hispazoo', component: page('hispazoo/index'), meta: { hideTabbar: true } },
   { path: 'activity/vip', name: 'ActivityVip', component: page('activity/detail/VipActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/sign-in', name: 'ActivitySignIn', component: page('activity/detail/SignInActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/register-gift', name: 'ActivityRegisterGift', component: page('activity/detail/RegisterGiftActiveDetail'), meta: { hideTabbar: true } },

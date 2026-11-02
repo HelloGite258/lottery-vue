@@ -94,7 +94,7 @@
 									</view>
 								</view>
 							</view>
-							<view class="lobby-action lobby-action-results" @tap="handleViewAllResults">
+							<view class="lobby-action lobby-action-results" @tap="openHispazoo">
 								<view class="lobby-action-copy">
 									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
 									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
@@ -2865,6 +2865,11 @@
 			handleViewAllResults() {
 				uni.navigateTo({
 					url: '/results-history'
+				})
+			},
+			openHispazoo() {
+				uni.navigateTo({
+					url: '/hispazoo'
 				})
 			},
 			refreshUserInfo() {

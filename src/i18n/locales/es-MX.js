@@ -3764,5 +3764,25 @@ export default {
     ERROR4012: 'Sesión vencida',
     ERROR4013: 'Error de sesión',
     ERROR4014: 'Canal de pago no configurado'
+  },
+  hispazoo: {
+    pageTitle: 'Juega HISPAZOO',
+    headline: 'HISPAZOO {issue} · Gana hasta ${amount}',
+    sub: 'Selecciona 5 números · Sorteo en vivo · Hoy {time}',
+    rtp: 'RTP 85%+',
+    pickTitle: 'Selecciona 5 números',
+    selected: 'Números seleccionados: {numbers}',
+    selectedEmpty: 'Números seleccionados: ninguno',
+    clear: 'Limpiar selección',
+    random: 'Aleatorio',
+    payoutTitle: 'Pagos por aciertos',
+    hit: 'Acierto {count}',
+    pays: 'Paga ${amount}',
+    play: 'Jugar ahora · ${amount} MXN',
+    needFive: 'Selecciona 5 números primero',
+    full: 'Solo puedes elegir 5 números',
+    picked: 'Seleccionados {numbers}',
+    rule: 'Elige 5 números del 1 al 28. Más aciertos, mayor premio.',
+    disclaimer: 'Al jugar aceptas los Términos. Juega con responsabilidad. Solo mayores de 18 años.'
   }
 }

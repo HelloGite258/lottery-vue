@@ -3764,5 +3764,25 @@ export default {
     ERROR4012: 'Login expired',
     ERROR4013: 'Login info error',
     ERROR4014: 'Pay channel not configured'
+  },
+  hispazoo: {
+    pageTitle: 'Play HISPAZOO',
+    headline: 'HISPAZOO {issue} · Win up to ${amount}',
+    sub: 'Pick 5 numbers · Live draw · Today {time}',
+    rtp: 'RTP 85%+',
+    pickTitle: 'Select 5 numbers',
+    selected: 'Selected: {numbers}',
+    selectedEmpty: 'Selected: none',
+    clear: 'Clear',
+    random: 'Random',
+    payoutTitle: 'Payouts by hits',
+    hit: 'Hit {count}',
+    pays: 'Pays ${amount}',
+    play: 'Play now · ${amount} MXN',
+    needFive: 'Select 5 numbers first',
+    full: 'You can select up to 5 numbers',
+    picked: 'Selected {numbers}',
+    rule: 'Pick 5 numbers from 1 to 28. More hits, higher prize.',
+    disclaimer: 'By playing you accept the Terms. Play responsibly. 18+ only.'
   }
 }
