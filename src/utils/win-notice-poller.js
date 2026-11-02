@@ -8,6 +8,7 @@ import { t } from '@/i18n/index.js'
 const POLL_INTERVAL = 20 * 1000
 const DRAW_NOTICE_WINDOW = 2 * 60 * 1000
 const SHOWN_DRAW_STORAGE_KEY = 'globalWinNoticeShownDrawKeys'
+const SHOWN_DAY_STORAGE_KEY = 'globalWinNoticeShownDay'
 const MAX_STORED_DRAW_KEYS = 80
 // 兜底色板；实际取值优先读 theme.css 的 --th-win-confetti-1..6（深浅色各一套）
 const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
@@ -53,6 +54,27 @@ function persistShownDrawKey(key) {
 	shownDrawKeys.add(key)
 	try {
 		uni.setStorageSync(SHOWN_DRAW_STORAGE_KEY, Array.from(shownDrawKeys).slice(-MAX_STORED_DRAW_KEYS))
+	} catch (error) {}
+}
+
+function todayKey() {
+	const now = new Date()
+	const month = String(now.getMonth() + 1).padStart(2, '0')
+	const day = String(now.getDate()).padStart(2, '0')
+	return `${now.getFullYear()}-${month}-${day}`
+}
+
+function hasShownWinNoticeToday() {
+	try {
+		return uni.getStorageSync(SHOWN_DAY_STORAGE_KEY) === todayKey()
+	} catch (error) {
+		return false
+	}
+}
+
+function persistShownToday() {
+	try {
+		uni.setStorageSync(SHOWN_DAY_STORAGE_KEY, todayKey())
 	} catch (error) {}
 }
 
@@ -537,14 +559,15 @@ async function checkWinNotice() {
 			// 省得它再单独起一条定频轮询去猜什么时候该查。
 			// 注意放在下面的 return 之前：那几个 return 管的是假中奖播报的去重，与真实开奖无关
 			emitAppEvent(APP_EVENTS.DRAW_COMPLETED, { key, draw })
-			if (shownDrawKeys.has(key) || scheduledDrawKeys.has(key)) return
+			if (hasShownWinNoticeToday() || shownDrawKeys.has(key) || scheduledDrawKeys.has(key)) return
 
 			scheduledDrawKeys.add(key)
 			const delay = Math.floor(Math.random() * DRAW_NOTICE_WINDOW)
 			const timer = setTimeout(() => {
 				scheduledTimers.delete(key)
-				if (!visible) {
+				if (!visible && !hasShownWinNoticeToday()) {
 					persistShownDrawKey(key)
+					persistShownToday()
 					showWinNotice(createRandomNotice(draw))
 				}
 			}, delay)
