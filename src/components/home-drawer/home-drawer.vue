@@ -215,10 +215,6 @@
 				type: Boolean,
 				default: false
 			},
-			gameModes: {
-				type: Array,
-				default: () => []
-			},
 			userInfo: {
 				type: Object,
 				default: () => ({})

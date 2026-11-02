@@ -390,7 +390,6 @@
 
 		<home-drawer
 			:visible="drawerVisible"
-			:game-modes="homeData.gameModes"
 			:auth-session="authSession"
 			:user-info="(authSession && authSession.userInfo) || {}"
 			:route-enabled="!embedded"
@@ -531,9 +530,6 @@
 				participantDigitRollTimers: [],
 				jackpotTimer: null,
 				jackpotDigitRollTimers: [],
-				activePopularEntryId: '',
-				popularEntryTimer: null,
-				popularEntryClearTimer: null,
 				drawerVisible: false,
 				balanceRefreshing: false,
 				topWalletOpen: false,
@@ -1023,7 +1019,6 @@
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			this.startTimer()
 			// this.initJackpotPool()
-			this.startPopularEntryAnimation()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
@@ -1055,7 +1050,6 @@
 			this.stopMetricDigitRoll('participantDigitRollTimers')
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
-			this.stopPopularEntryAnimation()
 			this.stopPopularOnlineTicker()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
@@ -1078,7 +1072,6 @@
 			this.stopMetricDigitRoll('participantDigitRollTimers')
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
-			this.stopPopularEntryAnimation()
 			this.stopPopularOnlineTicker()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
@@ -1978,57 +1971,6 @@
 					return `${fixed}k`
 				}
 				return Math.max(0, Math.floor(count)).toLocaleString('en-US')
-			},
-			handlePopularGameEnter(mode) {
-				if (!mode) return
-				// TRIS：默认进 Step1（首个基础玩法）；特色玩法：切到扩展玩法默认第一项；
-				// Packs / Gran&Lock：基础玩法中的指定玩法；定位胆：扩展玩法 POSITION_DAN
-				const routeMap = {
-					tris: {},
-					extend: { tab: 'advanced' },
-					packs: { mode: 'packs' },
-					'gran-lock': { mode: 'lock120' },
-					'position-dan': { mode: 'POSITION_DAN' }
-				}
-				this.navigateToBet(routeMap[this.normalizePopularGameId(mode)] || {})
-			},
-			startPopularEntryAnimation() {
-				this.stopPopularEntryAnimation()
-				this.schedulePopularEntryAnimation()
-			},
-			schedulePopularEntryAnimation() {
-				const delay = 1800 + Math.floor(Math.random() * 2600)
-				this.popularEntryTimer = setTimeout(() => {
-					this.playRandomPopularEntryAnimation()
-					this.schedulePopularEntryAnimation()
-				}, delay)
-			},
-			playRandomPopularEntryAnimation() {
-				const modes = this.homeData.gameModes || []
-				if (!modes.length) return
-
-				const mode = modes[Math.floor(Math.random() * modes.length)]
-				this.activePopularEntryId = mode.id
-				if (this.popularEntryClearTimer) {
-					clearTimeout(this.popularEntryClearTimer)
-				}
-				this.popularEntryClearTimer = setTimeout(() => {
-					this.activePopularEntryId = ''
-					this.popularEntryClearTimer = null
-				}, 680)
-			},
-			stopPopularEntryAnimation() {
-				if (this.popularEntryTimer) {
-					clearTimeout(this.popularEntryTimer)
-					this.popularEntryTimer = null
-				}
-
-				if (this.popularEntryClearTimer) {
-					clearTimeout(this.popularEntryClearTimer)
-					this.popularEntryClearTimer = null
-				}
-
-				this.activePopularEntryId = ''
 			},
 			initLuckyNumbers() {
 				this.luckyNumbers = this.createLuckyNumbers()

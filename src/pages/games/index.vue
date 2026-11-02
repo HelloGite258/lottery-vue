@@ -10,7 +10,7 @@
 	加游戏 = 加一张卡,规则同上。
 
 	双模式:既是独立路由,也被 index.vue 当嵌入组件挂在「Juegos」tab 下
-	(嵌入时宿主传 embedded/home-data/auth-session,页面级 onLoad 不触发,统一用 created)。
+	(嵌入时宿主传 embedded/auth-session,页面级 onLoad 不触发,统一用 created)。
 -->
 <template>
 	<view class="games-page">
@@ -69,7 +69,6 @@
 		<!-- 侧边栏:同首页那份,嵌入模式下切 tab 走宿主(switch-tab),独立模式自己路由 -->
 		<home-drawer
 			:visible="drawerVisible"
-			:game-modes="drawerGameModes"
 			:auth-session="drawerAuthSession"
 			:user-info="(drawerAuthSession && drawerAuthSession.userInfo) || {}"
 			:route-enabled="!embedded"
@@ -109,11 +108,6 @@
 			embedded: {
 				type: Boolean,
 				default: false
-			},
-			// 嵌入模式下宿主(index.vue)传入;独立路由时为空,用本地兜底
-			homeData: {
-				type: Object,
-				default: null
 			},
 			authSession: {
 				type: Object,
@@ -165,9 +159,6 @@
 			},
 			siteLogoIcon() {
 				return siteConfig.logo_icon || siteConfig.logo || ''
-			},
-			drawerGameModes() {
-				return (this.homeData && this.homeData.gameModes) || homeMock.gameModes
 			},
 			drawerAuthSession() {
 				return this.authSession || this.localAuthSession || { token: '', userInfo: null }

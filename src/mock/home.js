@@ -4,38 +4,6 @@ export const homeMock = {
   },
   heroBanners: [
   ],
-  gameModes: [
-    {
-      id: 'position-dan',
-      title: 'Acierto',
-      desc: 'Números por posición',
-      tone: 'blue'
-    },
-    {
-      id: 'extend',
-      title: '3D',
-      desc: '3 formas de jugar',
-      tone: 'blue'
-    },
-    {
-      id: 'tris',
-      title: 'TRIS',
-      desc: '5 modalidades',
-      tone: 'green'
-    },
-    {
-      id: 'packs',
-      title: 'Packs',
-      desc: 'Aumenta posibilidades',
-      tone: 'purple'
-    },
-    {
-      id: 'gran-lock',
-      title: 'Gran & Lock',
-      desc: 'Todas las combinaciones',
-      tone: 'gold'
-    }
-  ],
   nextDraw: {
     label: 'PROXIMO SORTEO',
     name: 'TRIS Clasico',
