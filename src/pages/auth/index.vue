@@ -226,7 +226,7 @@
 		height: 100vh;
 		height: 100lvh;
 		background-color: #0A0A0A;
-		background-image: url('/static/beijn/loginbeijin.jpg');
+		background-image: url('/static/beijn/loginbeijin2.jpg');
 		background-position: center center;
 		background-size: 100% 100%;
 		background-repeat: no-repeat;

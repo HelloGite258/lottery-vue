@@ -274,8 +274,6 @@
 							</view>
 						</view>
 						<view class="home-legal-copy">
-							<text class="home-legal-link" @tap="openHomeLegal('play')">{{ $t('homeFooter.howToPlay') }}</text>
-							<text class="home-legal-sep"> · </text>
 							<text class="home-legal-link" @tap="openHomeLegal('terms')">{{ $t('homeFooter.terms') }}</text>
 							<text class="home-legal-sep"> · </text>
 							<text class="home-legal-link" @tap="openHomeLegal('aml')">{{ $t('homeFooter.aml') }}</text>

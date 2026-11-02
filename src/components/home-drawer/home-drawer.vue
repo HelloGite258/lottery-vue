@@ -125,10 +125,6 @@
 						<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
 						<text>{{ currentLocaleLabel || $t('common.language') }}</text>
 					</view>
-					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/play-rules')">
-						<uni-icons type="help" size="15" color="#f6d98a"></uni-icons>
-						<text>{{ $t('bet.rulesBtn') }}</text>
-					</view>
 					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/about')">
 						<uni-icons type="info" size="15" color="#f6d98a"></uni-icons>
 						<text>{{ $t('drawer.items.about') }}</text>
@@ -1295,7 +1291,8 @@
 
 	.drawer-tool-row {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* 只剩「语言 + 关于」两项，两等分铺满整行（原来按 3 项设计，删玩法说明后右边会空一格） */
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 2rpx;
 		margin: 0 -8rpx;
 		padding-top: 22rpx;

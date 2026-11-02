@@ -2002,7 +2002,7 @@ html[data-theme='light'] .home-announcement-close {
 	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* ── 登录/注册表单：背景用 loginbeijin.jpg，卡片本身不再加边框 ── */
+/* ── 登录/注册表单：背景用 loginbeijin2.jpg，卡片本身不再加边框 ── */
 html[data-theme='light'] .auth-dialog,
 .auth-dialog {
 	box-sizing: border-box;
@@ -2116,7 +2116,7 @@ html[data-theme='light'] .auth-submit {
 html .auth-page::before,
 html[data-theme='light'] .auth-page::before {
 	background-color: #0A0A0A !important;
-	background-image: url('../static/beijn/loginbeijin.jpg') !important;
+	background-image: url('../static/beijn/loginbeijin2.jpg') !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
 	background-repeat: no-repeat !important;

@@ -762,7 +762,17 @@ html[data-theme='light'] .lobby-page {
 html .lobby-page .content-scroll,
 html[data-theme='light'] .lobby-page .content-scroll {
 	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	/* 背景图整体轻压一层黑（18%→42%），图像仍清晰可见，只是降低金色亮度让文字更好读。
+	   注意：多层 background-image 的 !important 只能写在整条声明末尾，写进每一层是非法语法，
+	   浏览器会丢弃整条声明导致背景图消失（页面变纯黑） */
+	background-image:
+		linear-gradient(
+			180deg,
+			rgba(5, 5, 4, 0.18) 0%,
+			rgba(5, 5, 4, 0.3) 50%,
+			rgba(5, 5, 4, 0.42) 100%
+		),
+		url('/static/beijn/mxg.png') !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
 	background-size: 100% auto !important;
@@ -2094,7 +2104,7 @@ html[data-theme='light'] .home-announcement-close {
 	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* ── 登录/注册表单：背景用 loginbeijin.jpg，卡片本身不再加边框 ── */
+/* ── 登录/注册表单：背景用 loginbeijin2.jpg，卡片本身不再加边框 ── */
 html[data-theme='light'] .auth-dialog,
 .auth-dialog {
 	box-sizing: border-box;
@@ -2208,7 +2218,7 @@ html[data-theme='light'] .auth-submit {
 html .auth-page::before,
 html[data-theme='light'] .auth-page::before {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/loginbeijin.jpg') !important;
+	background-image: url('/static/beijn/loginbeijin2.jpg') !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
 	background-repeat: no-repeat !important;
