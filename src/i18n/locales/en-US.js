@@ -1819,7 +1819,7 @@ export default {
       results: 'Check results',
       resultsSub: 'See the latest draws',
       resultsCta: 'View results',
-      playHispazoo: 'Play HISPAZOO',
+      playHispazoo: 'Play CHISPAZOO',
       playHispazooSub: 'Exciting number picks, win lucky surprises',
       playHispazooCta: 'Start game',
       recent: 'Recently played',
@@ -3766,13 +3766,15 @@ export default {
     ERROR4014: 'Pay channel not configured'
   },
   hispazoo: {
-    pageTitle: 'Play HISPAZOO',
-    headline: 'HISPAZOO {issue} · Win up to ${amount}',
-    sub: 'Pick 5 numbers · Live draw · Today {time}',
+    pageTitle: 'Play CHISPAZOO',
+    headline: 'CHISPAZOO {issue} · Win up to ${amount}',
+    sub: 'Pick numbers · Live draw · Today {time}',
     rtp: 'RTP 85%+',
-    pickTitle: 'Select 5 numbers',
+    pickTitle: 'Select numbers',
     selected: 'Selected: {numbers}',
     selectedEmpty: 'Selected: none',
+    pickSummary: '{count} picked · {bets} bets',
+    comboCount: '{count} combinations',
     clear: 'Clear',
     random: 'Random',
     payoutTitle: 'Payouts by hits',
@@ -3780,9 +3782,10 @@ export default {
     pays: 'Pays ${amount}',
     play: 'Play now · ${amount} MXN',
     needFive: 'Select 5 numbers first',
+    needPick: 'Select a number first',
     full: 'You can select up to 5 numbers',
     picked: 'Selected {numbers}',
-    rule: 'Pick 5 numbers from 1 to 28. More hits, higher prize.',
+    rule: 'Pick numbers from 1 to 28. More hits, higher prize.',
     disclaimer: 'By playing you accept the Terms. Play responsibly. 18+ only.'
   }
 }

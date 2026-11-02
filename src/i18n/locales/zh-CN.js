@@ -1819,7 +1819,7 @@ export default {
       results: '查询开奖',
       resultsSub: '查看最近开奖',
       resultsCta: '查看开奖',
-      playHispazoo: '玩 HISPAZOO',
+      playHispazoo: '玩 CHISPAZOO',
       playHispazooSub: '精彩数字竞猜，赢取幸运惊喜',
       playHispazooCta: '开始游戏',
       recent: '最近在玩',
@@ -3766,13 +3766,15 @@ export default {
     ERROR4014: '支付通道未配置'
   },
   hispazoo: {
-    pageTitle: '玩 HISPAZOO',
-    headline: 'HISPAZOO {issue} · 最高赢 ${amount}',
-    sub: '选择 5 个号码参与 · 现场开奖 · 今天 {time}',
+    pageTitle: '玩 CHISPAZOO',
+    headline: 'CHISPAZOO {issue} · 最高赢 ${amount}',
+    sub: '选择号码参与 · 现场开奖 · 今天 {time}',
     rtp: 'RTP 85%+',
-    pickTitle: '选择 5 个号码',
+    pickTitle: '选择号码',
     selected: '已选号码：{numbers}',
     selectedEmpty: '已选号码：未选择',
+    pickSummary: '已选 {count} 个 · {bets} 注',
+    comboCount: '共 {count} 个组合',
     clear: '清空选择',
     random: '随机',
     payoutTitle: '命中赔付',
@@ -3780,9 +3782,10 @@ export default {
     pays: '奖金 ${amount}',
     play: '开始游戏 · ${amount} MXN',
     needFive: '请先选择 5 个号码',
+    needPick: '请先选择号码',
     full: '最多选择 5 个号码',
     picked: '已选 {numbers}',
-    rule: '从 1 到 28 里选出 5 个号码。命中越多，奖金越高。',
+    rule: '从 1 到 28 里选择号码。命中越多，奖金越高。',
     disclaimer: '参与即表示接受条款与条件。请理性游戏。仅限 18 岁以上。'
   }
 }

@@ -1818,7 +1818,7 @@ export default {
       results: 'Consulta Resultados',
       resultsSub: 'Revisa los últimos sorteos',
       resultsCta: 'Ver resultados',
-      playHispazoo: 'Juega HISPAZOO',
+      playHispazoo: 'Juega CHISPAZOO',
       playHispazooSub: 'Adivina números y gana sorpresas',
       playHispazooCta: 'Comenzar juego',
       recent: 'Jugados recientemente',
@@ -3766,13 +3766,15 @@ export default {
     ERROR4014: 'Canal de pago no configurado'
   },
   hispazoo: {
-    pageTitle: 'Juega HISPAZOO',
-    headline: 'HISPAZOO {issue} · Gana hasta ${amount}',
-    sub: 'Selecciona 5 números · Sorteo en vivo · Hoy {time}',
+    pageTitle: 'Juega CHISPAZOO',
+    headline: 'CHISPAZOO {issue} · Gana hasta ${amount}',
+    sub: 'Selecciona números · Sorteo en vivo · Hoy {time}',
     rtp: 'RTP 85%+',
-    pickTitle: 'Selecciona 5 números',
+    pickTitle: 'Selecciona números',
     selected: 'Números seleccionados: {numbers}',
     selectedEmpty: 'Números seleccionados: ninguno',
+    pickSummary: '{count} elegidos · {bets} jugadas',
+    comboCount: '{count} combinaciones',
     clear: 'Limpiar selección',
     random: 'Aleatorio',
     payoutTitle: 'Pagos por aciertos',
@@ -3780,9 +3782,10 @@ export default {
     pays: 'Paga ${amount}',
     play: 'Jugar ahora · ${amount} MXN',
     needFive: 'Selecciona 5 números primero',
+    needPick: 'Selecciona un número primero',
     full: 'Solo puedes elegir 5 números',
     picked: 'Seleccionados {numbers}',
-    rule: 'Elige 5 números del 1 al 28. Más aciertos, mayor premio.',
+    rule: 'Elige números del 1 al 28. Más aciertos, mayor premio.',
     disclaimer: 'Al jugar aceptas los Términos. Juega con responsabilidad. Solo mayores de 18 años.'
   }
 }
