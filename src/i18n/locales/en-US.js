@@ -937,6 +937,25 @@ export default {
   inviteGate: {
     content: 'Log in before inviting friends.'
   },
+  redMoneyActivity: {
+    title: 'Money rain',
+    subtitle: 'Several sessions a day · limited time',
+    sessionRunning: 'Session in progress',
+    heroRange: 'Session {start} - {end}',
+    ruleWager: 'Wager the reward {n}× before it can be withdrawn.',
+    sessionsTitle: 'Daily sessions',
+    runningTag: 'Live',
+    noSession: 'No sessions scheduled',
+    howToTitle: 'How to play',
+    howTo1: 'A session starts and the money rain falls automatically.',
+    howTo2: 'Tap the banknotes on screen to grab them — each amount is random.',
+    howTo3: 'Each session lasts 30 seconds, then your total is settled.',
+    howTo4: 'Stick around for the next one — several sessions run every day.',
+    rulesTitle: 'Rules',
+    rule1: 'Several sessions run every day. Session times are shown on the activity page.',
+    rule2: 'One entry per player per session, first come first served.',
+    rule3: 'Rewards go straight to your balance and can be wagered or withdrawn as usual.',
+  },
   lossReliefActivity: {
     title: 'Loss relief',
     subtitle: 'Paid automatically at 1:00 AM',

@@ -937,6 +937,25 @@ export default {
   inviteGate: {
     content: '请先登录后再邀请好友。'
   },
+  redMoneyActivity: {
+    title: '红包雨',
+    subtitle: '每天多场 · 限时开抢',
+    sessionRunning: '本场进行中',
+    heroRange: '本场时段 {start} - {end}',
+    ruleWager: '本场奖励需完成 {n} 倍打码后方可提现。',
+    sessionsTitle: '每日场次',
+    runningTag: '进行中',
+    noSession: '暂无场次安排',
+    howToTitle: '怎么抢',
+    howTo1: '场次开始，红包雨自动落下。',
+    howTo2: '点击屏幕上的钞票就能抢，每张金额随机。',
+    howTo3: '每场 30 秒，时间到自动结算本场总额。',
+    howTo4: '一场结束还能等下一场，每天多场都能参与。',
+    rulesTitle: '活动规则',
+    rule1: '每天多场红包雨，具体场次时间以活动页显示为准。',
+    rule2: '每场每人限参与 1 次，先到先得。',
+    rule3: '抢到的奖励直接到账余额，可继续投注或提现。',
+  },
   lossReliefActivity: {
     title: '亏损救济金',
     subtitle: '每天凌晨 1 点自动发放',

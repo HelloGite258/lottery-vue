@@ -43,6 +43,102 @@ export function normalizeRedMoneyInfo(raw) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// 活动列表（GET /image/gift）里红包雨那条的 params：
+//   { minReward, maxReward, betAmountLimit, timeList: [{ startTime:'HH:mm', endTime:'HH:mm' }, ...] }
+// 活动详情页不再请求 queryRedMoney，直接用这份配置在本地算「当前场 / 下一场」：
+// 场次是每天固定时刻，倒计时纯本地走秒即可，切场也由本地时间判断，无需联网。
+// ---------------------------------------------------------------------------
+
+// "HH:mm" → 今天该时刻的 Date（不合法返回 null）
+function todayAt(hhmm, now) {
+	const parts = String(hhmm || '').split(':')
+	if (parts.length < 2) return null
+	const hour = Number(parts[0])
+	const minute = Number(parts[1])
+	if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null
+	if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null
+	return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute, 0, 0)
+}
+
+// "HH:mm" 统一成两位（后端若给 "9:00" 也能显示一致）
+function normalizeClock(value) {
+	const text = String(value || '').trim()
+	const match = text.match(/^(\d{1,2}):(\d{1,2})$/)
+	if (!match) return ''
+	return `${String(Number(match[1])).padStart(2, '0')}:${String(Number(match[2])).padStart(2, '0')}`
+}
+
+export function parseRedMoneyConfig(params) {
+	let list = []
+	try {
+		const parsed = typeof params === 'string' ? JSON.parse(params) : params
+		list = Array.isArray(parsed) ? parsed : []
+	} catch (error) {
+		list = []
+	}
+	const entry = list.find((item) => item && Array.isArray(item.timeList)) || list[0] || null
+	const rawList = entry && Array.isArray(entry.timeList) ? entry.timeList : []
+	const timeList = rawList
+		.map((slot) => ({
+			startTime: normalizeClock(slot && slot.startTime),
+			endTime: normalizeClock(slot && slot.endTime)
+		}))
+		.filter((slot) => slot.startTime && slot.endTime)
+	return {
+		minReward: Number(entry && entry.minReward) || 0,
+		maxReward: Number(entry && entry.maxReward) || 0,
+		betAmountLimit: Number(entry && entry.betAmountLimit) || 0,
+		timeList
+	}
+}
+
+function toNow(value) {
+	return value instanceof Date ? new Date(value.getTime()) : new Date(value || Date.now())
+}
+
+// timeList → 今天的场次（带 Date 区间 + 状态），按开始时间排序
+function buildSlots(timeList, now) {
+	return (Array.isArray(timeList) ? timeList : [])
+		.map((slot) => {
+			const start = todayAt(slot && slot.startTime, now)
+			const endRaw = todayAt(slot && slot.endTime, now)
+			if (!start || !endRaw) return null
+			// 结束时间早于开始时间视为跨零点场次（正常配置不会出现，兜一下）
+			const end = endRaw.getTime() <= start.getTime() ? new Date(endRaw.getTime() + 24 * 3600 * 1000) : endRaw
+			const state = now >= end ? 'past' : now >= start ? 'running' : 'upcoming'
+			return { startTime: slot.startTime, endTime: slot.endTime, start, end, state }
+		})
+		.filter(Boolean)
+		.sort((left, right) => left.start.getTime() - right.start.getTime())
+}
+
+// 每天的全部场次：页面直接把时间段列出来，不再出现「下一场」这种相对时间
+export function resolveRedMoneySessions(timeList, nowValue) {
+	const now = toNow(nowValue)
+	return buildSlots(timeList, now).map((slot) => ({
+		startTime: slot.startTime,
+		endTime: slot.endTime,
+		state: slot.state,
+		running: slot.state === 'running',
+		past: slot.state === 'past'
+	}))
+}
+
+// 当前场（只用来跑倒计时和状态格），返回结构跟 normalizeRedMoneyInfo 的 period 一致
+export function resolveRedMoneySchedule(timeList, nowValue) {
+	const now = toNow(nowValue)
+	const slots = buildSlots(timeList, now)
+	const current = slots.find((slot) => slot.state === 'running') || null
+	const period = current ? {
+		startTime: current.startTime,
+		endTime: current.endTime,
+		remainSeconds: Math.max(0, Math.round((current.end.getTime() - now.getTime()) / 1000)),
+		claimed: false
+	} : null
+	return { period, active: !!current }
+}
+
 // 剩余秒数 → mm:ss
 export function formatCountdown(seconds) {
 	const total = Math.max(0, Math.floor(Number(seconds) || 0))
@@ -88,12 +184,14 @@ export function hasMoneyRainPreviewParam() {
 }
 
 // ---------------------------------------------------------------------------
-// 全局自动降红包雨：只为「真正在玩 / 真正在付钱」的场景让路
+// 全局自动降红包雨：只为「真正在玩 / 真正在付钱」以及「红包雨自己的详情页」让路
 //  1) 游戏链接页 /go-game —— 点游戏拿到链接后打开的三方游戏 iframe，弹层会挡住游戏操作
 //  2) 支付链接弹层 —— 充值页提交订单后弹出的支付 iframe（运行时状态，见 setMoneyRainPaymentBlocked）
+//  3) 红包雨活动详情页 /activity/red-money —— 这一页本身就在讲玩法，玩家从活动卡进来是为了看详情，
+//     一进来就被弹窗盖住等于「点卡直接弹窗」，所以只在玩家点页面里的按钮时才弹
 // 充值页本身、游戏大厅/游戏列表、应用内投注页都不拦：玩家只是在浏览/选号，红包雨照常降
 // ---------------------------------------------------------------------------
-const BLOCKED_PATH_PREFIXES = ['/go-game']
+const BLOCKED_PATH_PREFIXES = ['/go-game', '/activity/red-money']
 
 export function isMoneyRainBlockedPath(path) {
 	const target = String(path || '')

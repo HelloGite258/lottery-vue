@@ -77,7 +77,7 @@
 <script>
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 	import { getGiftList } from '@/api/promotions.js'
-	import { RED_MONEY_ACTIVITY_ID, requestOpenMoneyRain } from '@/utils/money-rain.js'
+	import { RED_MONEY_ACTIVITY_ID } from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
@@ -180,9 +180,10 @@
 					this.navigateToDetail('/activity/register-gift')
 					return
 				}
-				// 红包雨活动：不进详情页，直接请求全局红包雨宿主开雨（玩家不在游戏/充值页时它也会自己降）
+				// 红包雨活动：进活动详情页（场次/规则在详情页，场次时间直接取列表的 params.timeList，详情页不再请求接口）
 				if (Number(item && item.id) === RED_MONEY_ACTIVITY_ID) {
-					requestOpenMoneyRain()
+					saveActivityDetailContext('red-money', item)
+					this.navigateToDetail(`/activity/red-money?title=${encodeURIComponent(item.title || '')}`)
 					return
 				}
 				const campaignUrl = campaignDetailUrl(item)

@@ -59,7 +59,8 @@ const stackChildren = [
   { path: 'activity/invite-chest', name: 'ActivityInviteChest', component: page('activity/detail/InviteChestActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/first-deposit', name: 'ActivityFirstDeposit', component: page('activity/detail/FirstDepositActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/loss-relief', name: 'ActivityLossRelief', component: page('activity/detail/LossReliefActiveDetail'), meta: { hideTabbar: true } },
-  { path: 'activity/betting-wheel', name: 'ActivityBettingWheel', component: page('activity/detail/BettingWheelActiveDetail'), meta: { hideTabbar: true } }
+  { path: 'activity/betting-wheel', name: 'ActivityBettingWheel', component: page('activity/detail/BettingWheelActiveDetail'), meta: { hideTabbar: true } },
+  { path: 'activity/red-money', name: 'ActivityRedMoney', component: page('activity/detail/RedMoneyActiveDetail'), meta: { hideTabbar: true } }
 ]
 
 const router = createRouter({

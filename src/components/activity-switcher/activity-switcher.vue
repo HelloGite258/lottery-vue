@@ -93,6 +93,10 @@
 			inviteChestActivityId: {
 				type: [Number, String],
 				default: 1
+			},
+			redMoneyActivityId: {
+				type: [Number, String],
+				default: 15
 			}
 		},
 		data() {
@@ -174,6 +178,12 @@
 				if (Number(item.id) === Number(this.registerActivityId)) {
 					saveActivityDetailContext('register-gift', item)
 					this.navigateToActivityDetail('/activity/register-gift')
+					return
+				}
+				// 红包雨活动进自己的详情页：场次时间取列表里这条活动的 params.timeList
+				if (Number(item.id) === Number(this.redMoneyActivityId)) {
+					saveActivityDetailContext('red-money', item)
+					this.navigateToActivityDetail(`/activity/red-money?title=${encodeURIComponent(item.title || '')}`)
 					return
 				}
 				const campaignUrl = campaignDetailUrl(item)

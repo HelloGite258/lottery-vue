@@ -937,6 +937,25 @@ export default {
   inviteGate: {
     content: 'Inicia sesión para invitar amigos.'
   },
+  redMoneyActivity: {
+    title: 'Lluvia de billetes',
+    subtitle: 'Varias sesiones al día · tiempo limitado',
+    sessionRunning: 'Sesión en curso',
+    heroRange: 'Sesión {start} - {end}',
+    ruleWager: 'Apuesta el premio {n}× antes de poder retirarlo.',
+    sessionsTitle: 'Sesiones diarias',
+    runningTag: 'En curso',
+    noSession: 'Sin horarios programados',
+    howToTitle: 'Cómo atrapar',
+    howTo1: 'Empieza una sesión y la lluvia de billetes cae automáticamente.',
+    howTo2: 'Toca los billetes en pantalla para atraparlos: cada monto es aleatorio.',
+    howTo3: 'Cada sesión dura 30 segundos y luego se calcula tu total.',
+    howTo4: 'Espera la siguiente: hay varias sesiones todos los días.',
+    rulesTitle: 'Reglas',
+    rule1: 'Hay varias sesiones cada día. Los horarios se muestran en la página de actividades.',
+    rule2: 'Una participación por jugador en cada sesión, por orden de llegada.',
+    rule3: 'Las recompensas se abonan directamente al saldo y puedes apostarlas o retirarlas con normalidad.',
+  },
   lossReliefActivity: {
     title: 'Alivio por pérdidas',
     subtitle: 'Se paga automáticamente a la 1:00',
