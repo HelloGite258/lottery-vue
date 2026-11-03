@@ -3789,6 +3789,12 @@ export default {
     full: 'Solo puedes elegir 5 números',
     picked: 'Seleccionados {numbers}',
     rule: 'Elige números del 1 al 28. Más aciertos, mayor premio.',
-    disclaimer: 'Al jugar aceptas los Términos. Juega con responsabilidad. Solo mayores de 18 años.'
+    disclaimer: 'Al jugar aceptas los Términos. Juega con responsabilidad. Solo mayores de 18 años.',
+    betOk: 'Apuesta realizada',
+    betTooMany: 'Máximo {count} jugadas por vez',
+    sessionClosed: 'Venta cerrada',
+    notOpen: 'No disponible',
+    when: 'Selecciona números · Sorteo en vivo · {when}',
+    needSession: 'Elige un sorteo'
   }
 }

@@ -3789,6 +3789,12 @@ export default {
     full: '最多选择 5 个号码',
     picked: '已选 {numbers}',
     rule: '从 1 到 28 里选择号码。命中越多，奖金越高。',
-    disclaimer: '参与即表示接受条款与条件。请理性游戏。仅限 18 岁以上。'
+    disclaimer: '参与即表示接受条款与条件。请理性游戏。仅限 18 岁以上。',
+    betOk: '投注成功',
+    betTooMany: '一次最多 {count} 注',
+    sessionClosed: '这场已截止',
+    notOpen: '暂未开放',
+    when: '选择号码参与 · 现场开奖 · {when}',
+    needSession: '请选择场次'
   }
 }

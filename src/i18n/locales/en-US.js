@@ -3789,6 +3789,12 @@ export default {
     full: 'You can select up to 5 numbers',
     picked: 'Selected {numbers}',
     rule: 'Pick numbers from 1 to 28. More hits, higher prize.',
-    disclaimer: 'By playing you accept the Terms. Play responsibly. 18+ only.'
+    disclaimer: 'By playing you accept the Terms. Play responsibly. 18+ only.',
+    betOk: 'Bet placed',
+    betTooMany: 'Up to {count} bets at a time',
+    sessionClosed: 'Sales closed',
+    notOpen: 'Not open',
+    when: 'Pick numbers · Live draw · {when}',
+    needSession: 'Select a draw'
   }
 }
