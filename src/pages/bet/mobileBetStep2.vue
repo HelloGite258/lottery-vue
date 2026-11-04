@@ -83,6 +83,13 @@
 					<text>{{ $t('bet.betRecords') }}</text>
 					<uni-icons type="right" size="13" color="var(--th-accent)"></uni-icons>
 				</view>
+				<view v-if="!isFastGame" class="official-results-bar" @tap="openOfficialResults">
+					<text class="official-results-text">{{ $t('resultsPage.officialSourceTitle') }}</text>
+					<view class="official-results-go">
+						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
+						<uni-icons type="right" size="12" color="#f6d98a"></uni-icons>
+					</view>
+				</view>
 				<view ref="ticketTransitionViewport" class="ticket-transition-viewport">
 				<view ref="ticketEditorStage" :key="ticketTransitionKey" :class="['ticket-editor-stage', ticketTransitionClass]" :style="ticketEditorStyle">
 				<view class="editor-card">
@@ -1067,6 +1074,7 @@ import {
 	hasDrawScheduleCache,
 	isDrawScheduleCacheStale
 } from '@/store/draw-schedule-cache.js'
+import siteConfig from '@/config/site.js'
 import { getAuthSession, isLoggedIn, saveAuthSession } from '@/utils/auth-storage.js'
 import { loginUser, registerUser } from '@/api/auth.js'
 import { saveAuthCredentials } from '@/utils/saved-auth-credentials.js'
@@ -1302,6 +1310,7 @@ export default {
 			return this.tickets[this.currentIndex] || this.tickets[0]
 		},
 		ticketEditorStyle() {
+			if (!this.ticketTransitionOffset) return {}
 			return {
 				transform: `translate3d(${this.ticketTransitionOffset}%, 0, 0)`,
 				transition: this.ticketTransitionEnabled
@@ -2265,6 +2274,16 @@ export default {
 				return
 			}
 			this.goViewBets()
+		},
+		openOfficialResults() {
+			const url = siteConfig.officialResultsUrl || 'https://www.loterianacional.gob.mx/Tris/Resultados'
+			if (typeof window !== 'undefined' && typeof window.open === 'function') {
+				window.open(url, '_blank', 'noopener,noreferrer')
+				return
+			}
+			if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
+				plus.runtime.openURL(url)
+			}
 		},
 		teardownStep2() {
 			if (this._tornDown) return
@@ -6581,6 +6600,43 @@ page,
 	font-weight: 800;
 }
 
+.official-results-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16rpx;
+	margin: 0 8rpx 16rpx;
+	padding: 16rpx 18rpx;
+	border: 1px solid rgba(212, 175, 55, 0.45);
+	background: rgba(10, 10, 10, 0.72);
+}
+
+.official-results-text {
+	min-width: 0;
+	color: #f6d98a;
+	font-size: 26rpx;
+	font-weight: 800;
+}
+
+.official-results-go {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	gap: 2rpx;
+	height: 48rpx;
+	padding: 0 10rpx 0 18rpx;
+	border: 1rpx solid rgba(246, 217, 138, 0.7);
+	border-radius: 999rpx;
+	background: rgba(212, 175, 55, 0.12);
+}
+
+.official-results-go text {
+	color: #f6d98a;
+	font-size: 22rpx;
+	font-weight: 800;
+	line-height: 1;
+}
+
 /* solo:右侧注单抽屉(80% 宽,内嵌注单历史页) */
 .solo-records-mask {
 	position: fixed;
@@ -6645,7 +6701,7 @@ page,
 }
 
 .ticket-transition-viewport { position: relative; width: 100%; overflow: hidden; }
-.ticket-editor-stage { position: relative; z-index: 1; width: 100%; will-change: transform; transform: translate3d(0, 0, 0); }
+.ticket-editor-stage { position: relative; z-index: 1; width: 100%; }
 .ticket-editor-stage--outgoing { position: absolute; z-index: 2; top: 0; left: 0; pointer-events: none; }
 .ticket-slide-next { animation: ticketSlideNext 460ms cubic-bezier(0.22, 0.72, 0.22, 1) both; }
 .ticket-slide-previous { animation: ticketSlidePrevious 460ms cubic-bezier(0.22, 0.72, 0.22, 1) both; }

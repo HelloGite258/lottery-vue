@@ -2,24 +2,15 @@
 	<view class="hz-page">
 		<view class="hz-bg"></view>
 
-		<view class="hz-header">
-			<view class="hz-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#f6d98a"></uni-icons>
-			</view>
-			<text class="hz-header-title">{{ $t('hispazoo.pageTitle') }}</text>
-		</view>
+		<play-page-header
+			:title="$t('hispazoo.pageTitle')"
+			:subtitle="headerSubtitle"
+			@back="goBack"
+			@records="goRecords"
+		/>
 
-		<view class="hz-scroll">
-			<view class="hz-hero">
-				<view class="hz-hero-top">
-					<text class="hz-hero-issue">{{ $t('hispazoo.heroIssue', { issue: drawIssue }) }}</text>
-					<text class="hz-rtp">{{ $t('hispazoo.rtp') }}</text>
-				</view>
-				<text class="hz-hero-win">{{ $t('hispazoo.winUpTo') }}</text>
-				<text class="hz-hero-amount">${{ formatMoney(maxWin) }}</text>
-				<text class="hz-hero-sub">{{ $t('hispazoo.when', { when: drawWhen }) }}</text>
-			</view>
-
+		<scroll-view scroll-y class="hz-scroll">
+			<view class="hz-content">
 			<view v-if="sessions.length" class="hz-session-strip">
 				<view class="hz-session-title-line">
 					<view class="hz-session-line"></view>
@@ -49,6 +40,15 @@
 				</scroll-view>
 			</view>
 
+			<view class="hz-official" @tap="openOfficialResults">
+				<text class="hz-official-text">{{ $t('hispazoo.officialTitle') }}</text>
+				<view class="hz-official-go">
+					<text>{{ $t('resultsPage.officialSourceAction') }}</text>
+					<uni-icons type="right" size="12" color="#f6d98a"></uni-icons>
+				</view>
+			</view>
+
+			<view class="hz-editor">
 			<view class="hz-section-head">
 				<text class="hz-section-title">{{ $t('hispazoo.pickTitle') }}</text>
 				<view class="hz-info" @tap="showRule">
@@ -109,35 +109,57 @@
 					<uni-icons :type="comboExpanded ? 'top' : 'bottom'" size="14" color="#f6d98a"></uni-icons>
 				</view>
 			</view>
-		</view>
+			</view>
 
-		<view class="hz-dock">
-			<view class="hz-stake">
-				<text class="hz-stake-label">{{ $t('hispazoo.perTicket') }}</text>
-				<view class="hz-stake-box">
-					<view class="hz-stake-btn" @tap="stepTicket(-1)">-</view>
-					<input
-						class="hz-stake-input"
-						type="number"
-						:value="ticketInput"
-						@input="onTicketInput"
-						@blur="commitTicket"
-					/>
-					<view class="hz-stake-btn" @tap="stepTicket(1)">+</view>
+			<view class="hz-amount">
+				<view class="hz-amount-row">
+					<text class="hz-amount-label">{{ $t('hispazoo.perTicket') }}</text>
+					<view class="hz-stepper">
+						<view class="hz-step-btn" @tap="stepTicket(-1)"><text>−</text></view>
+						<input
+							class="hz-step-input"
+							type="number"
+							:value="ticketInput"
+							@input="onTicketInput"
+							@blur="commitTicket"
+						/>
+						<view class="hz-step-btn" @tap="stepTicket(1)"><text>+</text></view>
+					</view>
+				</view>
+				<view class="hz-prize-line">
+					<text>{{ $t('hispazoo.winUpTo') }}</text>
+					<text class="hz-prize-num">${{ formatMoney(selectedPrize) }}</text>
+				</view>
+			</view>
+			<text class="hz-note">{{ $t('hispazoo.disclaimer') }}</text>
+			<view class="hz-spacer"></view>
+			</view>
+		</scroll-view>
+
+		<view class="hz-bottom">
+			<view class="hz-bottom-stats">
+				<view class="hz-bottom-stat">
+					<text class="hz-bottom-label">{{ $t('bet.mobileStep.balance') }}</text>
+					<text class="hz-bottom-num">{{ balanceText }}</text>
+				</view>
+				<view class="hz-bottom-sep"></view>
+				<view class="hz-bottom-stat">
+					<text class="hz-bottom-label">{{ $t('bet.mobileStep.amount') }}</text>
+					<text class="hz-bottom-num is-amount">{{ formatMoney(stakeAmount) }}</text>
 				</view>
 			</view>
 			<view :class="['hz-play', { 'is-ready': canPlay, 'is-busy': betting }]" @tap="play">
-				<text>{{ $t('hispazoo.play', { amount: formatMoney(stakeAmount) }) }}</text>
+				<text>{{ $t('bet.mobileStep.play') }}</text>
 			</view>
-			<text class="hz-note">{{ $t('hispazoo.disclaimer') }}</text>
 		</view>
 	</view>
 </template>
 
 <script>
 	import { getChispazoConfig, getChispazoSessions, placeChispazoBet } from '@/api/chispazo.js'
+	import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
 	import { showToast } from '@/utils/toast.js'
-	import { refreshGlobalUserInfo } from '@/store/global-state.js'
+	import { refreshGlobalUserInfo, subscribeGlobalState } from '@/store/global-state.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 
 	const NUMBER_MAX = 28
@@ -207,6 +229,7 @@
 
 	export default {
 		name: 'Hispazoo',
+		components: { PlayPageHeader },
 		data() {
 			return {
 				numbers: Array.from({ length: NUMBER_MAX }, (_, index) => index + 1),
@@ -223,7 +246,8 @@
 				sessions: [],
 				selectedSessionKeys: [],
 				betting: false,
-				payouts: []
+				payouts: [],
+				userInfo: null
 			}
 		},
 		computed: {
@@ -262,9 +286,24 @@
 					count: this.selected.length,
 					bets: this.combosTotal
 				})
+			},
+			headerSubtitle() {
+				return this.$t('hispazoo.when', { when: this.drawWhen || '' }).replace(/\s*·\s*$/, '')
+			},
+			selectedPrize() {
+				const row = this.selectedPayout
+				return row ? Number(row.amount) || 0 : Number(this.maxWin) || 0
+			},
+			balanceText() {
+				const raw = this.userInfo ? this.userInfo.money : 0
+				const amount = Number(String(raw == null ? 0 : raw).replace(/,/g, ''))
+				return this.formatMoney(Number.isFinite(amount) ? amount : 0)
 			}
 		},
 		created() {
+			this._unsubGlobalState = subscribeGlobalState((state) => {
+				this.userInfo = state.userInfo || null
+			})
 			this.loadChispazo()
 		},
 		mounted() {
@@ -272,6 +311,7 @@
 		},
 		beforeUnmount() {
 			if (this._unbindSessionHScroll) this._unbindSessionHScroll()
+			if (this._unsubGlobalState) this._unsubGlobalState()
 		},
 		methods: {
 			formatMoney(value) {
@@ -458,6 +498,19 @@
 				this.ticketAmount = cents / 100
 				this.ticketInput = moneyText(this.ticketAmount)
 			},
+			goRecords() {
+				uni.navigateTo({ url: '/bet-records?kind=chispazo' })
+			},
+			openOfficialResults() {
+				const url = 'https://www.loterianacional.gob.mx/Chispazo/Resultados'
+				if (typeof window !== 'undefined' && typeof window.open === 'function') {
+					window.open(url, '_blank', 'noopener,noreferrer')
+					return
+				}
+				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
+					plus.runtime.openURL(url)
+				}
+			},
 			goBack() {
 				uni.navigateBack({ delta: 1 })
 			}
@@ -520,13 +573,119 @@
 		z-index: 1;
 		left: 0;
 		right: 0;
-		top: calc(108rpx + env(safe-area-inset-top));
-		bottom: calc(292rpx + env(safe-area-inset-bottom));
+		top: 0;
+		bottom: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
-		padding: 8rpx 28rpx 24rpx;
 		box-sizing: border-box;
+	}
+
+	.hz-content {
+		box-sizing: border-box;
+		padding: calc(148rpx + env(safe-area-inset-top)) 18rpx 0;
+	}
+
+	.hz-editor,
+	.hz-amount {
+		box-sizing: border-box;
+		margin-top: 16rpx;
+		border-style: solid;
+		border-width: 12px;
+		border-color: transparent;
+		border-radius: 0;
+		border-image-slice: 12 fill;
+		border-image-width: 12px;
+		border-image-outset: 0;
+		border-image-repeat: stretch;
+		background-color: transparent;
+		background-clip: padding-box;
+		overflow: visible;
+	}
+
+	.hz-editor {
+		padding: 8rpx 12rpx 16rpx;
+		border-image-source: url('/static/beijn/chouti.webp');
+	}
+
+	.hz-amount {
+		padding: 8rpx 16rpx 12rpx;
+		border-image-source: url('/static/beijn/tanchuang.webp');
+	}
+
+	.hz-amount-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16rpx;
+		min-height: 92rpx;
+	}
+
+	.hz-amount-label,
+	.hz-prize-line {
+		color: rgba(244, 239, 226, 0.82);
+		font-size: 24rpx;
+		font-weight: 700;
+	}
+
+	.hz-stepper {
+		display: grid;
+		grid-template-columns: 58rpx 124rpx 58rpx;
+		align-items: center;
+		gap: 10rpx;
+	}
+
+	.hz-step-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 58rpx;
+		height: 58rpx;
+		border-radius: 50%;
+		background: #d4af37;
+	}
+
+	.hz-step-btn text {
+		color: #1a1408;
+		font-size: 32rpx;
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.hz-step-input {
+		width: 100%;
+		height: 58rpx;
+		border: 0;
+		background: transparent;
+		color: #f6d98a;
+		font-size: 31rpx;
+		font-weight: 800;
+		text-align: center;
+		appearance: textfield;
+	}
+
+	.hz-step-input::-webkit-outer-spin-button,
+	.hz-step-input::-webkit-inner-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+
+	.hz-prize-line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 8rpx 4rpx 6rpx;
+		border-top: 1px solid rgba(246, 217, 138, 0.16);
+	}
+
+	.hz-prize-num {
+		color: #fff6d8;
+		font-size: 28rpx;
+		font-weight: 900;
+	}
+
+	.hz-spacer {
+		height: calc(150rpx + env(safe-area-inset-bottom));
 	}
 
 	.hz-hero {
@@ -586,6 +745,43 @@
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.4;
+	}
+
+	.hz-official {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16rpx;
+		margin: 0 0 16rpx;
+		padding: 16rpx 18rpx;
+		border: 1px solid rgba(212, 175, 55, 0.45);
+		background: rgba(10, 10, 10, 0.72);
+	}
+
+	.hz-official-text {
+		min-width: 0;
+		color: #f6d98a;
+		font-size: 26rpx;
+		font-weight: 800;
+	}
+
+	.hz-official-go {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		gap: 2rpx;
+		height: 48rpx;
+		padding: 0 10rpx 0 18rpx;
+		border: 1rpx solid rgba(246, 217, 138, 0.7);
+		border-radius: 999rpx;
+		background: rgba(212, 175, 55, 0.12);
+	}
+
+	.hz-official-go text {
+		color: #f6d98a;
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1;
 	}
 
 	.hz-session-strip {
@@ -1054,34 +1250,82 @@
 		margin: 0;
 	}
 
-	.hz-dock {
+	.hz-bottom {
 		position: absolute;
 		z-index: 3;
 		left: 0;
 		right: 0;
 		bottom: 0;
+		display: flex;
+		align-items: stretch;
+		gap: 16rpx;
 		box-sizing: border-box;
-		padding: 16rpx 28rpx calc(18rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(5, 5, 4, 0), #050504 28%);
+		padding: 16rpx 20rpx calc(env(safe-area-inset-bottom) + 16rpx);
+		background: #0a0a0a;
+		border-top: 1rpx solid rgba(212, 175, 55, 0.28);
+	}
+
+	.hz-bottom-stats {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+		padding: 12rpx 22rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		border-radius: 16rpx;
+		background: rgba(18, 14, 8, 0.96);
+	}
+
+	.hz-bottom-stat {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.hz-bottom-sep {
+		width: 1rpx;
+		height: 46rpx;
+		margin: 0 12rpx;
+		background: rgba(212, 175, 55, 0.28);
+	}
+
+	.hz-bottom-label {
+		color: rgba(246, 217, 138, 0.72);
+		font-size: 20rpx;
+		font-weight: 700;
+	}
+
+	.hz-bottom-num {
+		color: #f6d98a;
+		font-size: 30rpx;
+		font-weight: 800;
+		line-height: 1.15;
+	}
+
+	.hz-bottom-num.is-amount {
+		color: #fff6d8;
 	}
 
 	.hz-play {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 92rpx;
-		border-radius: 18rpx;
-		background: rgba(227, 197, 106, 0.28);
-		color: rgba(26, 20, 8, 0.55);
-		font-size: 30rpx;
+		flex: 0 0 200rpx;
+		border-radius: 16rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		background: linear-gradient(180deg, rgba(240, 210, 122, 0.22), rgba(184, 146, 43, 0.16));
+		color: rgba(246, 217, 138, 0.55);
+		font-size: 32rpx;
 		font-weight: 900;
 	}
 
 	.hz-play.is-ready {
-		border: 1rpx solid #f6d98a;
-		background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 42%, #c9962e 100%);
+		border: 0;
+		background: linear-gradient(180deg, #f0d27a 0%, #d4af37 52%, #b8922b 100%);
 		color: #1a1408;
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.5), 0 10rpx 24rpx rgba(0, 0, 0, 0.35);
+		box-shadow: 0 8rpx 20rpx rgba(212, 175, 55, 0.22);
 	}
 
 	.hz-play.is-busy {

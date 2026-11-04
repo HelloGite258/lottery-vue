@@ -18,7 +18,7 @@
 				v-for="tab in kindTabs"
 				:key="tab.key"
 				:class="['record-kind-tab', { 'is-active': recordKind === tab.key }]"
-				@tap="recordKind = tab.key"
+				@tap="selectKind(tab.key)"
 			>
 				<text class="record-kind-text">{{ tab.label }}</text>
 			</view>
@@ -452,7 +452,7 @@
 			}
 		},
 		onShow() {
-			if (this.embedded) return
+			if (this.embedded || this.recordKind !== 'tris') return
 			// created 已拉过首屏；立刻再来的 onShow 跳过，避免 loading 互斥把 reset 请求丢掉
 			if (this._skipNextShowBoot) {
 				this._skipNextShowBoot = false
@@ -461,11 +461,18 @@
 			this.bootRecords()
 		},
 		created() {
+			const kind = this.$route && this.$route.query ? this.$route.query.kind : ''
+			if (!this.embedded && (kind === 'chispazo' || kind === 'slots')) this.recordKind = kind
 			// 非内嵌也在 created 拉数：H5/路由页 onShow 偶发不触发时，否则只能点「重试」才有数据
 			this._skipNextShowBoot = !this.embedded
-			this.bootRecords()
+			if (this.recordKind === 'tris') this.bootRecords()
 		},
 		methods: {
+			selectKind(key) {
+				if (this.recordKind === key) return
+				this.recordKind = key
+				if (key === 'tris' && !this.list.length && !this.loading) this.bootRecords()
+			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack({ delta: 1 })

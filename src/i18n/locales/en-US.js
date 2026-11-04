@@ -3809,6 +3809,7 @@ export default {
     when: 'Pick numbers · Live draw · {when}',
     needSession: 'Select a draw',
     perTicket: 'Per ticket',
-    ticketStep: 'Multiples of {amount}'
+    ticketStep: 'Multiples of {amount}',
+    officialTitle: 'Official CHISPAZOO results'
   }
 }

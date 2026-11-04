@@ -3809,6 +3809,7 @@ export default {
     when: '选择号码参与 · 现场开奖 · {when}',
     needSession: '请选择场次',
     perTicket: '每注金额',
-    ticketStep: '须为 {amount} 的整数倍'
+    ticketStep: '须为 {amount} 的整数倍',
+    officialTitle: 'CHISPAZOO 官方开奖结果'
   }
 }

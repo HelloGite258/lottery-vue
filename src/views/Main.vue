@@ -191,10 +191,11 @@ export default {
   top: 0;
   left: 0;
   height: 100%;
-  overflow: hidden;
-  will-change: transform;
-  backface-visibility: hidden;
-}
+		overflow: hidden;
+		isolation: isolate;
+		will-change: transform;
+		backface-visibility: hidden;
+	}
 
 .slide-left-enter-active,
 .slide-right-leave-active {

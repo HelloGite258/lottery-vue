@@ -3809,6 +3809,7 @@ export default {
     when: 'Selecciona números · Sorteo en vivo · {when}',
     needSession: 'Elige un sorteo',
     perTicket: 'Por boleto',
-    ticketStep: 'Múltiplos de {amount}'
+    ticketStep: 'Múltiplos de {amount}',
+    officialTitle: 'Resultados oficiales de CHISPAZOO'
   }
 }
