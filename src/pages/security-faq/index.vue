@@ -132,7 +132,7 @@
 	.faq-page {
 		position: relative;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		background: transparent;
 		color: var(--th-tx-strong);
 		overflow: hidden;

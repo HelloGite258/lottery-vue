@@ -3155,7 +3155,7 @@
 
 	.content-scroll {
 		box-sizing: border-box;
-		height: calc(var(--real-vh, 100dvh) - 94rpx);
+		height: calc(var(--real-vh, 100lvh) - 94rpx);
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
 		overscroll-behavior: none;
@@ -6471,7 +6471,7 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 620rpx;
-		max-height: calc(var(--real-vh, 100dvh) - 210rpx);
+		max-height: calc(var(--real-vh, 100lvh) - 210rpx);
 		padding: 16px 12px 12px;
 		border-style: solid !important;
 		border-width: 12px !important;

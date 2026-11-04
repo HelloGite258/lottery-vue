@@ -1211,7 +1211,7 @@
 		display: flex;
 		flex-direction: column;
 		height: 100vh;
-		height: 100dvh;
+		height: var(--real-vh, 100lvh);
 		min-height: 0;
 		background: transparent;
 		color: #ffffff;

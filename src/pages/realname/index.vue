@@ -292,7 +292,7 @@
 	.realname-page {
 		position: relative;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		background: transparent;
 		color: var(--th-tx-strong);
 		overflow: hidden;
@@ -352,7 +352,7 @@
 	}
 
 	/* ── 内容区域 ─────────────────────────────── */
-	.content-scroll { position: relative; z-index: 1; height: 100vh; height: 100dvh; }
+	.content-scroll { position: relative; z-index: 1; height: 100vh; height: var(--real-vh, 100lvh); }
 
 	.page-content {
 		box-sizing: border-box;

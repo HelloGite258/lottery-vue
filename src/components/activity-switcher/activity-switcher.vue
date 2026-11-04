@@ -314,8 +314,8 @@
 		width: 68vw;
 		max-width: 560rpx;
 		min-width: 500rpx;
-		height: var(--real-vh, 100dvh);
-		max-height: var(--real-vh, 100dvh);
+		height: var(--real-vh, 100lvh);
+		max-height: var(--real-vh, 100lvh);
 		overflow: hidden;
 		padding: calc(env(safe-area-inset-top) + 28rpx) 24rpx calc(env(safe-area-inset-bottom) + 24rpx);
 		border-left: 1rpx solid rgba(var(--th-steel-rgb), 0.18);

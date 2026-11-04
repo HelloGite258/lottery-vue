@@ -1,5 +1,5 @@
 <template>
-	<view class="auth-page" :style="authPageStyle">
+	<view class="auth-page">
 		<view class="auth-backdrop"></view>
 		<auth-modal
 			v-if="!leaving"
@@ -37,16 +37,8 @@
 		data() {
 			return {
 				mode: 'login',
-				keyboardInset: 0,
 				resumeAfterAuth: false,
 				leaving: false
-			}
-		},
-		computed: {
-			authPageStyle() {
-				const style = {}
-				if (this.keyboardInset > 0) style.paddingBottom = this.keyboardInset + 'px'
-				return style
 			}
 		},
 		created() {
@@ -54,15 +46,6 @@
 		},
 		onLoad(query) {
 			this.enterAuth(query || {})
-		},
-		onUnload() {
-			this.unbindKeyboard()
-		},
-		beforeDestroy() {
-			this.unbindKeyboard()
-		},
-		beforeUnmount() {
-			this.unbindKeyboard()
 		},
 		methods: {
 			enterAuth(query) {
@@ -82,51 +65,6 @@
 				}
 				if (mode === 'register') {
 					this.mode = 'register'
-				}
-				this.bindKeyboard()
-			},
-			bindKeyboard() {
-				if (typeof window === 'undefined' || typeof document === 'undefined') return
-				this._onViewport = () => {
-					const vv = window.visualViewport
-					const inset = vv
-						? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-						: 0
-					const open = inset > 80
-					this.keyboardInset = open ? inset : 0
-					document.documentElement.classList.toggle('auth-kb-scroll', open)
-				}
-				this._onFocusIn = (event) => {
-					const target = event.target
-					if (!target || typeof target.closest !== 'function' || !target.closest('.auth-dialog')) return
-					setTimeout(() => {
-						if (typeof target.scrollIntoView === 'function') {
-							target.scrollIntoView({ block: 'center', inline: 'nearest' })
-						}
-					}, 280)
-				}
-				this._onViewport()
-				window.addEventListener('resize', this._onViewport)
-				if (window.visualViewport) {
-					window.visualViewport.addEventListener('resize', this._onViewport)
-					window.visualViewport.addEventListener('scroll', this._onViewport)
-				}
-				document.addEventListener('focusin', this._onFocusIn)
-			},
-			unbindKeyboard() {
-				if (typeof document !== 'undefined') {
-					document.documentElement.classList.remove('auth-kb-scroll')
-				}
-				if (typeof window === 'undefined') return
-				if (this._onViewport) {
-					window.removeEventListener('resize', this._onViewport)
-					if (window.visualViewport) {
-						window.visualViewport.removeEventListener('resize', this._onViewport)
-						window.visualViewport.removeEventListener('scroll', this._onViewport)
-					}
-				}
-				if (this._onFocusIn && typeof document !== 'undefined') {
-					document.removeEventListener('focusin', this._onFocusIn)
 				}
 			},
 			handleLogin(payload) {
@@ -212,7 +150,7 @@
 		width: 100%;
 		height: auto;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		overflow: visible;
 		background: transparent;
 	}
@@ -223,8 +161,7 @@
 		top: 0;
 		left: 0;
 		width: 100%;
-		height: 100vh;
-		height: 100lvh;
+		height: var(--real-vh, 100lvh);
 		background-color: #0A0A0A;
 		background-image: url('/static/beijn/loginbeijin2.jpg');
 		background-position: center center;
@@ -242,7 +179,7 @@
 		box-sizing: border-box;
 		height: auto !important;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		padding-top: calc(env(safe-area-inset-top) + 24px);
 		padding-right: 15%;
 		padding-bottom: calc(env(safe-area-inset-bottom) + 24px);

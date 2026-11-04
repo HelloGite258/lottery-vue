@@ -1646,7 +1646,7 @@
 	}
 
 	.trend-panel {
-		min-height: calc(var(--real-vh, 100dvh) - 260rpx - env(safe-area-inset-bottom));
+		min-height: calc(var(--real-vh, 100lvh) - 260rpx - env(safe-area-inset-bottom));
 	}
 
 	.tab-panel.slide-left {
@@ -3277,7 +3277,7 @@
 
 	.trend-y-scroll {
 		width: 100%;
-		height: calc(var(--real-vh, 100dvh) - 650rpx - env(safe-area-inset-bottom));
+		height: calc(var(--real-vh, 100lvh) - 650rpx - env(safe-area-inset-bottom));
 		min-height: 520rpx;
 		max-height: 900rpx;
 		border-radius: 12rpx 12rpx 0 0;

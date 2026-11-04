@@ -2295,7 +2295,7 @@ export default {
 <style scoped>
 .racing-page {
 	min-height: 100vh;
-	min-height: 100dvh;
+	min-height: var(--real-vh, 100lvh);
 	/* 对齐 mobileBetStep2 的可见背景:其光晕都藏在不透明头部后面,肉眼所见就是
 	   bg-top→bg 的纵向渐变,所以这里不加光晕,只保留同款线性渐变(按视口定尺寸) */
 	background-image: linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 50%, var(--th-bg) 100%);

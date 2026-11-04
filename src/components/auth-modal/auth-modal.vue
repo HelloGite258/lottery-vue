@@ -1,5 +1,5 @@
 <template>
-	<view v-if="visible" :class="['auth-layer', { 'is-page': pageLayout, 'is-doc-open': !!activeDoc, 'is-kb-open': keyboardInset > 0 }]" :style="authLayerStyle" @tap="handleMaskTap">
+	<view v-if="visible" :class="['auth-layer', { 'is-page': pageLayout, 'is-doc-open': !!activeDoc }]" @tap="handleMaskTap">
 		<view class="auth-dialog" @tap.stop>
 			<view v-if="showClose" class="auth-dialog-close" @tap="close">
 				<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.55)"></uni-icons>
@@ -251,7 +251,6 @@
 			activeDoc: null,
 			currentLocale: getLocale(),
 			offLocaleChange: null,
-				keyboardInset: 0,
 				termsContent: [
 					{
 						title: '一、服务协议概述',
@@ -341,12 +340,6 @@
 		computed: {
 			siteName() {
 				return siteConfig.name || 'F78'
-			},
-			authLayerStyle() {
-				if (this.pageLayout || !this.keyboardInset) return {}
-				return {
-					paddingBottom: `${this.keyboardInset + 12}px`
-				}
 			},
 			brandTitle() {
 				const name = String(this.siteName || 'F78').trim()
@@ -438,15 +431,12 @@
 			this.offLocaleChange = onLocaleChange((locale) => {
 				this.currentLocale = locale
 			})
-			this.bindKeyboard()
 		},
 		beforeDestroy() {
 			this.releaseLocaleListener()
-			this.unbindKeyboard()
 		},
 		beforeUnmount() {
 			this.releaseLocaleListener()
-			this.unbindKeyboard()
 		},
 		methods: {
 			withSiteName(sections) {
@@ -456,47 +446,6 @@
 					title: replaceBrandName(section.title, brandName),
 					body: replaceBrandName(section.body, brandName)
 				}))
-			},
-			bindKeyboard() {
-				// 整页登录由 pages/auth 自己垫键盘高度，这里只处理固定定位的快捷弹窗
-				if (this.pageLayout || typeof window === 'undefined') return
-				this._onViewport = () => {
-					const vv = window.visualViewport
-					const inset = vv
-						? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-						: 0
-					this.keyboardInset = inset > 80 ? inset : 0
-				}
-				this._onFocusIn = (event) => {
-					const target = event.target
-					if (!target || typeof target.closest !== 'function' || !target.closest('.auth-dialog')) return
-					setTimeout(() => {
-						if (typeof target.scrollIntoView === 'function') {
-							target.scrollIntoView({ block: 'center', inline: 'nearest' })
-						}
-					}, 280)
-				}
-				this._onViewport()
-				window.addEventListener('resize', this._onViewport)
-				if (window.visualViewport) {
-					window.visualViewport.addEventListener('resize', this._onViewport)
-					window.visualViewport.addEventListener('scroll', this._onViewport)
-				}
-				if (typeof document !== 'undefined') document.addEventListener('focusin', this._onFocusIn)
-			},
-			unbindKeyboard() {
-				if (typeof window !== 'undefined' && this._onViewport) {
-					window.removeEventListener('resize', this._onViewport)
-					if (window.visualViewport) {
-						window.visualViewport.removeEventListener('resize', this._onViewport)
-						window.visualViewport.removeEventListener('scroll', this._onViewport)
-					}
-				}
-				if (typeof document !== 'undefined' && this._onFocusIn) {
-					document.removeEventListener('focusin', this._onFocusIn)
-				}
-				this._onViewport = null
-				this._onFocusIn = null
 			},
 			releaseLocaleListener() {
 				const off = this.offLocaleChange
@@ -611,7 +560,7 @@
 		justify-content: center;
 		box-sizing: border-box;
 		height: 100vh;
-		height: 100dvh;
+		height: var(--real-vh, 100lvh);
 		padding: 34rpx 28rpx;
 		overflow-x: hidden;
 		overflow-y: auto;
@@ -625,7 +574,7 @@
 		width: 100%;
 		max-width: 700rpx;
 		max-height: calc(100vh - 68rpx);
-		max-height: calc(100dvh - 68rpx);
+		max-height: calc(var(--real-vh, 100lvh) - 68rpx);
 		padding: 8rpx 0 0;
 		overflow: visible;
 		border-style: none !important;
@@ -1359,7 +1308,7 @@
 		align-items: center;
 		height: auto;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		overflow: visible;
 	}
 

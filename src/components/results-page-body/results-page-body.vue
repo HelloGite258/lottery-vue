@@ -2279,7 +2279,7 @@
 	.results-page {
 		position: relative;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		overflow: hidden;
 		background: var(--th-dk-050b10);
 		color: var(--th-paper);
@@ -2297,7 +2297,7 @@
 		position: relative;
 		z-index: 1;
 		height: 100vh;
-		height: 100dvh;
+		height: var(--real-vh, 100lvh);
 	}
 
 	.page-content {
@@ -2375,7 +2375,7 @@
 
 	.trend-panel {
 		min-height: calc(100vh - 260rpx - env(safe-area-inset-bottom));
-		min-height: calc(100dvh - 260rpx - env(safe-area-inset-bottom));
+		min-height: calc(var(--real-vh, 100lvh) - 260rpx - env(safe-area-inset-bottom));
 	}
 
 	.tab-panel.slide-left {
@@ -3704,7 +3704,7 @@
 	.trend-y-scroll {
 		width: 100%;
 		height: calc(100vh - 650rpx - env(safe-area-inset-bottom));
-		height: calc(100dvh - 650rpx - env(safe-area-inset-bottom));
+		height: calc(var(--real-vh, 100lvh) - 650rpx - env(safe-area-inset-bottom));
 		min-height: 520rpx;
 		max-height: 900rpx;
 		border-radius: 12rpx 12rpx 0 0;
@@ -4327,7 +4327,7 @@
 
 	.results-page.is-pc {
 		min-height: calc(100vh - 64px);
-		min-height: calc(100dvh - 64px);
+		min-height: calc(var(--real-vh, 100lvh) - 64px);
 		background: var(--pc-unified-page-bg, var(--th-bg));
 		color: var(--th-tx-strong);
 	}
@@ -4338,7 +4338,7 @@
 
 	.results-page.is-pc .content-scroll {
 		height: calc(100vh - 64px);
-		height: calc(100dvh - 64px);
+		height: calc(var(--real-vh, 100lvh) - 64px);
 	}
 
 	.results-page.is-pc .page-content {

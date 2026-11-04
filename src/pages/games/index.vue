@@ -275,7 +275,7 @@
 	.games-page {
 		box-sizing: border-box;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		display: flex;
 		flex-direction: column;
 		background: var(--th-bg);

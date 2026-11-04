@@ -38,11 +38,6 @@ if (isPcShell) {
   } catch (error) {}
 }
 
-const KEYBOARD_DROP = 150
-const WIDTH_STABLE = 40
-let acceptedHeight = 0
-let acceptedWidth = 0
-
 function isKeyboardOpen() {
   const vv = window.visualViewport
   if (!vv) return false
@@ -56,14 +51,8 @@ function getLayoutHeight() {
 }
 
 function setRealVh(force = false) {
-  const width = Math.round(window.innerWidth || document.documentElement.clientWidth || 0)
-  const height = getLayoutHeight()
-  const widthStable = acceptedWidth && Math.abs(width - acceptedWidth) <= WIDTH_STABLE
-  // 键盘弹出时不改外壳。visualViewport 变矮、或布局视口被一起压矮，都跳过。
-  if (!force && (isKeyboardOpen() || (widthStable && acceptedHeight - height > KEYBOARD_DROP))) return
-  acceptedHeight = height
-  acceptedWidth = width
-  document.documentElement.style.setProperty('--real-vh', `${height}px`)
+  if (!force && isKeyboardOpen()) return
+  document.documentElement.style.setProperty('--real-vh', `${getLayoutHeight()}px`)
 }
 
 setRealVh(true)

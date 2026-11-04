@@ -594,7 +594,7 @@
 
 <style scoped>
 	.play-rules-panel { position: relative; color: var(--th-tx-strong); overflow: hidden; }
-	.play-rules-panel--page { min-height: 100vh; min-height: 100dvh; background: var(--th-bg); }
+	.play-rules-panel--page { min-height: 100vh; min-height: var(--real-vh, 100lvh); background: var(--th-bg); }
 	.play-rules-panel--modal {
 		display: flex; flex-direction: column; flex: 1; min-height: 0;
 		background: var(--th-card);
@@ -640,7 +640,7 @@
 	.play-rules-panel--modal .guide-badge { padding: 4px 12px; }
 	.play-rules-panel--modal .guide-badge-text { font-size: 12px; }
 
-	.play-rules-panel-scroll { position: relative; z-index: 1; height: 100vh; height: 100dvh; }
+	.play-rules-panel-scroll { position: relative; z-index: 1; height: 100vh; height: var(--real-vh, 100lvh); }
 	.play-rules-panel--modal .play-rules-panel-scroll {
 		flex: 1;
 		min-height: 0;

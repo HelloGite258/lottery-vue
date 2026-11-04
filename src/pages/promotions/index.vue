@@ -297,7 +297,7 @@
 	.promo-page {
 		position: relative;
 		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: var(--real-vh, 100lvh);
 		background: var(--th-bg);
 		color: var(--th-tx-strong);
 		overflow: hidden;
@@ -330,7 +330,7 @@
 		position: relative;
 		z-index: 1;
 		height: 100vh;
-		height: 100dvh;
+		height: var(--real-vh, 100lvh);
 	}
 
 	.promo-page.is-embedded .content-scroll {

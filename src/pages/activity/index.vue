@@ -203,7 +203,7 @@
 	.tab-panels {
 		flex: none;
 		position: relative;
-		height: calc(var(--real-vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 282rpx);
+		height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 282rpx);
 		min-height: 360rpx;
 		overflow: hidden;
 		z-index: 1;
