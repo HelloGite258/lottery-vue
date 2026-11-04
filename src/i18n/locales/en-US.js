@@ -955,6 +955,9 @@ export default {
     rule1: 'Several sessions run every day. Session times are shown on the activity page.',
     rule2: 'One entry per player per session, first come first served.',
     rule3: 'Rewards go straight to your balance and can be wagered or withdrawn as usual.',
+    claimLimitTitle: 'Claim limit:',
+    claimLimitBody: 'To keep it fair, the same IP, device, name, mobile number, or bank card can claim only once.',
+    withdrawTurnover: 'Before withdrawal, complete valid bets of {amount} × {odd}x = {turnover}. Then the full amount can be withdrawn.'
   },
   lossReliefActivity: {
     title: 'Loss relief',

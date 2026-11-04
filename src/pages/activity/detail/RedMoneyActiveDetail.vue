@@ -51,8 +51,8 @@
 						<text class="desc-line">{{ $t('redMoneyActivity.rule1') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.rule2') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.rule3') }}</text>
-						<!-- 后台配了打码倍数才出现这条 -->
-						<text v-if="wagerText" class="desc-line">{{ wagerText }}</text>
+						<text class="desc-line">{{ $t('redMoneyActivity.claimLimitBody') }}</text>
+						<text v-if="wagerExplain" class="desc-line">{{ wagerExplain }}</text>
 					</view>
 				</template>
 			</view>
@@ -108,11 +108,16 @@
 			sessionRows() {
 				return resolveRedMoneySessions(this.config.timeList, this.nowTick)
 			},
-			// 打码倍数大于 0 才提示
-			wagerText() {
-				const times = Number(this.config.betAmountLimit)
-				if (!Number.isFinite(times) || times <= 0) return ''
-				return this.$t('redMoneyActivity.ruleWager', { n: String(times) })
+			wagerExplain() {
+				const odd = Number(this.config.betAmountLimit)
+				if (!Number.isFinite(odd) || odd <= 0) return ''
+				const sample = 10
+				const oddText = odd % 1 === 0 ? String(odd) : String(Math.round(odd * 100) / 100)
+				return this.$t('redMoneyActivity.withdrawTurnover', {
+					amount: this.money(sample),
+					odd: oddText,
+					turnover: this.money(sample * odd)
+				})
 			}
 		},
 		created() {
@@ -192,6 +197,14 @@
 				startDualPageSlide('back')
 				// 回活动列表页签（activityTab=1 是 VIP 页签，别的活动详情页也都回 /promotions）
 				reLaunchWithProgress({ url: '/promotions' })
+			},
+			money(value) {
+				const num = Number(value)
+				const safe = Number.isFinite(num) ? num : 0
+				return '$' + safe.toLocaleString('en-US', {
+					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
+					maximumFractionDigits: 2
+				})
 			}
 		}
 	}

@@ -955,6 +955,9 @@ export default {
     rule1: '每天多场红包雨，具体场次时间以活动页显示为准。',
     rule2: '每场每人限参与 1 次，先到先得。',
     rule3: '抢到的奖励直接到账余额，可继续投注或提现。',
+    claimLimitTitle: '领取限制：',
+    claimLimitBody: '为保证公平，同一IP地址、同一设备、同一姓名/手机号/银行卡，仅可领取1次。',
+    withdrawTurnover: '提现前需完成有效投注流水：{amount} x {odd}倍 = {turnover}。完成即可全额提现。'
   },
   lossReliefActivity: {
     title: '亏损救济金',

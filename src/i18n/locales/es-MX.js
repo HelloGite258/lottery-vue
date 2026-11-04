@@ -955,6 +955,9 @@ export default {
     rule1: 'Hay varias sesiones cada día. Los horarios se muestran en la página de actividades.',
     rule2: 'Una participación por jugador en cada sesión, por orden de llegada.',
     rule3: 'Las recompensas se abonan directamente al saldo y puedes apostarlas o retirarlas con normalidad.',
+    claimLimitTitle: 'Límite de cobro:',
+    claimLimitBody: 'Para que sea justo, la misma IP, el mismo dispositivo, el mismo nombre, celular o tarjeta bancaria solo pueden cobrar 1 vez.',
+    withdrawTurnover: 'Antes de retirar, completa apuesta válida de {amount} × {odd} veces = {turnover}. Después puedes retirar el total.'
   },
   lossReliefActivity: {
     title: 'Alivio por pérdidas',
