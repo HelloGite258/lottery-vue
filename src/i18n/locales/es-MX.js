@@ -3054,7 +3054,19 @@ export default {
     },
     positionLabel: 'Posición {positions}',
     danLabel: 'Fijo {digits}',
-    tuoLabel: 'Arrastre {digits}'
+    tuoLabel: 'Arrastre {digits}',
+    kinds: {
+      tris: 'TRIS',
+      chispazo: 'CHISPAZOO',
+      slots: 'Otros'
+    },
+    playHit: 'Acierta {count}',
+    sessionNo: 'Sorteo {no}',
+    hitCount: 'Aciertos {count}',
+    stake: 'Apuesta',
+    prize: 'Premio',
+    payout: 'Pago',
+    roundNo: 'Ronda'
   },
   pcFooter: {
     mobileApps: 'Aplicaciones móviles',
@@ -3795,6 +3807,8 @@ export default {
     sessionClosed: 'Venta cerrada',
     notOpen: 'No disponible',
     when: 'Selecciona números · Sorteo en vivo · {when}',
-    needSession: 'Elige un sorteo'
+    needSession: 'Elige un sorteo',
+    perTicket: 'Por boleto',
+    ticketStep: 'Múltiplos de {amount}'
   }
 }

@@ -3054,7 +3054,19 @@ export default {
     },
     positionLabel: '定位 {positions}',
     danLabel: '胆 {digits}',
-    tuoLabel: '拖 {digits}'
+    tuoLabel: '拖 {digits}',
+    kinds: {
+      tris: 'TRIS',
+      chispazo: 'CHISPAZOO',
+      slots: '其他'
+    },
+    playHit: '中{count}',
+    sessionNo: '第{no}场',
+    hitCount: '命中 {count}',
+    stake: '投注额',
+    prize: '奖金',
+    payout: '派彩',
+    roundNo: '局号'
   },
   pcFooter: {
     mobileApps: '移动应用',
@@ -3795,6 +3807,8 @@ export default {
     sessionClosed: '这场已截止',
     notOpen: '暂未开放',
     when: '选择号码参与 · 现场开奖 · {when}',
-    needSession: '请选择场次'
+    needSession: '请选择场次',
+    perTicket: '每注金额',
+    ticketStep: '须为 {amount} 的整数倍'
   }
 }

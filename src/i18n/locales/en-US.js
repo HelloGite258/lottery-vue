@@ -3054,7 +3054,19 @@ export default {
     },
     positionLabel: 'Position {positions}',
     danLabel: 'Banker {digits}',
-    tuoLabel: 'Drag {digits}'
+    tuoLabel: 'Drag {digits}',
+    kinds: {
+      tris: 'TRIS',
+      chispazo: 'CHISPAZOO',
+      slots: 'Other'
+    },
+    playHit: 'Hit {count}',
+    sessionNo: 'Draw {no}',
+    hitCount: 'Matched {count}',
+    stake: 'Stake',
+    prize: 'Prize',
+    payout: 'Payout',
+    roundNo: 'Round'
   },
   pcFooter: {
     mobileApps: 'Mobile apps',
@@ -3795,6 +3807,8 @@ export default {
     sessionClosed: 'Sales closed',
     notOpen: 'Not open',
     when: 'Pick numbers · Live draw · {when}',
-    needSession: 'Select a draw'
+    needSession: 'Select a draw',
+    perTicket: 'Per ticket',
+    ticketStep: 'Multiples of {amount}'
   }
 }

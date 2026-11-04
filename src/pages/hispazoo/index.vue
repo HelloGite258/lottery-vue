@@ -112,6 +112,20 @@
 		</view>
 
 		<view class="hz-dock">
+			<view class="hz-stake">
+				<text class="hz-stake-label">{{ $t('hispazoo.perTicket') }}</text>
+				<view class="hz-stake-box">
+					<view class="hz-stake-btn" @tap="stepTicket(-1)">-</view>
+					<input
+						class="hz-stake-input"
+						type="number"
+						:value="ticketInput"
+						@input="onTicketInput"
+						@blur="commitTicket"
+					/>
+					<view class="hz-stake-btn" @tap="stepTicket(1)">+</view>
+				</view>
+			</view>
 			<view :class="['hz-play', { 'is-ready': canPlay, 'is-busy': betting }]" @tap="play">
 				<text>{{ $t('hispazoo.play', { amount: formatMoney(stakeAmount) }) }}</text>
 			</view>
@@ -164,6 +178,26 @@
 		return Math.round(result)
 	}
 
+	function toCents(value) {
+		const num = Number(value)
+		if (!Number.isFinite(num)) return 0
+		return Math.round(num * 100)
+	}
+
+	function isUnitMultiple(amount, unit) {
+		const unitCents = toCents(unit)
+		const amountCents = toCents(amount)
+		return unitCents > 0 && amountCents >= unitCents && amountCents % unitCents === 0
+	}
+
+	function moneyText(value) {
+		const cents = toCents(value)
+		if (cents <= 0) return ''
+		const whole = Math.floor(cents / 100)
+		const rest = cents % 100
+		return rest ? `${whole}.${String(rest).padStart(2, '0')}` : String(whole)
+	}
+
 	function clockText(value) {
 		const text = String(value || '')
 		const parts = text.split(':')
@@ -182,7 +216,9 @@
 				drawIssue: '',
 				drawWhen: '',
 				maxWin: 0,
+				ticketUnit: 0,
 				ticketAmount: 0,
+				ticketInput: '',
 				configActive: false,
 				sessions: [],
 				selectedSessionKeys: [],
@@ -295,7 +331,12 @@
 				const max = Number(config && config.numberMax) || NUMBER_MAX
 				this.numbers = Array.from({ length: Math.max(0, max - min + 1) }, (_, index) => min + index)
 				this.selected = this.selected.filter((number) => number >= min && number <= max)
-				this.ticketAmount = Number(config && config.ticketAmount) || 0
+				const unit = Number(config && config.ticketAmount) || 0
+				this.ticketUnit = unit
+				if (!isUnitMultiple(this.ticketAmount, unit)) {
+					this.ticketAmount = unit
+					this.ticketInput = moneyText(unit)
+				}
 				const pickCount = Number(config && config.pickCount) || 5
 				const prizes = Array.isArray(payload && payload.prizes) ? payload.prizes : []
 				const payouts = prizes
@@ -367,6 +408,15 @@
 					uni.showToast({ title: this.$t('hispazoo.needPick'), icon: 'none' })
 					return
 				}
+				this.commitTicket()
+				const ticketAmount = Number(this.ticketAmount)
+				if (!isUnitMultiple(ticketAmount, this.ticketUnit)) {
+					uni.showToast({
+						title: this.$t('hispazoo.ticketStep', { amount: this.formatMoney(this.ticketUnit) }),
+						icon: 'none'
+					})
+					return
+				}
 				const numbers = Array.from(new Set(this.selected.map((number) => Number(number))))
 					.filter((number) => Number.isFinite(number))
 					.sort((a, b) => a - b)
@@ -374,6 +424,7 @@
 				placeChispazoBet({
 					batchNos: chosen.map((item) => String(item.batchNo)),
 					playCount: Number(this.selectedHits),
+					ticketAmount,
 					numbers
 				}).then(() => {
 					showToast.success(this.$t('hispazoo.betOk'))
@@ -382,6 +433,30 @@
 				}).catch(() => {}).finally(() => {
 					this.betting = false
 				})
+			},
+			stepTicket(dir) {
+				const unitCents = toCents(this.ticketUnit)
+				if (unitCents <= 0 || this.betting) return
+				const current = toCents(this.ticketAmount)
+				const next = Math.max(unitCents, (current >= unitCents ? current : unitCents) + dir * unitCents)
+				this.ticketAmount = next / 100
+				this.ticketInput = moneyText(this.ticketAmount)
+			},
+			onTicketInput(event) {
+				const value = event && event.detail ? event.detail.value : ''
+				this.ticketInput = value == null ? '' : String(value)
+			},
+			commitTicket() {
+				const unitCents = toCents(this.ticketUnit)
+				if (unitCents <= 0) return
+				const raw = Number(String(this.ticketInput || '').replace(/,/g, ''))
+				let cents = toCents(raw)
+				if (!isUnitMultiple(cents / 100, this.ticketUnit)) {
+					const multiple = Math.max(1, Math.round(cents / unitCents) || 1)
+					cents = multiple * unitCents
+				}
+				this.ticketAmount = cents / 100
+				this.ticketInput = moneyText(this.ticketAmount)
 			},
 			goBack() {
 				uni.navigateBack({ delta: 1 })
@@ -446,7 +521,7 @@
 		left: 0;
 		right: 0;
 		top: calc(108rpx + env(safe-area-inset-top));
-		bottom: calc(188rpx + env(safe-area-inset-bottom));
+		bottom: calc(292rpx + env(safe-area-inset-bottom));
 		overflow-x: hidden;
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
@@ -922,6 +997,61 @@
 		font-weight: 800;
 		line-height: 1.1;
 		white-space: nowrap;
+	}
+
+	.hz-stake {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16rpx;
+		margin-bottom: 14rpx;
+	}
+
+	.hz-stake-label {
+		flex-shrink: 0;
+		color: #f6d98a;
+		font-size: 24rpx;
+		font-weight: 800;
+	}
+
+	.hz-stake-box {
+		display: flex;
+		align-items: center;
+		height: 72rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.55);
+		border-radius: 12rpx;
+		background: #0a0a0a;
+		overflow: hidden;
+	}
+
+	.hz-stake-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 72rpx;
+		height: 72rpx;
+		color: #f6d98a;
+		font-size: 36rpx;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.hz-stake-input {
+		width: 160rpx;
+		height: 72rpx;
+		border: 0;
+		background: transparent;
+		color: #ffffff;
+		font-size: 28rpx;
+		font-weight: 900;
+		text-align: center;
+		appearance: textfield;
+	}
+
+	.hz-stake-input::-webkit-outer-spin-button,
+	.hz-stake-input::-webkit-inner-spin-button {
+		appearance: none;
+		margin: 0;
 	}
 
 	.hz-dock {

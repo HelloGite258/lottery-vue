@@ -32,3 +32,22 @@ export function placeChispazoBet(data) {
 		toastError: true
 	}).then(unwrapProResult)
 }
+
+export function queryChispazoMyBets({ createDate, pageNo = 1, pageSize = 50 } = {}) {
+	const data = { pageNo, pageSize }
+	if (createDate) data.createDate = createDate
+	return request({
+		url: '/chispazoBet/myBets',
+		method: 'GET',
+		data,
+		toastError: true
+	}).then(unwrapProResult)
+}
+
+export function cancelChispazoBet(betId) {
+	return request({
+		url: `/chispazoBet/cancelBet?betId=${encodeURIComponent(betId)}`,
+		method: 'POST',
+		toastError: true
+	}).then(unwrapProResult)
+}

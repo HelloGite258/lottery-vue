@@ -14,3 +14,28 @@ export function getOrderHistory(data) {
 		data
 	})
 }
+
+function unwrapProResult(result) {
+	if (result && typeof result === 'object' && result.success === false) {
+		return Promise.reject(result)
+	}
+	if (result && typeof result === 'object' && Object.prototype.hasOwnProperty.call(result, 'data')) {
+		return result.data
+	}
+	return result
+}
+
+/** 老虎机投注。time：0今天 1昨天 2近7天 3近15天 4近30天。type 必须是 "0" 或 "1"，两条都会查出老虎机记录。 */
+export function querySlotBettingHistory({ time = 0 } = {}) {
+	return request({
+		url: '/user/bettingHistory',
+		method: 'POST',
+		data: {
+			type: '0',
+			time,
+			pageNo: 1,
+			pageSize: 10
+		},
+		toastError: true
+	}).then(unwrapProResult)
+}

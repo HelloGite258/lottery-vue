@@ -13,7 +13,19 @@
 			</view>
 		</view>
 
+		<view v-if="!embedded" class="record-kind-tabs">
+			<view
+				v-for="tab in kindTabs"
+				:key="tab.key"
+				:class="['record-kind-tab', { 'is-active': recordKind === tab.key }]"
+				@tap="recordKind = tab.key"
+			>
+				<text class="record-kind-text">{{ tab.label }}</text>
+			</view>
+		</view>
+
 		<scroll-view
+			v-if="embedded || recordKind === 'tris'"
 			scroll-y
 			class="content-scroll"
 			lower-threshold="120"
@@ -259,6 +271,9 @@
 			</view>
 		</scroll-view>
 
+		<chispazo-bet-records v-if="!embedded && recordKind === 'chispazo'" class="kind-pane" />
+		<slot-bet-records v-if="!embedded && recordKind === 'slots'" class="kind-pane" />
+
 		<view v-if="numberModal.visible" class="modal-mask number-modal-mask" @tap="closeNumberModal">
 			<view class="number-modal" @tap.stop>
 				<view class="number-modal-head">
@@ -312,6 +327,8 @@
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { isRaceProduk, raceRankingChips, describeRaceBet } from '@/utils/race-cars.js'
+	import ChispazoBetRecords from './chispazo-records.vue'
+	import SlotBetRecords from './slot-records.vue'
 
 	const WIN_STATUS_MAP = {
 		0: { key: 'pending', tone: 'is-pending', icon: 'icon-jindu_shalou', customIcon: true },
@@ -322,6 +339,10 @@
 
 	export default {
 		name: 'BetRecordsPage',
+		components: {
+			ChispazoBetRecords,
+			SlotBetRecords
+		},
 		props: {
 			// 内嵌为普通组件(solo 页右侧抽屉等):隐藏整页头部、尺寸随宿主容器
 			embedded: {
@@ -333,6 +354,7 @@
 			return {
 				// 默认「近 7 天」（filters 的第三项 value=2）：只看今天多数时候是空的，
 				// 用户点进来第一眼就没内容
+				recordKind: 'tris',
 				searchType: 2,
 				pageNo: 1,
 				pageSize: 10,
@@ -364,6 +386,13 @@
 			}
 		},
 		computed: {
+			kindTabs() {
+				return [
+					{ key: 'tris', label: this.$t('betRecordsPage.kinds.tris') },
+					{ key: 'chispazo', label: this.$t('betRecordsPage.kinds.chispazo') },
+					{ key: 'slots', label: this.$t('betRecordsPage.kinds.slots') }
+				]
+			},
 			filters() {
 				return [
 					{ value: 0, label: this.$t('betRecordsPage.filters.today') },
@@ -1243,6 +1272,53 @@
 		font-weight: 700;
 		line-height: 1.35;
 		white-space: normal;
+	}
+
+	.record-kind-tabs {
+		position: relative;
+		z-index: 12;
+		display: flex;
+		flex-shrink: 0;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 0 28rpx;
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.22);
+	}
+
+	.record-kind-tab {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 72rpx;
+		min-width: 0;
+		border-bottom: 3rpx solid transparent;
+	}
+
+	.record-kind-tab.is-active {
+		border-bottom-color: #d4af37;
+	}
+
+	.record-kind-text {
+		color: rgba(255, 255, 255, 0.45);
+		font-size: 24rpx;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.record-kind-tab.is-active .record-kind-text {
+		color: #f6d98a;
+		font-weight: 850;
+	}
+
+	.kind-pane {
+		position: relative;
+		z-index: 1;
+		flex: 1 1 auto;
+		min-height: 0;
+		height: auto !important;
+		overflow-x: hidden;
+		overflow-y: auto;
 	}
 
 	.content-scroll {
