@@ -90,8 +90,7 @@
 
 					<!-- 规则 + 关系树 -->
 					<view :class="['ag-block', { 'is-flashing': rulesFlash }]">
-						<text v-if="activityDesc" class="ag-desc-title">{{ activityDesc.title }}</text>
-						<text v-else class="ag-kicker">{{ content.rulesTitle }}</text>
+						<text v-if="!activityDesc" class="ag-kicker">{{ content.rulesTitle }}</text>
 						<template v-if="activityDesc">
 							<text class="ag-desc-lead">{{ activityDesc.lead }}</text>
 							<view v-for="(section, si) in activityDescShown" :key="'sec-' + si" class="ag-desc-section">
