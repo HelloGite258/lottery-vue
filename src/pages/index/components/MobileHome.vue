@@ -403,7 +403,7 @@
 		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹 -->
 
 		<view
-			v-if="redMoneyActivity && !redMoneyDismissed && !quickSheetOpen"
+			v-if="redMoneyOpen && !redMoneyDismissed && !quickSheetOpen"
 			:class="['home-red-hang', { 'is-collapsed': homeSideAdsCollapsed }]"
 			@tap="openRedMoneyActivity"
 		>
@@ -435,7 +435,8 @@
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
-	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneyCountdown } from '@/utils/money-rain.js'
+	import { queryRedMoneyTime } from '@/api/red-money.js'
+	import { formatHangCountdown } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasPendingFirstDepositPopup } from '@/utils/first-deposit-popup.js'
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, setGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
@@ -547,9 +548,11 @@
 				balanceRefreshing: false,
 				topWalletOpen: false,
 				firstDepositActivity: null,
-				redMoneyActivity: null,
-				redMoneyNow: 0,
+				redMoneyOpen: false,
+				redMoneyRemain: null,
+				redMoneyDeadline: 0,
 				redMoneyTimer: null,
+				redMoneyPollTimer: null,
 				redMoneyDismissed: false,
 				homeSideAdDismissed: {
 					firstDeposit: false
@@ -778,11 +781,8 @@
 				return !!this.firstDepositActivity && !this.homeSideAdDismissed.firstDeposit
 			},
 			redMoneyCountdownText() {
-				if (!this.redMoneyActivity) return ''
-				const config = parseRedMoneyConfig(this.redMoneyActivity.params)
-				const countdown = resolveRedMoneyCountdown(config.timeList, this.redMoneyNow || Date.now())
-				if (!countdown) return ''
-				return formatHangCountdown(countdown.seconds)
+				if (!this.redMoneyOpen || this.redMoneyRemain == null) return ''
+				return formatHangCountdown(this.redMoneyRemain)
 			},
 			homeSocialFloats() {
 				// 每个渠道能被单独关掉，所以用一个 key 列表记，不走 homeSideAdDismissed
@@ -1047,12 +1047,13 @@
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.startPopularOnlineTicker()
+			this.loadRedMoneyTime()
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
 		},
 		activated() {
 			this.refreshUnreadMessageCount()
 			this.tryOpenFirstDepositPopupAfterAuth()
-			this.syncRedMoneyClock()
+			this.loadRedMoneyTime()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
@@ -1180,9 +1181,6 @@
 			},
 			applyHomeActivities(list) {
 				this.firstDepositActivity = findEnabledFirstDepositActivity(list)
-				const activities = Array.isArray(list) ? list : []
-				this.redMoneyActivity = activities.find((item) => Number(item && item.id) === RED_MONEY_ACTIVITY_ID) || null
-				this.syncRedMoneyClock()
 				this.$nextTick(() => this.tryOpenFirstDepositPopupAfterAuth())
 			},
 			loadHomeActivities(options = {}) {
@@ -1195,8 +1193,6 @@
 					})
 					.catch(() => {
 						this.firstDepositActivity = null
-						this.redMoneyActivity = null
-						this.stopRedMoneyClock()
 					})
 			},
 			dismissHomeSideAd(key) {
@@ -1204,25 +1200,66 @@
 					this.homeSideAdDismissed[key] = true
 				}
 			},
-			syncRedMoneyClock() {
+			loadRedMoneyTime() {
+				if (this.redMoneyDismissed || this._redMoneyLoading) return
+				this._redMoneyLoading = true
+				queryRedMoneyTime()
+					.then((data) => {
+						this.applyRedMoneyTime(data)
+					})
+					.catch(() => {
+						this.redMoneyOpen = false
+						this.redMoneyRemain = null
+						this.stopRedMoneyClock()
+					})
+					.finally(() => {
+						this._redMoneyLoading = false
+					})
+			},
+			applyRedMoneyTime(data) {
+				const raw = data && data.remainSeconds
+				const seconds = raw === null || raw === undefined || raw === '' ? null : Number(raw)
+				if (!Number.isFinite(seconds) || seconds < 0) {
+					this.redMoneyOpen = false
+					this.redMoneyRemain = null
+					this.stopRedMoneyClock()
+					return
+				}
+				this.redMoneyOpen = true
+				this.redMoneyRemain = Math.floor(seconds)
 				this.stopRedMoneyClock()
-				if (!this.redMoneyActivity) return
-				this.redMoneyNow = Date.now()
+				if (seconds <= 0) {
+					this.scheduleRedMoneyRefresh(15000)
+					return
+				}
+				this.redMoneyDeadline = Date.now() + seconds * 1000
 				this.redMoneyTimer = setInterval(() => {
-					this.redMoneyNow = Date.now()
+					const left = Math.max(0, Math.round((this.redMoneyDeadline - Date.now()) / 1000))
+					this.redMoneyRemain = left
+					if (left > 0) return
+					this.stopRedMoneyClock()
+					this.loadRedMoneyTime()
 				}, 1000)
+			},
+			scheduleRedMoneyRefresh(delay) {
+				if (this.redMoneyPollTimer) clearTimeout(this.redMoneyPollTimer)
+				this.redMoneyPollTimer = setTimeout(() => {
+					this.redMoneyPollTimer = null
+					this.loadRedMoneyTime()
+				}, delay)
 			},
 			stopRedMoneyClock() {
 				if (this.redMoneyTimer) {
 					clearInterval(this.redMoneyTimer)
 					this.redMoneyTimer = null
 				}
+				if (this.redMoneyPollTimer) {
+					clearTimeout(this.redMoneyPollTimer)
+					this.redMoneyPollTimer = null
+				}
 			},
 			openRedMoneyActivity() {
-				if (!this.redMoneyActivity) return
-				saveActivityDetailContext('red-money', this.redMoneyActivity)
-				const title = encodeURIComponent(this.redMoneyActivity.title || '')
-				navigateToWithProgress({ url: `/activity/red-money?title=${title}` })
+				navigateToWithProgress({ url: '/activity/red-money' })
 			},
 			closeRedMoneyHang() {
 				this.redMoneyDismissed = true

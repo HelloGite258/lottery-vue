@@ -26,6 +26,20 @@ export function queryRedMoney() {
 }
 
 /**
+ * 红包雨倒计时
+ * GET /redMoney/queryRedMoneyTime
+ * 不用登录。remainSeconds：距下一场开始的秒数；正在进行中为 0；活动未开或没有场次为空
+ * @returns {Promise<{nowTime: string, remainSeconds: number|null}>}
+ */
+export function queryRedMoneyTime() {
+	return request({
+		url: '/redMoney/queryRedMoneyTime',
+		method: 'GET',
+		silent: true
+	}).then(unwrapRedMoneyResult)
+}
+
+/**
  * 领取红包雨奖励
  * POST /redMoney/getRedMoneyReward
  * 后端从登录态取用户，无入参；返回本场随机红包金额（BigDecimal，可能为 0）
