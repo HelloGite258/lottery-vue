@@ -176,9 +176,13 @@
 						<text class="section-title">{{ $t('inviteChestActivity.rulesTitle') }}</text>
 					</view>
 					<view class="rules-list">
-						<view v-for="(rule, index) in rulesList" :key="index" class="rule-row">
-							<view class="rule-dot"></view>
-							<text class="rule-text">{{ rule }}</text>
+						<view v-for="(section, index) in rulesList" :key="index" class="rule-section">
+							<text class="rule-section-title">{{ section.title }}</text>
+							<text v-if="section.body" class="rule-text">{{ section.body }}</text>
+							<view v-for="(point, pointIndex) in section.points" :key="pointIndex" class="rule-row">
+								<view class="rule-dot"></view>
+								<text class="rule-text">{{ point }}</text>
+							</view>
 						</view>
 					</view>
 				</view>
@@ -261,7 +265,7 @@
 				})
 			},
 			rulesList() {
-				const list = this.$t('inviteChestActivity.rules.items')
+				const list = this.$t('inviteChestActivity.rules.sections')
 				return Array.isArray(list) ? list : []
 			},
 			depositConditionLabel() {
@@ -1212,7 +1216,20 @@
 	.rules-list {
 		display: flex;
 		flex-direction: column;
-		gap: 14rpx;
+		gap: 22rpx;
+	}
+
+	.rule-section {
+		display: flex;
+		flex-direction: column;
+		gap: 8rpx;
+	}
+
+	.rule-section-title {
+		color: var(--th-tx-strong);
+		font-size: 26rpx;
+		font-weight: 900;
+		line-height: 1.45;
 	}
 
 	.rule-row {

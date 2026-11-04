@@ -652,16 +652,25 @@
 		line-height: 1;
 	}
 
-	.hz-step-input {
+	.hz-step-input,
+	.hz-step-input:focus,
+	.hz-stepper :deep(.uni-input-wrapper),
+	.hz-stepper :deep(.uni-input-input),
+	.hz-stepper :deep(.uni-input-input:focus) {
 		width: 100%;
 		height: 58rpx;
-		border: 0;
+		padding: 0;
+		border: none;
+		border-radius: 0;
+		outline: none;
+		box-shadow: none;
 		background: transparent;
 		color: #f6d98a;
 		font-size: 31rpx;
 		font-weight: 800;
 		text-align: center;
-		appearance: textfield;
+		-webkit-appearance: none;
+		appearance: none;
 	}
 
 	.hz-step-input::-webkit-outer-spin-button,

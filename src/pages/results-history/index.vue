@@ -14,13 +14,23 @@
 				</view>
 				<view class="rh-copy">
 					<text class="rh-title">{{ $t('drawer.items.drawHistory') }}</text>
-					<text class="rh-subtitle">TRIS</text>
+				</view>
+			</view>
+			<view class="rh-kind-tabs">
+				<view
+					v-for="tab in kindTabs"
+					:key="tab.key"
+					:class="['rh-kind-tab', { 'is-active': historyKind === tab.key }]"
+					@tap="selectKind(tab.key)"
+				>
+					<text class="rh-kind-text">{{ tab.label }}</text>
 				</view>
 			</view>
 		</view>
 
 		<!-- H5 外壳 overflow:hidden，页级 onReachBottom 无效；用内部 scroll-view 承接滚动与翻页 -->
 		<scroll-view
+			v-if="historyKind === 'tris'"
 			scroll-y
 			class="rh-scroll"
 			:show-scrollbar="false"
@@ -78,11 +88,56 @@
 				</view>
 			</view>
 		</scroll-view>
+
+		<scroll-view
+			v-else
+			scroll-y
+			class="rh-scroll"
+			:show-scrollbar="false"
+			@scrolltolower="loadChispazoPage"
+		>
+			<view class="rh-body">
+				<view class="rh-official" @tap="openChispazoOfficial">
+					<view class="rh-official-copy">
+						<text class="rh-official-title">{{ $t('hispazoo.officialTitle') }}</text>
+					</view>
+					<view class="rh-official-btn">
+						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
+					</view>
+				</view>
+				<template v-for="(row, index) in chispazoRows">
+					<view v-if="row.dateLabel" :key="'cd' + row.dateLabel + index" class="rh-date-sep">
+						<view class="rh-date-icon">
+							<uni-icons type="calendar" size="16" color="#f6d98a"></uni-icons>
+						</view>
+						<text class="rh-date-text">{{ row.dateLabel }}</text>
+						<view class="rh-date-line"></view>
+					</view>
+					<view v-else :key="'cr' + row.batchNo" class="rh-row">
+						<view class="rh-row-icon">
+							<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#f6d98a"></uni-icons>
+						</view>
+						<view class="rh-row-main">
+							<text class="rh-row-name">#{{ row.batchNo }}</text>
+						</view>
+						<view class="rh-row-balls">
+							<text v-for="(d, di) in row.digits" :key="'cb' + di" class="rh-ball is-wide">{{ d }}</text>
+						</view>
+					</view>
+				</template>
+				<view class="rh-state">
+					<text v-if="chispazoLoading">{{ $t('common.loading') }}</text>
+					<text v-else-if="!chispazoHasMore && chispazoRows.length">{{ $t('balanceRecords.noMore') }}</text>
+					<text v-else-if="!chispazoRows.length">{{ $t('balanceRecords.noMore') }}</text>
+				</view>
+			</view>
+		</scroll-view>
 	</view>
 </template>
 
 <script>
 	import { getHomeLotteryDrawSchedule, queryDrawResultsHistory } from '@/api/draw-schedule.js'
+	import { queryChispazoDraws } from '@/api/chispazo.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import DrawHubCard from '@/components/draw-hub-card/draw-hub-card.vue'
 	import siteConfig from '@/config/site.js'
@@ -105,6 +160,13 @@
 					todayDraws: []
 				},
 				currentTime: Date.now(),
+				historyKind: 'tris',
+				chispazoRows: [],
+				chispazoPage: 0,
+				chispazoLoading: false,
+				chispazoHasMore: true,
+				_chispazoSeen: {},
+				_chispazoLastDate: '',
 				_seen: {},
 				_lastDate: '',
 				_clock: null,
@@ -116,6 +178,10 @@
 		created() {
 			// Vue Router + KeepAlive/Transition 时 onLoad 可能漏掉；created 保证首屏必拉
 			this.bootstrap((this.$route && this.$route.query) || {})
+			this.startClock()
+		},
+		beforeUnmount() {
+			this.stopClock()
 		},
 		onLoad(options) {
 			this.bootstrap(options || {})
@@ -134,6 +200,14 @@
 		onReachBottom() {
 			this.loadPage()
 		},
+		computed: {
+			kindTabs() {
+				return [
+					{ key: 'tris', label: this.$t('betRecordsPage.kinds.tris') },
+					{ key: 'chispazo', label: this.$t('betRecordsPage.kinds.chispazo') }
+				]
+			}
+		},
 		methods: {
 			bootstrap(options) {
 				const g = String((options && (options.g || options.gameCode)) || '').trim().toUpperCase()
@@ -146,7 +220,13 @@
 				this.loadPage()
 			},
 			onScrollToLower() {
+				if (this.historyKind !== 'tris') return
 				this.loadPage()
+			},
+			selectKind(key) {
+				if (this.historyKind === key) return
+				this.historyKind = key
+				if (key === 'chispazo' && !this.chispazoRows.length && !this.chispazoLoading) this.loadChispazoPage()
 			},
 			applyCachedSchedule() {
 				const cached = getHomeDrawScheduleCache()
@@ -204,7 +284,7 @@
 						drawStatus: Number(item.status),
 						issueNo: item.periodNo || '',
 						lastDrawTime,
-						nextDrawTime: this.resolveNextDrawTime(lastDrawTime),
+						nextDrawTime: this.resolveNextDrawTime(lastDrawTime, item.periodNo || item.matchesName),
 						resultNumbers,
 						resultMp: hasCurrentResult ? Boolean(item.resultMp) : null,
 						hasCurrentResult,
@@ -242,15 +322,21 @@
 					name: draw.matchesName || '',
 					issueNo: draw.periodNo || '',
 					time: this.formatDrawTime(draw.drawTime),
-					nextDrawTime: Number.isFinite(lastDrawTime) ? this.resolveNextDrawTime(lastDrawTime) : 0,
+					nextDrawTime: Number.isFinite(lastDrawTime) ? this.resolveNextDrawTime(lastDrawTime, draw.periodNo || draw.matchesName) : 0,
 					drawStatus: Number(draw.status)
 				}
 			},
-			resolveNextDrawTime(lastDrawTime) {
+			resolveNextDrawTime(lastDrawTime, key) {
 				const seconds = Number(lastDrawTime)
 				if (!Number.isFinite(seconds)) return 0
 				if (seconds <= 0) return Date.now() - 2000
-				return Date.now() + seconds * 1000
+				const id = String(key || seconds)
+				if (!this._deadlines) this._deadlines = {}
+				const prev = this._deadlines[id]
+				if (prev && prev.seconds === seconds) return prev.deadline
+				const deadline = Date.now() + seconds * 1000
+				this._deadlines[id] = { seconds, deadline }
+				return deadline
 			},
 			parseResultNumbers(value) {
 				if (Array.isArray(value)) return value.map((item) => `${item}`)
@@ -316,6 +402,43 @@
 				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
 					plus.runtime.openURL(url)
 				}
+			},
+			openChispazoOfficial() {
+				const url = 'https://www.loterianacional.gob.mx/Chispazo/Resultados'
+				if (typeof window !== 'undefined' && typeof window.open === 'function') {
+					window.open(url, '_blank', 'noopener,noreferrer')
+					return
+				}
+				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
+					plus.runtime.openURL(url)
+				}
+			},
+			loadChispazoPage() {
+				if (this.chispazoLoading || !this.chispazoHasMore) return
+				const pageNo = this.chispazoPage + 1
+				this.chispazoLoading = true
+				queryChispazoDraws({ pageNo, pageSize: PAGE_SIZE })
+					.then((page) => {
+						const raw = page && Array.isArray(page.records) ? page.records : []
+						raw.forEach((item) => {
+							const batchNo = String(item.batchNo || '')
+							const digits = String(item.resultNumbers == null ? '' : item.resultNumbers)
+								.split(',').map((s) => s.trim()).filter((s) => s !== '')
+							if (!batchNo || !digits.length || this._chispazoSeen[batchNo]) return
+							this._chispazoSeen[batchNo] = true
+							const date = String(item.sessionDate || '')
+							if (date && date !== this._chispazoLastDate) {
+								this._chispazoLastDate = date
+								this.chispazoRows.push({ dateLabel: date })
+							}
+							this.chispazoRows.push({ batchNo, digits })
+						})
+						this.chispazoPage = pageNo
+						const pages = Number(page && page.pages)
+						this.chispazoHasMore = Number.isFinite(pages) && pages > 0 ? pageNo < pages : raw.length >= PAGE_SIZE
+					})
+					.catch(() => { this.chispazoHasMore = false })
+					.finally(() => { this.chispazoLoading = false })
 			},
 			openLiveDraw() {
 				const url = 'https://www.loterianacional.gob.mx/Home/Resultados'
@@ -438,6 +561,38 @@
 		background-clip: padding-box;
 	}
 
+	.rh-kind-tabs {
+		display: flex;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 0 26rpx;
+		background: #0a0a0a;
+	}
+
+	.rh-kind-tab {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 72rpx;
+		min-width: 0;
+		border-bottom: 3rpx solid transparent;
+	}
+
+	.rh-kind-tab.is-active {
+		border-bottom-color: #d4af37;
+	}
+
+	.rh-kind-text {
+		color: rgba(255, 255, 255, 0.45);
+		font-size: 24rpx;
+		font-weight: 700;
+	}
+
+	.rh-kind-tab.is-active .rh-kind-text {
+		color: #f6d98a;
+	}
+
 	.rh-copy {
 		display: flex;
 		flex-direction: column;
@@ -472,7 +627,7 @@
 	.rh-body {
 		position: relative;
 		z-index: 1;
-		padding: calc(148rpx + env(safe-area-inset-top)) 18rpx calc(30rpx + env(safe-area-inset-bottom));
+		padding: calc(220rpx + env(safe-area-inset-top)) 18rpx calc(30rpx + env(safe-area-inset-bottom));
 		box-sizing: border-box;
 	}
 
@@ -642,6 +797,11 @@
 		align-items: center;
 		gap: 8rpx;
 		flex-shrink: 0;
+	}
+
+	.rh-ball.is-wide {
+		width: 56rpx;
+		font-size: 22rpx;
 	}
 
 	.rh-ball,

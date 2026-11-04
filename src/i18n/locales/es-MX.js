@@ -1413,13 +1413,53 @@ export default {
     firstDepositNeed: 'Primer depósito',
     betNeed: 'Apuesta válida',
     firstDeposit: 'Primer depósito',
-    rulesTitle: 'Reglas',
+    rulesTitle: 'Detalles de la actividad',
     rules: {
-      items: [
-        'El amigo debe registrarse con tu enlace y cumplir depósito y apuesta válida.',
-        'Al llegar a cada meta se desbloquea el cofre correspondiente.',
-        'Cada cofre se puede reclamar una sola vez. Cuentas repetidas o anormales no cuentan.',
-        'La plataforma conserva la interpretación final.'
+      sections: [
+        { title: '1. Quién puede participar:', body: 'Dirigido a todos los miembros de la plataforma.', points: [] },
+        { title: '2. Vigencia:', body: 'Válida de forma continua.', points: [] },
+        {
+          title: '3. Qué cuenta como invitación válida:',
+          body: 'Se cuenta 1 referido válido solo si se cumplen estas tres condiciones:',
+          points: [
+            'Se registra con tu enlace o código de invitación exclusivo',
+            'Después de registrarse, completa la verificación de identidad y el primer depósito',
+            'Completa el volumen de apuesta válida requerido y no tiene anomalías en la revisión de riesgo'
+          ]
+        },
+        {
+          title: '4. Reglas de recompensa:',
+          body: '',
+          points: [
+            'El número de invitados se acumula al momento. Al llegar a la meta se desbloquea el cofre correspondiente.',
+            'Las recompensas por invitar no se acumulan. Cada nivel se puede cobrar una sola vez.',
+            'La recompensa por invitar exige 1 vez el volumen apostado antes de retirar.'
+          ]
+        },
+        {
+          title: '5. Infracciones y conducta anormal:',
+          body: 'Para proteger a los agentes que cumplen las reglas, el control de riesgo vigila lo siguiente las 24 horas. Si se confirma, la invitación no es válida:',
+          points: [
+            'A. Cuentas vinculadas: una misma persona usa varias cuentas, o varias cuentas invitadas se registran y depositan juntas en el mismo dispositivo, la misma IP o la misma red.',
+            'B. Conducta anormal: el invitado no juega de verdad y retira en cuanto termina el depósito o la apuesta; los invitados se apuestan entre sí, cubren apuestas o hacen apuestas sin riesgo para inflar el volumen válido; o se usan herramientas de terceros.',
+            'C. Riesgo de fondos: aprovechar fallas de la plataforma o retrasos del sistema para arbitrar, o sospecha de lavado de dinero, disposición de tarjetas u otras operaciones ilegales.'
+          ]
+        },
+        {
+          title: '6. Medidas ante infracciones:',
+          body: 'Si se activa cualquiera de estas reglas, la plataforma puede congelar recompensas, bloquear la cuenta u otras medidas, sin aviso previo.',
+          points: []
+        },
+        {
+          title: '7. Otras notas:',
+          body: '',
+          points: [
+            'El número de invitados y el avance de recompensas se rigen por los datos de la plataforma.',
+            'Por fuerza mayor o mantenimiento del sistema, la actividad puede retrasarse un momento.',
+            'Esta actividad no entra en conflicto con otras recompensas por invitar. Aplica lo que realmente se pueda cobrar.',
+            'Participar significa que leíste y aceptas estas reglas. La plataforma se reserva el derecho de interpretar, modificar o terminar esta actividad.'
+          ]
+        }
       ]
     },
     pc: {
@@ -1606,8 +1646,8 @@ export default {
     weekReward: 'Bono semanal',
     monthReward: 'Bono mensual',
     withdrawLimit: 'Retiros / Límite',
-    withdrawTimes: 'Retiros',
-    withdrawMax: 'Retiro máximo',
+    withdrawTimes: 'Retiros diarios',
+    withdrawMax: 'Límite diario de retiro',
     expand: 'Expandir',
     collapse: 'Cerrar',
     empty: 'Sin datos VIP',

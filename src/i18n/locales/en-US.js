@@ -1413,13 +1413,53 @@ export default {
     firstDepositNeed: 'First deposit',
     betNeed: 'Valid bet',
     firstDeposit: 'First deposit',
-    rulesTitle: 'Rules',
+    rulesTitle: 'Activity details',
     rules: {
-      items: [
-        'A friend counts after registering with your link and meeting deposit and valid bet requirements.',
-        'Reach each invite milestone to unlock the matching chest reward.',
-        'Each chest can be claimed once. Duplicate or abnormal accounts are invalid.',
-        'The platform reserves final interpretation.'
+      sections: [
+        { title: '1. Who can join:', body: 'Open to all members of the platform.', points: [] },
+        { title: '2. Activity period:', body: 'Valid on an ongoing basis.', points: [] },
+        {
+          title: '3. What counts as a valid invite:',
+          body: 'All three of the following must be met to count as 1 valid referral:',
+          points: [
+            'Registers through your exclusive invite link or invite code',
+            'Completes identity verification and the first deposit after registering',
+            'Completes the required valid betting turnover, with no risk-review exception'
+          ]
+        },
+        {
+          title: '4. Reward rules:',
+          body: '',
+          points: [
+            'Invite count adds up in real time. Reach a tier to unlock that chest.',
+            'Invite rewards cannot be stacked. Each tier can be claimed only once.',
+            'Invite rewards require 1x turnover before withdrawal.'
+          ]
+        },
+        {
+          title: '5. Violations and abnormal behavior:',
+          body: 'To protect fair play for compliant agents, risk control monitors the following 24/7. Once confirmed, the invite is invalid:',
+          points: [
+            'A. Linked accounts: one person uses multiple accounts, or several invited accounts register and deposit together on the same device, IP address, or network.',
+            'B. Abnormal behavior: the invitee does not play for real and withdraws right after finishing the deposit or betting task; invitees hedge, match bets, or place zero-risk bets to inflate valid turnover; or non-manual tools are used.',
+            'C. Fund risk: exploiting platform bugs or system delay for arbitrage, or suspected money laundering, credit-card cash-out, or other illegal fund activity.'
+          ]
+        },
+        {
+          title: '6. Action on violations:',
+          body: 'If any rule above is triggered, the platform may freeze rewards, ban the account, or take other measures, without prior notice.',
+          points: []
+        },
+        {
+          title: '7. Other notes:',
+          body: '',
+          points: [
+            'Invite counts and reward progress follow the platform records.',
+            'Force majeure or system maintenance may briefly delay the activity.',
+            'This activity does not conflict with other invite rewards. What can actually be claimed applies.',
+            'Joining means you have read and agreed to these rules. The platform reserves the right to interpret, change, or end this activity.'
+          ]
+        }
       ]
     },
     pc: {
@@ -1606,8 +1646,8 @@ export default {
     weekReward: 'Weekly reward',
     monthReward: 'Monthly reward',
     withdrawLimit: 'Withdrawals / Limit',
-    withdrawTimes: 'Withdrawals',
-    withdrawMax: 'Max withdrawal',
+    withdrawTimes: 'Daily withdrawals',
+    withdrawMax: 'Daily withdrawal limit',
     expand: 'Expand',
     collapse: 'Collapse',
     empty: 'No VIP level data',

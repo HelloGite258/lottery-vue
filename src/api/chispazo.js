@@ -17,6 +17,14 @@ export function getChispazoConfig() {
 	}).then(unwrapProResult)
 }
 
+export function queryChispazoDraws({ pageNo = 1, pageSize = 50 } = {}) {
+	return request({
+		url: '/chispazo/draws',
+		method: 'GET',
+		data: { pageNo, pageSize }
+	}).then(unwrapProResult)
+}
+
 export function getChispazoSessions() {
 	return request({
 		url: '/chispazo/sessions',
