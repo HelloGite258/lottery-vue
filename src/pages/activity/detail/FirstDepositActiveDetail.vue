@@ -61,10 +61,30 @@
 				</view>
 
 				<view class="rules-card">
-					<view class="section-title-row"><view class="info-dot"><uni-icons type="info" size="14" color="var(--th-accent-2)"></uni-icons></view><text class="section-title">{{ $t('firstDepositDetail.importantInfo') }}</text></view>
-					<view class="rule"><view class="rule-dot"></view><text>{{ $t('firstDepositDetail.rules.firstDepositOnly') }}</text></view>
-					<view class="rule"><view class="rule-dot"></view><text>{{ $t('firstDepositDetail.rules.creditByTier') }}</text></view>
-					<view class="rule"><view class="rule-dot"></view><text>{{ $t('firstDepositDetail.rules.withdrawRequirement') }}</text></view>
+					<text class="fd-rule-title">{{ $t('firstDepositDetail.claimRulesTitle') }}</text>
+					<view v-for="(item, index) in claimRuleLines" :key="'claim-' + index" class="fd-rule-item">
+						<text class="fd-rule-no">{{ index + 1 }}.</text>
+						<view class="fd-rule-main">
+							<text class="fd-rule-label">{{ item.title }}</text>
+							<text v-if="item.body" class="fd-rule-body">{{ item.body }}</text>
+							<view v-for="(sub, subIndex) in item.subs" :key="'sub-' + subIndex" class="fd-rule-sub">
+								<text class="fd-rule-label">{{ sub.title }}</text>
+								<text class="fd-rule-body">{{ sub.body }}</text>
+							</view>
+						</view>
+					</view>
+					<view class="fd-rule-example">
+						<text class="fd-rule-label">{{ $t('firstDepositDetail.exampleTitle') }}</text>
+						<text class="fd-rule-body">{{ exampleBody }}</text>
+					</view>
+				</view>
+
+				<view class="rules-card">
+					<text class="fd-rule-title">{{ $t('firstDepositDetail.importantInfo') }}</text>
+					<view v-for="(note, index) in importantNotes" :key="'note-' + index" class="fd-rule-note">
+						<view class="fd-rule-dot"></view>
+						<text>{{ note }}</text>
+					</view>
 				</view>
 				<view class="bottom-pad"></view>
 			</view>
@@ -101,6 +121,70 @@
 				if (!this.selectedTier) return this.$t('firstDepositDetail.ctaViewPromotion')
 				if (Number(this.selectedTier.modelType) === 2) return this.$t('firstDepositDetail.ctaPercentReward', { rate: this.rewardDisplay(this.selectedTier), amount: this.money(this.rewardAtDeposit(this.selectedTier)) })
 				return this.$t('firstDepositDetail.ctaFixedReward', { amount: this.rewardDisplay(this.selectedTier) })
+			},
+			claimRuleLines() {
+				const sample = 100
+				const principalOdd = 1
+				const bonusOdd = 20
+				return [
+					{
+						title: this.$t('firstDepositDetail.claim1Title'),
+						body: this.$t('firstDepositDetail.claim1Body')
+					},
+					{
+						title: this.$t('firstDepositDetail.claim2Title'),
+						body: this.$t('firstDepositDetail.claim2Body')
+					},
+					{
+						title: this.$t('firstDepositDetail.claim3Title'),
+						subs: [
+							{
+								title: this.$t('firstDepositDetail.principalTitle'),
+								body: this.$t('firstDepositDetail.principalBody', {
+									odd: principalOdd,
+									amount: this.money(sample),
+									turnover: this.money(sample * principalOdd)
+								})
+							},
+							{
+								title: this.$t('firstDepositDetail.bonusTitle'),
+								body: this.$t('firstDepositDetail.bonusBody', {
+									odd: bonusOdd,
+									amount: this.money(sample),
+									turnover: this.money(sample * bonusOdd)
+								})
+							},
+							{
+								title: this.$t('firstDepositDetail.totalTitle'),
+								body: this.$t('firstDepositDetail.totalBody')
+							}
+						]
+					}
+				]
+			},
+			exampleBody() {
+				const deposit = 1000
+				const bonus = 250
+				const principalOdd = 1
+				const bonusOdd = 20
+				const principalTurnover = deposit * principalOdd
+				const bonusTurnover = bonus * bonusOdd
+				return this.$t('firstDepositDetail.exampleBody', {
+					deposit: this.money(deposit),
+					bonus: this.money(bonus),
+					principalOdd,
+					bonusOdd,
+					principalTurnover: this.plain(principalTurnover),
+					bonusTurnover: this.plain(bonusTurnover),
+					total: this.money(principalTurnover + bonusTurnover)
+				})
+			},
+			importantNotes() {
+				return [
+					this.$t('firstDepositDetail.note1'),
+					this.$t('firstDepositDetail.note2'),
+					this.$t('firstDepositDetail.note3', { days: 7 })
+				]
 			}
 		},
 		created() {
@@ -171,7 +255,8 @@
 				const multiplier = Number(tier.betAmountLimit)
 				return multiplier > 0 ? this.$t('firstDepositDetail.wager', { multiplier: this.cleanNumber(multiplier) }) : this.$t('firstDepositDetail.noWager')
 			},
-			money(value) { return '$' + this.cleanNumber(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) },
+			money(value) { return '$' + this.plain(value) },
+			plain(value) { return this.cleanNumber(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) },
 			cleanNumber(value) { const number = Number(value); return Number.isFinite(number) ? number : 0 },
 			goRecharge() {
 				const session = getAuthSession()
@@ -272,6 +357,16 @@
 	.info-dot { display: flex; align-items: center; justify-content: center; width: 30rpx; height: 30rpx; border-radius: 50%; background: rgba(var(--th-accent-rgb), .12); }
 	.rule { display: flex; align-items: flex-start; gap: 11rpx; margin-top: 18rpx; color: rgba(var(--th-tx-rgb), .88); font-size: 21rpx; font-weight: 600; line-height: 1.45; }
 	.rule-dot { width: 8rpx; height: 8rpx; flex: 0 0 auto; margin-top: 10rpx; border-radius: 50%; background: rgba(var(--th-gold-rgb), .88); }
+	.fd-rule-title { display: block; color: #f6d98a; font-size: 28rpx; font-weight: 900; line-height: 1.4; }
+	.fd-rule-item { display: flex; align-items: flex-start; gap: 20rpx; margin-top: 18rpx; }
+	.fd-rule-no { flex-shrink: 0; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.45; }
+	.fd-rule-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8rpx; }
+	.fd-rule-label { color: #f6d98a; font-size: 24rpx; font-weight: 900; line-height: 1.45; }
+	.fd-rule-body { display: block; padding-left: 28rpx; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
+	.fd-rule-sub { display: flex; flex-direction: column; gap: 6rpx; margin-top: 8rpx; }
+	.fd-rule-example { display: flex; flex-direction: column; gap: 6rpx; margin-top: 20rpx; }
+	.fd-rule-note { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 16rpx; padding-left: 8rpx; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
+	.fd-rule-dot { flex-shrink: 0; width: 8rpx; height: 8rpx; margin-top: 12rpx; border-radius: 50%; background: #f6d98a; }
 	.bottom-pad { height: 168rpx; }
 	.fixed-cta { position: fixed; z-index: 8; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 16rpx; padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid rgba(var(--th-ink-rgb), .08); background: rgba(var(--th-bg-rgb), .95); box-shadow: 0 -12rpx 34rpx rgba(var(--th-shadow-rgb), .12); backdrop-filter: blur(16px); }
 	.cta-copy { min-width: 0; flex: 1; }

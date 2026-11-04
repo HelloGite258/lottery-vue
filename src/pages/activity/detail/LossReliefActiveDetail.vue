@@ -35,11 +35,37 @@
 					</view>
 					<view class="section-card">
 						<text class="section-title">{{ $t('lossReliefActivity.rules') }}</text>
-						<text class="desc-line">{{ $t('lossReliefActivity.ruleLoss') }}</text>
-						<text class="desc-line">{{ $t('lossReliefActivity.rulePay') }}</text>
-						<text class="desc-line">{{ $t('lossReliefActivity.ruleHit') }}</text>
-						<text class="desc-line">{{ $t('lossReliefActivity.ruleOnce') }}</text>
-						<text class="desc-line">{{ $t('lossReliefActivity.ruleWager') }}</text>
+						<text class="rule-lead">{{ $t('lossReliefActivity.ruleLead') }}</text>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('lossReliefActivity.ruleLossTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleLossBody') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleLossNote') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('lossReliefActivity.rulePayTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('lossReliefActivity.rulePayTime') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.rulePayAmount') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.rulePayOnce') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('lossReliefActivity.ruleTierTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleTierHit') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleTierCap') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('lossReliefActivity.ruleWithdrawTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleWithdrawUse') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleWithdrawWager') }}</text>
+								<text class="rule-line">{{ $t('lossReliefActivity.ruleWithdrawInvalid') }}</text>
+							</view>
+						</view>
 						<view v-if="extraDescHtml" class="desc html-desc" v-html="extraDescHtml"></view>
 					</view>
 				</template>
@@ -213,4 +239,42 @@
 	font-size: 24rpx;
 	font-weight: 700;
 }
+
+.rule-lead {
+	display: block;
+	margin-top: 16rpx;
+	color: rgba(var(--th-tx-rgb), 0.9);
+	font-size: 24rpx;
+	font-weight: 800;
+	line-height: 1.5;
+}
+
+.rule-block {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	margin-top: 22rpx;
+}
+
+.rule-head {
+	color: #f6d98a;
+	font-size: 26rpx;
+	font-weight: 900;
+	line-height: 1.4;
+}
+
+.rule-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	padding-left: 28rpx;
+}
+
+.rule-line {
+	color: rgba(var(--th-tx-rgb), 0.78);
+	font-size: 22rpx;
+	font-weight: 600;
+	line-height: 1.6;
+}
+</style>
 </style>

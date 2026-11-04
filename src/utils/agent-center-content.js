@@ -110,6 +110,8 @@ export const agentCenterContentMap = {
 			empty: '活动暂未配置',
 			row1: '{level}级 · 直推 {team} 人，有效 {valid} 人',
 			row23: '{level}级 · 三级合计 {team} 人，本级有效 {valid} 人',
+			row2: '{level}级 · 二级总人数 {team} 人，本级有效 {valid} 人',
+			row3: '{level}级 · 三级总人数 {team} 人，本级有效 {valid} 人',
 			validUser: '有效用户：累计充值 {deposit}，累计流水 {bet}',
 			ngr: '已解锁层级昨天 NGR 合计须大于 0，否则整笔不发',
 			stop: '某一级人数不够，该级和更高级不发'
@@ -270,6 +272,8 @@ export const agentCenterContentMap = {
 			empty: 'Activity is not configured',
 			row1: 'L{level} · {team} direct, {valid} valid',
 			row23: 'L{level} · {team} across 3 levels, {valid} valid on this level',
+			row2: 'L{level} · {team} level-2 members, {valid} valid on this level',
+			row3: 'L{level} · {team} level-3 members, {valid} valid on this level',
 			validUser: 'Valid user: {deposit} total deposits, {bet} total turnover',
 			ngr: 'Yesterday’s NGR across unlocked levels must be above 0, or nothing is paid',
 			stop: 'If a level is short on people, that level and higher levels pay nothing'
@@ -430,6 +434,8 @@ export const agentCenterContentMap = {
 			empty: 'La actividad no está configurada',
 			row1: 'N{level} · {team} directos, {valid} válidos',
 			row23: 'N{level} · {team} en 3 niveles, {valid} válidos de este nivel',
+			row2: 'N{level} · {team} en total del nivel 2, {valid} válidos de este nivel',
+			row3: 'N{level} · {team} en total del nivel 3, {valid} válidos de este nivel',
 			validUser: 'Usuario válido: {deposit} en depósitos totales, {bet} en volumen total',
 			ngr: 'El NGR de ayer de los niveles desbloqueados debe ser mayor que 0; si no, no se paga',
 			stop: 'Si un nivel no alcanza la cantidad, ese nivel y los superiores no pagan'

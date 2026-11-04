@@ -90,17 +90,44 @@
 
 					<!-- 规则 + 关系树 -->
 					<view :class="['ag-block', { 'is-flashing': rulesFlash }]">
-						<text class="ag-kicker">{{ content.rulesTitle }}</text>
-						<view class="ag-rule-list">
-							<view v-for="(rule, ri) in displayRulesShown" :key="ri" class="ag-rule">
-								<text class="ag-rule-idx">{{ ri + 1 }}</text>
-								<text class="ag-rule-text">{{ rule }}</text>
+						<text v-if="activityDesc" class="ag-desc-title">{{ activityDesc.title }}</text>
+						<text v-else class="ag-kicker">{{ content.rulesTitle }}</text>
+						<template v-if="activityDesc">
+							<text class="ag-desc-lead">{{ activityDesc.lead }}</text>
+							<view v-for="(section, si) in activityDescShown" :key="'sec-' + si" class="ag-desc-section">
+								<text class="ag-desc-head">{{ section.title }}</text>
+								<text v-if="section.intro" class="ag-desc-body">{{ section.intro }}</text>
+								<text v-if="section.line" class="ag-desc-body">{{ section.line }}</text>
+								<view
+									v-for="(point, pi) in section.points"
+									:key="'p-' + pi"
+									:class="['ag-desc-point', { 'is-plain': !point.title }]"
+								>
+									<text v-if="point.title" class="ag-desc-label">{{ point.title }}</text>
+									<text class="ag-desc-body">{{ point.body }}</text>
+								</view>
+								<view v-if="section.formula" class="ag-desc-point">
+									<text class="ag-desc-label">{{ section.formulaTitle }}</text>
+									<text class="ag-desc-body">{{ section.formula }}</text>
+								</view>
 							</view>
-						</view>
-						<view v-if="displayRules.length > rulesCollapsedCount" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
-							<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
-							<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
-						</view>
+							<view v-if="activityDesc.sections.length > 2" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
+								<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
+								<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
+							</view>
+						</template>
+						<template v-else>
+							<view class="ag-rule-list">
+								<view v-for="(rule, ri) in displayRulesShown" :key="ri" class="ag-rule">
+									<text class="ag-rule-idx">{{ ri + 1 }}</text>
+									<text class="ag-rule-text">{{ rule }}</text>
+								</view>
+							</view>
+							<view v-if="displayRules.length > rulesCollapsedCount" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
+								<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
+								<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
+							</view>
+						</template>
 						<view class="ag-tree">
 							<view class="ag-tree-rates">
 								<view class="ag-tree-pill">{{ treeRatePills[0] }}</view>
@@ -318,7 +345,7 @@
 				const copy = this.tierCopy
 				return this.linkJumpLevels.map((level) => {
 					const n = Number(level.level)
-					const tpl = n === 1 ? copy.row1 : copy.row23
+					const tpl = n === 1 ? copy.row1 : n === 2 ? copy.row2 : copy.row3
 					return {
 						level: n,
 						rate: this.rateText(level.commissionRate),
@@ -336,6 +363,65 @@
 					deposit: this.fmtAmount(this.linkJump && this.linkJump.validDepositAmount),
 					bet: this.fmtAmount(this.linkJump && this.linkJump.validBetAmount)
 				})
+			},
+			activityDesc() {
+				const levels = this.linkJumpLevels
+				const copy = this.content.linkJump
+				if (!levels.length || !copy || !copy.descLead) return null
+				const cfg = this.linkJump || {}
+				const byLevel = {}
+				levels.forEach((level) => {
+					byLevel[Number(level.level)] = level
+				})
+				const maxRate = this.rateText(levels.reduce((sum, level) => sum + (Number(level.commissionRate) || 0), 0))
+				const levelLine = (n) => {
+					const level = byLevel[n]
+					const tpl = copy['descLevel' + n]
+					if (!level || !tpl) return ''
+					return this.fillTpl(tpl, {
+						team: level.teamCount,
+						valid: level.validCount,
+						rate: this.rateText(level.commissionRate)
+					})
+				}
+				const sections = [
+					{
+						title: copy.descValidTitle,
+						intro: copy.descValidIntro,
+						line: this.fillTpl(copy.descValidLine, {
+							deposit: this.fmtAmount(cfg.validDepositAmount),
+							bet: this.fmtAmount(cfg.validBetAmount)
+						}),
+						points: []
+					},
+					{
+						title: copy.descRateTitle,
+						points: [1, 2, 3].map((n) => levelLine(n)).filter(Boolean).map((body) => ({ body })),
+						formulaTitle: copy.descFormulaTitle,
+						formula: copy.descFormulaBody
+					}
+				]
+				const riskPoints = []
+				if (cfg.excludeSameDevice !== false && copy.descDevice) {
+					riskPoints.push({ title: copy.descDeviceTitle, body: copy.descDevice })
+				}
+				if (cfg.excludeSameIp !== false && copy.descNet) {
+					riskPoints.push({ title: copy.descNetTitle, body: copy.descNet })
+				}
+				if (riskPoints.length) {
+					sections.push({ title: copy.descRiskTitle, points: riskPoints })
+				}
+				const payPoints = [{ title: copy.descStepTitle, body: copy.descStep }]
+				if (cfg.requirePositiveNgr !== false && copy.descNgr) {
+					payPoints.push({ title: copy.descNgrTitle, body: copy.descNgr })
+				}
+				payPoints.push({ title: copy.descSettleTitle, body: copy.descSettle })
+				sections.push({ title: copy.descPayTitle, points: payPoints })
+				return {
+					title: copy.descTitle,
+					lead: this.fillTpl(copy.descLead, { maxRate }),
+					sections
+				}
 			},
 			displayRules() {
 				const levels = this.linkJumpLevels
@@ -361,6 +447,11 @@
 				if (cfg.requirePositiveNgr !== false) rules.push(copy.ngr)
 				rules.push(copy.settle)
 				return rules
+			},
+			activityDescShown() {
+				const sections = (this.activityDesc && this.activityDesc.sections) || []
+				if (this.showAllRules) return sections
+				return sections.slice(0, 2)
 			},
 			// 规则默认收起，避免 9 条文字墙淹没概览
 			displayRulesShown() {
@@ -1595,6 +1686,63 @@
 		font-size: 22rpx;
 		font-weight: 650;
 		line-height: 1.65;
+	}
+
+	.ag-desc-title,
+	.ag-desc-lead,
+	.ag-desc-head {
+		display: block;
+		color: #f6d98a;
+		font-weight: 900;
+		line-height: 1.45;
+	}
+
+	.ag-desc-title {
+		margin-bottom: 12rpx;
+		font-size: 28rpx;
+	}
+
+	.ag-desc-lead {
+		font-size: 26rpx;
+	}
+
+	.ag-desc-section {
+		display: flex;
+		flex-direction: column;
+		gap: 8rpx;
+		margin-top: 22rpx;
+	}
+
+	.ag-desc-head {
+		font-size: 26rpx;
+	}
+
+	.ag-desc-body {
+		display: block;
+		padding-left: 28rpx;
+		color: rgba(255, 255, 255, 0.78);
+		font-size: 22rpx;
+		font-weight: 600;
+		line-height: 1.6;
+	}
+
+	.ag-desc-point {
+		display: flex;
+		flex-direction: column;
+		gap: 6rpx;
+		margin-top: 8rpx;
+	}
+
+	.ag-desc-label {
+		padding-left: 28rpx;
+		color: #f6d98a;
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.ag-desc-point:not(.is-plain) .ag-desc-body {
+		padding-left: 56rpx;
 	}
 
 	/* ─── Scroll / content ───────────────────────── */

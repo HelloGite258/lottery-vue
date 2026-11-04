@@ -133,10 +133,36 @@
 					</view>
 					<view class="section-card">
 						<text class="section-title">{{ $t('bettingWheelActivity.rules') }}</text>
-						<text class="desc-line">{{ $t('bettingWheelActivity.rulePoint', { bet: money(info.betToPoint) }) }}</text>
-						<text class="desc-line">{{ $t('bettingWheelActivity.ruleSpin', { point: points(info.pointPerSpin) }) }}</text>
-						<text class="desc-line">{{ $t('bettingWheelActivity.ruleDraw') }}</text>
-						<text class="desc-line">{{ $t('bettingWheelActivity.rulePrize') }}</text>
+						<text class="rule-lead">{{ $t('bettingWheelActivity.ruleLead') }}</text>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('bettingWheelActivity.ruleGetTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet1', { bet: money(info.betToPoint) }) }}</text>
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet2') }}</text>
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet3') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('bettingWheelActivity.rulePlayTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay1') }}</text>
+								<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay2', { point: points(info.pointPerSpin) }) }}</text>
+								<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay3') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('bettingWheelActivity.ruleClaimTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim1') }}</text>
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim2') }}</text>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('bettingWheelActivity.ruleTipTitle') }}</text>
+							<view class="rule-body">
+								<text class="rule-line">{{ $t('bettingWheelActivity.ruleTip') }}</text>
+							</view>
+						</view>
 					</view>
 				</template>
 			</view>
@@ -605,5 +631,42 @@
 	font-size: 22rpx;
 	font-weight: 700;
 	color: rgba(var(--th-gold-rgb), 0.95);
+}
+
+.rule-lead {
+	display: block;
+	margin-top: 16rpx;
+	color: rgba(var(--th-tx-rgb), 0.9);
+	font-size: 24rpx;
+	font-weight: 800;
+	line-height: 1.5;
+}
+
+.rule-block {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	margin-top: 22rpx;
+}
+
+.rule-head {
+	color: #f6d98a;
+	font-size: 26rpx;
+	font-weight: 900;
+	line-height: 1.4;
+}
+
+.rule-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	padding-left: 28rpx;
+}
+
+.rule-line {
+	color: rgba(var(--th-tx-rgb), 0.78);
+	font-size: 22rpx;
+	font-weight: 600;
+	line-height: 1.6;
 }
 </style>

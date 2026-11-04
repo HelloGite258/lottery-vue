@@ -39,6 +39,8 @@
 					</view>
 				</view>
 
+				<text v-if="descLead" class="desc-lead">{{ descLead }}</text>
+
 				<view class="section-card">
 					<view class="section-head">
 						<view class="section-accent"></view>
@@ -61,9 +63,9 @@
 						<text class="section-title">{{ $t('registerGiftActivity.rulesTitle') }}</text>
 					</view>
 					<view class="rules-list">
-						<view v-for="(rule, index) in rulesList" :key="index" class="rule-item">
-							<view class="rule-bullet"></view>
-							<text class="rule-text">{{ formatRule(rule) }}</text>
+						<view v-for="(rule, index) in descRules" :key="index" class="rule-block">
+							<text class="rule-label">{{ rule.title }}</text>
+							<text class="rule-text">{{ rule.body }}</text>
 						</view>
 					</view>
 				</view>
@@ -140,47 +142,80 @@
 				}
 				return `${label} ${multiple}`
 			},
-			stepsList() {
-				const list = this.$t('registerGiftActivity.steps.items')
-				if (!Array.isArray(list)) return []
-				return list.map((item, index) => {
-					if (index === 1 && this.hasDepositRequirement) {
-						const amount = this.money(this.needDeposit)
-						const desc = Number(this.rewardAmount) > 0
-							? this.$t('registerGiftActivity.steps.depositBonusDesc', {
-								amount,
-								reward: this.money(this.rewardAmount)
-							})
-							: this.$t('registerGiftActivity.steps.depositOnlyDesc', { amount })
-						return { ...item, desc }
-					}
-					if (index === 1 && Number(this.rewardAmount) > 0) {
-						return {
-							...item,
-							desc: this.$t('registerGiftActivity.steps.rewardCreditDesc', {
-								amount: this.money(this.rewardAmount)
-							})
-						}
-					}
-					return item
-				})
+			descLead() {
+				const amount = Number(this.rewardAmount) > 0 ? this.money(this.rewardAmount) : ''
+				const odd = Number(this.withdrawLimitOdd) > 0 ? this.formatOdd(this.withdrawLimitOdd) : ''
+				if (amount && odd) return this.$t('registerGiftActivity.descLead', { amount, odd })
+				if (amount) return this.$t('registerGiftActivity.descLeadAmount', { amount })
+				return ''
 			},
-			rulesList() {
-				const list = this.$t('registerGiftActivity.rules.items')
-				const rules = Array.isArray(list) ? list.slice() : []
-				const visible = rules.filter((rule) => {
-					const text = String(rule)
-					if (Number(this.withdrawLimitOdd) <= 0 && text.indexOf('{odd}') !== -1) return false
-					if (Number(this.rewardAmount) <= 0 && text.indexOf('{amount}') !== -1) return false
-					return true
-				})
-				if (Number(this.sameIpClickNum) > 0) {
-					visible.push(this.$t('registerGiftActivity.rules.sameIp', { count: this.sameIpClickNum }))
+			stepsList() {
+				const amount = this.money(this.rewardAmount)
+				const odd = this.formatOdd(this.withdrawLimitOdd)
+				const steps = [
+					{
+						title: this.$t('registerGiftActivity.how1Title'),
+						desc: this.$t('registerGiftActivity.how1Desc')
+					}
+				]
+				if (this.hasDepositRequirement) {
+					const deposit = this.money(this.needDeposit)
+					steps.push({
+						title: this.$t('registerGiftActivity.how2Title'),
+						desc: Number(this.rewardAmount) > 0
+							? this.$t('registerGiftActivity.steps.depositBonusDesc', {
+								amount: deposit,
+								reward: amount
+							})
+							: this.$t('registerGiftActivity.steps.depositOnlyDesc', { amount: deposit })
+					})
+				} else if (Number(this.rewardAmount) > 0) {
+					steps.push({
+						title: this.$t('registerGiftActivity.how2Title'),
+						desc: this.$t('registerGiftActivity.how2Desc', { amount })
+					})
 				}
-				if (Number(this.sameDeviceClickNum) > 0) {
-					visible.push(this.$t('registerGiftActivity.rules.sameDevice', { count: this.sameDeviceClickNum }))
+				if (this.turnoverAmount > 0) {
+					steps.push({
+						title: this.$t('registerGiftActivity.how3Title'),
+						desc: this.$t('registerGiftActivity.how3Desc', {
+							amount,
+							odd,
+							turnover: this.money(this.turnoverAmount)
+						})
+					})
 				}
-				return visible
+				return steps
+			},
+			descRules() {
+				const amount = Number(this.rewardAmount) > 0 ? this.money(this.rewardAmount) : ''
+				const rules = [
+					{
+						title: this.$t('registerGiftActivity.descRule1Title'),
+						body: this.$t('registerGiftActivity.descRule1Body')
+					}
+				]
+				if (amount) {
+					rules.push({
+						title: this.$t('registerGiftActivity.descRule2Title'),
+						body: this.$t('registerGiftActivity.descRule2Body', { amount })
+					})
+				}
+				rules.push(
+					{
+						title: this.$t('registerGiftActivity.descRule3Title'),
+						body: this.$t('registerGiftActivity.descRule3Body')
+					},
+					{
+						title: this.$t('registerGiftActivity.descRule4Title'),
+						body: this.$t('registerGiftActivity.descRule4Body')
+					},
+					{
+						title: this.$t('registerGiftActivity.descRule5Title'),
+						body: this.$t('registerGiftActivity.descRule5Body')
+					}
+				)
+				return rules
 			},
 			userId() {
 				const user = this.userInfo || {}
@@ -264,13 +299,6 @@
 				const num = Number(value)
 				if (!Number.isFinite(num)) return '0'
 				return num % 1 === 0 ? String(num) : String(Math.round(num * 100) / 100)
-			},
-			formatRule(text) {
-				return String(text || '')
-					.replace(/\{odd\}/g, String(this.withdrawLimitOdd))
-					.replace(/\{amount\}/g, this.money(this.rewardAmount))
-					.replace(/\{turnover\}/g, this.money(this.turnoverAmount))
-					.replace(/\{deposit\}/g, this.money(this.needDeposit))
 			},
 			money(value) {
 				const num = Number(value)
@@ -707,6 +735,35 @@
 	.rules-list {
 		display: flex;
 		flex-direction: column;
+		gap: 18rpx;
+	}
+
+	.desc-lead {
+		display: block;
+		margin: 8rpx 4rpx 18rpx;
+		color: #f6d98a;
+		font-size: 28rpx;
+		font-weight: 900;
+		line-height: 1.45;
+	}
+
+	.rule-block {
+		display: flex;
+		flex-direction: column;
+		gap: 6rpx;
+	}
+
+	.rule-label {
+		color: #f6d98a;
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.rule-block .rule-text {
+		padding-left: 28rpx;
+		font-weight: 600;
+		color: rgba(var(--th-tx-rgb), 0.78);
 	}
 
 	.steps-list {
@@ -774,12 +831,19 @@
 	}
 
 	.step-title {
-		color: var(--th-tx-strong);
+		color: #f6d98a;
 		font-size: 24rpx;
 		font-weight: 900;
 	}
 
-	.step-desc,
+	.step-desc {
+		padding-left: 0;
+		color: rgba(var(--th-tx-rgb), 0.78);
+		font-size: 22rpx;
+		font-weight: 600;
+		line-height: 1.45;
+	}
+
 	.rule-text {
 		color: rgba(var(--th-tx-rgb), 0.88);
 		font-size: 22rpx;

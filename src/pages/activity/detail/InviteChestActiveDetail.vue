@@ -178,10 +178,12 @@
 					<view class="rules-list">
 						<view v-for="(section, index) in rulesList" :key="index" class="rule-section">
 							<text class="rule-section-title">{{ section.title }}</text>
-							<text v-if="section.body" class="rule-text">{{ section.body }}</text>
-							<view v-for="(point, pointIndex) in section.points" :key="pointIndex" class="rule-row">
-								<view class="rule-dot"></view>
-								<text class="rule-text">{{ point }}</text>
+							<view v-if="section.body || (section.points && section.points.length)" class="rule-section-body">
+								<text v-if="section.body" class="rule-body">{{ section.body }}</text>
+								<view v-for="(point, pointIndex) in section.points" :key="pointIndex" class="rule-row">
+									<view class="rule-dot"></view>
+									<text class="rule-text">{{ point }}</text>
+								</view>
 							</view>
 						</view>
 					</view>
@@ -1222,14 +1224,28 @@
 	.rule-section {
 		display: flex;
 		flex-direction: column;
-		gap: 8rpx;
+		gap: 10rpx;
 	}
 
 	.rule-section-title {
-		color: var(--th-tx-strong);
+		color: #f6d98a;
 		font-size: 26rpx;
 		font-weight: 900;
-		line-height: 1.45;
+		line-height: 1.4;
+	}
+
+	.rule-section-body {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+		padding-left: 28rpx;
+	}
+
+	.rule-body {
+		color: rgba(var(--th-tx-rgb), 0.72);
+		font-size: 22rpx;
+		font-weight: 600;
+		line-height: 1.6;
 	}
 
 	.rule-row {
@@ -1248,10 +1264,10 @@
 
 	.rule-text {
 		flex: 1;
-		color: rgba(var(--th-tx-rgb), 0.88);
+		color: rgba(var(--th-tx-rgb), 0.78);
 		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 1.55;
+		font-weight: 600;
+		line-height: 1.6;
 	}
 
 	.bottom-pad {

@@ -118,11 +118,33 @@
 					</view>
 					<view class="section-card">
 						<text class="section-title">{{ $t('signInActivity.rules') }}</text>
-						<text class="desc-line">{{ $t('signInActivity.ruleVip', { vip: info.vipLevel || 0 }) }}</text>
-						<text class="desc-line">{{ $t('signInActivity.ruleNeed', { deposit: money(info.depositAmount), bet: money(info.betAmount) }) }}</text>
-						<text class="desc-line">{{ $t('signInActivity.ruleClaim') }}</text>
-						<text class="desc-line">{{ $t('signInActivity.ruleRollover', { odd: info.betAmountLimit || 0 }) }}</text>
-						<text class="desc-line">{{ $t('signInActivity.ruleStreak') }}</text>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('signInActivity.ruleJoinTitle') }}</text>
+							<view class="rule-body">
+								<view v-for="(line, index) in joinRuleLines" :key="'join-' + index" class="rule-line">
+									<text class="rule-no">{{ line.no }}</text>
+									<text class="rule-copy">{{ line.body }}</text>
+								</view>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('signInActivity.ruleRewardTitle') }}</text>
+							<view class="rule-body">
+								<view v-for="(line, index) in rewardRuleLines" :key="'reward-' + index" class="rule-line">
+									<text class="rule-no">{{ line.no }}</text>
+									<text class="rule-copy">{{ line.body }}</text>
+								</view>
+							</view>
+						</view>
+						<view class="rule-block">
+							<text class="rule-head">{{ $t('signInActivity.ruleStreakTitle') }}</text>
+							<view class="rule-body">
+								<view v-for="(line, index) in streakRuleLines" :key="'streak-' + index" class="rule-line">
+									<text class="rule-no">{{ line.no }}</text>
+									<text class="rule-copy">{{ line.body }}</text>
+								</view>
+							</view>
+						</view>
 						<view v-if="extraDescHtml" class="desc html-desc" v-html="extraDescHtml"></view>
 					</view>
 				</template>
@@ -267,6 +289,27 @@
 				if (!this.ctaEnabled) return this.$t('signInActivity.need')
 				return this.$t('signInActivity.signNow', { amount: this.money(this.todayReward) })
 			},
+			joinRuleLines() {
+				return [
+					this.splitRuleNo(this.$t('signInActivity.ruleJoin1', {
+						deposit: this.money(this.info.depositAmount),
+						bet: this.money(this.info.betAmount)
+					})),
+					this.splitRuleNo(this.$t('signInActivity.ruleJoin2'))
+				]
+			},
+			rewardRuleLines() {
+				return [
+					this.splitRuleNo(this.$t('signInActivity.ruleReward1')),
+					this.splitRuleNo(this.$t('signInActivity.ruleReward2', { odd: this.info.betAmountLimit || 0 }))
+				]
+			},
+			streakRuleLines() {
+				return [
+					this.splitRuleNo(this.$t('signInActivity.ruleStreak1')),
+					this.splitRuleNo(this.$t('signInActivity.ruleStreak2', { n: this.days.length || 7 }))
+				]
+			},
 			extraDescHtml() {
 				const raw = String(this.info.description || '').trim()
 				if (!raw) return ''
@@ -290,6 +333,12 @@
 					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})
+			},
+			splitRuleNo(text) {
+				const raw = String(text || '')
+				const match = raw.match(/^(\d+\.)\s*/)
+				if (!match) return { no: '', body: raw }
+				return { no: match[1], body: raw.slice(match[0].length) }
 			},
 			dayState(day) {
 				const n = Number(day && day.signInDay)
@@ -685,5 +734,49 @@
 .cal-day.is-today .cal-num {
 	color: var(--th-gold);
 	font-weight: 800;
+}
+
+.rule-block {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	margin-top: 22rpx;
+}
+
+.rule-head {
+	color: #f6d98a;
+	font-size: 26rpx;
+	font-weight: 900;
+	line-height: 1.4;
+}
+
+.rule-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10rpx;
+	padding-left: 28rpx;
+}
+
+.rule-line {
+	display: flex;
+	align-items: flex-start;
+	gap: 20rpx;
+}
+
+.rule-no,
+.rule-copy {
+	color: rgba(var(--th-tx-rgb), 0.78);
+	font-size: 22rpx;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+.rule-no {
+	flex-shrink: 0;
+}
+
+.rule-copy {
+	flex: 1;
+	min-width: 0;
 }
 </style>
