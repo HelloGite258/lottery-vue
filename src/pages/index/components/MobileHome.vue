@@ -402,6 +402,17 @@
 
 		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹 -->
 
+		<view
+			v-if="redMoneyActivity && !redMoneyDismissed && !quickSheetOpen"
+			:class="['home-red-hang', { 'is-collapsed': homeSideAdsCollapsed }]"
+			@tap="openRedMoneyActivity"
+		>
+			<image class="home-red-hang-img" src="/static/beijn/hongbao.png" mode="aspectFit"></image>
+			<text v-if="redMoneyCountdownText" class="home-red-hang-time">{{ redMoneyCountdownText }}</text>
+			<button class="home-red-hang-close" @tap.stop="closeRedMoneyHang">
+				<uni-icons type="closeempty" size="12" color="#1c2a35"></uni-icons>
+			</button>
+		</view>
 
 		<app-tabbar v-if="!embedded" :class="{ 'tab-nav-faded': quickSheetOpen }" :items="homeData.navItems" :current="activeTab" />
 	</view>
@@ -424,6 +435,7 @@
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
+	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneyCountdown } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasPendingFirstDepositPopup } from '@/utils/first-deposit-popup.js'
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, setGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
@@ -535,6 +547,10 @@
 				balanceRefreshing: false,
 				topWalletOpen: false,
 				firstDepositActivity: null,
+				redMoneyActivity: null,
+				redMoneyNow: 0,
+				redMoneyTimer: null,
+				redMoneyDismissed: false,
 				homeSideAdDismissed: {
 					firstDeposit: false
 				},
@@ -760,6 +776,13 @@
 			},
 			showFirstDepositFloat() {
 				return !!this.firstDepositActivity && !this.homeSideAdDismissed.firstDeposit
+			},
+			redMoneyCountdownText() {
+				if (!this.redMoneyActivity) return ''
+				const config = parseRedMoneyConfig(this.redMoneyActivity.params)
+				const countdown = resolveRedMoneyCountdown(config.timeList, this.redMoneyNow || Date.now())
+				if (!countdown) return ''
+				return formatHangCountdown(countdown.seconds)
 			},
 			homeSocialFloats() {
 				// 每个渠道能被单独关掉，所以用一个 key 列表记，不走 homeSideAdDismissed
@@ -1029,6 +1052,7 @@
 		activated() {
 			this.refreshUnreadMessageCount()
 			this.tryOpenFirstDepositPopupAfterAuth()
+			this.syncRedMoneyClock()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
@@ -1037,6 +1061,7 @@
 		},
 		deactivated() {
 			this.stopPopularOnlineTicker()
+			this.stopRedMoneyClock()
 		},
 		beforeDestroy() {
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
@@ -1052,6 +1077,7 @@
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
 			this.stopPopularOnlineTicker()
+			this.stopRedMoneyClock()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
@@ -1074,6 +1100,7 @@
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
 			this.stopPopularOnlineTicker()
+			this.stopRedMoneyClock()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 		},
@@ -1153,6 +1180,9 @@
 			},
 			applyHomeActivities(list) {
 				this.firstDepositActivity = findEnabledFirstDepositActivity(list)
+				const activities = Array.isArray(list) ? list : []
+				this.redMoneyActivity = activities.find((item) => Number(item && item.id) === RED_MONEY_ACTIVITY_ID) || null
+				this.syncRedMoneyClock()
 				this.$nextTick(() => this.tryOpenFirstDepositPopupAfterAuth())
 			},
 			loadHomeActivities(options = {}) {
@@ -1165,12 +1195,38 @@
 					})
 					.catch(() => {
 						this.firstDepositActivity = null
+						this.redMoneyActivity = null
+						this.stopRedMoneyClock()
 					})
 			},
 			dismissHomeSideAd(key) {
 				if (Object.prototype.hasOwnProperty.call(this.homeSideAdDismissed, key)) {
 					this.homeSideAdDismissed[key] = true
 				}
+			},
+			syncRedMoneyClock() {
+				this.stopRedMoneyClock()
+				if (!this.redMoneyActivity) return
+				this.redMoneyNow = Date.now()
+				this.redMoneyTimer = setInterval(() => {
+					this.redMoneyNow = Date.now()
+				}, 1000)
+			},
+			stopRedMoneyClock() {
+				if (this.redMoneyTimer) {
+					clearInterval(this.redMoneyTimer)
+					this.redMoneyTimer = null
+				}
+			},
+			openRedMoneyActivity() {
+				if (!this.redMoneyActivity) return
+				saveActivityDetailContext('red-money', this.redMoneyActivity)
+				const title = encodeURIComponent(this.redMoneyActivity.title || '')
+				navigateToWithProgress({ url: `/activity/red-money?title=${title}` })
+			},
+			closeRedMoneyHang() {
+				this.redMoneyDismissed = true
+				this.stopRedMoneyClock()
 			},
 			openFirstDepositActivity() {
 				if (!this.firstDepositActivity) return
@@ -6312,6 +6368,108 @@
 	.home-legal-link {
 		text-decoration: underline;
 		text-underline-offset: 4rpx;
+	}
+
+	.home-red-hang {
+		position: fixed;
+		right: 16rpx;
+		bottom: calc(168rpx + env(safe-area-inset-bottom));
+		z-index: 19;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 132rpx;
+		transition: transform 260ms cubic-bezier(0.22, 0.72, 0.22, 1);
+	}
+
+	.home-red-hang::before {
+		content: '';
+		position: absolute;
+		top: 36rpx;
+		left: 16rpx;
+		width: 100rpx;
+		height: 100rpx;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 210, 90, 0.55) 0%, rgba(255, 70, 40, 0.18) 46%, rgba(255, 40, 20, 0) 72%);
+		pointer-events: none;
+		animation: homeRedHangGlow 2.6s ease-in-out infinite;
+	}
+
+	.home-red-hang.is-collapsed {
+		transform: translateX(calc(100% + 48rpx));
+	}
+
+	.home-red-hang.is-collapsed::before,
+	.home-red-hang.is-collapsed .home-red-hang-img {
+		animation-play-state: paused;
+	}
+
+	.home-red-hang-img {
+		position: relative;
+		z-index: 1;
+		width: 132rpx;
+		height: 156rpx;
+		transform-origin: 50% 12%;
+		animation: homeRedHangFloat 2.6s ease-in-out infinite;
+	}
+
+	.home-red-hang-time {
+		position: relative;
+		z-index: 1;
+		margin-top: -8rpx;
+		color: #f6d98a;
+		font-size: 20rpx;
+		font-weight: 900;
+		line-height: 1.4;
+		letter-spacing: 0.5rpx;
+		text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.85);
+	}
+
+	.home-red-hang-close {
+		position: absolute;
+		top: -44rpx;
+		right: -2rpx;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36rpx;
+		height: 36rpx;
+		margin: 0;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: rgba(241, 247, 250, 0.92);
+		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.28);
+		line-height: 1;
+	}
+
+	.home-red-hang-close::after {
+		display: none;
+	}
+
+	@keyframes homeRedHangFloat {
+		0%,
+		100% {
+			transform: translateY(0) rotate(-4deg);
+			filter: drop-shadow(0 8rpx 10rpx rgba(160, 16, 16, 0.35));
+		}
+		50% {
+			transform: translateY(-12rpx) rotate(4deg);
+			filter: drop-shadow(0 16rpx 18rpx rgba(255, 186, 70, 0.62));
+		}
+	}
+
+	@keyframes homeRedHangGlow {
+		0%,
+		100% {
+			opacity: 0.45;
+			transform: scale(0.86);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.08);
+		}
 	}
 
 	.home-side-ad {

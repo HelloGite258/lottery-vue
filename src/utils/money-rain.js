@@ -139,12 +139,46 @@ export function resolveRedMoneySchedule(timeList, nowValue) {
 	return { period, active: !!current }
 }
 
+// 首页挂件倒计时：场次进行中倒数到结束，否则倒数到下一场开始。
+// 今天的场次都过了，就倒数到明天第一场。
+export function resolveRedMoneyCountdown(timeList, nowValue) {
+	const now = toNow(nowValue)
+	const slots = buildSlots(timeList, now)
+	if (!slots.length) return null
+	const running = slots.find((slot) => slot.state === 'running')
+	if (running) {
+		return {
+			running: true,
+			seconds: Math.max(0, Math.round((running.end.getTime() - now.getTime()) / 1000))
+		}
+	}
+	const upcoming = slots.find((slot) => slot.state === 'upcoming')
+	const target = upcoming
+		? upcoming.start
+		: new Date(slots[0].start.getTime() + 24 * 3600 * 1000)
+	return {
+		running: false,
+		seconds: Math.max(0, Math.round((target.getTime() - now.getTime()) / 1000))
+	}
+}
+
 // 剩余秒数 → mm:ss
 export function formatCountdown(seconds) {
 	const total = Math.max(0, Math.floor(Number(seconds) || 0))
 	const minutes = Math.floor(total / 60)
 	const rest = total % 60
 	return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+}
+
+export function formatHangCountdown(seconds) {
+	const total = Math.max(0, Math.floor(Number(seconds) || 0))
+	const hours = Math.floor(total / 3600)
+	const minutes = Math.floor((total % 3600) / 60)
+	const rest = total % 60
+	const mm = String(minutes).padStart(2, '0')
+	const ss = String(rest).padStart(2, '0')
+	if (hours > 0) return `${String(hours).padStart(2, '0')}:${mm}:${ss}`
+	return `${mm}:${ss}`
 }
 
 // 领取返回：接口直接给金额数字
