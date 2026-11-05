@@ -942,9 +942,12 @@ export default {
     subtitle: '每天多场 · 限时开抢',
     sessionRunning: '本场进行中',
     heroRange: '本场时段 {start} - {end}',
+    heroNextLabel: '距下一场开始',
     ruleWager: '本场奖励需完成 {n} 倍打码后方可提现。',
     sessionsTitle: '每日场次',
     runningTag: '进行中',
+    statusEnded: '已结束',
+    statusUpcoming: '未开始',
     noSession: '暂无场次安排',
     howToTitle: '怎么抢',
     howTo1: '场次开始，红包雨自动落下。',
@@ -957,6 +960,8 @@ export default {
     rule3: '抢到的奖励直接到账余额，可继续投注或提现。',
     claimLimitTitle: '领取限制：',
     claimLimitBody: '为保证公平，同一IP地址、同一设备、同一姓名/手机号/银行卡，仅可领取1次。',
+    abuseRule: '存在批量注册、接码平台注册、虚拟号注册、同一设备多账号等异常行为，平台有权取消其奖励及盈利资格。',
+    finalRule: '参与本活动即视为您已阅读并同意以上所有规则。平台保留最终解释、修改及终止本活动的权利。',
     withdrawTurnover: '提现前需完成有效投注流水：{amount} x {odd}倍 = {turnover}。完成即可全额提现。'
   },
   lossReliefActivity: {

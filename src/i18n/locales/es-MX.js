@@ -942,9 +942,12 @@ export default {
     subtitle: 'Varias sesiones al día · tiempo limitado',
     sessionRunning: 'Sesión en curso',
     heroRange: 'Sesión {start} - {end}',
+    heroNextLabel: 'La próxima sesión empieza en',
     ruleWager: 'Apuesta el premio {n}× antes de poder retirarlo.',
     sessionsTitle: 'Sesiones diarias',
     runningTag: 'En curso',
+    statusEnded: 'Finalizada',
+    statusUpcoming: 'Por empezar',
     noSession: 'Sin horarios programados',
     howToTitle: 'Cómo atrapar',
     howTo1: 'Empieza una sesión y la lluvia de billetes cae automáticamente.',
@@ -957,6 +960,8 @@ export default {
     rule3: 'Las recompensas se abonan directamente al saldo y puedes apostarlas o retirarlas con normalidad.',
     claimLimitTitle: 'Límite de cobro:',
     claimLimitBody: 'Para que sea justo, la misma IP, el mismo dispositivo, el mismo nombre, celular o tarjeta bancaria solo pueden cobrar 1 vez.',
+    abuseRule: 'Si se detectan conductas anómalas como registros masivos, registro mediante plataformas de verificación por SMS o números virtuales, o varias cuentas en un mismo dispositivo, la plataforma puede cancelar sus premios y su elegibilidad para ganar.',
+    finalRule: 'Al participar en esta actividad, declara haber leído y aceptado todas las reglas anteriores. La plataforma se reserva el derecho de interpretación final, modificación y terminación de esta actividad.',
     withdrawTurnover: 'Antes de retirar, completa apuesta válida de {amount} × {odd} veces = {turnover}. Después puedes retirar el total.'
   },
   lossReliefActivity: {

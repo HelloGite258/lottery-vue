@@ -15,7 +15,7 @@
 			<view class="page-content">
 				<view v-if="loading" class="state-text"><text>{{ $t('common.loading') }}</text></view>
 				<template v-else>
-					<!-- 主卡只在本场进行中时出现：不在场次时页面直接从场次列表开始，不放「未开始」的空卡 -->
+					<!-- 进行中：倒数到本场结束；不在场次：用 queryRedMoneyTime 的 remainSeconds 倒数到下一场开始 -->
 					<view v-if="running" class="hero-card">
 						<text class="hero-kicker">{{ $t('redMoneyActivity.sessionRunning') }}</text>
 						<text class="hero-amount">{{ countdown }}</text>
@@ -23,27 +23,35 @@
 							{{ $t('redMoneyActivity.heroRange', { start: period.startTime, end: period.endTime }) }}
 						</text>
 					</view>
+					<view v-else-if="nextCountdown" class="hero-card">
+						<text class="hero-kicker">{{ $t('redMoneyActivity.heroNextLabel') }}</text>
+						<text class="hero-amount">{{ nextCountdown }}</text>
+					</view>
 
-					<!-- 场次与倒计时全部按活动列表的 timeList 本地算，不请求 queryRedMoney -->
+					<!-- 场次与倒计时按活动列表的 timeList 本地算，时钟已用 queryRedMoneyTime 的服务器时间校准 -->
 					<view class="section-card">
 						<text class="section-title">{{ $t('redMoneyActivity.sessionsTitle') }}</text>
-						<view
-							v-for="(row, index) in sessionRows"
-							:key="index"
-							:class="['session-row', { 'is-running': row.running, 'is-past': row.past }]"
-						>
-							<text class="session-range">{{ row.startTime }} - {{ row.endTime }}</text>
-							<text v-if="row.running" class="session-tag">{{ $t('redMoneyActivity.runningTag') }}</text>
+						<view class="session-grid">
+							<view
+								v-for="(row, index) in sessionRows"
+								:key="index"
+								:class="['session-chip', { 'is-running': row.running, 'is-past': row.past }]"
+							>
+								<text class="session-range">{{ row.startTime }} - {{ row.endTime }}</text>
+								<text class="session-state">{{ sessionStateText(row) }}</text>
+							</view>
 						</view>
 						<text v-if="!sessionRows.length" class="desc-line">{{ $t('redMoneyActivity.noSession') }}</text>
 					</view>
 
 					<view class="section-card">
 						<text class="section-title">{{ $t('redMoneyActivity.howToTitle') }}</text>
-						<text class="desc-line">{{ $t('redMoneyActivity.howTo1') }}</text>
-						<text class="desc-line">{{ $t('redMoneyActivity.howTo2') }}</text>
-						<text class="desc-line">{{ $t('redMoneyActivity.howTo3') }}</text>
-						<text class="desc-line">{{ $t('redMoneyActivity.howTo4') }}</text>
+						<view class="step-list">
+							<view v-for="n in 4" :key="'step-' + n" class="step-row">
+								<text class="step-no">{{ n }}</text>
+								<text class="step-text">{{ $t('redMoneyActivity.howTo' + n) }}</text>
+							</view>
+						</view>
 					</view>
 
 					<view class="section-card">
@@ -52,7 +60,11 @@
 						<text class="desc-line">{{ $t('redMoneyActivity.rule2') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.rule3') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.claimLimitBody') }}</text>
-						<text v-if="wagerExplain" class="desc-line">{{ wagerExplain }}</text>
+						<view v-if="wagerExplain" class="rule-highlight">
+							<text class="rule-highlight-text">{{ wagerExplain }}</text>
+						</view>
+						<text class="desc-line">{{ $t('redMoneyActivity.abuseRule') }}</text>
+						<text class="rule-final">{{ $t('redMoneyActivity.finalRule') }}</text>
 					</view>
 				</template>
 			</view>
@@ -66,11 +78,14 @@
 	import {
 		RED_MONEY_ACTIVITY_ID,
 		formatCountdown,
+		formatHangCountdown,
 		parseRedMoneyConfig,
+		resolveRedMoneyCountdown,
 		resolveRedMoneySchedule,
 		resolveRedMoneySessions
 	} from '@/utils/money-rain.js'
 	import { getActivityDetailContext } from '@/utils/activity-detail-context.js'
+import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
 	export default {
@@ -82,8 +97,12 @@
 				activityTitle: '',
 				// 活动列表 params 解出来的配置，timeList = 每天的固定场次 [{ startTime, endTime }]
 				config: { minReward: 0, maxReward: 0, betAmountLimit: 0, timeList: [] },
-				// 本地时钟：每秒跳一次，场次切换和倒计时都靠它重算，不联网
+				// 本地时钟：每秒跳一次，场次切换和倒计时都靠它重算
 				nowTick: Date.now(),
+				// 服务器时间 - 本地时间 的毫秒差（queryRedMoneyTime 校准用，手机时间不准也能对齐场次）
+				serverOffset: 0,
+				// queryRedMoneyTime 的 remainSeconds：距下一场开始秒数（进行中为 0、无场次为 null → 存 null）
+				nextRemainSeconds: null,
 				_clock: null,
 				_booted: false
 			}
@@ -103,6 +122,17 @@
 			},
 			countdown() {
 				return this.running ? formatCountdown(this.period.remainSeconds) : ''
+			},
+			// 不在场次时的倒计时：优先用接口给的 remainSeconds 走秒；
+			// 接口没给（失败/无场次）就退回本地按校准时钟算
+			nextCountdown() {
+				if (this.running) return ''
+				if (this.nextRemainSeconds != null && this.nextRemainSeconds > 0) {
+					return formatHangCountdown(this.nextRemainSeconds)
+				}
+				const next = resolveRedMoneyCountdown(this.config.timeList, this.nowTick)
+				if (next && !next.running && next.seconds > 0) return formatHangCountdown(next.seconds)
+				return ''
 			},
 			// 场次卡：直接把每天的时间段全列出来（进行中的那条高亮）
 			sessionRows() {
@@ -149,10 +179,39 @@
 			},
 			startClock() {
 				if (this._clock) return
-				this.nowTick = Date.now()
+				this.nowTick = Date.now() + this.serverOffset
 				this._clock = setInterval(() => {
-					this.nowTick = Date.now()
+					this.nowTick = Date.now() + this.serverOffset
+					// 下一场倒计时走秒，归零后重新拉接口刷新「进行中/下一场」状态
+					if (this.nextRemainSeconds != null && this.nextRemainSeconds > 0) {
+						this.nextRemainSeconds -= 1
+						if (this.nextRemainSeconds <= 0) this.syncServerTime()
+					}
 				}, 1000)
+			},
+			// 服务器时间校准：场次配置的 HH:mm 和后端判断用的是服务器时钟，
+			// 手机本地时间不准会导致「进行中」高亮和倒计时跟实际对不上。
+			// queryRedMoneyTime 免登录，拿一次 nowTime 算出毫秒差，之后走秒全在本地。
+			// 顺带取 remainSeconds（距下一场开始秒数，进行中为 0、无场次为 null）
+			syncServerTime() {
+				queryRedMoneyTime()
+					.then((data) => {
+						const text = data && data.nowTime ? String(data.nowTime).trim() : ''
+						// "yyyy-MM-dd HH:mm:ss" → Date（换 / 分隔，iOS Safari 才认）
+						const parsed = text ? new Date(text.replace(/-/g, '/')) : null
+						if (!parsed || Number.isNaN(parsed.getTime())) return
+						this.serverOffset = parsed.getTime() - Date.now()
+						this.nowTick = Date.now() + this.serverOffset
+						const remain = data ? data.remainSeconds : null
+						const secs = remain === null || remain === undefined || remain === '' ? null : Number(remain)
+						this.nextRemainSeconds = Number.isFinite(secs) && secs > 0 ? Math.floor(secs) : null
+					})
+					.catch(() => {})
+			},
+			sessionStateText(row) {
+				if (row.running) return this.$t('redMoneyActivity.runningTag')
+				if (row.past) return this.$t('redMoneyActivity.statusEnded')
+				return this.$t('redMoneyActivity.statusUpcoming')
 			},
 			stopClock() {
 				if (!this._clock) return
@@ -160,6 +219,8 @@
 				this._clock = null
 			},
 			load() {
+				// 不管配置走缓存还是接口，都先用服务器系统时间校准时钟
+				this.syncServerTime()
 				// 1) 从活动页点进来时，列表那条活动（带 params）已经存在本地，直接复用，零请求
 				const cached = getActivityDetailContext('red-money')
 				const cachedConfig = parseRedMoneyConfig(cached && cached.params)
@@ -231,63 +292,132 @@
 	letter-spacing: 0.5rpx;
 }
 
-/* 每日场次：一行一个时间段，进行中的那条金色高亮并整行提亮 */
-.session-row {
+/* 每日场次：2 列状态小卡，每张卡 = 时间段 + 状态小字；进行中金底提亮，已过变暗 */
+.session-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12rpx;
+}
+
+.session-chip {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	justify-content: space-between;
-	padding: 17rpx 0;
-	border-bottom: 1rpx dashed rgba(var(--th-tx-rgb), 0.12);
-}
-
-.session-row:last-child {
-	border-bottom: none;
-	padding-bottom: 2rpx;
-}
-
-.session-row:first-child {
-	padding-top: 4rpx;
+	gap: 8rpx;
+	padding: 20rpx 12rpx;
+	border: 1rpx solid transparent;
+	border-radius: 16rpx;
+	background: rgba(var(--th-tx-rgb), 0.045);
 }
 
 .session-range {
-	color: rgba(var(--th-tx-rgb), 0.82);
+	color: rgba(var(--th-tx-rgb), 0.85);
 	font-size: 27rpx;
-	font-weight: 600;
+	font-weight: 800;
 	font-variant-numeric: tabular-nums;
 	letter-spacing: 1rpx;
 }
 
-.session-row.is-past .session-range {
-	color: rgba(var(--th-tx-rgb), 0.36);
-	font-weight: 500;
+.session-state {
+	color: rgba(var(--th-tx-rgb), 0.45);
+	font-size: 19rpx;
+	font-weight: 600;
+	letter-spacing: 0.5rpx;
 }
 
-.session-row.is-running {
-	padding-left: 16rpx;
-	padding-right: 16rpx;
-	margin: 0 -16rpx;
-	border-radius: 16rpx;
-	border-bottom-color: transparent;
-	background: linear-gradient(90deg, rgba(var(--th-gold-rgb), 0.14), rgba(var(--th-gold-rgb), 0.04));
+.session-chip.is-past {
+	background: rgba(var(--th-tx-rgb), 0.02);
 }
 
-.session-row.is-running + .session-row {
-	border-top: none;
+.session-chip.is-past .session-range {
+	color: rgba(var(--th-tx-rgb), 0.32);
+	font-weight: 600;
 }
 
-.session-row.is-running .session-range {
+.session-chip.is-past .session-state {
+	color: rgba(var(--th-tx-rgb), 0.3);
+}
+
+.session-chip.is-running {
+	border-color: rgba(var(--th-gold-rgb), 0.4);
+	background: linear-gradient(160deg, rgba(var(--th-gold-rgb), 0.18), rgba(var(--th-gold-rgb), 0.06));
+	box-shadow: 0 4rpx 16rpx rgba(var(--th-gold-rgb), 0.12);
+}
+
+.session-chip.is-running .session-range {
 	color: var(--th-gold);
-	font-weight: 800;
 }
 
-.session-tag {
-	padding: 5rpx 16rpx;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.45);
-	border-radius: 999rpx;
-	background: rgba(var(--th-gold-rgb), 0.12);
+.session-chip.is-running .session-state {
+	color: var(--th-gold);
+}
+
+/* ── 怎么抢：时序步骤条（编号徽章 + 文案），与其它详情页规则编号统一 ── */
+.step-list {
+	display: flex;
+	flex-direction: column;
+	gap: 14rpx;
+}
+
+.step-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 14rpx;
+	padding: 14rpx 16rpx;
+	box-sizing: border-box;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
+	border-radius: 14rpx;
+	background: rgba(var(--th-gold-rgb), 0.05);
+}
+
+.step-no {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 36rpx;
+	height: 36rpx;
+	margin-top: 2rpx;
+	border-radius: 10rpx;
+	background: rgba(var(--th-gold-rgb), 0.16);
 	color: var(--th-gold);
 	font-size: 20rpx;
+	font-weight: 900;
+	line-height: 1;
+}
+
+.step-text {
+	flex: 1;
+	min-width: 0;
+	color: rgba(var(--th-tx-rgb), 0.82);
+	font-size: 23rpx;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+/* ── 打码示例：整条金底高亮，突出「金额 × 倍数 = 流水」的算式 ── */
+.rule-highlight {
+	margin-top: 14rpx;
+	padding: 14rpx 16rpx;
+	border-radius: 12rpx;
+	background: rgba(var(--th-gold-rgb), 0.08);
+}
+
+.rule-highlight-text {
+	color: rgba(var(--th-gold-rgb), 0.95);
+	font-size: 22rpx;
 	font-weight: 700;
-	letter-spacing: 0.5rpx;
+	line-height: 1.6;
+}
+
+/* 收尾免责行：上分隔线 + 弱化灰，跟正文规则区分开 */
+.rule-final {
+	display: block;
+	margin-top: 20rpx;
+	padding-top: 18rpx;
+	border-top: 1rpx solid rgba(var(--th-tx-rgb), 0.1);
+	color: rgba(var(--th-tx-rgb), 0.5);
+	font-size: 21rpx;
+	line-height: 1.7;
 }
 </style>

@@ -46,8 +46,10 @@ export function normalizeRedMoneyInfo(raw) {
 // ---------------------------------------------------------------------------
 // 活动列表（GET /image/gift）里红包雨那条的 params：
 //   { minReward, maxReward, betAmountLimit, timeList: [{ startTime:'HH:mm', endTime:'HH:mm' }, ...] }
-// 活动详情页不再请求 queryRedMoney，直接用这份配置在本地算「当前场 / 下一场」：
+// 活动详情页不请求 queryRedMoney，直接用这份配置在本地算「当前场 / 下一场」：
 // 场次是每天固定时刻，倒计时纯本地走秒即可，切场也由本地时间判断，无需联网。
+// 时钟基准用 GET /redMoney/queryRedMoneyTime 的 nowTime（服务器系统时间）校准，
+// 手机本地时间不准也不会导致场次高亮 / 倒计时错位。
 // ---------------------------------------------------------------------------
 
 // "HH:mm" → 今天该时刻的 Date（不合法返回 null）

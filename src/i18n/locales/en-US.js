@@ -942,9 +942,12 @@ export default {
     subtitle: 'Several sessions a day · limited time',
     sessionRunning: 'Session in progress',
     heroRange: 'Session {start} - {end}',
+    heroNextLabel: 'Next session starts in',
     ruleWager: 'Wager the reward {n}× before it can be withdrawn.',
     sessionsTitle: 'Daily sessions',
     runningTag: 'Live',
+    statusEnded: 'Ended',
+    statusUpcoming: 'Upcoming',
     noSession: 'No sessions scheduled',
     howToTitle: 'How to play',
     howTo1: 'A session starts and the money rain falls automatically.',
@@ -957,6 +960,8 @@ export default {
     rule3: 'Rewards go straight to your balance and can be wagered or withdrawn as usual.',
     claimLimitTitle: 'Claim limit:',
     claimLimitBody: 'To keep it fair, the same IP, device, name, mobile number, or bank card can claim only once.',
+    abuseRule: 'For abusive behavior such as bulk registration, registration via SMS-verification platforms or virtual numbers, or multiple accounts on the same device, the platform may cancel the rewards and winnings eligibility.',
+    finalRule: 'By participating in this activity, you confirm that you have read and agreed to all the rules above. The platform reserves the right of final interpretation, modification, and termination of this activity.',
     withdrawTurnover: 'Before withdrawal, complete valid bets of {amount} × {odd}x = {turnover}. Then the full amount can be withdrawn.'
   },
   lossReliefActivity: {
