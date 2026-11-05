@@ -18,6 +18,7 @@ import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 import MobileHome from '@/pages/index/components/MobileHome.vue'
 import { navigateAppTab } from '@/utils/tab-navigation.js'
+import { refreshBalanceNow } from '@/utils/balance-refresher.js'
 
 export default {
   name: 'Home',
@@ -39,6 +40,7 @@ export default {
   activated() {
     this.nextDrawRefreshActive = true
     this.refreshAuthSession()
+    this.refreshBalance()
     this.resumeNextDrawRefresh()
   },
   beforeUnmount() {
@@ -52,6 +54,7 @@ export default {
   onShow() {
     this.nextDrawRefreshActive = true
     this.refreshAuthSession()
+    this.refreshBalance()
     this.resumeNextDrawRefresh()
   },
   onHide() {
@@ -78,6 +81,18 @@ export default {
     },
     refreshAuthSession() {
       this.authSession = getAuthSession()
+    },
+    /**
+     * 从其他页面切回首页时拉一次 /user/gameUser，保证顶部余额是服务端最新值
+     * （第三方支付回来、别的端投注、后台补币等场景靠本地缓存是看不到的）。
+     * 未登录不发请求——refreshBalanceNow 内部会判断登录态直接返回。
+     * onShow 与 activated 会接连触发，这里用 800ms 去重，避免同一时刻打两次。
+     */
+    refreshBalance() {
+      const now = Date.now()
+      if (now - (this._lastBalanceRefreshAt || 0) < 800) return
+      this._lastBalanceRefreshAt = now
+      refreshBalanceNow({ force: true })
     },
     bindAuthEvents() {
       this.unbindAuthEvents()

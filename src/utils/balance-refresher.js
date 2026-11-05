@@ -25,17 +25,21 @@ let visibilityHandler = null
 let lastRefreshAt = 0
 const settleTimers = new Set()
 
-function doRefresh() {
+function doRefresh(options = {}) {
 	// 未登录直接跳过：refreshGlobalUserInfo 对无 token 会走清空会话并广播，纯噪音
 	if (!isLoggedIn(getAuthSession())) return
 	const now = Date.now()
-	if (now - lastRefreshAt < MIN_REFRESH_GAP) return
+	if (!options.force && now - lastRefreshAt < MIN_REFRESH_GAP) return
 	lastRefreshAt = now
 	refreshGlobalUserInfo()
 }
 
-export function refreshBalanceNow() {
-	doRefresh()
+/**
+ * 立刻刷一次余额（刷用户信息）。
+ * force: 跳过 5s 节流——给「切回首页必须是最新余额」这类明确场景用。
+ */
+export function refreshBalanceNow(options = {}) {
+	doRefresh(options)
 }
 
 function clearSettleTimers() {

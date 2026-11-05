@@ -1,0 +1,37 @@
+/**
+ * 浏览器「前进 / 后退」导航标记。
+ *
+ * iOS Safari 的左滑返回、右滑前进都是浏览器原生手势，走的是 history 的
+ * popstate，不会经过我们的 navigateTo/navigateBack 封装。这类导航的特点是：
+ * 目标页多半是 keep-alive 缓存页，DOM 一挂回去就应该是瞬时的——如果再套一层
+ * 淡入 / 横向滑动转场，用户看到的就是「页面闪一下像刷新了」。
+ *
+ * 所以：popstate 时打一个时间戳，路由变化时由 Main.vue 消费掉，转场直接关掉。
+ */
+
+let popAt = 0
+
+export function installPopNavigationTracker() {
+	if (typeof window === 'undefined') return
+	if (window.__wbPopNavBound) return
+	window.__wbPopNavBound = true
+	// 用捕获阶段，保证比业务里的 popstate 处理更早拿到事件
+	window.addEventListener(
+		'popstate',
+		() => {
+			popAt = Date.now()
+		},
+		true
+	)
+}
+
+/**
+ * 消费一次「这次路由变化来自前进/后退手势」的标记。
+ * 一次 popstate 只对应一次路由变化，所以取完即清，避免误伤后续的点击跳转。
+ */
+export function consumePopNavigation(maxAgeMs = 1200) {
+	if (!popAt) return false
+	const fresh = Date.now() - popAt <= maxAgeMs
+	popAt = 0
+	return fresh
+}

@@ -1,6 +1,10 @@
 import router from '@/router'
 import { toCleanUrl } from '@/utils/route-map.js'
 
+// 说明：这里只保留「跳转编排」（预加载、双页滑动转场、进度状态机），
+// 顶部那条 DOM 进度条（#route-progress-bar）已按需求移除，不要再加回来。
+// startRouteProgress / setRouteProgress / finishRouteProgress 仍保留，
+// 用于内部计时与订阅，但不再绘制任何 UI。
 let listeners = []
 let hideTimer = null
 let trickleTimer = null
@@ -27,7 +31,6 @@ function emit(nextState) {
 			listener(progressState)
 		} catch (error) {}
 	})
-	updateDomProgress(progressState)
 }
 
 function clearTimers() {
@@ -241,6 +244,13 @@ function fallbackH5Navigation(method, options) {
  * 抽屉切换：底下那页留在原地，上面那页从侧边盖上或抽回。
  * direction: 'forward' 新页从右侧盖上来 | 'back' 当前页向右抽走，露出底下。
  */
+let dualSlideActive = false
+
+/** 双页滑动转场是否正在播（Main.vue 据此跳过 CSS 转场，避免动两次） */
+export function isDualPageSliding() {
+	return dualSlideActive
+}
+
 export function startDualPageSlide(direction) {
 	// #ifdef H5
 	if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
@@ -250,6 +260,7 @@ export function startDualPageSlide(direction) {
 	}
 	const current = getCurrentPage()
 	if (!current) return
+	dualSlideActive = true
 	document.querySelectorAll('.page-slide-ghost').forEach((node) => node.remove())
 	const ghost = current.cloneNode(true)
 	ghost.classList.remove(
@@ -293,6 +304,7 @@ export function startDualPageSlide(direction) {
 	const finish = (pageNode) => {
 		if (done) return
 		done = true
+		dualSlideActive = false
 		observer.disconnect()
 		clearMotion(pageNode)
 		ghost.remove()
@@ -353,8 +365,10 @@ export function redirectToWithProgress(options) {
 
 export function redirectTabWithProgress(options, transition = {}) {
 	const navOptions = normalizeOptions(options)
-	const direction = transition.direction === 'from-left' ? 'back' : 'forward'
-	startDualPageSlide(direction)
+	// 底栏 tab 切换的横向滑动由 Main.vue 的 <transition name="slide-left|slide-right">
+	// 负责（新旧两页一起平移）。这里再造一份 ghost 克隆页去滑，就是同一段动画
+	// 播两次，所以不再调用 startDualPageSlide。transition 参数保留兼容旧调用。
+	void transition
 	const navigation = getUniNavigation('redirectTo')
 	if (navigation) {
 		navigation(navOptions)
@@ -437,50 +451,5 @@ function once(fn) {
 		if (called) return
 		called = true
 		if (typeof fn === 'function') fn(...args)
-	}
-}
-
-let domBar = null
-
-function ensureDomBar() {
-	// #ifdef H5
-	if (typeof document === 'undefined') return null
-	if (domBar) return domBar
-	domBar = document.createElement('div')
-	domBar.id = 'route-progress-bar'
-	domBar.style.position = 'fixed'
-	domBar.style.left = '0'
-	domBar.style.top = '0'
-	domBar.style.width = '0%'
-	domBar.style.height = '3px'
-	domBar.style.zIndex = '2147483647'
-	domBar.style.opacity = '0'
-	domBar.style.pointerEvents = 'none'
-	domBar.style.background = 'linear-gradient(90deg, #10d65e, #42f586)'
-	domBar.style.boxShadow = '0 0 12px rgba(16, 214, 94, 0.45)'
-	domBar.style.transition = 'width 220ms ease, opacity 180ms ease'
-	document.body.appendChild(domBar)
-	return domBar
-	// #endif
-	// #ifndef H5
-	return null
-	// #endif
-}
-
-function updateDomProgress(state) {
-	const bar = ensureDomBar()
-	if (!bar) return
-	bar.style.opacity = state.visible ? '1' : '0'
-	bar.style.width = `${Math.max(0, Math.min(100, Number(state.percent || 0)))}%`
-	if (!state.visible) {
-		setTimeout(() => {
-			if (!progressState.visible && bar) {
-				const transition = bar.style.transition
-				bar.style.transition = 'none'
-				bar.style.width = '0%'
-				bar.offsetHeight
-				bar.style.transition = transition
-			}
-		}, 190)
 	}
 }

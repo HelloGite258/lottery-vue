@@ -44,6 +44,8 @@ import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import { tabFromRoute } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
+import { consumePopNavigation } from '@/utils/pop-navigation.js'
+import { isDualPageSliding } from '@/utils/route-progress.js'
 
 const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris']
 const TAB_ORDER = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
@@ -79,6 +81,21 @@ export default {
       const toTab = tabFromRoute({ path: to })
       const fromTab = tabFromRoute({ path: from })
       if (TAB_ORDER.indexOf(toTab) !== -1) saveAppActiveTab(toTab)
+
+      // 浏览器前进/后退（iOS 左右滑手势）：目标页多是 keep-alive 缓存页，
+      // 应该瞬时切换。再套淡入/滑动转场就会被看成「页面刷新了一下」，直接关掉。
+      if (consumePopNavigation()) {
+        this.tabTransition = 'none'
+        return
+      }
+
+      // 双页滑动转场（ghost 克隆页在滑）本身就是横向抽屉动画，
+      // 这里再叠一层 CSS 转场就变成动两次了，让位给 ghost。
+      if (isDualPageSliding()) {
+        this.tabTransition = 'none'
+        return
+      }
+
       if (TAB_ORDER.indexOf(toTab) === -1 || TAB_ORDER.indexOf(fromTab) === -1) {
         this.tabTransition = 'tab-fade'
         return

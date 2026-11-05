@@ -1,5 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Main from '@/views/Main.vue'
+import { installPopNavigationTracker } from '@/utils/pop-navigation.js'
+
+// 必须在 createWebHistory 注册 popstate 之前挂上：iOS 左右滑手势走的是
+// 浏览器前进/后退，要能识别出来才能跳过转场（否则缓存页会淡入一遍，像刷新）。
+installPopNavigationTracker()
 
 const pageModules = import.meta.glob('../pages/**/*.vue')
 
@@ -76,7 +81,10 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
   ],
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    // 前进/后退（含 iOS 左右滑手势）：回到浏览器记住的位置，避免「跳回顶部」
+    // 被当成重新加载了页面。普通跳转仍然从顶部开始。
+    if (savedPosition) return savedPosition
     return { left: 0, top: 0 }
   }
 })
