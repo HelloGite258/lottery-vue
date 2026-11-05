@@ -60,10 +60,10 @@
 						<text class="desc-line">{{ $t('redMoneyActivity.rule2') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.rule3') }}</text>
 						<text class="desc-line">{{ $t('redMoneyActivity.claimLimitBody') }}</text>
+						<text class="desc-line">{{ $t('redMoneyActivity.abuseRule') }}</text>
 						<view v-if="wagerExplain" class="rule-highlight">
 							<text class="rule-highlight-text">{{ wagerExplain }}</text>
 						</view>
-						<text class="desc-line">{{ $t('redMoneyActivity.abuseRule') }}</text>
 						<text class="rule-final">{{ $t('redMoneyActivity.finalRule') }}</text>
 					</view>
 				</template>

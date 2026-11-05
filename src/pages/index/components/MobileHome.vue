@@ -430,7 +430,7 @@
 	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames } from '@/api/promotions.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 	import { loadHomeActivities as loadSharedHomeActivities } from '@/utils/home-activities.js'
-	import { getLiveStream, queryGameBetConfig, queryPeriodWinSummary } from '@/api/draw-schedule.js'
+	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
@@ -438,7 +438,7 @@
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasPendingFirstDepositPopup } from '@/utils/first-deposit-popup.js'
-	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, setGameBetConfig } from '@/store/app-store.js'
+	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
@@ -1049,10 +1049,17 @@
 			this.startPopularOnlineTicker()
 			this.loadRedMoneyTime()
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
+			// keep-alive 组件首次挂载后 activated 会紧跟着触发一次，数据在上面已经拉过，
+			// 标记一下让首次 activated 跳过，避免同一批接口（pg2/ng2/drawSchedule 等）连发两遍
+			this._skipFirstActivate = true
 		},
 		activated() {
 			this.refreshUnreadMessageCount()
 			this.tryOpenFirstDepositPopupAfterAuth()
+			if (this._skipFirstActivate) {
+				this._skipFirstActivate = false
+				return
+			}
 			this.loadRedMoneyTime()
 			this.loadPopularGames()
 			this.loadBrandGames()
@@ -1451,9 +1458,10 @@
 					this.liveBets = this.liveBets.map((bet) => normalizeLiveBetAmounts(bet, this.liveGameBetConfig))
 					return
 				}
-				queryGameBetConfig()
+				// 走 store 的并发去重，跟首页父级 loadGameBetConfig 共用同一个在途请求
+				refreshGameBetConfig()
 					.then((config) => {
-						this.liveGameBetConfig = setGameBetConfig(config)
+						this.liveGameBetConfig = config
 						this.liveBets = this.liveBets.map((bet) => normalizeLiveBetAmounts(bet, this.liveGameBetConfig))
 					})
 					.catch(() => {
@@ -1823,10 +1831,23 @@
 				}
 				return String((card && card.key) || '')
 			},
+			// 品牌列表 /image/blist 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
+			// 和品牌游戏分组（brandGameSections）。两边共用同一个请求，避免一次进首页
+			// 打两遍 blist（mounted 与 activated 还会各触发一轮，叠加后更浪费）。
+			fetchBrandList() {
+				if (!this._brandListPromise) {
+					this._brandListPromise = getGameBrandList().catch((error) => {
+						// 失败不缓存，下次调用可以重试
+						this._brandListPromise = null
+						throw error
+					})
+				}
+				return this._brandListPromise
+			},
 			loadLobbyBrands() {
 				if (this.lobbyBrandsLoading) return
 				this.lobbyBrandsLoading = true
-				getGameBrandList()
+				this.fetchBrandList()
 					.then((data) => {
 						const list = this.extractPopularGameList(data)
 						this.lobbyBrandCards = list
@@ -1862,7 +1883,7 @@
 			loadBrandGames() {
 				if (this.brandGamesLoading) return
 				this.brandGamesLoading = true
-				getGameBrandList()
+				this.fetchBrandList()
 					.then((data) => {
 						const brands = this.extractPopularGameList(data)
 							.map((item, index) => this.normalizeBlistBrand(item, index))

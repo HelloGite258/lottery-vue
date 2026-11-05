@@ -76,10 +76,10 @@
 
 <script>
 	import { homeMock } from '@/mock/home.js'
-	import { getHomeLotteryDrawSchedule, queryOpenDrawSchedule, queryGamePrizeConfig, queryGameBetConfig } from '@/api/draw-schedule.js'
+	import { getHomeLotteryDrawSchedule, queryOpenDrawSchedule, queryGamePrizeConfig } from '@/api/draw-schedule.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
-	import { refreshGameBaseSet, setGamePrizeConfig, getGamePrizeConfig as getCachedGamePrizeConfig, setGameBetConfig, getGameBetConfig as getCachedGameBetConfig } from '@/store/app-store.js'
+	import { refreshGameBaseSet, setGamePrizeConfig, getGamePrizeConfig as getCachedGamePrizeConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import MobileHome from './components/MobileHome.vue'
@@ -222,10 +222,9 @@
 			},
 			loadGameBetConfig() {
 				if (getCachedGameBetConfig() !== null) return
-				queryGameBetConfig()
-					.then((data) => {
-						setGameBetConfig(data)
-					})
+				// 走 store 的并发去重：移动端子组件 MobileHome 也在拉同一份配置，
+				// 两边各自裸请求会同时打两遍 /drawSchedule/queryGameBetConfig
+				refreshGameBetConfig()
 					.catch((error) => {
 						console.warn('load game bet config failed', error)
 					})

@@ -1,5 +1,10 @@
 <template>
-	<view v-if="shouldRender" :class="['drawer-layer', { 'is-closing': isClosing }]">
+	<view
+		v-if="shouldRender"
+		ref="layer"
+		:class="['drawer-layer', { 'is-closing': isClosing, 'is-entering': isEntering }]"
+		@animationend="onLayerAnimationEnd"
+	>
 		<view class="drawer-mask" @tap.stop="closeDrawer" @touchmove.stop.prevent></view>
 		<view class="drawer-panel" @tap.stop @touchmove.stop>
 			<view class="drawer-head">
@@ -235,7 +240,9 @@
 			return {
 				shouldRender: this.visible,
 				isClosing: false,
+				isEntering: false,
 				closeTimer: null,
+				enterTimer: null,
 				balanceVisible: true,
 				balanceRefreshing: false,
 				localUserInfo: {},
@@ -276,14 +283,35 @@
 		},
 		beforeDestroy() {
 			this.clearCloseTimer()
+			this.clearEnterTimer()
 			this.clearAuthEventListeners()
 		},
 		beforeUnmount() {
 			this.clearCloseTimer()
+			this.clearEnterTimer()
 			this.clearAuthEventListeners()
 		},
 		mounted() {
 			this.bindAuthEventListeners()
+			// 初次挂载时抽屉就处于打开态（父级 visible 初始 true）也要正常播一次入场动画
+			if (this.visible) this.openDrawer()
+		},
+		// 首页各 tab 用 <keep-alive> 缓存：切走时 DOM 被移出文档，切回时再插回，
+		// 元素上还挂着的 CSS animation 会被浏览器整段重播一遍（抽屉看起来又开了一次）。
+		// 所以入场动画播完就卸类，页面进出缓存时也把动画中间态清干净。
+		activated() {
+			this.isEntering = false
+			this.clearEnterTimer()
+		},
+		deactivated() {
+			this.isEntering = false
+			this.clearEnterTimer()
+			if (this.isClosing) {
+				this.clearCloseTimer()
+				this.isClosing = false
+				this.shouldRender = false
+				this.$emit('close')
+			}
 		},
 		computed: {
 			//Safari 与 Chrome 的操作路径不同，各配一张指引图
@@ -376,8 +404,29 @@
 			openDrawer() {
 				this.clearCloseTimer()
 				this.syncLatestAuthSession()
-				this.shouldRender = true
 				this.isClosing = false
+				this.shouldRender = true
+				// 入场动画只在打开的这一次挂上，animationend 后（或 260ms 兜底）卸掉，
+				// 缓存页面切回来时元素上没有 animation，就不会重播
+				this.isEntering = true
+				this.clearEnterTimer()
+				this.enterTimer = setTimeout(() => {
+					this.enterTimer = null
+					this.isEntering = false
+				}, 260)
+			},
+			onLayerAnimationEnd(event) {
+				if (!this.isEntering) return
+				const target = event && event.target
+				// 遮罩和面板都会冒泡，只认面板那条动画
+				if (!target || !target.classList || !target.classList.contains('drawer-panel')) return
+				this.isEntering = false
+				this.clearEnterTimer()
+			},
+			clearEnterTimer() {
+				if (!this.enterTimer) return
+				clearTimeout(this.enterTimer)
+				this.enterTimer = null
 			},
 			syncLatestAuthSession() {
 				const session = getAuthSession()
@@ -569,7 +618,6 @@
 		position: absolute;
 		inset: 0;
 		background: rgba(0, 0, 0, 0.58);
-		animation: drawerMaskIn 220ms ease-out both;
 	}
 
 	.drawer-panel {
@@ -587,7 +635,6 @@
 		background-color: #070707;
 		background-image: none;
 		box-shadow: none;
-		animation: drawerIn 220ms ease-out both;
 	}
 
 	.drawer-panel::before {
@@ -611,6 +658,16 @@
 	.drawer-scroll {
 		position: relative;
 		z-index: 1;
+	}
+
+	/* 入场动画只跟随 .is-entering（打开后 220ms 即卸掉），
+	   避免 keep-alive 切回首页时元素重新插入文档又把动画播一遍 */
+	.drawer-layer.is-entering .drawer-mask {
+		animation: drawerMaskIn 220ms ease-out both;
+	}
+
+	.drawer-layer.is-entering .drawer-panel {
+		animation: drawerIn 220ms ease-out both;
 	}
 
 	.drawer-layer.is-closing .drawer-mask {

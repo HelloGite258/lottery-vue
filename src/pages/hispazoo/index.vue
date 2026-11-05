@@ -101,7 +101,7 @@
 
 			<view v-if="listedNumbers.length" class="hz-combo">
 				<text class="hz-combo-count">{{ $t('hispazoo.comboCount', { count: combosTotal }) }}</text>
-				<view :class="['hz-combo-box', { 'is-expanded': comboExpanded }]">
+				<view ref="comboBox" :class="['hz-combo-box', { 'is-expanded': comboExpanded }]">
 					<text v-for="(item, index) in visibleCombinations" :key="index" class="hz-chip">{{ item }}</text>
 				</view>
 				<view v-if="showComboToggle" class="hz-combo-toggle" @tap="toggleCombo">
@@ -342,6 +342,12 @@
 			},
 			toggleCombo() {
 				this.comboExpanded = !this.comboExpanded
+				// 收起时内容骤减，容器里残留的 scrollTop 会让盒子渲染成一片空白（iOS 触摸滚动尤其明显），归零
+				this.$nextTick(() => {
+					const ref = this.$refs.comboBox
+					const el = ref && ref.$el ? ref.$el : ref
+					if (el && el.scrollTop) el.scrollTop = 0
+				})
 			},
 			pickRandom() {
 				const pool = this.numbers.slice()
@@ -987,7 +993,8 @@
 		margin-top: 20rpx;
 		padding: 20rpx 22rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(227, 197, 106, 0.22);
+		/* 1px 而非 1rpx：0.5px 细线在部分设备上会被亚像素取整丢弃（下边框消失） */
+		border: 1px solid rgba(227, 197, 106, 0.22);
 		border-radius: 18rpx;
 		background: rgba(12, 12, 12, 0.45);
 	}

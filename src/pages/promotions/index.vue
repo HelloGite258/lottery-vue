@@ -43,7 +43,7 @@
 							<image
 								class="card-img"
 								:src="buildImageUrl(item.image)"
-								mode="aspectFill"
+								mode="widthFix"
 								lazy-load
 							></image>
 							<view v-if="item.isHot" class="hot-badge">
@@ -488,7 +488,6 @@
 	.card-img-wrap {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 7;
 		overflow: hidden;
 		background-color: #0a0a0a;
 		background-image:
@@ -506,7 +505,8 @@
 	.card-img {
 		display: block;
 		width: 100%;
-		height: 100%;
+		/* widthFix：高随图片自然比例，banner 不再被 16/7 裁掉上下 */
+		height: auto;
 	}
 
 	.hot-badge {

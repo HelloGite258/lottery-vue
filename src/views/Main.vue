@@ -30,14 +30,14 @@
 
 <script>
 import { homeMock } from '@/mock/home.js'
-import { queryOpenDrawSchedule, queryGamePrizeConfig, queryGameBetConfig } from '@/api/draw-schedule.js'
+import { queryOpenDrawSchedule, queryGamePrizeConfig } from '@/api/draw-schedule.js'
 import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 import {
   refreshGameBaseSet,
   setGamePrizeConfig,
   getGamePrizeConfig as getCachedGamePrizeConfig,
-  setGameBetConfig,
-  getGameBetConfig as getCachedGameBetConfig
+  getGameBetConfig as getCachedGameBetConfig,
+  refreshGameBetConfig
 } from '@/store/app-store.js'
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
@@ -129,8 +129,9 @@ export default {
     },
     loadGameBetConfig() {
       if (getCachedGameBetConfig() !== null) return
-      queryGameBetConfig()
-        .then((data) => setGameBetConfig(data))
+      // 走 store 的并发去重：移动端首页也在拉同一份配置，
+      // 两边各自裸请求会同时打两遍 /drawSchedule/queryGameBetConfig
+      refreshGameBetConfig()
         .catch((error) => console.warn('load game bet config failed', error))
     },
     prefetchBetDrawSchedule() {
