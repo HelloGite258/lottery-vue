@@ -183,6 +183,8 @@
 	const GLIDE_MS = 4200 // 单段连续减速：起步极快 → 一点一点慢 → 缓缓锁进中奖格（尾巴极长的 easeOutQuint，慢爬阶段占全程约一半）
 	const START_DELAYS = [0, 500, 250] // 错峰启动：左先停、右次之、中间压轴，一个一个定格
 	const PAGE_SIZE = 10
+	// 金额类奖项统一用本地金币图标（不走 CDN imageBaseUrl）
+	const COIN_ICON = '/static/beijn/jingbi.png'
 
 	export default {
 		components: { ActivitySwitcher },
@@ -275,10 +277,12 @@
 				return Number(item && item.prizeKind) === 2
 			},
 			prizeImage(item) {
+				// 金额奖项：上方固定金币图，下方显示金额（文案由 prizeText 输出）
+				if (this.isMoneyPrize(item)) return COIN_ICON
 				return this.buildImageUrl(item && item.imgUrl)
 			},
 			showPrizeImage(item) {
-				return (this.isMiss(item) || this.isImagePrize(item)) && !!this.prizeImage(item)
+				return !!this.prizeImage(item)
 			},
 			prizeText(item) {
 				if (this.isMoneyPrize(item)) return this.money(item && item.rewardMoney)
@@ -559,6 +563,12 @@
 .roller-label {
 	flex: none;
 	height: auto;
+}
+
+/* 滚轮里的奖项图必须固定高：uni-image 无固有高度，height:auto 会塌成 0 看不见 */
+.roller-cell-img {
+	width: 72rpx;
+	height: 72rpx;
 }
 
 .roller-label {
