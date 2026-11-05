@@ -201,9 +201,11 @@
 
 	/* ─── Tab 内容面板区域 ── */
 	.tab-panels {
-		flex: none;
+		/* 铺满剩余高度直到视口底：内容能延伸到固定 tabbar 后面（与首页/我的一致，
+		   tabbar 半透明云石下透出的是页面内容而不是死黑背景） */
+		flex: 1 1 auto;
 		position: relative;
-		height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 282rpx);
+		height: auto;
 		min-height: 360rpx;
 		overflow: hidden;
 		z-index: 1;

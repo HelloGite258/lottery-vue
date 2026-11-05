@@ -918,6 +918,7 @@
 	}
 
 	.bottom-pad {
-		height: calc(42rpx + env(safe-area-inset-bottom));
+		/* 活动 tab 内嵌时面板延伸到固定 tabbar 后面，留白需顶过 tabbar 高度 */
+		height: calc(143rpx + env(safe-area-inset-bottom) + 30rpx);
 	}
 </style>
