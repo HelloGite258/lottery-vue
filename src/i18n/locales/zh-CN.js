@@ -1940,7 +1940,7 @@ export default {
       results: '查询开奖',
       resultsSub: '查看最近开奖',
       resultsCta: '查看开奖',
-      playHispazoo: '玩 CHISPAZOO',
+      playHispazoo: '玩 CHISPAZO',
       playHispazooSub: '精彩数字竞猜，赢取幸运惊喜',
       playHispazooCta: '开始游戏',
       recent: '最近在玩',
@@ -3178,7 +3178,7 @@ export default {
     tuoLabel: '拖 {digits}',
     kinds: {
       tris: 'TRIS',
-      chispazo: 'CHISPAZOO',
+      chispazo: 'CHISPAZO',
       slots: '其他'
     },
     playHit: '中{count}',
@@ -3187,7 +3187,10 @@ export default {
     stake: '投注额',
     prize: '奖金',
     payout: '派彩',
-    roundNo: '局号'
+    roundNo: '局号',
+    comboCount: '共 {count} 个组合',
+    comboPerTicket: '单注 {amount}',
+    comboCapNote: '仅展示前 {count} 个组合'
   },
   pcFooter: {
     mobileApps: '移动应用',
@@ -3899,8 +3902,8 @@ export default {
     ERROR4014: '支付通道未配置'
   },
   hispazoo: {
-    pageTitle: '玩 CHISPAZOO',
-    heroIssue: 'CHISPAZOO 第 {issue} 期',
+    pageTitle: '玩 CHISPAZO',
+    heroIssue: 'CHISPAZO 第 {issue} 期',
     winUpTo: '最高可赢',
     sub: '选择号码参与 · 现场开奖 · 今天 {time}',
     rtp: 'RTP 85%+',
@@ -3931,6 +3934,6 @@ export default {
     needSession: '请选择场次',
     perTicket: '每注金额',
     ticketStep: '须为 {amount} 的整数倍',
-    officialTitle: 'CHISPAZOO 官方开奖结果'
+    officialTitle: 'CHISPAZO 官方开奖结果'
   }
 }

@@ -1939,7 +1939,7 @@ export default {
       results: 'Consulta Resultados',
       resultsSub: 'Revisa los últimos sorteos',
       resultsCta: 'Ver resultados',
-      playHispazoo: 'Juega CHISPAZOO',
+      playHispazoo: 'Juega CHISPAZO',
       playHispazooSub: 'Adivina números y gana sorpresas',
       playHispazooCta: 'Comenzar juego',
       recent: 'Jugados recientemente',
@@ -3178,7 +3178,7 @@ export default {
     tuoLabel: 'Arrastre {digits}',
     kinds: {
       tris: 'TRIS',
-      chispazo: 'CHISPAZOO',
+      chispazo: 'CHISPAZO',
       slots: 'Otros'
     },
     playHit: 'Acierta {count}',
@@ -3187,7 +3187,10 @@ export default {
     stake: 'Apuesta',
     prize: 'Premio',
     payout: 'Pago',
-    roundNo: 'Ronda'
+    roundNo: 'Ronda',
+    comboCount: '{count} combinaciones',
+    comboPerTicket: 'Por boleto {amount}',
+    comboCapNote: 'Mostrando las primeras {count} combinaciones'
   },
   pcFooter: {
     mobileApps: 'Aplicaciones móviles',
@@ -3899,8 +3902,8 @@ export default {
     ERROR4014: 'Canal de pago no configurado'
   },
   hispazoo: {
-    pageTitle: 'Juega CHISPAZOO',
-    heroIssue: 'CHISPAZOO {issue}',
+    pageTitle: 'Juega CHISPAZO',
+    heroIssue: 'CHISPAZO {issue}',
     winUpTo: 'Gana hasta',
     sub: 'Selecciona números · Sorteo en vivo · Hoy {time}',
     rtp: 'RTP 85%+',
@@ -3931,6 +3934,6 @@ export default {
     needSession: 'Elige un sorteo',
     perTicket: 'Por boleto',
     ticketStep: 'Múltiplos de {amount}',
-    officialTitle: 'Resultados oficiales de CHISPAZOO'
+    officialTitle: 'Resultados oficiales de CHISPAZO'
   }
 }

@@ -161,44 +161,17 @@
 	import { showToast } from '@/utils/toast.js'
 	import { refreshGlobalUserInfo, subscribeGlobalState } from '@/store/global-state.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
+	import {
+		CHISPAZO_NUMBER_MAX,
+		chispazoCombinationCount,
+		chispazoCombinations
+	} from '@/utils/chispazo-combos.js'
 
-	const NUMBER_MAX = 28
+	const NUMBER_MAX = CHISPAZO_NUMBER_MAX
 	// 收起态展示的组合条数（3 列 × 4 行）
 	const COMBO_PREVIEW = 12
 	// 组合列表渲染上限：再多 DOM 会卡，超出部分用组合公式计数，不影响注数
 	const COMBO_LIST_MAX = 1000
-
-	function joinedCombinations(values, size, max) {
-		if (size <= 1) return values.map((value) => String(value))
-		if (values.length < size) return []
-		const result = []
-		const path = []
-		const walk = (start) => {
-			if (result.length >= max) return
-			if (path.length === size) {
-				result.push(path.join(','))
-				return
-			}
-			for (let i = start; i < values.length; i += 1) {
-				path.push(values[i])
-				walk(i + 1)
-				path.pop()
-				if (result.length >= max) return
-			}
-		}
-		walk(0)
-		return result
-	}
-
-	// 组合数 C(n, k)，用于显示真实注数（列表本身有渲染上限，不能靠 length）
-	function combinationCount(n, k) {
-		if (k <= 0 || k > n) return 0
-		let result = 1
-		for (let i = 1; i <= k; i += 1) {
-			result = (result * (n - k + i)) / i
-		}
-		return Math.round(result)
-	}
 
 	function toCents(value) {
 		const num = Number(value)
@@ -266,13 +239,13 @@
 			combosTotal() {
 				if (!this.selected.length) return 0
 				if (this.selectedHits <= 1) return this.selected.length
-				return combinationCount(this.selected.length, this.selectedHits)
+				return chispazoCombinationCount(this.selected.length, this.selectedHits)
 			},
 			listedNumbers() {
 				const values = this.selected.slice().sort((a, b) => a - b)
 				if (!values.length) return []
 				if (this.selectedHits <= 1) return values.map((value) => String(value))
-				return joinedCombinations(values, this.selectedHits, COMBO_LIST_MAX)
+				return chispazoCombinations(values, this.selectedHits, COMBO_LIST_MAX)
 			},
 			visibleCombinations() {
 				return this.comboExpanded ? this.listedNumbers : this.listedNumbers.slice(0, COMBO_PREVIEW)

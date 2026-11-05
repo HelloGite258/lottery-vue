@@ -1940,7 +1940,7 @@ export default {
       results: 'Check results',
       resultsSub: 'See the latest draws',
       resultsCta: 'View results',
-      playHispazoo: 'Play CHISPAZOO',
+      playHispazoo: 'Play CHISPAZO',
       playHispazooSub: 'Exciting number picks, win lucky surprises',
       playHispazooCta: 'Start game',
       recent: 'Recently played',
@@ -3178,7 +3178,7 @@ export default {
     tuoLabel: 'Drag {digits}',
     kinds: {
       tris: 'TRIS',
-      chispazo: 'CHISPAZOO',
+      chispazo: 'CHISPAZO',
       slots: 'Other'
     },
     playHit: 'Hit {count}',
@@ -3187,7 +3187,10 @@ export default {
     stake: 'Stake',
     prize: 'Prize',
     payout: 'Payout',
-    roundNo: 'Round'
+    roundNo: 'Round',
+    comboCount: '{count} combinations',
+    comboPerTicket: 'Per ticket {amount}',
+    comboCapNote: 'Showing first {count} combinations'
   },
   pcFooter: {
     mobileApps: 'Mobile apps',
@@ -3899,8 +3902,8 @@ export default {
     ERROR4014: 'Pay channel not configured'
   },
   hispazoo: {
-    pageTitle: 'Play CHISPAZOO',
-    heroIssue: 'CHISPAZOO {issue}',
+    pageTitle: 'Play CHISPAZO',
+    heroIssue: 'CHISPAZO {issue}',
     winUpTo: 'Win up to',
     sub: 'Pick numbers · Live draw · Today {time}',
     rtp: 'RTP 85%+',
@@ -3931,6 +3934,6 @@ export default {
     needSession: 'Select a draw',
     perTicket: 'Per ticket',
     ticketStep: 'Multiples of {amount}',
-    officialTitle: 'Official CHISPAZOO results'
+    officialTitle: 'Official CHISPAZO results'
   }
 }

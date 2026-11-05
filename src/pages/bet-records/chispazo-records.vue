@@ -61,7 +61,10 @@
 						<text>{{ item.dateText }}</text>
 						<view class="record-date-line"></view>
 					</view>
-					<view :class="['record-card', item.statusTone, { 'is-cancelled-record': item.cancelled }]">
+					<view
+						:class="['record-card', item.statusTone, { 'is-cancelled-record': item.cancelled, 'is-open': expandedId === item.id }]"
+						@tap="toggleExpand(item)"
+					>
 						<view :class="['record-icon', item.statusTone]">
 							<text v-if="item.pending" class="iconfont icon-jindu_shalou record-custom-icon"></text>
 							<uni-icons v-else :type="item.statusIcon" size="22" color="currentColor"></uni-icons>
@@ -72,7 +75,15 @@
 									<text class="record-title">{{ item.playText }}</text>
 									<text class="record-period">#{{ item.batchNo || '--' }}</text>
 								</view>
-								<text :class="['record-profit', item.amountTone]">{{ item.amountText }}</text>
+								<view class="record-amount-wrap">
+									<text :class="['record-profit', item.amountTone]">{{ item.amountText }}</text>
+									<uni-icons
+										:class="['record-expand-icon', { 'is-open': expandedId === item.id }]"
+										type="bottom"
+										size="12"
+										color="#f6d98a"
+									></uni-icons>
+								</view>
 							</view>
 							<view class="record-meta">
 								<view :class="['status-badge', item.statusTone]">
@@ -104,6 +115,29 @@
 							</view>
 						</view>
 					</view>
+
+					<view v-if="expandedId === item.id" class="cx-panel">
+						<view class="cx-row">
+							<text class="cx-label">{{ $t('betRecordsPage.drawNumbers') }}</text>
+							<view v-if="item.resultBalls.length" class="cx-draw-balls">
+								<text v-for="(ball, bi) in item.resultBalls" :key="'r' + bi" class="ball">{{ ball }}</text>
+							</view>
+							<text v-else class="cx-muted">{{ item.pending ? $t('betRecordsPage.pendingDraw') : '--' }}</text>
+						</view>
+						<view class="cx-row">
+							<text class="cx-label">{{ $t('betRecordsPage.playHit', { count: item.playCount }) }}</text>
+							<text class="cx-value">{{ $t('betRecordsPage.comboPerTicket', { amount: formatMoney(perTicketAmount(item)) }) }}</text>
+						</view>
+						<view class="cx-combo">
+							<text class="cx-combo-count">{{ $t('betRecordsPage.comboCount', { count: expandedTotal }) }}</text>
+							<view class="cx-combo-box">
+								<text v-for="(combo, ci) in expandedCombos" :key="'c' + ci" class="cx-chip">{{ combo }}</text>
+							</view>
+							<text v-if="expandedTotal > expandedCombos.length" class="cx-combo-note">
+								{{ $t('betRecordsPage.comboCapNote', { count: comboMax }) }}
+							</text>
+						</view>
+					</view>
 				</block>
 			</view>
 			<view class="bottom-pad"></view>
@@ -114,9 +148,29 @@
 <script>
 	import { cancelChispazoBet, queryChispazoMyBets } from '@/api/chispazo.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
+	import { chispazoCombinationCount, chispazoCombinations } from '@/utils/chispazo-combos.js'
 
 	const PAGE_SIZE = 50
 	const MAX_PAGES = 20
+	// 展开面板里的组合渲染上限：一笔最多几万注，全渲染会卡死列表
+	const COMBO_RECORD_MAX = 300
+
+	// 明细行里开奖号码的字段名后端未固定，按常见几种都试一遍
+	function parseNumberList(raw) {
+		if (raw == null || raw === '') return []
+		if (Array.isArray(raw)) {
+			return raw.map((item) => String(item).trim()).filter((item) => item !== '')
+		}
+		return String(raw)
+			.split(',')
+			.map((part) => part.trim())
+			.filter((part) => part !== '')
+	}
+
+	function resultBallsOf(row) {
+		if (!row) return []
+		return parseNumberList(row.resultNumbers != null ? row.resultNumbers : row.drawNumbers)
+	}
 
 	function pad(n) {
 		return String(n).padStart(2, '0')
@@ -193,6 +247,10 @@
 				searchType: 2,
 				loading: false,
 				cancelingId: null,
+				expandedId: null,
+				expandedCombos: [],
+				expandedTotal: 0,
+				comboMax: COMBO_RECORD_MAX,
 				list: [],
 				summary: {
 					totalBet: 0,
@@ -248,6 +306,8 @@
 						pending,
 						canCancel: pending && Number(item.settleStatus) === 0,
 						balls,
+						resultBalls: resultBallsOf(item),
+						playCount: Number(item.playCount) || 1,
 						betCount: Number(item.betCount) || 0,
 						hitCount: Number(item.hitCount) || 0,
 						playText: this.$t('betRecordsPage.playHit', { count: Number(item.playCount) || 0 }),
@@ -271,8 +331,38 @@
 				this.searchType = value
 				this.loadList()
 			},
+			// 展开/收起一笔注单的组合明细（同时只展开一笔，避免列表被撑太长）
+			toggleExpand(item) {
+				if (!item) return
+				if (this.expandedId === item.id) {
+					this.collapseExpand()
+					return
+				}
+				this.expandedId = item.id
+				const values = (item.balls || [])
+					.map((value) => Number(value))
+					.filter((value) => Number.isFinite(value))
+					.sort((a, b) => a - b)
+				const playCount = Math.max(1, Number(item.playCount) || 1)
+				this.expandedTotal = playCount <= 1
+					? values.length
+					: chispazoCombinationCount(values.length, playCount)
+				this.expandedCombos = chispazoCombinations(values, playCount, COMBO_RECORD_MAX)
+			},
+			collapseExpand() {
+				this.expandedId = null
+				this.expandedCombos = []
+				this.expandedTotal = 0
+			},
+			// 单注金额：后端只给总额和注数，按平均值还原即可（每注等额）
+			perTicketAmount(item) {
+				const count = Number(item && item.betCount) || 0
+				const total = Number(item && item.betAmount) || 0
+				return count > 0 ? total / count : 0
+			},
 			async loadList() {
 				this.loading = true
+				this.collapseExpand()
 				const range = rangeFor(this.searchType)
 				const singleDay = this.searchType === 0 || this.searchType === 1
 				const collected = []
@@ -715,6 +805,128 @@
 		color: #1a1408;
 		font-size: 22rpx;
 		font-weight: 900;
+	}
+
+	.record-amount-wrap {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		flex-shrink: 0;
+	}
+
+	.record-expand-icon {
+		color: #f6d98a;
+		transition: transform 0.2s ease;
+	}
+
+	.record-expand-icon.is-open {
+		transform: rotate(180deg);
+	}
+
+	/* 展开面板：与卡片同底色同边框、上边不留缝，视觉上是订单内部展开的明细 */
+	.cx-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 14rpx;
+		margin-top: -14rpx;
+		padding: 20rpx 24rpx 22rpx;
+		border: 1px solid rgba(212, 175, 55, 0.45);
+		border-top: 0;
+		background: #0a0a0a;
+		box-shadow: inset 0 1rpx 0 rgba(212, 175, 55, 0.1);
+		animation: cxPanelEnter 280ms ease both;
+	}
+
+	@keyframes cxPanelEnter {
+		from {
+			opacity: 0;
+			transform: translateY(-10rpx);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.cx-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12rpx;
+	}
+
+	.cx-label {
+		color: rgba(246, 217, 138, 0.72);
+		font-size: 21rpx;
+		font-weight: 700;
+	}
+
+	.cx-value {
+		color: #ffffff;
+		font-size: 21rpx;
+		font-weight: 800;
+	}
+
+	.cx-muted {
+		color: rgba(255, 255, 255, 0.5);
+		font-size: 21rpx;
+		font-weight: 700;
+	}
+
+	.cx-draw-balls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8rpx;
+	}
+
+	.cx-combo {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+	}
+
+	.cx-combo-count {
+		color: #f6d98a;
+		font-size: 22rpx;
+		font-weight: 900;
+	}
+
+	.cx-combo-box {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10rpx;
+		max-height: 520rpx;
+		padding: 14rpx;
+		box-sizing: border-box;
+		overflow-x: hidden;
+		overflow-y: auto;
+		border: 1px solid rgba(212, 175, 55, 0.28);
+		border-radius: 14rpx;
+		background: rgba(0, 0, 0, 0.45);
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.cx-chip {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		padding: 10rpx 6rpx;
+		border: 1px solid rgba(212, 175, 55, 0.4);
+		border-radius: 999rpx;
+		color: #f6d98a;
+		font-size: 20rpx;
+		font-weight: 800;
+		line-height: 1.25;
+		text-align: center;
+		word-break: break-all;
+	}
+
+	.cx-combo-note {
+		color: rgba(255, 255, 255, 0.55);
+		font-size: 19rpx;
+		font-weight: 700;
 	}
 
 	.is-cancelled-record .record-title,
