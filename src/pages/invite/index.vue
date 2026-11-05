@@ -94,20 +94,30 @@
 						<template v-if="activityDesc">
 							<text class="ag-desc-lead">{{ activityDesc.lead }}</text>
 							<view v-for="(section, si) in activityDescShown" :key="'sec-' + si" class="ag-desc-section">
-								<text class="ag-desc-head">{{ section.title }}</text>
-								<text v-if="section.intro" class="ag-desc-body">{{ section.intro }}</text>
-								<text v-if="section.line" class="ag-desc-body">{{ section.line }}</text>
-								<view
-									v-for="(point, pi) in section.points"
-									:key="'p-' + pi"
-									:class="['ag-desc-point', { 'is-plain': !point.title }]"
-								>
-									<text v-if="point.title" class="ag-desc-label">{{ point.title }}</text>
-									<text class="ag-desc-body">{{ point.body }}</text>
+								<view class="ag-desc-head">
+									<text class="ag-desc-num">{{ si + 1 }}</text>
+									<text class="ag-desc-head-text">{{ stripTitleNumber(section.title) }}</text>
 								</view>
-								<view v-if="section.formula" class="ag-desc-point">
-									<text class="ag-desc-label">{{ section.formulaTitle }}</text>
-									<text class="ag-desc-body">{{ section.formula }}</text>
+								<view class="ag-desc-section-body">
+									<text v-if="section.intro" class="ag-desc-body">{{ section.intro }}</text>
+									<view v-if="section.line" class="ag-desc-line-chip">
+										<text class="ag-desc-line-text">{{ section.line }}</text>
+									</view>
+									<view
+										v-for="(point, pi) in section.points"
+										:key="'p-' + pi"
+										:class="['ag-desc-point', { 'is-plain': !point.title }]"
+									>
+										<template v-if="point.title">
+											<text class="ag-desc-label">{{ point.title }}</text>
+											<text class="ag-desc-body">{{ point.body }}</text>
+										</template>
+										<text v-else class="ag-desc-body">{{ point.body }}</text>
+									</view>
+									<view v-if="section.formula" class="ag-desc-formula">
+										<text class="ag-desc-formula-label">{{ section.formulaTitle }}</text>
+										<text class="ag-desc-formula-body">{{ section.formula }}</text>
+									</view>
 								</view>
 							</view>
 							<view v-if="activityDesc.sections.length > 2" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
@@ -843,6 +853,10 @@
 				return String(tpl || '').replace(/\{(\w+)\}/g, (matched, name) => {
 					return map[name] != null ? map[name] : matched
 				})
+			},
+			// 文案里的编号（1、/ 2、/ 三、/ 3.）写法不统一，编号统一由渲染层徽章生成
+			stripTitleNumber(title) {
+				return String(title || '').replace(/^\s*[0-9０-９一二三四五六七八九十]+\s*[、.．:：]\s*/, '')
 			},
 			rateText(value) {
 				const n = Number(value)
@@ -1688,8 +1702,7 @@
 	}
 
 	.ag-desc-title,
-	.ag-desc-lead,
-	.ag-desc-head {
+	.ag-desc-lead {
 		display: block;
 		color: #f6d98a;
 		font-weight: 900;
@@ -1702,46 +1715,131 @@
 	}
 
 	.ag-desc-lead {
+		display: block;
+		padding-bottom: 16rpx;
+		border-bottom: 1rpx solid rgba(246, 217, 138, 0.16);
+		color: #f6d98a;
 		font-size: 26rpx;
+		font-weight: 900;
+		line-height: 1.45;
 	}
 
 	.ag-desc-section {
-		display: flex;
-		flex-direction: column;
-		gap: 8rpx;
-		margin-top: 22rpx;
+		margin-top: 18rpx;
+		padding: 18rpx 20rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(246, 217, 138, 0.14);
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.025);
 	}
 
 	.ag-desc-head {
-		font-size: 26rpx;
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+	}
+
+	.ag-desc-num {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 10rpx;
+		background: linear-gradient(180deg, rgba(246, 217, 138, 0.24) 0%, rgba(246, 217, 138, 0.1) 100%);
+		color: #f6d98a;
+		font-size: 21rpx;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.ag-desc-head-text {
+		color: #f6d98a;
+		font-size: 25rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.ag-desc-section-body {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+		margin-top: 12rpx;
 	}
 
 	.ag-desc-body {
 		display: block;
-		padding-left: 28rpx;
 		color: rgba(255, 255, 255, 0.78);
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.6;
 	}
 
+	/* 有效用户门槛行：弱金底胶囊，突出两个硬性数字条件 */
+	.ag-desc-line-chip {
+		align-self: flex-start;
+		max-width: 100%;
+		padding: 10rpx 18rpx;
+		box-sizing: border-box;
+		border-radius: 12rpx;
+		background: rgba(246, 217, 138, 0.08);
+	}
+
+	.ag-desc-line-text {
+		color: rgba(246, 217, 138, 0.92);
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1.5;
+	}
+
 	.ag-desc-point {
 		display: flex;
 		flex-direction: column;
-		gap: 6rpx;
-		margin-top: 8rpx;
+		gap: 4rpx;
+		padding-left: 20rpx;
+		border-left: 3rpx solid rgba(246, 217, 138, 0.22);
+	}
+
+	.ag-desc-point.is-plain {
+		padding-left: 0;
+		border-left: none;
 	}
 
 	.ag-desc-label {
-		padding-left: 28rpx;
-		color: #f6d98a;
-		font-size: 24rpx;
+		color: rgba(246, 217, 138, 0.95);
+		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 1.4;
 	}
 
 	.ag-desc-point:not(.is-plain) .ag-desc-body {
-		padding-left: 56rpx;
+		color: rgba(255, 255, 255, 0.66);
+	}
+
+	/* 计算公式：整条弱金底高亮 */
+	.ag-desc-formula {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6rpx 12rpx;
+		padding: 12rpx 16rpx;
+		border-radius: 12rpx;
+		background: rgba(246, 217, 138, 0.08);
+	}
+
+	.ag-desc-formula-label {
+		color: rgba(246, 217, 138, 0.95);
+		font-size: 22rpx;
+		font-weight: 900;
+		line-height: 1.4;
+	}
+
+	.ag-desc-formula-body {
+		color: #fff;
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1.5;
 	}
 
 	/* ─── Scroll / content ───────────────────────── */

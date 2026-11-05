@@ -750,10 +750,18 @@
 	.rule-block {
 		display: flex;
 		flex-direction: column;
-		gap: 6rpx;
+		gap: 8rpx;
+		margin-top: 14rpx;
+		padding: 18rpx 20rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
+		border-radius: 16rpx;
+		background: rgba(var(--th-gold-rgb), 0.05);
 	}
 
 	.rule-label {
+		padding-left: 14rpx;
+		border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
 		color: #f6d98a;
 		font-size: 24rpx;
 		font-weight: 900;
@@ -761,7 +769,7 @@
 	}
 
 	.rule-block .rule-text {
-		padding-left: 28rpx;
+		padding-left: 19rpx;
 		font-weight: 600;
 		color: rgba(var(--th-tx-rgb), 0.78);
 	}

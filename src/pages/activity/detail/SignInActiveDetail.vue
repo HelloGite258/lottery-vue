@@ -739,13 +739,20 @@
 .rule-block {
 	display: flex;
 	flex-direction: column;
-	gap: 10rpx;
-	margin-top: 22rpx;
+	gap: 12rpx;
+	margin-top: 16rpx;
+	padding: 18rpx 20rpx;
+	box-sizing: border-box;
+	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
+	border-radius: 16rpx;
+	background: rgba(var(--th-gold-rgb), 0.05);
 }
 
 .rule-head {
+	padding-left: 14rpx;
+	border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
 	color: #f6d98a;
-	font-size: 26rpx;
+	font-size: 25rpx;
 	font-weight: 900;
 	line-height: 1.4;
 }
@@ -754,29 +761,29 @@
 	display: flex;
 	flex-direction: column;
 	gap: 10rpx;
-	padding-left: 28rpx;
+	padding-left: 19rpx;
 }
 
 .rule-line {
 	display: flex;
 	align-items: flex-start;
-	gap: 20rpx;
-}
-
-.rule-no,
-.rule-copy {
-	color: rgba(var(--th-tx-rgb), 0.78);
-	font-size: 22rpx;
-	font-weight: 600;
-	line-height: 1.6;
+	gap: 14rpx;
 }
 
 .rule-no {
 	flex-shrink: 0;
+	color: rgba(var(--th-gold-rgb), 0.95);
+	font-size: 22rpx;
+	font-weight: 900;
+	line-height: 1.6;
 }
 
 .rule-copy {
 	flex: 1;
 	min-width: 0;
+	color: rgba(var(--th-tx-rgb), 0.78);
+	font-size: 22rpx;
+	font-weight: 600;
+	line-height: 1.6;
 }
 </style>

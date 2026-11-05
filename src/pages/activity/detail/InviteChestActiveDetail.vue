@@ -1218,18 +1218,25 @@
 	.rules-list {
 		display: flex;
 		flex-direction: column;
-		gap: 22rpx;
+		gap: 14rpx;
 	}
 
 	.rule-section {
 		display: flex;
 		flex-direction: column;
-		gap: 10rpx;
+		gap: 12rpx;
+		padding: 18rpx 20rpx;
+		box-sizing: border-box;
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
+		border-radius: 16rpx;
+		background: rgba(var(--th-gold-rgb), 0.05);
 	}
 
 	.rule-section-title {
+		padding-left: 14rpx;
+		border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
 		color: #f6d98a;
-		font-size: 26rpx;
+		font-size: 25rpx;
 		font-weight: 900;
 		line-height: 1.4;
 	}
@@ -1238,7 +1245,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10rpx;
-		padding-left: 28rpx;
+		padding-left: 19rpx;
 	}
 
 	.rule-body {

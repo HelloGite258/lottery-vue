@@ -63,7 +63,7 @@
 				<view class="rules-card">
 					<text class="fd-rule-title">{{ $t('firstDepositDetail.claimRulesTitle') }}</text>
 					<view v-for="(item, index) in claimRuleLines" :key="'claim-' + index" class="fd-rule-item">
-						<text class="fd-rule-no">{{ index + 1 }}.</text>
+						<text class="fd-rule-no">{{ index + 1 }}</text>
 						<view class="fd-rule-main">
 							<text class="fd-rule-label">{{ item.title }}</text>
 							<text v-if="item.body" class="fd-rule-body">{{ item.body }}</text>
@@ -357,15 +357,15 @@
 	.info-dot { display: flex; align-items: center; justify-content: center; width: 30rpx; height: 30rpx; border-radius: 50%; background: rgba(var(--th-accent-rgb), .12); }
 	.rule { display: flex; align-items: flex-start; gap: 11rpx; margin-top: 18rpx; color: rgba(var(--th-tx-rgb), .88); font-size: 21rpx; font-weight: 600; line-height: 1.45; }
 	.rule-dot { width: 8rpx; height: 8rpx; flex: 0 0 auto; margin-top: 10rpx; border-radius: 50%; background: rgba(var(--th-gold-rgb), .88); }
-	.fd-rule-title { display: block; color: #f6d98a; font-size: 28rpx; font-weight: 900; line-height: 1.4; }
-	.fd-rule-item { display: flex; align-items: flex-start; gap: 20rpx; margin-top: 18rpx; }
-	.fd-rule-no { flex-shrink: 0; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.45; }
+	.fd-rule-title { display: block; padding-bottom: 14rpx; border-bottom: 1rpx solid rgba(var(--th-gold-rgb), .16); color: #f6d98a; font-size: 28rpx; font-weight: 900; line-height: 1.4; }
+	.fd-rule-item { display: flex; align-items: flex-start; gap: 16rpx; margin-top: 14rpx; padding: 16rpx 18rpx; box-sizing: border-box; border: 1rpx solid rgba(var(--th-gold-rgb), .14); border-radius: 16rpx; background: rgba(var(--th-gold-rgb), .05); }
+	.fd-rule-no { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36rpx; height: 36rpx; margin-top: 2rpx; border-radius: 10rpx; background: rgba(var(--th-gold-rgb), .16); color: #f6d98a; font-size: 20rpx; font-weight: 900; line-height: 1; }
 	.fd-rule-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8rpx; }
 	.fd-rule-label { color: #f6d98a; font-size: 24rpx; font-weight: 900; line-height: 1.45; }
-	.fd-rule-body { display: block; padding-left: 28rpx; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
-	.fd-rule-sub { display: flex; flex-direction: column; gap: 6rpx; margin-top: 8rpx; }
-	.fd-rule-example { display: flex; flex-direction: column; gap: 6rpx; margin-top: 20rpx; }
-	.fd-rule-note { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 16rpx; padding-left: 8rpx; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
+	.fd-rule-body { display: block; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
+	.fd-rule-sub { display: flex; flex-direction: column; gap: 6rpx; margin-top: 8rpx; padding-left: 16rpx; border-left: 3rpx solid rgba(var(--th-gold-rgb), .2); }
+	.fd-rule-example { display: flex; flex-direction: column; gap: 6rpx; margin-top: 18rpx; padding: 14rpx 16rpx; border-radius: 12rpx; background: rgba(var(--th-gold-rgb), .08); }
+	.fd-rule-note { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 14rpx; color: rgba(var(--th-tx-rgb), .78); font-size: 22rpx; font-weight: 600; line-height: 1.6; }
 	.fd-rule-dot { flex-shrink: 0; width: 8rpx; height: 8rpx; margin-top: 12rpx; border-radius: 50%; background: #f6d98a; }
 	.bottom-pad { height: 168rpx; }
 	.fixed-cta { position: fixed; z-index: 8; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 16rpx; padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid rgba(var(--th-ink-rgb), .08); background: rgba(var(--th-bg-rgb), .95); box-shadow: 0 -12rpx 34rpx rgba(var(--th-shadow-rgb), .12); backdrop-filter: blur(16px); }
