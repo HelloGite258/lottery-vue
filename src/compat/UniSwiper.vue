@@ -71,7 +71,9 @@ export default {
       dragStartPos: 0,
       dragging: false,
       withTransition: false,
+      /** circular 越界归位目标 + 设置时间：transitionend 丢失时用于自愈 */
       pendingSnap: null,
+      pendingSnapAt: 0,
       touchStartX: 0,
       touchStartY: 0,
       touchDeltaX: 0,
@@ -153,6 +155,7 @@ export default {
       })
       this.resizeObserver.observe(this.$refs.root)
     }
+    document.addEventListener('visibilitychange', this.onVisibilityChange)
   },
   beforeUnmount() {
     this.clearAutoplay()
@@ -161,6 +164,7 @@ export default {
       this.resizeObserver.disconnect()
       this.resizeObserver = null
     }
+    document.removeEventListener('visibilitychange', this.onVisibilityChange)
     window.removeEventListener('mousemove', this.onMouseMove)
     window.removeEventListener('mouseup', this.onMouseUp)
   },
@@ -248,6 +252,7 @@ export default {
       const safe = this.normalizeIndex(index)
       this.withTransition = false
       this.pendingSnap = null
+      this.pendingSnapAt = 0
       this.activeIndex = safe
       this.position = safe
       this.syncItemPositions(safe)
@@ -261,11 +266,26 @@ export default {
         this.timer = null
       }
     },
+    /** 浏览器切回前台：立即归位残留的越界状态并重启自动播放 */
+    onVisibilityChange() {
+      if (document.visibilityState !== 'visible') return
+      if (this.pendingSnap != null) this.jumpTo(this.pendingSnap)
+      this.resetAutoplay()
+    },
     resetAutoplay() {
       this.clearAutoplay()
       if (!this.isAutoplay || this.slideCount <= 1) return
       this.timer = setInterval(() => {
-        if (this.dragging || this.pendingSnap != null) return
+        if (this.dragging) return
+        if (this.pendingSnap != null) {
+          // 自愈：transitionend 可能丢失（动画期间切页 keep-alive 摘除 DOM /
+          // 浏览器切后台 / 动画被跳过），pendingSnap 残留会让 autoplay 永久停摆。
+          // 超过动画时长仍未归位 → 强制归位。
+          if (Date.now() - this.pendingSnapAt > this.durationMs + 400) {
+            this.jumpTo(this.pendingSnap)
+          }
+          return
+        }
         this.slideTo(this.activeIndex + 1, true, 'autoplay')
       }, this.intervalMs)
     },
@@ -311,6 +331,7 @@ export default {
         if (raw >= this.slideCount && this.activeIndex === this.slideCount - 1) {
           this.withTransition = true
           this.pendingSnap = 0
+          this.pendingSnapAt = Date.now()
           this.position = this.slideCount
           this.syncItemPositions(this.slideCount - 0.001)
           this.activeIndex = 0
@@ -322,6 +343,7 @@ export default {
         if (raw < 0 && this.activeIndex === 0) {
           this.withTransition = true
           this.pendingSnap = this.slideCount - 1
+          this.pendingSnapAt = Date.now()
           this.position = -1
           this.syncItemPositions(-0.001)
           this.activeIndex = this.slideCount - 1
@@ -351,7 +373,9 @@ export default {
       }
 
       this.withTransition = !!animate
-      this.pendingSnap = this.isCircular && moveTo !== target ? target : null
+      const snap = this.isCircular && moveTo !== target ? target : null
+      this.pendingSnap = snap
+      this.pendingSnapAt = snap == null ? 0 : Date.now()
       this.activeIndex = target
       this.position = moveTo
       this.syncItemPositions(moveTo)

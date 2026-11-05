@@ -98,7 +98,7 @@
 		min-height: 0;
 		box-sizing: border-box;
 		padding-top: calc(env(safe-area-inset-top) + 10px);
-		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
+		background: #0a0a0a;
 		color: var(--th-tx-strong);
 		overflow: hidden;
 		display: flex;
@@ -110,10 +110,19 @@
 		inset: 0;
 		z-index: 0;
 		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
+		/* 与首页 .lobby-page .content-scroll 同款金箔纹理 + 压黑渐变，
+		   保证 tabbar 后面透出的是纹理而不是死黑 */
+		background-image:
+			linear-gradient(
+				180deg,
+				rgba(5, 5, 4, 0.18) 0%,
+				rgba(5, 5, 4, 0.3) 50%,
+				rgba(5, 5, 4, 0.42) 100%
+			),
+			url('/static/beijn/mxg.png');
 		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		background-position: center top;
+		background-size: 100% auto;
 		pointer-events: none;
 	}
 
@@ -201,11 +210,9 @@
 
 	/* ─── Tab 内容面板区域 ── */
 	.tab-panels {
-		/* 铺满剩余高度直到视口底：内容能延伸到固定 tabbar 后面（与首页/我的一致，
-		   tabbar 半透明云石下透出的是页面内容而不是死黑背景） */
-		flex: 1 1 auto;
+		flex: none;
 		position: relative;
-		height: auto;
+		height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 282rpx);
 		min-height: 360rpx;
 		overflow: hidden;
 		z-index: 1;

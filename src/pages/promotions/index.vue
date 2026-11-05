@@ -350,8 +350,7 @@
 	}
 
 	.bottom-pad {
-		/* 顶过固定 tabbar 高度（143rpx + 安全区），保证最后一张卡能完整滚出 tabbar */
-		height: calc(143rpx + env(safe-area-inset-bottom) + 30rpx);
+		height: calc(104rpx + env(safe-area-inset-bottom) + 24rpx);
 	}
 
 	/* ─── 页内标题 ──────────────────────────────────────── */

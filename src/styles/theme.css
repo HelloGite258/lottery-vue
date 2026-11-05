@@ -818,10 +818,6 @@ html[data-theme='light'] .register-gift-page .uni-scroll-view-content {
 
 html .account-page,
 html .account-page .page-bg,
-html .activity-page,
-html .activity-page .page-bg,
-html .activity-page.is-vip-active,
-html .activity-page.is-vip-active .page-bg,
 html .invite-page,
 html .invite-page .page-bg,
 html .recharge-page,
@@ -834,10 +830,6 @@ html .register-gift-page,
 html .register-gift-page .page-bg,
 html[data-theme='light'] .account-page,
 html[data-theme='light'] .account-page .page-bg,
-html[data-theme='light'] .activity-page,
-html[data-theme='light'] .activity-page .page-bg,
-html[data-theme='light'] .activity-page.is-vip-active,
-html[data-theme='light'] .activity-page.is-vip-active .page-bg,
 html[data-theme='light'] .invite-page,
 html[data-theme='light'] .invite-page .page-bg,
 html[data-theme='light'] .recharge-page,
@@ -853,6 +845,31 @@ html[data-theme='light'] .register-gift-page .page-bg {
 	background-repeat: no-repeat !important;
 	background-position: center bottom !important;
 	background-size: cover !important;
+}
+
+/* 活动 tab 页：与首页同款金箔纹理 + 压黑渐变，tabbar 后面透出的是纹理而不是死黑
+   （原先用 wede.jpg，底部除中央奖杯外近乎纯黑，导航栏下方一片死黑与首页/我的不一致）。
+   注意：多层 background-image 的 !important 只能写在整条声明末尾 */
+html .activity-page,
+html .activity-page .page-bg,
+html .activity-page.is-vip-active,
+html .activity-page.is-vip-active .page-bg,
+html[data-theme='light'] .activity-page,
+html[data-theme='light'] .activity-page .page-bg,
+html[data-theme='light'] .activity-page.is-vip-active,
+html[data-theme='light'] .activity-page.is-vip-active .page-bg {
+	background-color: #0a0a0a !important;
+	background-image:
+		linear-gradient(
+			180deg,
+			rgba(5, 5, 4, 0.18) 0%,
+			rgba(5, 5, 4, 0.3) 50%,
+			rgba(5, 5, 4, 0.42) 100%
+		),
+		url('/static/beijn/mxg.png') !important;
+	background-repeat: no-repeat !important;
+	background-position: center top !important;
+	background-size: 100% auto !important;
 }
 
 /* 签到/转盘/救济金详情：page-bg 多层渐变由 campaign-detail.css 负责，勿用单层 wede 盖掉 */
