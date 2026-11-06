@@ -2001,7 +2001,6 @@ export default {
       claimed: 'Claimed',
       overTitle: 'Session over',
       overNote: 'Total grabbed this session — credited to your balance',
-      overNoteVoid: 'Grabbed packets are credited; the ones you missed are void',
       overConfirm: 'Got it',
       claimedNote: 'Total grabbed this session — credited to your balance',
       claimSuccess: 'Claimed successfully — reward credited',

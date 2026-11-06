@@ -86,13 +86,21 @@
 		'/static/beijn/hongbaoyu/banknote3.png'
 	]
 
-	// 同时存在于屏幕上的钞票上限，避免低端机掉帧
-	const MAX_PACKETS = 20
+	// 同屏钞票上限，避免低端机掉帧
+	const MAX_NOTES = 20
 	const SPAWN_INTERVAL = 110
 
-	// 空包比例：雨里穿插的「假钞票」，点中只给一个「空」的反馈，不调 /redMoney/grab。
-	// 作用：真包只有几到十几包，抢完之后屏幕不该空掉；也让抢包有取舍感
-	const EMPTY_NOTE_RATE = 0.35
+	// 空包上限（同屏）：空包只负责「补画面」，不能把真包的位置挤掉。
+	// 池子里真包越多，空包越少（真包存在感强，点到的概率也高）；
+	// 真包放完了才用空包把雨补满，避免屏幕空掉
+	const EMPTY_CAP_RICH = 9
+	const EMPTY_CAP_LOW = 12
+	const EMPTY_CAP_EMPTY = 18
+
+	// 真包投放节奏：把真包摊到整场里，而不是开场一两秒全放完
+	// （每个包之间的间隔 = 距投放截止还剩的时间 / 剩余包数，夹在下面这个区间里）
+	const REAL_GAP_MIN = 800
+	const REAL_GAP_MAX = 3500
 
 	// 一场抢红包的时长（秒）：默认 30 秒，最多 30 秒、最少 10 秒（场次快结束时按剩余时间缩）
 	const MAX_PLAY_SECONDS = 30
@@ -189,6 +197,10 @@
 				bubbles: [],
 				// 还没飘出来的包；钞票落完没点中会回池，本场结束才作废
 				pool: [],
+				// 下一个真包什么时候放（把真包摊在整场里的节奏控制）
+				nextRealAt: 0,
+				// 真包投放截止时刻（留够下落和下点击的时间，不放到最后一秒）
+				releaseDeadlineAt: 0,
 				spawnTimer: null,
 				playTimer: null,
 				tailTimer: null,
@@ -244,8 +256,9 @@
 			},
 			amountNoteText() {
 				if (this.claimed) return this.$t('home.moneyRain.claimedNote')
-				// 逐包入账：没点到的包在 close 时作废，这句话必须说清楚
-				if (this.phase === 'over') return this.$t('home.moneyRain.overNoteVoid')
+				// 结算面板只说「共抢到多少、已入账」，不提「没点到已作废」——
+				// 那等于提醒玩家还有钱没抢到，体验上不该说破
+				if (this.phase === 'over') return this.$t('home.moneyRain.overNote')
 				return this.amountNote || this.$t('home.moneyRain.amountNote')
 			},
 			actionText() {
@@ -307,6 +320,10 @@
 				this.grabbed = 0
 				// 本场池子 = 服务端下发的所有包（已经抢过的不会在这里，因为每场 open 一次）
 				this.pool = this.packets.map((item) => ({ id: String(item.id), amount: Number(item.amount) || 0 }))
+				// 真包从第一秒就开始放，最后一个真包别放到最后一秒（还要留时间下落、点中）
+				const now = Date.now()
+				this.nextRealAt = now
+				this.releaseDeadlineAt = now + Math.max(1000, totalMs - tailMs - 800)
 				this.startRain()
 
 				// 收尾：提前停生成，空中钞票继续落完
@@ -359,6 +376,8 @@
 				this.bubbles = []
 				this.notes = []
 				this.pool = []
+				this.nextRealAt = 0
+				this.releaseDeadlineAt = 0
 				this.grabbed = 0
 			},
 			stopEverything() {
@@ -385,12 +404,17 @@
 			},
 			spawnPacket(startDelay) {
 				if (!this.visible || this.phase !== 'playing') return
-				if (this.notes.length >= MAX_PACKETS) return
-				// 空包：不消耗服务端包、点中不调接口，用来把整场雨铺满
-				// 真包抢完之后继续飘空包，屏幕不会突然空掉；池子里还有真包时按比例穿插
-				const emptyOnly = !this.pool.length
-				const isEmpty = emptyOnly || Math.random() < EMPTY_NOTE_RATE
-				const packet = isEmpty ? null : this.pool.shift()
+				if (this.notes.length >= MAX_NOTES) return
+				const now = Date.now()
+				// 真包到点就放：数量固定，摊在整场里，任何时刻都可能点到钱
+				const realDue = this.pool.length > 0 && now >= this.nextRealAt
+				if (!realDue) {
+					// 空包只负责补画面，不能把真包位置挤掉（池子里真包多时空包更少）
+					if (this.emptyOnScreen() >= this.emptyCap()) return
+				}
+				const packet = realDue ? this.pool.shift() : null
+				if (realDue) this.nextRealAt = now + this.realGap()
+				const isEmpty = !packet
 				const id = this.seq++
 				// 21~30vw：375 屏宽约 79~113px；此前 26~38vw 偏大，落下来挡视线
 				// （vw 随屏宽自适应，内联样式里不能用 rpx）
@@ -415,9 +439,29 @@
 					: { key: id, packetId: packet.id, amount: packet.amount, isEmpty: false, style }
 				this.notes.push(note)
 				setTimeout(() => {
-					// 落出屏幕还没点中：真包回池，本场结束前还能再飘一次（空包直接丢弃）
+					// 落出屏幕还没点中：真包回池，后面还能再飘出来（空包直接丢弃）
 					this.dropNote(note)
 				}, (duration + delay + 1.2) * 1000)
+			},
+			// 下一个真包的间隔：把池子里剩下的包按「距投放截止还剩多久」均分，
+			// 这样最后一个真包也落在截止时刻之前，整场都持续有钱出现
+			realGap() {
+				const left = Math.max(0, this.releaseDeadlineAt - Date.now())
+				const slots = Math.max(1, this.pool.length + 1)
+				return Math.min(REAL_GAP_MAX, Math.max(REAL_GAP_MIN, Math.round(left / slots)))
+			},
+			// 同屏空包上限：真包多 → 空包少；真包放完了 → 空包补满
+			emptyCap() {
+				if (!this.pool.length) return EMPTY_CAP_EMPTY
+				if (this.pool.length >= 4) return EMPTY_CAP_RICH
+				return EMPTY_CAP_LOW
+			},
+			emptyOnScreen() {
+				let count = 0
+				for (let i = 0; i < this.notes.length; i++) {
+					if (this.notes[i].isEmpty) count++
+				}
+				return count
 			},
 			// 从空中移除一张钞票；没抢到的真包放回池子
 			dropNote(note, backToPool = true) {
