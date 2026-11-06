@@ -2168,7 +2168,10 @@ export default {
 			this.betAmount = v
 		},
 		onAmountInput(event) {
-			const raw = String(event && event.detail ? event.detail.value : '')
+			// 兼容层 <input> 是原生元素：event.detail.value 不存在（原生 InputEvent.detail 是 0），
+			// 必须回退读 target.value，否则每敲一个字都会把金额清成 0
+			const detailValue = event && event.detail && event.detail.value != null ? String(event.detail.value) : ''
+			const raw = detailValue || String((event && event.target && event.target.value) || '')
 			const v = parseInt(raw.replace(/\D/g, ''), 10)
 			this.betAmount = Number.isFinite(v) && v > 0 ? v : 0
 		},

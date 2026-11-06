@@ -202,6 +202,14 @@
 		return `${parts[0]}:${parts[1]}`
 	}
 
+	// 兼容层 <input> 是原生元素：uni 的 event.detail.value 不存在，
+	// 优先 detail（真机 uni 环境有），否则读 target.value（H5 原生 InputEvent）
+	function readNativeInputValue(event) {
+		if (event && event.detail && event.detail.value != null) return String(event.detail.value)
+		if (event && event.target && event.target.value != null) return String(event.target.value)
+		return ''
+	}
+
 	export default {
 		name: 'Hispazoo',
 		components: { PlayPageHeader },
@@ -464,8 +472,10 @@
 				this.ticketInput = moneyText(this.ticketAmount)
 			},
 			onTicketInput(event) {
-				const value = event && event.detail ? event.detail.value : ''
-				this.ticketInput = value == null ? '' : String(value)
+				// 兼容层里这是原生 <input>：uni 的 event.detail.value 不存在（原生 InputEvent.detail 是 0），
+				// 必须回退读 target.value，否则每敲一个字 ticketInput 都被置空、失焦兜底回单位金额
+				const value = readNativeInputValue(event)
+				this.ticketInput = value
 			},
 			commitTicket() {
 				const unitCents = toCents(this.ticketUnit)

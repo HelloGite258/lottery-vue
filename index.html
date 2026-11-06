@@ -2,7 +2,7 @@
 <html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -171,6 +171,20 @@
         display: none;
       }
     </style>
+    <script>
+      // 全局禁止页面缩放：
+      // - 双击缩放：CSS 里 * { touch-action: manipulation } 已关掉；dblclick 兜底
+      // - 双指捏合：iOS Safari 无视 viewport 的 user-scalable=no / maximum-scale=1，
+      //   只能靠拦 iOS 私有的 gesturestart/gesturechange/gestureend 事件
+      ;['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+        document.addEventListener(name, function (event) {
+          event.preventDefault()
+        })
+      })
+      document.addEventListener('dblclick', function (event) {
+        event.preventDefault()
+      })
+    </script>
     <script>
       // 应用挂载后 main.js 调 window.__appBootOk；等到真实页面 DOM 出现再撤加载层
       // 电脑外层手机框：宽度 ≥900 且横向才套（与 src/utils/pc-shell.js 的 PC_SHELL_MIN_WIDTH 保持一致）。

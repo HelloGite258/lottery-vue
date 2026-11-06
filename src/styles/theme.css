@@ -7125,3 +7125,14 @@ html[data-theme='light'] .customer-page .support-btn path {
 	stroke: #f6d98a !important;
 	color: #f6d98a !important;
 }
+
+/* =====================================================================
+ * 全局禁止双击缩放（double-tap zoom）
+ * 双指捏合（pinch）由 index.html 拦 gesture* 事件兜底（iOS Safari 无视
+ * viewport 的 user-scalable=no）；这里的 touch-action: manipulation 只关掉
+ * 双击缩放，不影响滚动/点击/输入
+ * ===================================================================== */
+* {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
