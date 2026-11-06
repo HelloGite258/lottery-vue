@@ -53,6 +53,7 @@
 			<view class="hz-editor">
 			<view class="hz-section-head">
 				<text class="hz-section-title">{{ $t('hispazoo.pickTitle') }}</text>
+				<text class="hz-pick-count">{{ selected.length }}/{{ pickMax }}</text>
 				<view class="hz-info" @tap="showRule">
 					<uni-icons type="info" size="16" color="#f6d98a"></uni-icons>
 				</view>
@@ -98,7 +99,7 @@
 				<view class="hz-rules-icon">
 					<uni-icons type="info" size="16" color="#f6d98a"></uni-icons>
 				</view>
-				<text class="hz-rules-text">{{ $t('hispazoo.rule') }}</text>
+				<text class="hz-rules-text">{{ $t('hispazoo.rule', { count: pickMax }) }}</text>
 			</view>
 
 			<view v-if="listedNumbers.length" class="hz-combo">
@@ -170,6 +171,8 @@
 	} from '@/utils/chispazo-combos.js'
 
 	const NUMBER_MAX = CHISPAZO_NUMBER_MAX
+	// 一注最多选多少个号码（超了直接点不动，并提示）
+	const NUMBER_PICK_MAX = 15
 	// 收起态展示的组合条数（3 列 × 4 行）
 	const COMBO_PREVIEW = 12
 	// 组合列表渲染上限：再多 DOM 会卡，超出部分用组合公式计数，不影响注数
@@ -216,6 +219,8 @@
 		data() {
 			return {
 				numbers: Array.from({ length: NUMBER_MAX }, (_, index) => index + 1),
+				// 号码选择上限（模板里显示「已选 x/15」）
+				pickMax: NUMBER_PICK_MAX,
 				selected: [],
 				selectedHits: 1,
 				comboExpanded: false,
@@ -314,6 +319,14 @@
 					this.selected.splice(index, 1)
 					return
 				}
+				// 上限 15 个：再点不选中，给一次提示（避免玩家以为点了没反应）
+				if (this.selected.length >= NUMBER_PICK_MAX) {
+					uni.showToast({
+						title: this.$t('hispazoo.full', { count: NUMBER_PICK_MAX }),
+						icon: 'none'
+					})
+					return
+				}
 				this.selected.push(number)
 			},
 			selectHits(hits) {
@@ -334,7 +347,9 @@
 			},
 			pickRandom() {
 				const pool = this.numbers.slice()
-				const count = 1 + Math.floor(Math.random() * pool.length)
+				// 随机也不超过 15 个上限
+				const limit = Math.min(pool.length, NUMBER_PICK_MAX)
+				const count = 1 + Math.floor(Math.random() * limit)
 				const next = []
 				while (next.length < count) {
 					const index = Math.floor(Math.random() * pool.length)
@@ -343,7 +358,7 @@
 				this.selected = next
 			},
 			showRule() {
-				uni.showToast({ title: this.$t('hispazoo.rule'), icon: 'none' })
+				uni.showToast({ title: this.$t('hispazoo.rule', { count: NUMBER_PICK_MAX }), icon: 'none' })
 			},
 			loadChispazo() {
 				Promise.all([
@@ -956,6 +971,17 @@
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
+	}
+
+	/* 已选数量 / 上限，靠右显示，让玩家一眼知道还能选几个 */
+	.hz-pick-count {
+		margin-left: auto;
+		margin-right: 4rpx;
+		font-size: 22rpx;
+		font-weight: 700;
+		letter-spacing: 0.5rpx;
+		font-variant-numeric: tabular-nums;
+		color: rgba(246, 217, 138, 0.55);
 	}
 
 	.hz-info {
