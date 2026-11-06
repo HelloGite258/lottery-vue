@@ -210,9 +210,10 @@
 
 	/* ─── Tab 内容面板区域 ── */
 	.tab-panels {
-		flex: none;
+		/* 铺满剩余高度直到视口底：内容延伸到固定 tabbar 后面透出（与首页/我的一致） */
+		flex: 1 1 auto;
 		position: relative;
-		height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 282rpx);
+		height: auto;
 		min-height: 360rpx;
 		overflow: hidden;
 		z-index: 1;
@@ -237,6 +238,13 @@
 		display: block;
 		height: 100%;
 		min-height: 0;
+	}
+
+	/* 面板延伸到 tabbar 后面后，内嵌页滚动容器必须按面板实际高度算：
+	   VIP 页写死 height: var(--real-vh)（整视口），会比面板高出一截，
+	   滚到底时底部留白被面板 overflow 裁掉，末行（如 VIP15）卡在导航栏后面出不来 */
+	.tab-panels :deep(.content-scroll) {
+		height: 100%;
 	}
 
 	/* 居中（当前激活） */

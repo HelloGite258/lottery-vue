@@ -350,7 +350,8 @@
 	}
 
 	.bottom-pad {
-		height: calc(104rpx + env(safe-area-inset-bottom) + 24rpx);
+		/* 内容延伸到 tabbar 后面：留白顶过 tabbar 高度，末张卡完整滚出导航栏且留足空隙 */
+		height: calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
 	}
 
 	/* ─── 页内标题 ──────────────────────────────────────── */

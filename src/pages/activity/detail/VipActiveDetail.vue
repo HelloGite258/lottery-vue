@@ -918,6 +918,7 @@
 	}
 
 	.bottom-pad {
-		height: calc(42rpx + env(safe-area-inset-bottom));
+		/* 内容延伸到 tabbar 后面：留白顶过 tabbar 高度，末行能完整滚出导航栏 */
+		height: calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
 	}
 </style>

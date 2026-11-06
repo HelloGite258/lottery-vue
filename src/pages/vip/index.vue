@@ -1364,6 +1364,8 @@
 	}
 
 	.bottom-pad {
-		height: calc(104rpx + env(safe-area-inset-bottom) + 24rpx);
+		/* 内嵌活动 tab 时内容延伸到固定 tabbar 后面，留白需顶过 tabbar 高度，
+		   否则滚到底最后一行（如 VIP 15）卡在导航栏后面出不来 */
+		height: calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
 	}
 </style>
