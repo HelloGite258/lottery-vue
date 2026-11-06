@@ -807,7 +807,8 @@
 					if (type !== 'telegram' && type !== 'whatsapp') return
 					// 同类型后台配了多条时只挂第一条，避免右侧堆一列重复图标
 					if (seen[type]) return
-					const rawUrl = String((item && (item.link || item.url || item.jumpUrl || item.address || item.href)) || '').trim()
+					// 后台链接字段实测是 like（2026-11 后端返回），其余字段名做兼容兜底
+					const rawUrl = String((item && (item.like || item.link || item.url || item.jumpUrl || item.address || item.href)) || '').trim()
 					const url = rawUrl ? normalizeSocialUrl(type, rawUrl) : ''
 					if (!url) return
 					seen[type] = true
