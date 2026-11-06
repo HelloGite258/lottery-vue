@@ -2473,6 +2473,7 @@ export default {
     numCount: '{count}个号',
     clear: '清空',
     betRecords: '投注记录',
+    drawHistory: '开奖历史',
     quickAll: '全选',
     quickBig: '大号',
     quickSmall: '小号',

@@ -5,8 +5,10 @@
 		<play-page-header
 			:title="$t('hispazoo.pageTitle')"
 			:subtitle="headerSubtitle"
+			show-history
 			@back="goBack"
 			@records="goRecords"
+			@history="goDrawHistory"
 		/>
 
 		<scroll-view scroll-y class="hz-scroll">
@@ -479,6 +481,10 @@
 			},
 			goRecords() {
 				uni.navigateTo({ url: '/bet-records?kind=chispazo' })
+			},
+			// 看开奖历史：独立历史页，直接落在 CHISPAZO 页签
+			goDrawHistory() {
+				uni.navigateTo({ url: '/results-history?kind=chispazo' })
 			},
 			openOfficialResults() {
 				const url = 'https://www.loterianacional.gob.mx/Chispazo/Resultados'

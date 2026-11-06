@@ -16,6 +16,11 @@
 				</view>
 				<text :class="['game-schedule', { 'game-schedule--warning': warning, 'game-schedule--closed': closed }]">{{ subtitle }}</text>
 			</view>
+			<!-- 看开奖历史：独立历史页入口（TRIS / CHISPAZO 玩法页共用） -->
+			<view v-if="showHistory" class="header-history-btn" @tap="$emit('history')">
+				<svg-icon name="history" :size="26" color="#f6d98a" />
+				<text class="header-record-text">{{ historyLabel }}</text>
+			</view>
 			<slot name="right">
 				<view v-if="!noRecords" class="header-record-btn" @tap="$emit('records')">
 					<uni-icons type="calendar" size="15" color="#f6d98a"></uni-icons>
@@ -42,6 +47,10 @@
 			closed: { type: Boolean, default: false },
 			/** 右侧按钮文案,默认「我的注单」 */
 			recordText: { type: String, default: '' },
+			/** 显示右侧「看开奖历史」钮(玩法页用,点击 emit history) */
+			showHistory: { type: Boolean, default: false },
+			/** 「看开奖历史」按钮文案,默认走 bet.drawHistory */
+			historyText: { type: String, default: '' },
 			/** 隐藏左侧返回钮(独立落地页 solo 用) */
 			noBack: { type: Boolean, default: false },
 			/** 隐藏右侧「我的注单」钮(独立落地页 solo 用) */
@@ -50,6 +59,9 @@
 		computed: {
 			recordLabel() {
 				return this.recordText || this.$t('bet.betRecords')
+			},
+			historyLabel() {
+				return this.historyText || this.$t('bet.drawHistory')
 			}
 		}
 	}
@@ -163,7 +175,8 @@
 		font-weight: 850;
 	}
 
-	.header-record-btn {
+	.header-record-btn,
+	.header-history-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -176,7 +189,13 @@
 		background: rgba(212, 175, 55, 0.12);
 	}
 
-	.header-record-btn:active {
+	/* 两个钮并排时给历史钮收一点内边距,避免中文窄屏把标题挤没 */
+	.header-history-btn {
+		padding: 12rpx 12rpx;
+	}
+
+	.header-record-btn:active,
+	.header-history-btn:active {
 		opacity: 0.72;
 	}
 

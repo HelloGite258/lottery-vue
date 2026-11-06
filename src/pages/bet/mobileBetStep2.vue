@@ -11,8 +11,10 @@
 			:closed="headerClosedVisible"
 			:no-back="soloMode"
 			:record-text="soloMode ? $t('racing.results') : ''"
+			:show-history="!soloMode"
 			@back="finishOrBack"
 			@records="onHeaderRecords"
+			@history="openDrawHistory"
 		/>
 
 		<scroll-view scroll-y class="manual-scroll">
@@ -2274,6 +2276,11 @@ export default {
 				return
 			}
 			this.goViewBets()
+		},
+		// 头部「看开奖历史」:独立历史页,带上当前游戏编码(TRIS / TRIS_FAST)
+		openDrawHistory() {
+			const gameCode = String(this.gameCode || 'TRIS').trim() || 'TRIS'
+			navigateToWithProgress({ url: `/results-history?g=${encodeURIComponent(gameCode)}` })
 		},
 		openOfficialResults() {
 			const url = siteConfig.officialResultsUrl || 'https://www.loterianacional.gob.mx/Tris/Resultados'

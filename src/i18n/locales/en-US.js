@@ -2473,6 +2473,7 @@ export default {
     numCount: '{count} digits',
     clear: 'Clear',
     betRecords: 'Records',
+    drawHistory: 'History',
     quickAll: 'Any',
     quickBig: 'High',
     quickSmall: 'Low',

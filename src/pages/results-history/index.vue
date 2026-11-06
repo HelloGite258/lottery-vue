@@ -212,11 +212,18 @@
 			bootstrap(options) {
 				const g = String((options && (options.g || options.gameCode)) || '').trim().toUpperCase()
 				if (g) this.gameCode = g
+				// ?kind=chispazo / ?kind=tris：从玩法页「看开奖历史」进来时直接定位到对应页签
+				const kind = String((options && options.kind) || '').trim().toLowerCase()
+				if (kind === 'chispazo' || kind === 'tris') this.historyKind = kind
 				if (!this._seen) this._seen = {}
 				this.applyCachedSchedule()
 				this.loadHomeDrawSchedule()
 				if (this._bootstrapped && (this.rows.length || this.loading)) return
 				this._bootstrapped = true
+				if (this.historyKind === 'chispazo') {
+					if (!this.chispazoRows.length && !this.chispazoLoading) this.loadChispazoPage()
+					return
+				}
 				this.loadPage()
 			},
 			onScrollToLower() {

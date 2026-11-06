@@ -2473,6 +2473,7 @@ export default {
     numCount: '{count} dígitos',
     clear: 'Limpiar',
     betRecords: 'Mis apuestas',
+    drawHistory: 'Historial',
     quickAll: 'Todo',
     quickBig: 'Altos',
     quickSmall: 'Bajos',
