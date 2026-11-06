@@ -4,15 +4,15 @@
 		<view v-if="visible" class="money-rain-root" :class="{ 'is-playing': isPlaying }">
 			<view class="mr-mask"></view>
 
-			<!-- 钞票飘落层：每张钞票都可点击，点中即抢 -->
+			<!-- 钞票飘落层：每张钞票绑定服务端下发的一个红包包，点中即入账 -->
 			<view class="mr-layer">
 				<view
-					v-for="packet in packets"
-					:key="packet.id"
+					v-for="note in notes"
+					:key="note.key"
 					class="mr-note"
-					:class="{ 'is-caught': packet.caught }"
-					:style="packet.style"
-					@tap="onNoteTap(packet)"
+					:class="{ 'is-caught': note.caught }"
+					:style="note.style"
+					@tap="onNoteTap(note)"
 				></view>
 			</view>
 
@@ -87,9 +87,12 @@
 	]
 
 	// 同时存在于屏幕上的钞票上限，避免低端机掉帧
-	// 钞票变大后同屏数量适当收一点，避免满屏堆叠、也降低低端机压力
-	const MAX_PACKETS = 18
+	const MAX_PACKETS = 20
 	const SPAWN_INTERVAL = 110
+
+	// 空包比例：雨里穿插的「假钞票」，点中只给一个「空」的反馈，不调 /redMoney/grab。
+	// 作用：真包只有几到十几包，抢完之后屏幕不该空掉；也让抢包有取舍感
+	const EMPTY_NOTE_RATE = 0.35
 
 	// 一场抢红包的时长（秒）：默认 30 秒，最多 30 秒、最少 10 秒（场次快结束时按剩余时间缩）
 	const MAX_PLAY_SECONDS = 30
@@ -101,6 +104,10 @@
 
 	function randomBetween(min, max) {
 		return min + Math.random() * (max - min)
+	}
+
+	function round2(value) {
+		return Math.round((Number(value) || 0) * 100) / 100
 	}
 
 	export default {
@@ -135,7 +142,7 @@
 				type: String,
 				default: ''
 			},
-			// 领取状态：请求中 / 已领取（领取后展示实际到账金额）
+			// open 请求中 / 已结束
 			claiming: {
 				type: Boolean,
 				default: false
@@ -153,9 +160,14 @@
 				type: Boolean,
 				default: false
 			},
-			// 本场接口返回的总额度（null = 还没领，第一下点钞票才去领）
-			total: {
-				type: Number,
+			// 服务端拆好的红包包列表：[{ id, amount }]（open 返回，先不入账）
+			packets: {
+				type: Array,
+				default: () => []
+			},
+			// 点中一包 → 父组件调 /redMoney/grab 入账，返回 Promise<{amount}>
+			grabPacket: {
+				type: Function,
 				default: null
 			},
 			// 本场可抢时长（秒）：由父组件按场次剩余时间给，默认 30 秒
@@ -164,7 +176,7 @@
 				default: MAX_PLAY_SECONDS
 			}
 		},
-		emits: ['close', 'action', 'grab', 'grabbed', 'over'],
+		emits: ['close', 'action', 'grabbed', 'over'],
 		data() {
 			return {
 				// ready 待开抢（面板+按钮） / playing 抢钱中（只剩钞票） / over 本场结束（结算面板）
@@ -172,8 +184,11 @@
 				// 抢钱剩余秒数（HUD 显示）
 				remainSeconds: 0,
 				hintVisible: false,
-				packets: [],
+				// 空中的钞票（每张绑定一个服务端包 id）
+				notes: [],
 				bubbles: [],
+				// 还没飘出来的包；钞票落完没点中会回池，本场结束才作废
+				pool: [],
 				spawnTimer: null,
 				playTimer: null,
 				tailTimer: null,
@@ -181,11 +196,8 @@
 				hintTimer: null,
 				seq: 0,
 				bubbleSeq: 0,
-				// 本次已经抢到（已揭示）的金额，严格不超过 total
-				grabbed: 0,
-				// 首次点击：挂在等接口总额那一下
-				pendingTap: false,
-				pendingLeft: ''
+				// 本场已入账金额（逐包累加，不再本地随机切分）
+				grabbed: 0
 			}
 		},
 		computed: {
@@ -202,14 +214,9 @@
 			grabbedText() {
 				return formatRainMoney(this.grabbed)
 			},
-			// 本场还没从接口拿到总额
-			pending() {
-				return this.total === null || this.total === undefined
-			},
-			// 还没被抢走的余额
-			remaining() {
-				if (this.pending) return 0
-				return Math.max(0, Math.round((Number(this.total) - this.grabbed) * 100) / 100)
+			// 本场是否已经拿到服务端拆好的包（open 成功）
+			hasPackets() {
+				return Array.isArray(this.packets) && this.packets.length > 0
 			},
 			titleText() {
 				if (this.isOver) return this.$t('home.moneyRain.overTitle')
@@ -228,15 +235,17 @@
 			isOver() {
 				return this.phase === 'over' && !this.claimed
 			},
-			// 金额区：待开抢是场次倒计时；结束时是本场共抢到；已领后换成实际到账金额
+			// 金额区：待开抢是场次倒计时；开抢后是已入账累计；已领后换成实际到账金额
 			amountText() {
 				if (this.claimed && this.claimedAmount) return this.claimedAmount
-				if (this.isOver) return formatRainMoney(this.pending ? 0 : this.total)
+				if (this.phase === 'over') return formatRainMoney(this.grabbed)
+				if (this.hasPackets) return formatRainMoney(this.grabbed)
 				return this.amount || '--:--'
 			},
 			amountNoteText() {
 				if (this.claimed) return this.$t('home.moneyRain.claimedNote')
-				if (this.isOver) return this.$t('home.moneyRain.overNote')
+				// 逐包入账：没点到的包在 close 时作废，这句话必须说清楚
+				if (this.phase === 'over') return this.$t('home.moneyRain.overNoteVoid')
 				return this.amountNote || this.$t('home.moneyRain.amountNote')
 			},
 			actionText() {
@@ -256,28 +265,20 @@
 					if (value) {
 						// 打开时先停在「待开抢」：面板 + 立即抢红包，点了才开始下雨
 						this.resetSession()
-						if (!this.claimed && !this.inactive && !this.pending) this.startPlay()
+						// 包里已经有数据（open 已返回）就直接开抢
+						if (!this.claimed && !this.inactive && this.hasPackets) this.startPlay()
 						return
 					}
 					this.stopEverything()
 				}
 			},
-			// 领取失败（请求结束但总额仍为空）：放开挂起状态，允许再点
-			claiming(value) {
-				if (!value && this.pending) this.pendingTap = false
+			// open 返回的包到达 → 立刻开抢（面板收起，钞票开始落）
+			packets(value) {
+				if (this.phase !== 'ready' || this.claimed) return
+				if (!Array.isArray(value) || !value.length) return
+				this.startPlay()
 			},
-			// 本场总额回来 → 立刻开抢（面板收起，钞票开始落）
-			total: {
-				handler(value) {
-					if (value === null || value === undefined) return
-					this.grabbed = 0
-					if (this.phase === 'ready' && !this.claimed) this.startPlay()
-					if (!this.pendingTap) return
-					this.pendingTap = false
-					this.reveal(this.pendingLeft)
-				}
-			},
-			// 场次提前结束：直接收尾结算
+			// 场次提前结束：直接收尾结算（未点的包由父组件调 close 作废）
 			inactive(value) {
 				if (value && this.phase === 'playing') this.endPlay()
 			}
@@ -287,10 +288,12 @@
 		},
 		methods: {
 			// ------------------------------------------------------------------
-			// 一场的节奏：待开抢 →（点按钮/拿到额度）→ 抢钱中 30 秒 → 结算
+			// 一场的节奏：待开抢 →（open 拿到包）→ 抢钱中 30 秒 → 结算
+			// 金额全部来自服务端拆好的包：点中一包才入账一笔
 			// ------------------------------------------------------------------
 			startPlay() {
 				if (this.phase === 'playing' || this.claimed) return
+				if (!this.hasPackets) return
 				const seconds = Math.min(
 					MAX_PLAY_SECONDS,
 					Math.max(MIN_PLAY_SECONDS, Math.round(Number(this.duration) || MAX_PLAY_SECONDS))
@@ -302,6 +305,8 @@
 				this.remainSeconds = seconds
 				this.hintVisible = true
 				this.grabbed = 0
+				// 本场池子 = 服务端下发的所有包（已经抢过的不会在这里，因为每场 open 一次）
+				this.pool = this.packets.map((item) => ({ id: String(item.id), amount: Number(item.amount) || 0 }))
 				this.startRain()
 
 				// 收尾：提前停生成，空中钞票继续落完
@@ -322,13 +327,11 @@
 				this.stopPlayTimers()
 				this.hintVisible = false
 				this.bubbles = []
-				// 没点完的余量也算本场（后端一次性入账），避免 HUD 数字和结算金额对不上
-				if (!this.pending) {
-					this.grabbed = Math.round(Number(this.total) * 100) / 100
-					this.$emit('grabbed', { amount: 0, grabbed: this.grabbed, total: this.total })
-				}
+				// 没点到的包不入账：清空池子，由父组件调 /redMoney/close 作废
+				this.pool = []
+				this.notes = []
 				this.phase = 'over'
-				this.$emit('over', { grabbed: this.grabbed, total: this.total })
+				this.$emit('over', { grabbed: this.grabbed })
 			},
 			stopPlayTimers() {
 				if (this.playTimer) {
@@ -354,9 +357,9 @@
 				this.remainSeconds = 0
 				this.hintVisible = false
 				this.bubbles = []
+				this.notes = []
+				this.pool = []
 				this.grabbed = 0
-				this.pendingTap = false
-				this.pendingLeft = ''
 			},
 			stopEverything() {
 				this.resetSession()
@@ -378,15 +381,20 @@
 			},
 			stopRain() {
 				this.stopSpawn()
-				this.packets = []
+				this.notes = []
 			},
 			spawnPacket(startDelay) {
 				if (!this.visible || this.phase !== 'playing') return
-				if (this.packets.length >= MAX_PACKETS) return
+				if (this.notes.length >= MAX_PACKETS) return
+				// 空包：不消耗服务端包、点中不调接口，用来把整场雨铺满
+				// 真包抢完之后继续飘空包，屏幕不会突然空掉；池子里还有真包时按比例穿插
+				const emptyOnly = !this.pool.length
+				const isEmpty = emptyOnly || Math.random() < EMPTY_NOTE_RATE
+				const packet = isEmpty ? null : this.pool.shift()
 				const id = this.seq++
-				// 26~38vw：375 屏宽约 98~142px，下落中的钞票也点得到（用户反馈 16~24vw 太小点不中）
+				// 21~30vw：375 屏宽约 79~113px；此前 26~38vw 偏大，落下来挡视线
 				// （vw 随屏宽自适应，内联样式里不能用 rpx）
-				const width = randomBetween(26, 38)
+				const width = randomBetween(21, 30)
 				const height = width * randomBetween(0.72, 0.92)
 				const duration = randomBetween(3.4, 6.2)
 				const delay = Math.max(0, Number(startDelay) || 0)
@@ -402,70 +410,74 @@
 					'--mr-rotate': rotate + 'deg',
 					'--mr-drift': drift.toFixed(2) + 'vw'
 				}
-				this.packets.push({ id, style })
+				const note = isEmpty
+					? { key: id, packetId: null, amount: 0, isEmpty: true, style }
+					: { key: id, packetId: packet.id, amount: packet.amount, isEmpty: false, style }
+				this.notes.push(note)
 				setTimeout(() => {
-					this.packets = this.packets.filter((item) => item.id !== id)
+					// 落出屏幕还没点中：真包回池，本场结束前还能再飘一次（空包直接丢弃）
+					this.dropNote(note)
 				}, (duration + delay + 1.2) * 1000)
+			},
+			// 从空中移除一张钞票；没抢到的真包放回池子
+			dropNote(note, backToPool = true) {
+				const index = this.notes.findIndex((item) => item.key === note.key)
+				if (index === -1) return
+				this.notes.splice(index, 1)
+				if (!backToPool || note.caught || note.isEmpty || this.phase !== 'playing') return
+				if (note.packetId === null || note.packetId === undefined) return
+				this.pool.push({ id: note.packetId, amount: note.amount })
 			},
 			onClose() {
 				this.$emit('close')
 			},
 			onAction() {
-				// 待开抢：点「立即抢红包」→ 父组件去领本场额度；额度回来才正式开抢
+				// 待开抢：点「立即抢红包」→ 父组件调 /redMoney/open 拿本场的包
 				this.$emit('action')
 			},
-			// 点钞票抢钱：
-			// - 还没拿到本场总额 → 第一下点击去领（父组件调接口），把这一下挂起等总额回来
-			// - 已拿到总额 → 从剩余额度里随机切一笔出来（可能是空），累计 + 浮动气泡
-			onNoteTap(packet) {
-				if (!packet || packet.caught) return
-				const left = packet.style.left
-				this.catchPacket(packet)
+			// 点中一包：真包才调 /redMoney/grab 入账；空包只给一个「空」的反馈
+			onNoteTap(note) {
+				if (!note || note.caught || note.busy) return
+				const left = note.style.left
+				this.catchNote(note)
 
 				// 结算后 / 非抢钱阶段的钞票只做消失动画，不再算钱
 				if (this.phase !== 'playing') return
 				if (this.inactive || this.claimed) return
 
-				if (this.pending) {
-					// 请求中不重复发起，只做抓取动画
-					if (this.claiming || this.pendingTap) return
-					this.pendingTap = true
-					this.pendingLeft = left
-					this.$emit('grab', packet.id)
+				// 空包：不占服务端包、不调接口，避免每次都白白打一次 grab
+				if (note.isEmpty) {
+					this.popBubble(left, 0)
 					return
 				}
 
-				this.reveal(left)
-			},
-			// 从剩余额度里切一笔：有一定概率是空手；最后一笔自动补齐，保证累计 == 总额
-			reveal(left) {
-				const remaining = this.remaining
-				const amount = this.pickAmount(remaining)
-				this.grabbed = Math.round((this.grabbed + amount) * 100) / 100
-				this.popBubble(left, amount)
-				this.$emit('grabbed', {
-					amount,
-					grabbed: this.grabbed,
-					total: this.total
-				})
-				// 额度提前抢完不结束本场：钞票继续落、继续可以点（点空），到点再结算
-			},
-			pickAmount(remaining) {
-				if (!(remaining > 0)) return 0
-				// 剩余很少时直接给完，避免尾差拖太久
-				if (remaining <= 0.3) return remaining
-				// 空手概率：额度越大越容易空，最多 28%
-				const emptyRate = remaining > 1 ? 0.28 : 0.15
-				if (Math.random() < emptyRate) return 0
-				// 每笔切掉剩余的 18%~50%，六七下左右能抢完
-				const amount = remaining * randomBetween(0.18, 0.5)
-				return Math.min(remaining, Math.max(0.01, Math.round(amount * 100) / 100))
+				const grab = this.grabPacket
+				if (typeof grab !== 'function') {
+					this.popBubble(left, 0)
+					return
+				}
+				note.busy = true
+				grab(note.packetId)
+					.then((res) => {
+						const amount = Math.max(0, Number(res && res.amount) || 0)
+						this.grabbed = round2(this.grabbed + amount)
+						this.popBubble(left, amount)
+						this.$emit('grabbed', { amount, grabbed: this.grabbed })
+					})
+					.catch(() => {
+						// 入账失败：这包没算抢到，放回池子让玩家还能再点
+						this.popBubble(left, 0)
+						if (this.phase === 'playing' && note.packetId !== null && note.packetId !== undefined) {
+							this.pool.push({ id: note.packetId, amount: note.amount })
+						}
+					})
 			},
 			// 抓走这张钞票（放大淡出）
-			catchPacket(packet) {
-				packet.caught = true
+			catchNote(note) {
+				note.caught = true
+				const key = note.key
 				setTimeout(() => {
-					this.packets = this.packets.filter((item) => item.id !== packet.id)
+					this.notes = this.notes.filter((item) => item.key !== key)
 				}, 320)
 			},
 			// 在钞票位置浮出金额气泡

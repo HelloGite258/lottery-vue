@@ -7,7 +7,9 @@
 //                                     period 为空：当前不在任何 timeList 时段内
 //                                     nextPeriod 为空：今天没有下一场了
 //                                     period.remainSeconds = 距结束秒数；nextPeriod.remainSeconds = 距开始秒数
-//   POST /redMoney/getRedMoneyReward → 无入参，返回本场随机红包金额（BigDecimal，可能为 0）
+//   POST /redMoney/open             → 本场该玩家的红包包列表（服务端拆包、先不入账）
+//   POST /redMoney/grab { packetId } → 只给这一包入账；重复调返回已领金额，不重复加钱
+//   POST /redMoney/close            → 雨结束/关页面：没点到的包作废，不入账
 // 弹窗文案（标题/说明）不再由接口提供，走 i18n 静态文案。
 
 // 活动列表里代表红包雨的活动 id（与 brazil-f-f 的 item.id === 15 对齐）
@@ -183,16 +185,63 @@ export function formatHangCountdown(seconds) {
 	return `${mm}:${ss}`
 }
 
-// 领取返回：接口直接给金额数字
-export function normalizeRedMoneyReward(raw) {
-	const value = raw !== null && raw !== undefined && raw !== '' ? Number(raw) : NaN
-	const valid = Number.isFinite(value)
-	return {
-		amount: valid ? value : 0,
-		amountText: valid ? formatMoney(value) : ''
-	}
+// ---------------------------------------------------------------------------
+// 红包雨「服务端拆包」数据归一
+//   POST /redMoney/open  → 本场该玩家的包列表：[{ id, amount }, ...]
+//   POST /redMoney/grab  → 这一包的入账金额（重复调返回已领金额，不重复加钱）
+// 后端字段名可能因实现不同（id/packetId、amount/money），这里统一抹平，前端只认 {id, amount}
+// ---------------------------------------------------------------------------
+function pickAmount(item) {
+	const value = item && typeof item === 'object'
+		? (item.amount != null ? item.amount : (item.money != null ? item.money : item.value))
+		: item
+	const num = Number(value)
+	return Number.isFinite(num) ? num : 0
 }
 
+function pickPacketId(item, index) {
+	if (!item || typeof item !== 'object') return String(index)
+	const raw = item.packetId != null
+		? item.packetId
+		: (item.id != null ? item.id : (item.packetNo != null ? item.packetNo : index))
+	return String(raw)
+}
+
+/**
+ * open 返回归一：兼容 数组 / {packets|packetList|list|data} / 单包对象
+ * @returns {{packets: Array<{id: string, amount: number}>, total: number, empty: boolean}}
+ */
+export function normalizeRedMoneySession(raw) {
+	let list = []
+	if (Array.isArray(raw)) {
+		list = raw
+	} else if (raw && typeof raw === 'object') {
+		const candidates = [raw.packets, raw.packetList, raw.list, raw.redMoneyList, raw.data]
+		const found = candidates.find((item) => Array.isArray(item))
+		if (found) list = found
+		else if (raw.id != null || raw.packetId != null) list = [raw]
+	}
+	const packets = list
+		.map((item, index) => ({ id: pickPacketId(item, index), amount: pickAmount(item) }))
+		// 金额为负的脏数据直接丢掉；0 元包保留（点开显示「空」，和以前的手感一致）
+		.filter((packet) => packet.amount >= 0 && packet.id !== '')
+	const total = Math.round(packets.reduce((sum, packet) => sum + packet.amount, 0) * 100) / 100
+	return { packets, total, empty: packets.length === 0 }
+}
+
+/**
+ * grab 返回归一：兼容 金额数字 / {amount|money|redMoneyAmount} / {already:true,...}
+ * @returns {{amount: number, already: boolean, amountText: string}}
+ */
+export function normalizeRedMoneyGrab(raw) {
+	const amount = Math.abs(pickAmount(raw))
+	const already = !!(raw && typeof raw === 'object' && (raw.already === true || raw.repeat === true))
+	return {
+		amount,
+		already,
+		amountText: formatMoney(amount)
+	}
+}
 export function formatMoney(value) {
 	const num = Number(value)
 	if (!Number.isFinite(num)) return ''

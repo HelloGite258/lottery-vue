@@ -2000,6 +2000,7 @@ export default {
       claimed: 'Reclamado',
       overTitle: 'Sesión terminada',
       overNote: 'Total atrapado en la sesión — abonado a tu saldo',
+      overNoteVoid: 'Los sobres atrapados ya se abonaron; los que no tocaste se anularon',
       overConfirm: 'Entendido',
       claimedNote: 'Total atrapado en la sesión — abonado a tu saldo',
       claimSuccess: '¡Reclamado con éxito! Recompensa abonada',

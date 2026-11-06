@@ -2001,6 +2001,7 @@ export default {
       claimed: '已领取',
       overTitle: '本场结束',
       overNote: '本场共抢到，奖励已发放到账户余额',
+      overNoteVoid: '已抢到的红包已入账，没点到的已作废',
       overConfirm: '知道了',
       claimedNote: '本场共抢到，奖励已发放到账户余额',
       claimSuccess: '领取成功，奖励已到账',

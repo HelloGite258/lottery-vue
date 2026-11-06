@@ -4,22 +4,24 @@
 		玩家登录态 + 当前在该场次时间段内 + 不在老虎机/充值等页面 → 自动降红包雨。
 
 		弹窗与动画本身在 money-rain.vue，这里只做调度和接口调用：
-		   GET  /redMoney/queryRedMoney     → 场次信息
-		   POST /redMoney/getRedMoneyReward → 领取本场随机金额（一场只发一次）
+		   GET  /redMoney/queryRedMoney → 场次信息
+		   POST /redMoney/open          → 本场开抢：服务端把本场金额拆成多包（先不入账），返回每包金额
+		   POST /redMoney/grab          → 点中一包：只给这一包入账（同一包重复调返回已领金额）
+		   POST /redMoney/close         → 雨结束 / 关页面：没点到的包作废，不入账
 	-->
 	<MoneyRain
 		:visible="visible"
 		:inactive="!active"
 		:amount="amountText"
 		:amount-note="amountNote"
-		:total="total"
+		:packets="packets"
+		:grab-packet="grabPacket"
 		:duration="rainDuration"
 		:claiming="claiming"
 		:claimed="claimed"
 		:claimed-amount="claimedAmount"
 		@close="close"
 		@action="handleAction"
-		@grab="handleGrab"
 		@grabbed="handleGrabbed"
 		@over="handleOver"
 	/>
@@ -27,7 +29,13 @@
 
 <script>
 	import MoneyRain from '@/components/money-rain/money-rain.vue'
-	import { getRedMoneyReward, queryRedMoney } from '@/api/red-money.js'
+	import {
+		closeRedMoney,
+		closeRedMoneyOnUnload,
+		grabRedMoney,
+		openRedMoney,
+		queryRedMoney
+	} from '@/api/red-money.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
@@ -39,8 +47,9 @@
 		hasMoneyRainPreviewParam,
 		isMoneyRainBlocked,
 		markPeriodAutoShown,
+		normalizeRedMoneyGrab,
 		normalizeRedMoneyInfo,
-		normalizeRedMoneyReward,
+		normalizeRedMoneySession,
 		onMoneyRainBlockChange,
 		onMoneyRainOpenRequest
 	} from '@/utils/money-rain.js'
@@ -70,20 +79,26 @@
 				nextStartAt: 0,
 				countdownTimer: null,
 				pollTimer: null,
-				// 本场总额（第一下点钞票时调接口拿到，null = 还没领）
-				total: null,
-				// 已抢到（组件逐笔揭示后回传的累计）
+				// 本场服务端拆好的包（open 返回，先不入账；null 状态用空数组表示「还没开抢」）
+				packets: [],
+				opened: false,
+				sessionOver: false,
+				// 已抢到（组件逐包入账后回传的累计）
 				grabbed: 0,
 				claiming: false,
 				claimed: false,
 				claimedAmount: '',
 				// 本次弹窗是自动弹的（用于「进游戏页被强制收起」时撤销本场已弹标记）
 				autoOpened: false,
+				// close 只发一次（雨结束 / 关页面 / 组件卸载都可能触发）
+				closeSent: false,
 				_offOpenRequest: null,
 				_offAuthChanged: null,
 				_offAuthExpired: null,
 				_offBlockChanged: null,
-				_onVisibility: null
+				_onVisibility: null,
+				_onUnload: null,
+				_balanceTimer: null
 			}
 		},
 		computed: {
@@ -96,7 +111,7 @@
 			amountText() {
 				if (this.claimed) return this.claimedAmount || '—'
 				if (!this.active) return '--:--'
-				if (this.total !== null) return formatRainMoney(this.grabbed)
+				if (this.opened) return formatRainMoney(this.grabbed)
 				return formatCountdown(this.remainSeconds)
 			},
 			amountNote() {
@@ -113,7 +128,7 @@
 					return this.$t('home.moneyRain.notStartedNote')
 				}
 				if (!this.active) return this.$t('home.moneyRain.endedNote')
-				if (this.total !== null) {
+				if (this.opened) {
 					return this.$t('home.moneyRain.remainLeft', {
 						time: formatCountdown(this.remainSeconds)
 					})
@@ -165,6 +180,18 @@
 				this.scheduleCheck(600)
 			})
 
+			// 玩家直接关页面 / 切走浏览器：本场剩余包必须作废（close）。
+			// 用 pagehide + beforeunload 双保险，且走 keepalive fetch，卸载途中也能发出去
+			if (typeof window !== 'undefined') {
+				this._onUnload = () => {
+					if (!this.opened || this.closeSent) return
+					this.closeSent = true
+					closeRedMoneyOnUnload()
+				}
+				window.addEventListener('pagehide', this._onUnload)
+				window.addEventListener('beforeunload', this._onUnload)
+			}
+
 			// ?moneyRain=1：联调预览，不看场次也不看是否已领
 			if (hasMoneyRainPreviewParam()) {
 				this.open()
@@ -183,6 +210,16 @@
 		beforeUnmount() {
 			this.stopScheduler()
 			this.stopCountdown()
+			// 宿主被卸载（退出应用壳/热更新）时同样要把本场剩余包作废
+			this.finishSession()
+			if (this._balanceTimer) {
+				clearTimeout(this._balanceTimer)
+				this._balanceTimer = null
+			}
+			if (this._onUnload && typeof window !== 'undefined') {
+				window.removeEventListener('pagehide', this._onUnload)
+				window.removeEventListener('beforeunload', this._onUnload)
+			}
 			if (this._onVisibility && typeof document !== 'undefined') {
 				document.removeEventListener('visibilitychange', this._onVisibility)
 			}
@@ -301,7 +338,10 @@
 				this.info = info
 				this.claimed = !!(info && info.period && info.period.claimed)
 				// claimedAmount 不清：接口不返回已领金额，留着才能让「已领取」态继续显示本场到账数额
-				this.total = null
+				this.packets = []
+				this.opened = false
+				this.sessionOver = false
+				this.closeSent = false
 				this.grabbed = 0
 				this.claiming = false
 				this.syncPeriodClock(info)
@@ -335,13 +375,9 @@
 					})
 			},
 			close() {
-				// 已经开抢过的场次（额度在下雨前就已入账）：中途关掉也算本场已领，
-				// 否则回到「待开抢」会让玩家以为自己没领到
-				if (this.total !== null) {
-					this.claimed = true
-					if (!this.claimedAmount) this.claimedAmount = formatRainMoney(this.total)
-					if (this.info && this.info.period) this.info.period.claimed = true
-				}
+				// 关掉面板 = 本场结束：没点到的包调 close 作废，已抢到的各包早已入账
+				if (this.opened) this.claimed = true
+				this.finishSession()
 				this.visible = false
 				this.autoOpened = false
 				this.stopCountdown()
@@ -349,6 +385,7 @@
 				this.scheduleCheck()
 			},
 			forceClose() {
+				this.finishSession()
 				this.visible = false
 				this.autoOpened = false
 				this.stopCountdown()
@@ -357,8 +394,11 @@
 			closeByBlocked() {
 				const wasAuto = this.autoOpened
 				const period = this.info && this.info.period
+				// 本场已经 open 过（包已发、可能已经入账）就不再撤销标记：
+				// 否则本场会再次弹出，而服务端那批包已经被 close 作废了
+				const untouched = !this.opened && !this.claimed
 				this.forceClose()
-				if (wasAuto && period && !this.claimed) clearAutoShownThisPeriod(period)
+				if (wasAuto && period && untouched) clearAutoShownThisPeriod(period)
 				this.scheduleCheck()
 			},
 			// 本场倒计时：后端只给查询那一刻的 remainSeconds，之后本地走秒，归零即视为本场结束
@@ -380,59 +420,46 @@
 				}
 			},
 			// ------------------------------------------------------------------
-			// 抢 & 领取
+			// 本场流程：open 拆包 → 逐包 grab 入账 → close 作废剩余
 			// ------------------------------------------------------------------
-			// 第一下点钞票：去领本场额度
-			handleGrab() {
-				if (this.claiming) return
-				if (this.total !== null) return
-				if (!this.active) return
-				this.requestReward()
-			},
-			// 面板按钮：待开抢 = 发起领取；结算面板 = 确认关闭（钱在开抢前就已入账）
+			// 面板按钮：待开抢 = 调 open 拿本场的包；结算面板 = 确认收下
 			handleAction() {
 				if (this.claiming || this.claimed) return
-				if (this.total !== null) {
-					// 已拿到本场额度：场次是否刚好到点都允许确认收面板
-					this.settle()
+				// 结算面板（本场已 close 过）：只是收下面板
+				if (this.sessionOver) {
+					this.close()
 					return
 				}
 				if (!this.active) return
-				this.requestReward()
+				this.openSession()
 			},
-			// 组件逐笔揭示金额后回传累计
-			handleGrabbed(payload) {
-				if (!payload) return
-				this.grabbed = Number(payload.grabbed) || 0
-			},
-			// 时间到抢完：组件自己弹结算面板，这里只同步累计金额
-			handleOver(payload) {
-				if (!payload) return
-				this.grabbed = Number(payload.grabbed) || 0
-			},
-			// 领取本场额度：后端一次随机 min~max 并直接入账，前端把这笔额度拆成一笔笔给用户点
-			requestReward() {
+			// open：服务端按配置把本场金额拆成多包，先不入账，返回每包金额
+			openSession() {
+				if (this.claiming || this.opened || this.claimed) return
+				if (!this.active) return
 				this.claiming = true
-				getRedMoneyReward()
+				openRedMoney()
 					.then((res) => {
-						const reward = normalizeRedMoneyReward(res)
-						if (!reward.amount) {
+						const session = normalizeRedMoneySession(res)
+						// 服务端没给包：本场已经参与过/已抢完，按「已领取」收尾，避免反复 open
+						if (!session.packets.length) {
 							uni.showToast({
 								title: this.$t('home.moneyRain.claimEmpty'),
 								icon: 'none'
 							})
-							return
-						}
-						this.total = reward.amount
-						this.grabbed = 0
-						refreshGlobalUserInfo().catch(() => {})
-					})
-					.catch((error) => {
-						// 1004 = 本场已领过（多端/重复点击），直接同步成已领取态
-						if (String(error && error.code) === '1004') {
 							this.claimed = true
 							if (this.info && this.info.period) this.info.period.claimed = true
+							return
 						}
+						this.opened = true
+						this.sessionOver = false
+						this.closeSent = false
+						this.grabbed = 0
+						this.claimedAmount = ''
+						// 交给组件：包到手后它自己开始下雨
+						this.packets = session.packets
+					})
+					.catch((error) => {
 						uni.showToast({
 							title: (error && error.message) || this.$t('serviceError.REQUEST_FAILED'),
 							icon: 'none'
@@ -442,15 +469,48 @@
 						this.claiming = false
 					})
 			},
-			// 结算收尾：本场金额在开抢前就已随机入账，这里没有「领取」动作，
-			// 只标记本场已领 + 刷新余额 + 收起面板
-			settle() {
-				if (this.claimed || this.total === null) return
-				this.claimed = true
-				this.claimedAmount = formatRainMoney(this.total)
+			// 点中一包：只给这一包入账；同一包重复调由服务端返回已领金额，不会重复加钱
+			grabPacket(packetId) {
+				if (packetId === null || packetId === undefined || packetId === '') {
+					return Promise.reject(new Error('missing packet id'))
+				}
+				return grabRedMoney(packetId).then((res) => {
+					const result = normalizeRedMoneyGrab(res)
+					if (result.amount > 0) this.refreshBalanceSoon()
+					return result
+				})
+			},
+			// 组件逐包入账后回传累计
+			handleGrabbed(payload) {
+				if (!payload) return
+				this.grabbed = Number(payload.grabbed) || 0
+				// 最后一两笔请求可能在雨结束后才回来：结算金额跟着累计走
+				if (this.sessionOver) this.claimedAmount = formatRainMoney(this.grabbed)
+			},
+			// 时间到 / 场次提前结束：组件已经停雨，这里把剩余包作废
+			handleOver(payload) {
+				if (payload) this.grabbed = Number(payload.grabbed) || 0
+				this.finishSession()
+			},
+			// close：雨结束或玩家关掉页面时调，没点到的包作废、不入账（只发一次）
+			finishSession() {
+				if (!this.opened || this.closeSent) return
+				this.closeSent = true
+				closeRedMoney().catch(() => {})
+				this.sessionOver = true
+				this.packets = []
+				// 本场到账金额 = 逐包入账的累计（未点到的包已在服务端作废）
+				this.claimedAmount = formatRainMoney(this.grabbed)
 				if (this.info && this.info.period) this.info.period.claimed = true
-				refreshGlobalUserInfo().catch(() => {})
-				this.close()
+				this.refreshBalanceSoon()
+			},
+			// 抢红包期间余额是一笔笔涨的，合并成一次刷新，别每包都打一遍用户信息
+			refreshBalanceSoon() {
+				if (this._balanceTimer) return
+				this._balanceTimer = setTimeout(() => {
+					this._balanceTimer = null
+					refreshGlobalUserInfo().catch(() => {})
+				}, 800)
 			}
 		}
 	}
