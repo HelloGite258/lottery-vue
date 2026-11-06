@@ -173,6 +173,8 @@
     </style>
     <script>
       // 应用挂载后 main.js 调 window.__appBootOk；等到真实页面 DOM 出现再撤加载层
+      // 电脑外层手机框：宽度 ≥900 且横向才套（与 src/utils/pc-shell.js 的 PC_SHELL_MIN_WIDTH 保持一致）。
+      // 窄窗口不套壳，否则 56vh 的手机框两侧会露出几像素的背景条，看起来像页面没占满。
       (function () {
         var inFrame = false
         try { inFrame = window.self !== window.top } catch (e) { inFrame = true }
@@ -180,7 +182,7 @@
         var desktop = /Windows|Macintosh/i.test(ua)
         var w = window.innerWidth || document.documentElement.clientWidth || 0
         var h = window.innerHeight || document.documentElement.clientHeight || 0
-        if (!inFrame && (desktop || (h > 0 && w > h))) {
+        if (!inFrame && desktop && w >= 900 && w > h) {
           document.documentElement.classList.add('pc-boot-frame')
         }
 
