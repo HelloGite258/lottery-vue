@@ -88,8 +88,8 @@
 
 	// 同时存在于屏幕上的钞票上限，避免低端机掉帧
 	// 钞票变大后同屏数量适当收一点，避免满屏堆叠、也降低低端机压力
-	const MAX_PACKETS = 22
-	const SPAWN_INTERVAL = 90
+	const MAX_PACKETS = 18
+	const SPAWN_INTERVAL = 110
 
 	// 一场抢红包的时长（秒）：默认 30 秒，最多 30 秒、最少 10 秒（场次快结束时按剩余时间缩）
 	const MAX_PLAY_SECONDS = 30
@@ -384,9 +384,9 @@
 				if (!this.visible || this.phase !== 'playing') return
 				if (this.packets.length >= MAX_PACKETS) return
 				const id = this.seq++
-				// 16~24vw：375 屏宽约 60~90px，钞票够大、点得准，也不至于两三张糊满屏
+				// 26~38vw：375 屏宽约 98~142px，下落中的钞票也点得到（用户反馈 16~24vw 太小点不中）
 				// （vw 随屏宽自适应，内联样式里不能用 rpx）
-				const width = randomBetween(16, 24)
+				const width = randomBetween(26, 38)
 				const height = width * randomBetween(0.72, 0.92)
 				const duration = randomBetween(3.4, 6.2)
 				const delay = Math.max(0, Number(startDelay) || 0)
