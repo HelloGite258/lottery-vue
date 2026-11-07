@@ -2,6 +2,57 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import viteCompression from 'vite-plugin-compression'
+import { APP_RELEASE } from './src/config/app-release.js'
+
+function withReleaseQuery(code, version) {
+  const token = encodeURIComponent(version)
+  return code.replace(/\/static\/[A-Za-z0-9@._~/-]+(?:\?[^"'\\\s)]*)?/g, (match) => {
+    const q = match.indexOf('?')
+    const path = q === -1 ? match : match.slice(0, q)
+    const query = q === -1 ? '' : match.slice(q + 1)
+    const parts = query ? query.split('&').filter((part) => part && part.slice(0, 2) !== 'v=') : []
+    parts.push('v=' + token)
+    return path + '?' + parts.join('&')
+  })
+}
+
+function appReleasePlugin() {
+  const source = JSON.stringify({ version: APP_RELEASE })
+  return {
+    name: 'app-release',
+    enforce: 'pre',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url || ''
+        if (url === '/release.json' || url.startsWith('/release.json?')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-store')
+          res.end(source)
+          return
+        }
+        next()
+      })
+    },
+    transform(code, id) {
+      if (id.includes('node_modules')) return null
+      const file = id.split('?')[0]
+      if (!/\.(vue|js|css|scss|html)$/.test(file)) return null
+      if (!code.includes('/static/')) return null
+      const next = withReleaseQuery(code, APP_RELEASE)
+      return next === code ? null : { code: next, map: null }
+    },
+    transformIndexHtml(html) {
+      return withReleaseQuery(html, APP_RELEASE)
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'release.json',
+        source
+      })
+    }
+  }
+}
 
 function replaceRpx(code) {
   return code.replace(/(-?\d*\.?\d+)rpx/g, (_, value) => `calc(${value} * 100vw / 750)`)
@@ -74,6 +125,7 @@ rpxPostcssPlugin.postcss = true
 
 export default defineConfig({
   plugins: [
+    appReleasePlugin(),
     uniTemplate(),
     vue(),
     // 对齐 brazil-f-f：build 后额外产出 .gz，Nginx gzip_static 可直接吃
