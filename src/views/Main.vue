@@ -2,7 +2,7 @@
   <div class="main-container">
     <div :class="['page-wrapper', { 'no-foot': hideFoot }]">
       <RouterView v-slot="{ Component, route }">
-        <transition :name="tabTransition">
+        <transition :name="tabTransition" :css="tabTransition !== 'none'">
           <keep-alive :include="KEEP_ALIVE_VIEWS">
             <component
               :is="Component"
@@ -42,7 +42,7 @@ import {
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
-import { tabFromRoute } from '@/utils/route-map.js'
+import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { consumePopNavigation } from '@/utils/pop-navigation.js'
 import { isDualPageSliding } from '@/utils/route-progress.js'
@@ -78,9 +78,9 @@ export default {
   },
   watch: {
     '$route.path'(to, from) {
-      const toTab = tabFromRoute({ path: to })
-      const fromTab = tabFromRoute({ path: from })
-      if (TAB_ORDER.indexOf(toTab) !== -1) saveAppActiveTab(toTab)
+      const toTab = SHELL_PATH_TO_TAB[to] || ''
+      const fromTab = SHELL_PATH_TO_TAB[from] || ''
+      if (toTab) saveAppActiveTab(toTab)
 
       // 浏览器前进/后退（iOS 左右滑手势）：目标页多是 keep-alive 缓存页，
       // 应该瞬时切换。再套淡入/滑动转场就会被看成「页面刷新了一下」，直接关掉。
@@ -96,8 +96,15 @@ export default {
         return
       }
 
-      if (TAB_ORDER.indexOf(toTab) === -1 || TAB_ORDER.indexOf(fromTab) === -1) {
-        this.tabTransition = 'tab-fade'
+      // 子页路径不在六个主页面里。以前这里会把来源算成首页，于是对缓存页再播一次横滑。
+      // 回到主页面时直接显示，不再淡入。
+      if (toTab && !fromTab) {
+        this.tabTransition = 'none'
+        return
+      }
+
+      if (!toTab || !fromTab) {
+        this.tabTransition = 'none'
         return
       }
       const toIndex = TAB_ORDER.indexOf(toTab)
@@ -176,6 +183,21 @@ export default {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  background: var(--th-bg, #0a0a0a);
+}
+
+/* 苹果左右滑会先露出旧画面，再让 Vue 换页。这一帧如果还在淡入，页面就会闪一下。 */
+:global(html.history-nav) .tab-fade-enter-active,
+:global(html.history-nav) .tab-fade-leave-active,
+:global(html.history-nav) .slide-left-enter-active,
+:global(html.history-nav) .slide-left-leave-active,
+:global(html.history-nav) .slide-right-enter-active,
+:global(html.history-nav) .slide-right-leave-active,
+:global(html.history-nav) .page-view {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
 }
 
 .page-wrapper.no-foot {

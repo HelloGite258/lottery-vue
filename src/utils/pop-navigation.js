@@ -16,10 +16,21 @@ export function installPopNavigationTracker() {
 	if (window.__wbPopNavBound) return
 	window.__wbPopNavBound = true
 	// 用捕获阶段，保证比业务里的 popstate 处理更早拿到事件
+	try {
+		if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+	} catch (error) {}
 	window.addEventListener(
 		'popstate',
 		() => {
 			popAt = Date.now()
+			const root = document.documentElement
+			root.classList.add('history-nav')
+			// 手势结束那一帧就会画出转场。类名必须在这一帧就在，下一帧再摘。
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					root.classList.remove('history-nav')
+				})
+			})
 		},
 		true
 	)
