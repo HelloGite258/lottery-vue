@@ -2200,7 +2200,7 @@ export default {
       ballLabel: '第{n}号'
     },
     pwaInstall: {
-      title: '把 MiLoto 添加到主屏幕',
+      title: '把 F78 添加到主屏幕',
       subtitle: '一键直达，下次不用再输网址。',
       iosStep1: '点击浏览器底部的「分享」按钮',
       iosStep2: '在菜单里选择「添加到主屏幕」',

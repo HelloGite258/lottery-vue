@@ -665,7 +665,7 @@
 					const host = String(window.location.hostname || '').replace(/^www\./, '')
 					if (host && host !== 'localhost' && host !== '127.0.0.1') return host
 				}
-				return this.siteName || 'MiLoto'
+				return this.siteName || 'F78'
 			},
 			appVersionText() {
 				return 'v1.0.0'
