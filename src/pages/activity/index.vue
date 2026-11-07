@@ -178,7 +178,6 @@
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.45),
 			0 3rpx 8rpx rgba(151, 105, 25, 0.18);
 		transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
-		will-change: transform;
 		pointer-events: none;
 		z-index: 0;
 	}
@@ -225,7 +224,6 @@
 		inset: 0;
 		overflow: hidden;
 		transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
-		will-change: transform;
 	}
 
 	.panel-content {

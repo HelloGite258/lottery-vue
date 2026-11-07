@@ -103,13 +103,16 @@ export default {
         return
       }
 
-      if (!toTab || !fromTab) {
+      if (!toTab || !fromTab || toTab === fromTab) {
         this.tabTransition = 'none'
         return
       }
       const toIndex = TAB_ORDER.indexOf(toTab)
       const fromIndex = TAB_ORDER.indexOf(fromTab)
-      this.tabTransition = toIndex < fromIndex ? 'slide-right' : 'slide-left'
+      // 底栏切换不走 CSS 淡入/单页位移，那会在两页之间露出黑底。
+      // 旧页克隆一份收走，新页贴着它一起滑出来。
+      this.tabTransition = 'none'
+      this.startTabDrawer(toIndex < fromIndex ? 'back' : 'forward')
     }
   },
   mounted() {
@@ -120,9 +123,94 @@ export default {
     setTimeout(() => this.prefetchBetDrawSchedule(), 800)
   },
   beforeUnmount() {
+    this.cancelTabDrawer()
     this.unbindAuthEvents()
   },
   methods: {
+    cancelTabDrawer() {
+      this._drawerToken = null
+      if (this._drawerTimer) {
+        clearTimeout(this._drawerTimer)
+        this._drawerTimer = null
+      }
+      const wrapper = this._drawerWrapper
+      if (!wrapper) return
+      wrapper.classList.remove('is-drawer')
+      wrapper.querySelectorAll('.page-drawer-ghost').forEach((node) => node.remove())
+      const page = wrapper.querySelector('.page-view')
+      if (page) {
+        page.style.transition = ''
+        page.style.transform = ''
+      }
+      this._drawerWrapper = null
+    },
+    finishTabDrawer(token, page, ghost) {
+      if (this._drawerToken !== token) return
+      this._drawerToken = null
+      if (this._drawerTimer) {
+        clearTimeout(this._drawerTimer)
+        this._drawerTimer = null
+      }
+      if (ghost && ghost.parentNode) ghost.remove()
+      if (page) {
+        page.style.transition = ''
+        page.style.transform = ''
+      }
+      const wrapper = this._drawerWrapper
+      if (wrapper) wrapper.classList.remove('is-drawer')
+      this._drawerWrapper = null
+    },
+    startTabDrawer(direction) {
+      const wrapper = this.$el && this.$el.querySelector('.page-wrapper')
+      const current = wrapper && wrapper.querySelector('.page-view')
+      if (!wrapper || !current) return
+      this.cancelTabDrawer()
+      const ghost = current.cloneNode(true)
+      ghost.classList.add('page-drawer-ghost')
+      ghost.setAttribute('aria-hidden', 'true')
+      Object.assign(ghost.style, {
+        position: 'absolute',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '100%',
+        margin: '0',
+        zIndex: '3',
+        pointerEvents: 'none',
+        overflow: 'hidden',
+        transition: 'none',
+        transform: 'translate3d(0,0,0)'
+      })
+      wrapper.appendChild(ghost)
+      wrapper.classList.add('is-drawer')
+      this._drawerWrapper = wrapper
+      const token = {}
+      this._drawerToken = token
+      // 往右切：新页从右边贴着旧页进来，旧页向左收。往回切相反。
+      const sign = direction === 'back' ? -1 : 1
+      this.$nextTick(() => {
+        if (this._drawerToken !== token) return
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (this._drawerToken !== token || !ghost.isConnected) return
+            const page = wrapper.querySelector('.page-view')
+            if (!page) {
+              this.finishTabDrawer(token, null, ghost)
+              return
+            }
+            const timing = 'transform 0.32s cubic-bezier(0.22, 0.72, 0.22, 1)'
+            page.style.transition = 'none'
+            page.style.transform = `translate3d(${sign * 100}%,0,0)`
+            void page.offsetWidth
+            page.style.transition = timing
+            ghost.style.transition = timing
+            page.style.transform = 'translate3d(0,0,0)'
+            ghost.style.transform = `translate3d(${-sign * 100}%,0,0)`
+            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page, ghost), 360)
+          })
+        })
+      })
+    },
     bindAuthEvents() {
       this.unbindAuthEvents()
       this._offUserInfoUpdated = onAppEvent(APP_EVENTS.USER_INFO_UPDATED, () => {})
@@ -186,6 +274,15 @@ export default {
   background: var(--th-bg, #0a0a0a);
 }
 
+.page-wrapper.is-drawer .page-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
 /* 苹果左右滑会先露出旧画面，再让 Vue 换页。这一帧如果还在淡入，页面就会闪一下。 */
 :global(html.history-nav) .tab-fade-enter-active,
 :global(html.history-nav) .tab-fade-leave-active,
@@ -225,36 +322,34 @@ export default {
 .slide-left-leave-active,
 .slide-right-enter-active,
 .slide-right-leave-active {
-  transition: transform 0.3s ease;
   position: absolute;
   width: 100%;
   top: 0;
   left: 0;
   height: 100%;
-		overflow: hidden;
-		isolation: isolate;
-		will-change: transform;
-		backface-visibility: hidden;
-	}
-
-.slide-left-enter-active,
-.slide-right-leave-active {
-  z-index: 10;
 }
 
+/* 在上面动的那一页：往右切是新页从右边盖上来，往回切是旧页向右抽走。 */
+.slide-left-enter-active,
+.slide-right-leave-active {
+  z-index: 2;
+  transition: transform 0.3s ease;
+}
+
+/* 底下那页不动。留一个位移，活动页里 position:fixed 的底图才不会铺满全屏盖住抽屉。 */
 .slide-left-leave-active,
 .slide-right-enter-active {
   z-index: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.slide-left-leave-active,
+.slide-right-leave-active {
   pointer-events: none;
 }
 
 .slide-left-enter-from,
 .slide-right-leave-to {
   transform: translateX(100%);
-}
-
-.slide-left-leave-to,
-.slide-right-enter-from {
-  transform: translateX(-100%);
 }
 </style>
