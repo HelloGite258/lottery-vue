@@ -23,6 +23,10 @@
 						<uni-icons type="notification" size="22" color="#f6d98a"></uni-icons>
 						<view v-if="unreadMessageCount > 0" class="lobby-bell-dot"></view>
 					</view>
+					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
+						<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+						<view v-if="supportUnreadCount > 0" class="lobby-bell-dot"></view>
+					</view>
 				</view>
 				<view v-else class="lobby-auth">
 					<button class="lobby-auth-btn ghost" @tap="goAuth('login')">{{ $t('auth.login') }}</button>
@@ -446,7 +450,7 @@
 	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
-	import { openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
+	import { getTawkUnreadCount, onTawkUnreadChange, openCustomerChat } from '@/utils/tawk.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown } from '@/utils/money-rain.js'
@@ -2037,9 +2041,7 @@
 				}).catch(() => {})
 			},
 			goCustomerService() {
-				// 优先打开 Tawk 实时聊天；未配置 Tawk / 非 H5 / 脚本未就绪时回退到原客服页
-				if (openTawkChat()) return
-				navigateToWithProgress({ url: '/customer-service' })
+				openCustomerChat()
 			},
 			handleTawkUnreadChange(count) {
 				this.supportUnreadCount = Number(count) || 0

@@ -10,8 +10,7 @@
 				<text class="header-title">{{ $t('recharge.title') }}</text>
 				<text class="header-desc">{{ $t('recharge.desc') }}</text>
 			</view>
-			<!-- 实时客服入口：未配置 Tawk 时不渲染，脚本未就绪时回退到站内客服页 -->
-			<view v-if="tawkReady" class="support-btn" :aria-label="$t('customerService.title')" @tap="openLiveChat">
+			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
 				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>

@@ -495,7 +495,14 @@ export default {
     emptyDesc: '当前没有可用联系方式',
     reload: '重新加载',
     linkCopied: '链接已复制',
-    openFail: '打开失败'
+    openFail: '打开失败',
+    chatTitle: '在线客服',
+    chatEmpty: '在线客服暂未开启',
+    chatChannels: '查看其他联系方式',
+    chatOnline: '在线',
+    chatWelcome: '你好，我是在线客服。充值、提现、账户问题可以直接发消息。',
+    chatPlaceholder: '输入消息',
+    chatSend: '发送'
   },
   welcome: {
     drawsHeadline: '每日\n五场',

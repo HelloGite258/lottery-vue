@@ -495,7 +495,14 @@ export default {
     emptyDesc: 'No hay canales disponibles',
     reload: 'Recargar',
     linkCopied: 'Enlace copiado',
-    openFail: 'No se pudo abrir'
+    openFail: 'No se pudo abrir',
+    chatTitle: 'Chat en vivo',
+    chatEmpty: 'El chat en vivo aún no está disponible',
+    chatChannels: 'Otras formas de contacto',
+    chatOnline: 'En línea',
+    chatWelcome: 'Hola, soy el soporte en vivo. Escribe sobre depósitos, retiros o tu cuenta.',
+    chatPlaceholder: 'Escribe un mensaje',
+    chatSend: 'Enviar'
   },
   welcome: {
     drawsHeadline: 'Cinco\nSorteos',

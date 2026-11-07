@@ -10,8 +10,7 @@
 				<text class="header-title">{{ $t('customerService.title') }}</text>
 				<text class="header-desc">{{ $t('customerService.desc') }}</text>
 			</view>
-			<!-- 实时聊天入口：本页是「无实时客服」时的兜底页，所以未配置 Tawk 时直接隐藏（不像首页那样回退） -->
-			<view v-if="tawkReady" class="support-btn" :aria-label="$t('customerService.title')" @tap="openLiveChat">
+			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
 				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>
@@ -93,7 +92,7 @@
 <script>
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
-	import { isTawkAvailable, openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
+	import { isTawkAvailable, getTawkUnreadCount, onTawkUnreadChange, openCustomerChat } from '@/utils/tawk.js'
 	import { subscribeGameBaseSet } from '@/store/app-store.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
@@ -196,7 +195,7 @@
 				}
 			},
 			openLiveChat() {
-				openTawkChat()
+				openCustomerChat()
 			},
 			goBack() {
 				if (getCurrentPages().length > 1) {

@@ -10,10 +10,9 @@
 // - tawk_config 随 gameBaseSet 异步到达，所以用订阅而不是一次性取值，入口会自己出现；
 // - 不做登录校验：Tawk 支持匿名访客，未登录也能直接对话，玩家身份由 utils/tawk.js 的
 //   syncTawkVisitor 在登录后补发（未登录时它自己会跳过，不会抛错）；
-// - openTawkChat() 在脚本未就绪/未配置时返回 false，此时回退到站内客服页，避免点了没反应。
+// - 点入口从底部弹出站内聊天框，不再跳转整页，也不再弹出 Tawk 自带浮层。
 import { subscribeGameBaseSet } from '@/store/app-store.js'
-import { isTawkAvailable, openTawkChat, getTawkUnreadCount, onTawkUnreadChange } from '@/utils/tawk.js'
-import { navigateToWithProgress } from '@/utils/route-progress.js'
+import { isTawkAvailable, getTawkUnreadCount, onTawkUnreadChange, openCustomerChat } from '@/utils/tawk.js'
 
 export default {
 	data() {
@@ -49,8 +48,7 @@ export default {
 			}
 		},
 		openLiveChat() {
-			if (openTawkChat()) return
-			navigateToWithProgress({ url: '/customer-service' })
+			openCustomerChat()
 		}
 	}
 }

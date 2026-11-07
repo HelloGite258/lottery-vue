@@ -51,6 +51,19 @@ function getConfiguredTawkConfig() {
 	return parseTawkLink(base.tawk_config || base.tawk_link)
 }
 
+export function getTawkChatPageUrl() {
+	const config = getConfiguredTawkConfig()
+	if (!config) return ''
+	return `https://tawk.to/chat/${config.propertyId}/${config.widgetId}`
+}
+
+export const CUSTOMER_CHAT_OPEN = 'customer-chat:open'
+
+export function openCustomerChat() {
+	if (typeof uni === 'undefined' || !uni.$emit) return
+	uni.$emit(CUSTOMER_CHAT_OPEN)
+}
+
 export function isTawkAvailable() {
 	let available = false
 	// #ifdef H5

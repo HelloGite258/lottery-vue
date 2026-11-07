@@ -7,6 +7,7 @@
     <RouterView />
     <!-- 全局「加载中」弹层：request({ loading: true }) 靠事件驱动，必须挂在壳上才能全站可见 -->
     <global-loading />
+    <customer-chat />
   </div>
 </template>
 
@@ -14,6 +15,7 @@
 import { RouterView } from 'vue-router'
 import { isPcIframeShell, buildPcIframeSrc } from '@/utils/pc-shell.js'
 import GlobalLoading from '@/components/global-loading/global-loading.vue'
+import CustomerChat from '@/components/customer-chat/customer-chat.vue'
 
 const isPcShell = isPcIframeShell()
 const iframeSrc = isPcShell ? buildPcIframeSrc() : ''

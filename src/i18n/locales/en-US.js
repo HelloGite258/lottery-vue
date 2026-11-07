@@ -495,7 +495,14 @@ export default {
     emptyDesc: 'No contact channels available',
     reload: 'Reload',
     linkCopied: 'Link copied',
-    openFail: 'Open failed'
+    openFail: 'Open failed',
+    chatTitle: 'Live chat',
+    chatEmpty: 'Live chat is not available yet',
+    chatChannels: 'Other ways to reach us',
+    chatOnline: 'Online',
+    chatWelcome: 'Hi, this is live support. Send a message about deposits, withdrawals, or your account.',
+    chatPlaceholder: 'Type a message',
+    chatSend: 'Send'
   },
   welcome: {
     drawsHeadline: 'Five\nDraws',
