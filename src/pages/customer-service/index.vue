@@ -12,7 +12,6 @@
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
-				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>
 		</view>
 
@@ -92,8 +91,7 @@
 <script>
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
-	import { isTawkAvailable, getTawkUnreadCount, onTawkUnreadChange, openCustomerChat } from '@/utils/tawk.js'
-	import { subscribeGameBaseSet } from '@/store/app-store.js'
+	import { openCustomerChat } from '@/utils/customer-chat.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
 	const TYPE_ALIAS = {
@@ -134,11 +132,7 @@
 			return {
 				loading: false,
 				groupedContacts: {},
-				expandedType: '',
-				tawkReady: false,
-				supportUnreadCount: 0,
-				offTawkUnread: null,
-				unsubscribeGameBaseSet: null
+				expandedType: ''
 			}
 		},
 		computed: {
@@ -167,33 +161,7 @@
 		onLoad() {
 			this.loadContacts()
 		},
-		mounted() {
-			// tawk_config 随 gameBaseSet 异步到达，订阅后可用性变化时入口自动出现
-			this.unsubscribeGameBaseSet = subscribeGameBaseSet(() => {
-				this.tawkReady = isTawkAvailable()
-			})
-			this.supportUnreadCount = getTawkUnreadCount()
-			this.offTawkUnread = onTawkUnreadChange((count) => {
-				this.supportUnreadCount = Number(count) || 0
-			})
-		},
-		beforeDestroy() {
-			this.teardownTawkWatchers()
-		},
-		beforeUnmount() {
-			this.teardownTawkWatchers()
-		},
 		methods: {
-			teardownTawkWatchers() {
-				if (this.unsubscribeGameBaseSet) {
-					this.unsubscribeGameBaseSet()
-					this.unsubscribeGameBaseSet = null
-				}
-				if (this.offTawkUnread) {
-					this.offTawkUnread()
-					this.offTawkUnread = null
-				}
-			},
 			openLiveChat() {
 				openCustomerChat()
 			},
@@ -376,7 +344,7 @@
 		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
 	}
 
-	/* 右上角实时客服入口（含未读角标），尺寸与左侧返回键对齐 */
+	/* 右上角在线客服入口，尺寸与左侧返回键对齐 */
 	.support-btn {
 		position: relative;
 		display: flex;
@@ -403,26 +371,6 @@
 	.support-btn :deep(path) {
 		fill: #f6d98a !important;
 		color: #f6d98a !important;
-	}
-
-	.support-badge {
-		position: absolute;
-		top: -8rpx;
-		right: -8rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		min-width: 30rpx;
-		height: 30rpx;
-		padding: 0 8rpx;
-		border: 3rpx solid var(--th-bg);
-		border-radius: 999rpx;
-		background: #ff284f;
-		color: #ffffff;
-		font-size: 18rpx;
-		font-weight: 800;
-		line-height: 1;
 	}
 
 	.header-copy {

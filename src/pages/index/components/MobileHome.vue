@@ -25,7 +25,6 @@
 					</view>
 					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
 						<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
-						<view v-if="supportUnreadCount > 0" class="lobby-bell-dot"></view>
 					</view>
 				</view>
 				<view v-else class="lobby-auth">
@@ -450,7 +449,7 @@
 	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
-	import { getTawkUnreadCount, onTawkUnreadChange, openCustomerChat } from '@/utils/tawk.js'
+	import { openCustomerChat } from '@/utils/customer-chat.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown } from '@/utils/money-rain.js'
@@ -596,9 +595,7 @@
 				periodWinSummaryLoadingMap: {},
 				periodWinSummaryRequestedMap: {},
 				liveStreamUrl: '',
-				unreadMessageCount: 0,
-				supportUnreadCount: 0,
-				offTawkUnread: null
+				unreadMessageCount: 0
 			}
 		},
 		watch: {
@@ -1086,8 +1083,6 @@
 			this.initWinNoticeMessages()
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
-			this.supportUnreadCount = getTawkUnreadCount()
-			this.offTawkUnread = onTawkUnreadChange(this.handleTawkUnreadChange)
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			this.startTimer()
 			// this.initJackpotPool()
@@ -1137,10 +1132,6 @@
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
-			if (this.offTawkUnread) {
-				this.offTawkUnread()
-				this.offTawkUnread = null
-			}
 		},
 		beforeUnmount() {
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
@@ -2042,9 +2033,6 @@
 			},
 			goCustomerService() {
 				openCustomerChat()
-			},
-			handleTawkUnreadChange(count) {
-				this.supportUnreadCount = Number(count) || 0
 			},
 			refreshUnreadMessageCount() {
 				if (!this.isUserLoggedIn) {
@@ -3192,27 +3180,6 @@
 		border: 3rpx solid var(--th-dk-07101a);
 		border-radius: 50%;
 		background: #ff284f;
-	}
-
-	/* 客服图标未读消息角标（Tawk 坐席回复数），配色与 bell-dot 保持一致 */
-	.support-badge {
-		position: absolute;
-		top: -10rpx;
-		right: -10rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		min-width: 30rpx;
-		height: 30rpx;
-		padding: 0 8rpx;
-		border: 3rpx solid var(--th-dk-07101a);
-		border-radius: 999rpx;
-		background: #ff284f;
-		color: #ffffff;
-		font-size: 18rpx;
-		font-weight: 800;
-		line-height: 1;
 	}
 
 	.fund-menu {

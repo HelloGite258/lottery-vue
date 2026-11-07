@@ -12,7 +12,6 @@
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
-				<view v-if="supportUnreadCount > 0" class="support-badge">{{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</view>
 			</view>
 		</view>
 
@@ -287,7 +286,7 @@
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
 	import { getPlayerState, getTakeCardList, getWithdrawConfig, queryProcessingWithdrawOrder, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
-	import tawkEntry from '@/mixins/tawk-entry.js'
+	import { openCustomerChat } from '@/utils/customer-chat.js'
 
 	const TASK_TYPE_LABEL_KEYS = {
 		1: 'withdraw.taskTypes.invite',
@@ -316,7 +315,6 @@
 
 	export default {
 		name: 'WithdrawPage',
-		mixins: [tawkEntry],
 		data() {
 			return {
 				authSession: { token: '', userInfo: null },
@@ -426,6 +424,9 @@
 			this.bootWithdraw(false)
 		},
 		methods: {
+			openLiveChat() {
+				openCustomerChat()
+			},
 			bootWithdraw(full) {
 				this.authSession = getAuthSession()
 				// 提现卡、提现配置、处理中订单、玩家状态都没有 @PassToken
@@ -858,27 +859,6 @@
 
 	.support-btn:active {
 		opacity: 0.75;
-	}
-
-	/* 未读角标：红底白字固定色，不随主题翻转 */
-	.support-badge {
-		position: absolute;
-		top: -8rpx;
-		right: -8rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		min-width: 30rpx;
-		height: 30rpx;
-		padding: 0 8rpx;
-		border: 3rpx solid var(--th-bg);
-		border-radius: 999rpx;
-		background: #ff284f;
-		color: #ffffff;
-		font-size: 18rpx;
-		font-weight: 800;
-		line-height: 1;
 	}
 
 	.header-title {

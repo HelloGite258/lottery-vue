@@ -60,7 +60,7 @@
 </template>
 
 <script>
-	import { CUSTOMER_CHAT_OPEN } from '@/utils/tawk.js'
+	import { CUSTOMER_CHAT_OPEN } from '@/utils/customer-chat.js'
 
 	export default {
 		name: 'CustomerChat',
