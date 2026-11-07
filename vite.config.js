@@ -6,11 +6,16 @@ import { APP_RELEASE } from './src/config/app-release.js'
 
 function withReleaseQuery(code, version) {
   const token = encodeURIComponent(version)
-  return code.replace(/\/static\/[A-Za-z0-9@._~/-]+(?:\?[^"'\\\s)]*)?/g, (match) => {
+  // 只改写完整文件名。头像、VIP 这类地址是 /static/.../avatar${n}.webp，
+  // 不能把 ?v= 插到 ${} 前面，否则图片地址会坏。
+  const re = /\/static\/[A-Za-z0-9@._~/-]+\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|mp3|mp4|woff2?)(?:\?[^"'`\\\s)]*)?/gi
+  return code.replace(re, (match, offset) => {
+    const next = code.charAt(offset + match.length)
+    if (next === '$' || next === '{' || /[A-Za-z0-9]/.test(next)) return match
     const q = match.indexOf('?')
     const path = q === -1 ? match : match.slice(0, q)
     const query = q === -1 ? '' : match.slice(q + 1)
-    const parts = query ? query.split('&').filter((part) => part && part.slice(0, 2) !== 'v=') : []
+    const parts = query ? query.split('&').filter((part) => part && !part.startsWith('v=')) : []
     parts.push('v=' + token)
     return path + '?' + parts.join('&')
   })
