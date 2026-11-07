@@ -127,6 +127,24 @@ export default {
     this.unbindAuthEvents()
   },
   methods: {
+    placeDrawerGhost(node, zIndex) {
+      node.classList.add('page-drawer-ghost')
+      node.setAttribute('aria-hidden', 'true')
+      Object.assign(node.style, {
+        position: 'absolute',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '100%',
+        margin: '0',
+        zIndex: String(zIndex),
+        pointerEvents: 'none',
+        overflow: 'hidden',
+        transition: 'none',
+        transform: 'translate3d(0,0,0)'
+      })
+      return node
+    },
     cancelTabDrawer() {
       this._drawerToken = null
       if (this._drawerTimer) {
@@ -135,29 +153,21 @@ export default {
       }
       const wrapper = this._drawerWrapper
       if (!wrapper) return
-      wrapper.classList.remove('is-drawer')
       wrapper.querySelectorAll('.page-drawer-ghost').forEach((node) => node.remove())
       const page = wrapper.querySelector('.page-view')
-      if (page) {
-        page.style.transition = ''
-        page.style.transform = ''
-      }
+      if (page) page.style.visibility = ''
       this._drawerWrapper = null
     },
-    finishTabDrawer(token, page, ghost) {
+    finishTabDrawer(token, page) {
       if (this._drawerToken !== token) return
       this._drawerToken = null
       if (this._drawerTimer) {
         clearTimeout(this._drawerTimer)
         this._drawerTimer = null
       }
-      if (ghost && ghost.parentNode) ghost.remove()
-      if (page) {
-        page.style.transition = ''
-        page.style.transform = ''
-      }
       const wrapper = this._drawerWrapper
-      if (wrapper) wrapper.classList.remove('is-drawer')
+      if (wrapper) wrapper.querySelectorAll('.page-drawer-ghost').forEach((node) => node.remove())
+      if (page) page.style.visibility = ''
       this._drawerWrapper = null
     },
     startTabDrawer(direction) {
@@ -165,28 +175,13 @@ export default {
       const current = wrapper && wrapper.querySelector('.page-view')
       if (!wrapper || !current) return
       this.cancelTabDrawer()
-      const ghost = current.cloneNode(true)
-      ghost.classList.add('page-drawer-ghost')
-      ghost.setAttribute('aria-hidden', 'true')
-      Object.assign(ghost.style, {
-        position: 'absolute',
-        top: '0',
-        left: '0',
-        width: '100%',
-        height: '100%',
-        margin: '0',
-        zIndex: '3',
-        pointerEvents: 'none',
-        overflow: 'hidden',
-        transition: 'none',
-        transform: 'translate3d(0,0,0)'
-      })
+      const ghost = this.placeDrawerGhost(current.cloneNode(true), 4)
       wrapper.appendChild(ghost)
-      wrapper.classList.add('is-drawer')
       this._drawerWrapper = wrapper
       const token = {}
       this._drawerToken = token
       // 往右切：新页从右边贴着旧页进来，旧页向左收。往回切相反。
+      // 只移动克隆出来的画面。真实页面不做位移，底部弹窗和侧边抽屉仍相对整屏固定。
       const sign = direction === 'back' ? -1 : 1
       this.$nextTick(() => {
         if (this._drawerToken !== token) return
@@ -195,18 +190,21 @@ export default {
             if (this._drawerToken !== token || !ghost.isConnected) return
             const page = wrapper.querySelector('.page-view')
             if (!page) {
-              this.finishTabDrawer(token, null, ghost)
+              this.finishTabDrawer(token, null)
               return
             }
+            const incoming = this.placeDrawerGhost(page.cloneNode(true), 3)
+            wrapper.appendChild(incoming)
+            page.style.visibility = 'hidden'
             const timing = 'transform 0.32s cubic-bezier(0.22, 0.72, 0.22, 1)'
-            page.style.transition = 'none'
-            page.style.transform = `translate3d(${sign * 100}%,0,0)`
-            void page.offsetWidth
-            page.style.transition = timing
+            incoming.style.transition = 'none'
+            incoming.style.transform = `translate3d(${sign * 100}%,0,0)`
+            void incoming.offsetWidth
+            incoming.style.transition = timing
             ghost.style.transition = timing
-            page.style.transform = 'translate3d(0,0,0)'
+            incoming.style.transform = 'translate3d(0,0,0)'
             ghost.style.transform = `translate3d(${-sign * 100}%,0,0)`
-            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page, ghost), 360)
+            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page), 360)
           })
         })
       })
@@ -272,15 +270,6 @@ export default {
   min-height: 0;
   overflow: hidden;
   background: var(--th-bg, #0a0a0a);
-}
-
-.page-wrapper.is-drawer .page-view {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
 }
 
 /* 苹果左右滑会先露出旧画面，再让 Vue 换页。这一帧如果还在淡入，页面就会闪一下。 */

@@ -209,15 +209,21 @@
 
 	.pwa-close {
 		position: absolute;
-		top: 16rpx;
-		right: 20rpx;
-		padding: 8rpx;
+		top: 4rpx;
+		right: 4rpx;
+		z-index: 3;
+		width: 72rpx;
+		height: 72rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.pwa-head {
 		display: flex;
 		align-items: center;
 		gap: 20rpx;
+		padding-right: 64rpx;
 	}
 
 	.pwa-icon-wrap {
