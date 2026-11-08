@@ -136,10 +136,10 @@
 									<text class="lobby-more" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
 								</view>
 							</view>
-							<view class="lobby-grid">
+							<view class="lobby-grid" :key="'popular-page-' + popularPage">
 								<view
-									v-for="card in visibleLobbyCards(lobbyPopularCards, 'popular')"
-									:key="`lobby-card-${card.key}`"
+									v-for="card in visiblePopularCards"
+									:key="card.key"
 									class="lobby-tile"
 									@tap="openPopularGame(card)"
 								>
@@ -198,10 +198,10 @@
 									<text class="lobby-more" @tap="openAllSlotGames(section.title)">{{ $t('home.lobby.viewAll') }}</text>
 								</view>
 							</view>
-							<view class="lobby-grid">
+							<view class="lobby-grid" :key="'brand-page-' + section.key + '-' + lobbyPage(section.key)">
 								<view
 									v-for="card in visibleLobbyCards(section.games, section.key)"
-									:key="`lobby-brand-card-${card.key}`"
+									:key="card.key"
 									class="lobby-tile"
 									@tap="openBrandGame(card)"
 								>
@@ -518,6 +518,7 @@
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
 				lobbyBrandsLoading: false,
+				popularPage: 1,
 				lobbyPages: {},
 				quickSheetOpen: false,
 				currentTime: Date.now(),
@@ -711,6 +712,13 @@
 			},
 			lobbyPopularCards() {
 				return this.popularGameList
+			},
+			visiblePopularCards() {
+				const cards = this.popularGameList || []
+				const total = Math.max(1, Math.ceil(cards.length / LOBBY_PAGE_SIZE))
+				const page = Math.min(Math.max(this.popularPage, 1), total)
+				const start = (page - 1) * LOBBY_PAGE_SIZE
+				return cards.slice(start, start + LOBBY_PAGE_SIZE)
 			},
 			lobbyBrandSections() {
 				return this.brandGameSections
@@ -1747,7 +1755,8 @@
 				if (key === 'more') this.openDrawer()
 			},
 			loadPopularGames() {
-				if (this.popularGamesLoading) return
+				// pg2 一次返回全部热门游戏，翻页只切本地列表，不再打接口
+				if (this.popularGameList.length || this.popularGamesLoading) return
 				this.popularGamesLoading = true
 				getHomePopularGames()
 					.then((data) => {
@@ -1778,7 +1787,7 @@
 				const url = this.pickPopularGameField(item, ['url', 'link', 'linkUrl', 'gameUrl', 'jumpUrl'])
 				if (!title && !image) return null
 				const id = item.id != null ? item.id : (item.gameId || item.gameCode || item.code || index)
-				const key = String(id)
+				const key = `popular-${index}-${id}`
 				return {
 					key,
 					title,
@@ -1843,6 +1852,10 @@
 				return ''
 			},
 			lobbyPage(key) {
+				if (key === 'popular') {
+					const page = Number(this.popularPage) || 1
+					return page > 0 ? page : 1
+				}
 				const page = Number(this.lobbyPages[key]) || 1
 				return page > 0 ? page : 1
 			},
@@ -1860,7 +1873,11 @@
 				const total = this.lobbyPageCount(list)
 				const next = this.lobbyPage(key) + step
 				if (!key || next < 1 || next > total) return
-				this.$set(this.lobbyPages, key, next)
+				if (key === 'popular') {
+					this.popularPage = next
+					return
+				}
+				this.lobbyPages = { ...this.lobbyPages, [key]: next }
 			},
 			openAllSlotGames(brand) {
 				const name = String(brand || '').trim()
@@ -7645,14 +7662,22 @@
 		text-shadow: none;
 	}
 
+	.lobby-section {
+		width: 100%;
+		min-width: 0;
+	}
+
 	.lobby-grid {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 12rpx;
+		width: 100%;
 	}
 
 	.lobby-grid .lobby-tile {
-		width: calc((100% - 36rpx) / 4);
+		width: auto;
+		min-width: 0;
+		display: flex;
 	}
 
 	.lobby-grid .lobby-tile-name,
@@ -7661,8 +7686,8 @@
 	}
 
 	.lobby-grid .lobby-tile-thumb {
+		width: 100%;
 		height: auto;
-		aspect-ratio: 1 / 1;
 	}
 
 	.lobby-tile {
