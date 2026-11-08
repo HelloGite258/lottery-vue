@@ -154,7 +154,7 @@
 
 		<!-- 退出登录确认弹窗 -->
 		<view v-if="logoutModalVisible" class="modal-mask" @tap.stop="logoutModalVisible = false">
-			<view class="modal-box" @tap.stop>
+			<view class="logout-modal-box" @tap.stop>
 				<view class="modal-icon">
 					<uni-icons type="close-circle" size="38" color="#ff5252"></uni-icons>
 				</view>
@@ -1726,7 +1726,7 @@
 		backdrop-filter: blur(6px);
 	}
 
-	.modal-box {
+	.logout-modal-box {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -1734,8 +1734,16 @@
 		width: 100%;
 		max-width: 1180px;
 		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
+		overflow: visible;
+		border-style: solid;
+		border-width: 24rpx 36rpx;
+		border-color: transparent;
 		border-radius: 0;
-		background: #0a0a0a;
+		border-image: url('/static/beijn/tanchuang.webp') 12 fill / 24rpx 36rpx / 0 stretch;
+		background-color: transparent;
+		background-image: none;
+		background-clip: padding-box;
+		box-shadow: none;
 		animation: modalSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
