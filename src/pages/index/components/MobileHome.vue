@@ -7874,14 +7874,19 @@
 	}
 
 	.lobby-tile-name {
-		width: 148rpx;
+		width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
 		margin-top: 10rpx;
+		padding: 0 4rpx;
 		color: #D4AF37;
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1.25;
 		text-align: center;
 		white-space: normal;
+		overflow-wrap: anywhere;
+		word-break: break-word;
 		text-shadow: none;
 	}
 

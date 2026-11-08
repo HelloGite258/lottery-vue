@@ -62,13 +62,39 @@
 <script>
 	import { CUSTOMER_CHAT_OPEN } from '@/utils/customer-chat.js'
 
+	const CHAT_CACHE_KEY = 'customer_chat_messages'
+	const CHAT_CACHE_LIMIT = 200
+
+	function readCachedMessages() {
+		try {
+			const cached = uni.getStorageSync(CHAT_CACHE_KEY)
+			if (!Array.isArray(cached)) return []
+			return cached
+				.filter((item) => item && String(item.text || '').trim())
+				.slice(-CHAT_CACHE_LIMIT)
+				.map((item, index) => ({
+					id: String(item.id || `cached-${index}`),
+					text: String(item.text),
+					time: String(item.time || '')
+				}))
+		} catch (error) {
+			return []
+		}
+	}
+
+	function writeCachedMessages(messages) {
+		try {
+			uni.setStorageSync(CHAT_CACHE_KEY, (messages || []).slice(-CHAT_CACHE_LIMIT))
+		} catch (error) {}
+	}
+
 	export default {
 		name: 'CustomerChat',
 		data() {
 			return {
 				visible: false,
 				draft: '',
-				messages: [],
+				messages: readCachedMessages(),
 				scrollInto: '',
 				keyboardInset: 0
 			}
@@ -140,6 +166,7 @@
 					text,
 					time: this.formatNow()
 				})
+				writeCachedMessages(this.messages)
 				this.draft = ''
 				this.scrollToEnd()
 			},

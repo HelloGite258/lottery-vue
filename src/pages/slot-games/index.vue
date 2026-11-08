@@ -757,6 +757,8 @@
 
 	.game-tile {
 		width: calc((100% - 36rpx) / 4);
+		min-width: 0;
+		box-sizing: border-box;
 	}
 
 	.game-thumb {
@@ -839,7 +841,14 @@
 	}
 
 	.game-name {
+		width: 100%;
+		min-width: 0;
 		margin-top: 10rpx;
+		box-sizing: border-box;
+		padding: 0 4rpx;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		word-break: break-word;
 	}
 
 	.state-text {
