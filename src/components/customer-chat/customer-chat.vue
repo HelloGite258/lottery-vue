@@ -29,7 +29,14 @@
 						</view>
 					</view>
 
-					<view v-for="item in messages" :key="item.id" class="msg msg-user">
+					<view
+						v-for="item in messages"
+						:key="item.id"
+						:class="['msg', item.from === 'agent' ? 'msg-agent' : 'msg-user']"
+					>
+						<view v-if="item.from === 'agent'" class="msg-avatar">
+							<uni-icons type="headphones" size="16" color="#f6d98a"></uni-icons>
+						</view>
 						<view class="msg-bubble">
 							<text class="msg-text">{{ item.text }}</text>
 							<text class="msg-time">{{ item.time }}</text>
@@ -61,6 +68,12 @@
 
 <script>
 	import { CUSTOMER_CHAT_OPEN } from '@/utils/customer-chat.js'
+	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+	import { showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
+	import { wsClient } from '@/utils/ws-client.js'
+
+	const CUSTOMER_SEND = '/app/customer/send'
+	const CUSTOMER_QUEUE = '/user/queue/customer'
 
 	const CHAT_CACHE_KEY = 'customer_chat_messages'
 	const CHAT_CACHE_LIMIT = 200
@@ -75,7 +88,9 @@
 				.map((item, index) => ({
 					id: String(item.id || `cached-${index}`),
 					text: String(item.text),
-					time: String(item.time || '')
+					time: String(item.time || ''),
+					from: item.from === 'agent' ? 'agent' : 'user',
+					sent: item.from === 'agent' ? true : item.sent !== false
 				}))
 		} catch (error) {
 			return []
@@ -84,7 +99,14 @@
 
 	function writeCachedMessages(messages) {
 		try {
-			uni.setStorageSync(CHAT_CACHE_KEY, (messages || []).slice(-CHAT_CACHE_LIMIT))
+			const rows = (messages || []).slice(-CHAT_CACHE_LIMIT).map((item) => ({
+				id: item.id,
+				text: item.text,
+				time: item.time,
+				from: item.from === 'agent' ? 'agent' : 'user',
+				sent: item.from === 'agent' ? true : !!item.sent
+			}))
+			uni.setStorageSync(CHAT_CACHE_KEY, rows)
 		} catch (error) {}
 	}
 
@@ -114,6 +136,8 @@
 		},
 		mounted() {
 			this.offOpen = this.bindOpen()
+			this.offCustomer = wsClient.subscribe(CUSTOMER_QUEUE, (msg) => this.onCustomerMessage(msg))
+			this.offWsStatus = wsClient.onStatus(() => this.flushPending())
 			this.onViewport = () => this.syncKeyboardInset()
 			window.visualViewport?.addEventListener('resize', this.onViewport)
 			window.visualViewport?.addEventListener('scroll', this.onViewport)
@@ -144,6 +168,8 @@
 			open() {
 				this.syncKeyboardInset()
 				this.visible = true
+				wsClient.ensure()
+				this.flushPending()
 				this.scrollToEnd()
 			},
 			close() {
@@ -159,21 +185,68 @@
 				this.draft = String(targetValue == null ? '' : targetValue)
 			},
 			send() {
-				const text = this.draft.trim()
+				const text = this.draft.trim().slice(0, 500)
 				if (!text) return
-				this.messages.push({
-					id: `${Date.now()}-${this.messages.length}`,
+				if (!isLoggedIn(getAuthSession())) {
+					showLoginRequiredConfirm({ mode: 'login' })
+					return
+				}
+				const item = {
+					id: `user-${Date.now()}-${this.messages.length}`,
 					text,
-					time: this.formatNow()
-				})
-				writeCachedMessages(this.messages)
+					time: this.formatClock(Date.now()),
+					from: 'user',
+					sent: false
+				}
+				this.messages.push(item)
 				this.draft = ''
+				this.flushOne(item)
+				writeCachedMessages(this.messages)
 				this.scrollToEnd()
 			},
-			formatNow() {
-				const now = new Date()
-				const hours = String(now.getHours()).padStart(2, '0')
-				const minutes = String(now.getMinutes()).padStart(2, '0')
+			flushPending() {
+				if (!isLoggedIn(getAuthSession())) return
+				this.messages.forEach((item) => this.flushOne(item))
+				writeCachedMessages(this.messages)
+			},
+			flushOne(item) {
+				if (!item || item.from === 'agent' || item.sent || item.sending) return
+				if (!isLoggedIn(getAuthSession())) return
+				item.sending = true
+				const ok = wsClient.send(CUSTOMER_SEND, { content: item.text })
+				item.sending = false
+				if (ok) item.sent = true
+			},
+			onCustomerMessage(msg) {
+				if (msg && msg.type && msg.type !== 'CUSTOMER') return
+				const data = msg && msg.data
+				const text = (typeof data === 'string'
+					? data
+					: String((data && (data.content || data.text)) || '')
+				).trim().slice(0, 500)
+				if (!text) return
+				const rawTime = data && typeof data === 'object' && data.time != null ? data.time : msg && msg.timestamp
+				const timeMs = Number(rawTime)
+				const stamp = Number.isFinite(timeMs) && timeMs > 0 ? timeMs : Date.now()
+				const id = `agent-${stamp}-${text}`
+				if (this.messages.some((item) => item.id === id)) return
+				this.messages.push({
+					id,
+					text,
+					time: this.formatClock(stamp),
+					from: 'agent',
+					sent: true
+				})
+				if (this.messages.length > CHAT_CACHE_LIMIT) {
+					this.messages.splice(0, this.messages.length - CHAT_CACHE_LIMIT)
+				}
+				writeCachedMessages(this.messages)
+				if (this.visible) this.scrollToEnd()
+			},
+			formatClock(value) {
+				const date = new Date(Number(value) || Date.now())
+				const hours = String(date.getHours()).padStart(2, '0')
+				const minutes = String(date.getMinutes()).padStart(2, '0')
 				return `${hours}:${minutes}`
 			},
 			scrollToEnd() {
@@ -186,6 +259,14 @@
 				if (this.offOpen) {
 					this.offOpen()
 					this.offOpen = null
+				}
+				if (this.offCustomer) {
+					this.offCustomer()
+					this.offCustomer = null
+				}
+				if (this.offWsStatus) {
+					this.offWsStatus()
+					this.offWsStatus = null
 				}
 				window.visualViewport?.removeEventListener('resize', this.onViewport)
 				window.visualViewport?.removeEventListener('scroll', this.onViewport)
@@ -359,6 +440,11 @@
 		font-size: 20rpx;
 		font-weight: 700;
 		text-align: right;
+	}
+
+	.msg-agent .msg-time {
+		color: rgba(235, 243, 251, 0.45);
+		text-align: left;
 	}
 
 	.chat-bottom {
