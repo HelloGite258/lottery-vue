@@ -1535,7 +1535,7 @@
 		display: flex;
 		align-items: center;
 		gap: 12rpx;
-		margin: 8rpx 0 -2rpx;
+		margin: 16rpx 0 12rpx;
 		color: rgba(var(--th-tx-rgb), 0.88);
 		font-size: 22rpx;
 		font-weight: 900;
