@@ -37,7 +37,9 @@
 					@tap.stop
 				>
 					<button class="dnl-dismiss" type="button" aria-label="Close" @tap="close">
-						<text>×</text>
+						<svg class="dnl-dismiss-icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+						</svg>
 					</button>
 
 					<view class="dnl-stage">
@@ -971,24 +973,36 @@
 
 	.dnl-dismiss {
 		position: absolute;
-		top: 20rpx;
-		right: 20rpx;
+		top: 18rpx;
+		right: 18rpx;
 		z-index: 3;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 52rpx;
-		height: 52rpx;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 56rpx;
+		height: 56rpx;
+		margin: 0;
 		padding: 0;
-		border: 0;
+		border: 1rpx solid rgba(246, 217, 138, 0.78);
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.9);
-		color: #2a2418;
-		font-size: 34rpx;
-		font-weight: 500;
-		line-height: 1;
-		box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.22);
+		background: rgba(10, 10, 10, 0.46);
+		color: #f6d98a;
+		line-height: 0;
+		box-shadow: none;
 		cursor: pointer;
+		appearance: none;
+		-webkit-appearance: none;
+	}
+
+	.dnl-dismiss::after {
+		display: none;
+		border: 0;
+	}
+
+	.dnl-dismiss-icon {
+		display: block;
+		width: 28rpx;
+		height: 28rpx;
 	}
 
 	.dnl-stage {

@@ -12,7 +12,6 @@ const SHOWN_DAY_STORAGE_KEY = 'globalWinNoticeShownDay'
 const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
 const CONFETTI_COLOR_COUNT = 6
 const WIN_TROPHY = '/static/beijn/jiangbei.webp'
-const WIN_CARD_BG = '/static/beijn/weidenglu.webp'
 
 let pollTimer = null
 let confettiTimer = null
@@ -187,15 +186,21 @@ function ensureDom() {
 			}
 			.global-win-notice-card {
 				position: relative;
+				box-sizing: border-box;
 				width: min(74vw, 320px);
 				overflow: visible;
-				border: 0;
+				border-style: solid;
+				border-width: 14px;
+				border-color: transparent;
 				border-radius: 0;
+				border-image-source: url('/static/beijn/tanchuang.webp');
+				border-image-slice: 12 fill;
+				border-image-width: 14px;
+				border-image-outset: 0;
+				border-image-repeat: stretch;
 				background-color: transparent;
-				background-image: url('${WIN_CARD_BG}');
-				background-repeat: no-repeat;
-				background-position: center;
-				background-size: 100% 100%;
+				background-image: none;
+				background-clip: padding-box;
 				box-shadow: none;
 				color: #f4efe2;
 				transform-origin: center;
@@ -292,19 +297,28 @@ function ensureDom() {
 				justify-content: center;
 			}
 			.gwn-floating-close {
+				display: grid;
+				place-items: center;
 				flex: none;
+				box-sizing: border-box;
 				width: 46px;
 				height: 46px;
+				margin: 0;
 				padding: 0;
 				border: 2px solid #e3c56a;
 				border-radius: 50%;
 				background: radial-gradient(circle at 50% 38%, #3a3118, #0c0c0c 72%);
 				color: #f6d98a;
-				font-size: 28px;
-				font-weight: 400;
-				line-height: 40px;
+				line-height: 0;
 				box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
 				cursor: pointer;
+				appearance: none;
+				-webkit-appearance: none;
+			}
+			.gwn-floating-close svg {
+				display: block;
+				width: 22px;
+				height: 22px;
 			}
 			.gwn-btn {
 				display: flex;
@@ -353,7 +367,7 @@ function ensureDom() {
 	overlayEl = document.createElement('div')
 	overlayEl.className = 'global-win-notice-mask'
 	// 卡片和关闭按钮放在同一列容器里，关闭按钮跟着卡片高度走，文案换行也不会错位
-	overlayEl.innerHTML = '<div class="gwn-confetti-layer"></div><div class="gwn-stack"><div class="global-win-notice-card"></div><button class="gwn-floating-close" type="button" aria-label="Close">&times;</button></div>'
+	overlayEl.innerHTML = '<div class="gwn-confetti-layer"></div><div class="gwn-stack"><div class="global-win-notice-card"></div><button class="gwn-floating-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg></button></div>'
 	cardEl = overlayEl.querySelector('.global-win-notice-card')
 	document.body.appendChild(overlayEl)
 	domReady = true
@@ -560,10 +574,35 @@ async function checkWinNotice() {
 	}
 }
 
+function readWinNoticePreview() {
+	// #ifdef H5
+	if (typeof location === 'undefined') return false
+	const pick = (search) => {
+		const match = /[?&]winNotice(?:=([^&]*))?/.exec(search || '')
+		if (!match) return false
+		const value = decodeURIComponent(match[1] == null ? '1' : match[1])
+		return value !== '0' && value !== 'false'
+	}
+	return pick(location.search) || pick(location.hash)
+	// #endif
+	// #ifndef H5
+	return false
+	// #endif
+}
+
 export function startWinNoticePoller({ immediate = true } = {}) {
 	if (pollTimer) return
 	if (immediate) checkWinNotice()
 	pollTimer = setInterval(checkWinNotice, POLL_INTERVAL)
+	// 地址带 ?winNotice=1 时直接弹一条假播报，不记“今天已弹过”，也不等新开奖
+	if (readWinNoticePreview()) {
+		setTimeout(() => {
+			showWinNotice(createRandomNotice({
+				matchesName: 'Tris de las Tres',
+				periodNo: '36814'
+			}))
+		}, 600)
+	}
 }
 
 export function stopWinNoticePoller() {
