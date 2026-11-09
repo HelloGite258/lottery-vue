@@ -61,9 +61,6 @@
 		},
 		methods: {
 			getIconPath(item) {
-				if (item.key === this.activeKey) {
-					return item.activeIconPath || item.iconPath
-				}
 				return item.iconPath || item.activeIconPath
 			},
 			iconMaskStyle(item) {
@@ -223,7 +220,7 @@
 	}
 
 	.nav-item:not(.featured).active .nav-icon-mask {
-		background-color: #f6d98a;
+		background-color: #d4af37;
 	}
 
 	.featured-icon-wrap {

@@ -109,8 +109,8 @@ export const homeMock = {
       key: 'agent',
       label: 'Agente',
       labelKey: 'nav.agent',
-      iconPath: '/static/tabbar/results.svg',
-      activeIconPath: '/static/tabbar/results-active.svg'
+      iconPath: '/static/tabbar/agent.svg',
+      activeIconPath: '/static/tabbar/agent.svg'
     },
     {
       key: 'recharge',

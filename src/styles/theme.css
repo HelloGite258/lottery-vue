@@ -1336,7 +1336,7 @@ html[data-theme='light'] .bottom-nav .nav-icon-mask {
 }
 
 html[data-theme='light'] .bottom-nav .nav-item.active .nav-icon-mask {
-	background-color: #f6d98a !important;
+	background-color: #d4af37 !important;
 }
 
 /* ── 首页底部信任 logo 区：白色 logo 需要深色底才可见 ── */

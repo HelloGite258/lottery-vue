@@ -39,12 +39,13 @@
 						class="promo-card"
 						@tap="goDetail(item)"
 					>
-						<view class="card-img-wrap">
+						<view class="card-img-wrap" :style="cardImageStyle(item)">
 							<image
 								class="card-img"
 								:src="buildImageUrl(item.image)"
 								mode="widthFix"
 								lazy-load
+								@load="onCardImageLoad(item, $event)"
 							></image>
 							<view v-if="item.isHot" class="hot-badge">
 								<text class="hot-text">HOT</text>
@@ -97,7 +98,8 @@
 				navItems: homeMock.navItems,
 				list: [],
 				loading: true,
-				loaded: false
+				loaded: false,
+				imageRatios: {}
 			}
 		},
 		computed: {
@@ -125,6 +127,24 @@
 			},
 			promoItemKey(item, index) {
 				return `${item && item.id != null ? item.id : 'promo'}-${index}-${item && item.image ? item.image : ''}`
+			},
+			imageRatioKey(item) {
+				if (item && item.id != null) return String(item.id)
+				return String((item && item.image) || '')
+			},
+			cardImageStyle(item) {
+				const ratio = this.imageRatios[this.imageRatioKey(item)]
+				return ratio ? { aspectRatio: ratio } : {}
+			},
+			onCardImageLoad(item, event) {
+				const detail = event && event.detail
+				const width = Number(detail && detail.width)
+				const height = Number(detail && detail.height)
+				if (!(width > 0) || !(height > 0)) return
+				const key = this.imageRatioKey(item)
+				const ratio = `${width} / ${height}`
+				if (this.imageRatios[key] === ratio) return
+				this.imageRatios = { ...this.imageRatios, [key]: ratio }
 			},
 			loadList() {
 				this.loading = true
@@ -489,6 +509,8 @@
 	.card-img-wrap {
 		position: relative;
 		width: 100%;
+		/* 图还没到时先按常见横幅比例占位，加载后再换成原图宽高比 */
+		aspect-ratio: 750 / 340;
 		overflow: hidden;
 		background-color: #0a0a0a;
 		background-image:
@@ -506,8 +528,7 @@
 	.card-img {
 		display: block;
 		width: 100%;
-		/* widthFix：高随图片自然比例，banner 不再被 16/7 裁掉上下 */
-		height: auto;
+		height: 100%;
 	}
 
 	.hot-badge {
