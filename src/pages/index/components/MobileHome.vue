@@ -459,7 +459,7 @@
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown } from '@/utils/money-rain.js'
-	import { clearPendingFirstDepositPopup, hasPendingFirstDepositPopup } from '@/utils/first-deposit-popup.js'
+	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
@@ -620,7 +620,7 @@
 						this.refreshUnreadMessageCount()
 						if (nextToken) this.firstDepositPopupDismissed = false
 					}
-					if (hasPendingFirstDepositPopup() && nextToken && !this.firstDepositActivity) {
+					if (hasPendingFirstDepositPopup() && !hasDismissedFirstDepositPopup() && nextToken && !this.firstDepositActivity) {
 						this.loadHomeActivities({ forceRefresh: true })
 						return
 					}
@@ -1346,6 +1346,10 @@
 				this.firstDepositPopupVisible = true
 			},
 			tryOpenFirstDepositPopupAfterAuth() {
+				if (hasDismissedFirstDepositPopup()) {
+					clearPendingFirstDepositPopup()
+					return
+				}
 				if (this.firstDepositPopupDismissed || this.firstDepositPopupVisible) return
 				const session = this.authSession || {}
 				if (!session.token) return
@@ -1364,6 +1368,8 @@
 				this.firstDepositPopupVisible = true
 			},
 			closeFirstDepositPopup() {
+				markFirstDepositPopupDismissed()
+				clearPendingFirstDepositPopup()
 				this.firstDepositPopupDismissed = true
 				this.firstDepositPopupVisible = false
 			},
