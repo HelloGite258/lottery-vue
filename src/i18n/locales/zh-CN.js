@@ -1756,6 +1756,7 @@ export default {
   auth: {
     login: '\u767b\u5f55',
     register: '\u6ce8\u518c',
+    registerBonusCta: '\u6ce8\u518c\u9886 +{amount}',
     browse: '返回主页',
     brandTag: 'MEXICO · CASINO PREMIUM',
     loginSuccess: '\u767b\u5f55\u6210\u529f',

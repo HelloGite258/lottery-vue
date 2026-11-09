@@ -1756,6 +1756,7 @@ export default {
   auth: {
     login: 'Iniciar sesión',
     register: 'Crear cuenta',
+    registerBonusCta: 'Registrarse +{amount}',
     browse: 'Volver al inicio',
     brandTag: 'MEXICO · CASINO PREMIUM',
     loginSuccess: 'Sesión iniciada',

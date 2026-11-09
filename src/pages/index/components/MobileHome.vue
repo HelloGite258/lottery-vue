@@ -31,6 +31,11 @@
 				<view v-else class="lobby-auth">
 					<button class="lobby-auth-btn ghost" @tap="goAuth('login')">{{ $t('auth.login') }}</button>
 					<button class="lobby-auth-btn solid" @tap="goAuth('register')">{{ $t('auth.register') }}</button>
+					<!-- 注册就送活动开启（礼物列表含 id=12 且 rewardAmount>0）且未登录时，注册按钮下方悬浮奖励胶囊 -->
+					<view v-if="registerBonusVisible" class="lobby-register-bonus" @tap="goAuth('register')">
+						<text class="lobby-register-bonus-flame">🔥</text>
+						<text class="lobby-register-bonus-text">{{ $t('auth.registerBonusCta', { amount: registerBonusAmountText }) }}</text>
+					</view>
 				</view>
 			</view>
 
@@ -444,7 +449,7 @@
 	import { openLoginPage } from '@/utils/auth-navigation.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { getPlayNotReadEmailNum } from '@/api/announcement.js'
-	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames } from '@/api/promotions.js'
+	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames, getGiftList } from '@/api/promotions.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 	import { loadHomeActivities as loadSharedHomeActivities } from '@/utils/home-activities.js'
 	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
@@ -477,6 +482,8 @@
 	const WIN_NOTICE_CACHE_KEY = 'homeWinNoticeMessages'
 	const WIN_NOTICE_CACHE_TTL = 10 * 60 * 1000
 	const HOME_ACTIVITY_CACHE_KEY = 'mobileHomeActivityList'
+	// 注册就送活动固定 id（与 RegisterGiftActiveDetail / activity-switcher 保持一致）
+	const REGISTER_BONUS_ACTIVITY_ID = 12
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
 
@@ -598,7 +605,8 @@
 				periodWinSummaryRequestedMap: {},
 				liveStreamUrl: '',
 				unreadMessageCount: 0,
-				customerChatUnread: false
+				customerChatUnread: false,
+				registerBonusAmount: 0
 			}
 		},
 		watch: {
@@ -679,6 +687,13 @@
 			},
 			isUserLoggedIn() {
 				return isLoggedIn(this.authSession)
+			},
+			registerBonusVisible() {
+				return !this.isUserLoggedIn && this.registerBonusAmount > 0
+			},
+			registerBonusAmountText() {
+				const amount = Number(this.registerBonusAmount) || 0
+				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
 			userBalanceText() {
 				if (this.isUserLoggedIn) {
@@ -1089,6 +1104,7 @@
 			this.loadLiveGameBetConfig()
 			this.loadHomeLiveStream()
 			this.loadHomeActivities()
+			this.loadRegisterBonusActivity()
 
 			this.initWinNoticeMessages()
 			this.initLuckyNumbers()
@@ -1691,6 +1707,32 @@
 			},
 			goAuth(mode) {
 				openLoginPage({ mode })
+			},
+			loadRegisterBonusActivity() {
+				// 已登录不显示也不拉列表，省一个请求
+				if (this.isUserLoggedIn) return
+				getGiftList()
+					.then((data) => {
+						const list = Array.isArray(data)
+							? data
+							: (data && (data.data || data.records || data.list)) || []
+						const target = list.find((item) => Number(item && item.id) === REGISTER_BONUS_ACTIVITY_ID)
+						if (!target) {
+							this.registerBonusAmount = 0
+							return
+						}
+						this.applyRegisterBonusParams(target.params)
+					})
+					.catch(() => {})
+			},
+			applyRegisterBonusParams(rawParams) {
+				if (!rawParams) return
+				try {
+					const parsed = typeof rawParams === 'string' ? JSON.parse(rawParams) : rawParams
+					const params = Array.isArray(parsed) ? parsed[0] : parsed
+					const reward = Number(params && params.rewardAmount)
+					this.registerBonusAmount = Number.isFinite(reward) && reward > 0 ? reward : 0
+				} catch (e) {}
 			},
 			goMessages() {
 				navigateToWithProgress('/messages')
@@ -6379,7 +6421,11 @@
 		gap: 8rpx;
 		width: 100%;
 		margin-top: 18rpx;
-		padding: 22rpx 24rpx calc(168rpx + env(safe-area-inset-bottom));
+		/*
+			底部留白 = tabbar(143rpx) + safe + 88rpx 呼吸空间（与活动页 bottom-pad 同规范）。
+			以前是 168rpx，满滚到底只剩 ~25rpx，实际机型上 v1.0.0 会被 tabbar 压住。
+		*/
+		padding: 22rpx 24rpx calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
 		border-top: 1rpx solid rgba(212, 175, 55, 0.45);
 		box-sizing: border-box;
 	}
@@ -7136,6 +7182,56 @@
 	.lobby-header-right,
 	.lobby-auth {
 		gap: 12rpx;
+	}
+
+	.lobby-auth {
+		position: relative;
+	}
+
+	/* 注册就送悬浮胶囊：压在「Crear cuenta」按钮下方，点它同样进注册 */
+	.lobby-register-bonus {
+		position: absolute;
+		right: 0;
+		top: 100%;
+		z-index: 30;
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		margin-top: 6rpx;
+		padding: 6rpx 18rpx 6rpx 8rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(135deg, #ffb340 0%, #ff7a1f 55%, #ff5226 100%);
+		box-shadow:
+			0 8rpx 20rpx rgba(255, 82, 38, 0.45),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.35);
+		white-space: nowrap;
+		animation: registerBonusBob 2.4s ease-in-out infinite;
+	}
+
+	@keyframes registerBonusBob {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-6rpx); }
+	}
+
+	.lobby-register-bonus-flame {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.3);
+		font-size: 20rpx;
+		line-height: 1;
+	}
+
+	.lobby-register-bonus-text {
+		color: #fff;
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1.2;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 	}
 
 	.lobby-balance {
