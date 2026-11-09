@@ -398,6 +398,14 @@
 			</view>
 		</view>
 
+		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
+		<register-bonus-wheel
+			v-if="showRegisterWheel"
+			:reward-amount="registerBonusAmount"
+			@claim="onRegisterWheelClaim"
+			@close="onRegisterWheelClose"
+		/>
+
 		<home-drawer
 			:visible="drawerVisible"
 			:auth-session="authSession"
@@ -464,6 +472,7 @@
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
+	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	import {
 		createInitialLiveBets,
 		createRandomLiveBet,
@@ -484,6 +493,8 @@
 	const HOME_ACTIVITY_CACHE_KEY = 'mobileHomeActivityList'
 	// 注册就送活动固定 id（与 RegisterGiftActiveDetail / activity-switcher 保持一致）
 	const REGISTER_BONUS_ACTIVITY_ID = 12
+	// 注册摇奖转盘本地缓存：弹过/摇过就不再自动弹
+	const REGISTER_BONUS_WHEEL_KEY = 'registerBonusWheelShown'
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
 
@@ -493,7 +504,8 @@
 			AppTabbar,
 			HomeDrawer,
 			PwaInstallGuide,
-			GameFavBtn
+			GameFavBtn,
+			RegisterBonusWheel
 		},
 		props: {
 			homeData: {
@@ -606,7 +618,8 @@
 				liveStreamUrl: '',
 				unreadMessageCount: 0,
 				customerChatUnread: false,
-				registerBonusAmount: 0
+				registerBonusAmount: 0,
+				showRegisterWheel: false
 			}
 		},
 		watch: {
@@ -1728,8 +1741,37 @@
 							return
 						}
 						this.applyRegisterBonusParams(target.params)
+						// 活动开启且本会话周期内没弹过摇奖转盘 → 延迟弹出让页面先渲染完
+						if (this.registerBonusAmount > 0 && !this.isRegisterWheelShown()) {
+							setTimeout(() => {
+								if (!this.isUserLoggedIn && !this.isRegisterWheelShown()) {
+									this.showRegisterWheel = true
+								}
+							}, 900)
+						}
 					})
 					.catch(() => {})
+			},
+			isRegisterWheelShown() {
+				try {
+					return !!uni.getStorageSync(REGISTER_BONUS_WHEEL_KEY)
+				} catch (e) {
+					return false
+				}
+			},
+			markRegisterWheelShown() {
+				try {
+					uni.setStorageSync(REGISTER_BONUS_WHEEL_KEY, '1')
+				} catch (e) {}
+			},
+			onRegisterWheelClaim() {
+				this.markRegisterWheelShown()
+				this.showRegisterWheel = false
+				this.goAuth('register')
+			},
+			onRegisterWheelClose() {
+				this.markRegisterWheelShown()
+				this.showRegisterWheel = false
 			},
 			applyRegisterBonusParams(rawParams) {
 				if (!rawParams) return
@@ -7194,7 +7236,7 @@
 		position: relative;
 	}
 
-	/* 注册就送悬浮胶囊：压在「Crear cuenta」按钮下方，点它同样进注册 */
+	/* 注册就送悬浮胶囊：压在「Crear cuenta」按钮下方，点它同样进注册（金琥珀渐变，贴全站黑金主题） */
 	.lobby-register-bonus {
 		position: absolute;
 		right: 0;
@@ -7206,10 +7248,13 @@
 		margin-top: 6rpx;
 		padding: 6rpx 18rpx 6rpx 8rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #ffb340 0%, #ff7a1f 55%, #ff5226 100%);
+		background:
+			radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.4), transparent 45%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
+		border: 1rpx solid rgba(255, 244, 214, 0.75);
 		box-shadow:
-			0 8rpx 20rpx rgba(255, 82, 38, 0.45),
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.35);
+			0 8rpx 20rpx rgba(212, 175, 55, 0.42),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 		white-space: nowrap;
 		animation: registerBonusBob 2.4s ease-in-out infinite;
 	}
@@ -7227,17 +7272,17 @@
 		width: 34rpx;
 		height: 34rpx;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.3);
+		background: rgba(122, 84, 10, 0.22);
 		font-size: 20rpx;
 		line-height: 1;
 	}
 
 	.lobby-register-bonus-text {
-		color: #fff;
+		color: #4a3305;
 		font-size: 22rpx;
 		font-weight: 800;
 		line-height: 1.2;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+		text-shadow: 0 1px 0 rgba(255, 250, 230, 0.55);
 	}
 
 	.lobby-balance {

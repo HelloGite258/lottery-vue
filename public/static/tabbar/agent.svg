@@ -1,0 +1,8 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 三节点分享图标：左主节点 + 右上/右下两节点，连线加粗收短，小尺寸下不糊 -->
+  <path d="M15.6 21.3L31.2 12.6" stroke="#D4AF37" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M15.6 26.7L31.2 35.4" stroke="#D4AF37" stroke-width="5.2" stroke-linecap="round"/>
+  <circle cx="11" cy="24" r="7.2" fill="#D4AF37"/>
+  <circle cx="37" cy="10.5" r="6.2" fill="#D4AF37"/>
+  <circle cx="37" cy="37.5" r="6.2" fill="#D4AF37"/>
+</svg>

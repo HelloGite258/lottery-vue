@@ -104,9 +104,16 @@
 					<text class="agree-label">{{ $t('auth.remember') }}</text>
 				</view>
 
-				<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
-					{{ isLogin ? $t('auth.login') : $t('auth.register') }}
-				</button>
+				<view class="auth-submit-wrap">
+					<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
+						{{ isLogin ? $t('auth.login') : $t('auth.register') }}
+					</button>
+					<!-- 注册就送：注册 tab 时挂在提交按钮右上角，不挡下方「Volver al inicio」 -->
+					<view v-if="registerBonusVisible" class="auth-register-bonus" @tap="submit">
+						<text class="auth-register-bonus-flame">🔥</text>
+						<text class="auth-register-bonus-text">{{ $t('auth.registerBonusCta', { amount: registerBonusAmountText }) }}</text>
+					</view>
+				</view>
 
 				<button class="auth-browse" @tap="browseAsGuest">
 					{{ $t('auth.browse') }}
@@ -176,10 +183,13 @@
 	import { getAuthLegalContent } from '@/utils/auth-legal-content.js'
 	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 	import siteConfig from '@/config/site.js'
+	import { getGiftList } from '@/api/promotions.js'
 
 	// 登录账号的最短长度。后端保留了用户名登录，早期虚拟账号是 6 位账号名，
 	// 不能用注册那套「10 位手机号」的规则去卡登录
 	const LOGIN_ACCOUNT_MIN_LENGTH = 6
+	// 注册就送活动固定 id（与 MobileHome / RegisterGiftActiveDetail / activity-switcher 一致）
+	const REGISTER_BONUS_ACTIVITY_ID = 12
 	const NICKNAME_LETTERS = 'abcdefghijklmnopqrstuvwxyz'
 	const NICKNAME_CHARS = `${NICKNAME_LETTERS}0123456789`
 
@@ -228,8 +238,9 @@
 					confirmPassword: '',
 					promoCode: ''
 				},
-				promoCodeLocked: false,
-				promoCodeExpanded: false,
+			promoCodeLocked: false,
+			promoCodeExpanded: false,
+			registerBonusAmount: 0,
 			rememberMe: false,
 			agreedToTerms: true,
 			activeDoc: null,
@@ -332,6 +343,13 @@
 			isLogin() {
 				return this.currentMode === 'login'
 			},
+			registerBonusVisible() {
+				return !this.isLogin && this.registerBonusAmount > 0
+			},
+			registerBonusAmountText() {
+				const amount = Number(this.registerBonusAmount) || 0
+				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+			},
 			phoneValid() {
 				return /^\d{10}$/.test(String(this.form.phone || ''))
 			},
@@ -412,6 +430,7 @@
 		mounted() {
 			this.loadSavedCredentials()
 			this.applyInviteReferralCode()
+			this.loadRegisterBonusActivity()
 			this.offLocaleChange = onLocaleChange((locale) => {
 				this.currentLocale = locale
 			})
@@ -435,6 +454,30 @@
 				const off = this.offLocaleChange
 				this.offLocaleChange = null
 				if (off) off()
+			},
+			loadRegisterBonusActivity() {
+				getGiftList()
+					.then((data) => {
+						const list = Array.isArray(data)
+							? data
+							: (data && (data.data || data.records || data.list)) || []
+						const target = list.find((item) => Number(item && item.id) === REGISTER_BONUS_ACTIVITY_ID)
+						if (!target) {
+							this.registerBonusAmount = 0
+							return
+						}
+						this.applyRegisterBonusParams(target.params)
+					})
+					.catch(() => {})
+			},
+			applyRegisterBonusParams(rawParams) {
+				if (!rawParams) return
+				try {
+					const parsed = typeof rawParams === 'string' ? JSON.parse(rawParams) : rawParams
+					const params = Array.isArray(parsed) ? parsed[0] : parsed
+					const reward = Number(params && params.rewardAmount)
+					this.registerBonusAmount = Number.isFinite(reward) && reward > 0 ? reward : 0
+				} catch (e) {}
 			},
 			setMode(mode) {
 				this.currentMode = mode
@@ -991,6 +1034,64 @@
 	.auth-submit.disabled {
 		opacity: 0.48;
 		box-shadow: none;
+	}
+
+	.auth-submit-wrap {
+		position: relative;
+		width: 100%;
+	}
+
+	.auth-submit-wrap .auth-submit {
+		width: 100%;
+	}
+
+	/* 注册就送悬浮胶囊：挂在注册按钮右上角、往上悬浮，不占行也不挡下方「Volver al inicio」 */
+	.auth-register-bonus {
+		position: absolute;
+		right: 0;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		padding: 6rpx 18rpx 6rpx 8rpx;
+		border-radius: 999rpx;
+		transform: translateY(-58%);
+		background:
+			radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.4), transparent 45%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
+		border: 1rpx solid rgba(255, 244, 214, 0.75);
+		box-shadow:
+			0 8rpx 20rpx rgba(212, 175, 55, 0.42),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+		white-space: nowrap;
+		animation: authRegisterBonusBob 2.4s ease-in-out infinite;
+	}
+
+	@keyframes authRegisterBonusBob {
+		0%, 100% { transform: translateY(-58%); }
+		50% { transform: translateY(calc(-58% - 6rpx)); }
+	}
+
+	.auth-register-bonus-flame {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: rgba(122, 84, 10, 0.22);
+		font-size: 20rpx;
+		line-height: 1;
+	}
+
+	.auth-register-bonus-text {
+		color: #4a3305;
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1.2;
+		text-shadow: 0 1px 0 rgba(255, 250, 230, 0.55);
 	}
 
 	.auth-browse {

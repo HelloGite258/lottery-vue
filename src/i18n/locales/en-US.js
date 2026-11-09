@@ -1180,6 +1180,12 @@ export default {
     descRule5Title: 'Final interpretation:',
     descRule5Body: 'The platform reserves the right to interpret and change this activity.'
   },
+  registerWheel: {
+    title: 'Welcome wheel',
+    spin: 'SPIN',
+    win: 'Congratulations! You won {amount}',
+    claim: 'Sign up & claim'
+  },
   registerBonusActivity: {
     breadcrumbHome: 'Home',
     breadcrumbPromotions: 'Promotions',
