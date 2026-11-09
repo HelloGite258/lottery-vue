@@ -166,12 +166,13 @@ export function resolveRedMoneyCountdown(timeList, nowValue) {
 	}
 }
 
-// 剩余秒数 → mm:ss
+// 剩余秒数 → hh:mm:ss
 export function formatCountdown(seconds) {
 	const total = Math.max(0, Math.floor(Number(seconds) || 0))
-	const minutes = Math.floor(total / 60)
+	const hours = Math.floor(total / 3600)
+	const minutes = Math.floor((total % 3600) / 60)
 	const rest = total % 60
-	return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+	return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
 }
 
 export function formatHangCountdown(seconds) {

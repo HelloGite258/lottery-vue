@@ -3333,7 +3333,7 @@
 		width: 100%;
 		max-width: 1180px;
 		margin: 0 auto;
-		padding: 0 28rpx calc(220rpx + env(safe-area-inset-bottom));
+		padding: 0 28rpx 0;
 		gap: 28rpx;
 	}
 

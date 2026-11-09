@@ -34,7 +34,7 @@
 						<text class="avatar-name">{{ displayName }}</text>
 						<view class="locked-row">
               <uni-icons type="locked" size="20" color="rgba(var(--th-tx-rgb), 0.8)"></uni-icons>
-							<text class="locked-hint">{{ $t('profile.usernameHint') }}</text>
+							<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 						</view>
 					</view>
 				</view>
@@ -200,7 +200,12 @@
 			},
 			displayName() {
 				const u = this.userInfo || {}
-				return u.name || u.username || u.nickname || u.user_name || '--'
+				const candidates = [u.phone, u.mobile, u.user_name, u.username, this.originalMobile, this.form.mobile]
+				const phone = candidates
+					.map((value) => String(value || '').trim())
+					.find((value) => /^\d{10,}$/.test(value))
+				if (phone) return phone
+				return String(u.user_name || u.username || '').trim() || '--'
 			},
 			avatarInitial() {
 				const name = String(this.displayName || '').trim()

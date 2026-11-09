@@ -42,32 +42,6 @@
 					<text v-if="!isLogin && form.phone && !phoneValid" class="field-error">{{ $t('auth.phoneError') }}</text>
 				</view>
 
-				<view v-if="!isLogin" class="field">
-					<text class="field-label">{{ $t('auth.nickname') }}</text>
-					<view class="auth-input-shell">
-						<c-input
-							type="text"
-							v-model="form.nickname"
-							:maxlength="50"
-							:placeholder="$t('auth.nicknamePlaceholder')"
-						/>
-					</view>
-					<text v-if="form.nickname && !nicknameValid" class="field-error">{{ $t('auth.nicknameError') }}</text>
-				</view>
-
-				<!-- <view v-if="!isLogin" class="field">
-					<text class="field-label">{{ $t('auth.username') }}</text>
-					<c-input
-					type="text"
-					v-model="form.username"
-					:maxlength="24"
-					:placeholder="$t('auth.usernamePlaceholder')"
-				/>
-					<text v-if="form.username && !usernameFormatValid" class="field-error">
-						{{ $t('auth.usernameError') }}
-					</text>
-				</view> -->
-
 				<view class="field">
 					<text class="field-label">{{ $t('auth.password') }}</text>
 					<view class="secret-field">
@@ -206,6 +180,16 @@
 	// 登录账号的最短长度。后端保留了用户名登录，早期虚拟账号是 6 位账号名，
 	// 不能用注册那套「10 位手机号」的规则去卡登录
 	const LOGIN_ACCOUNT_MIN_LENGTH = 6
+	const NICKNAME_LETTERS = 'abcdefghijklmnopqrstuvwxyz'
+	const NICKNAME_CHARS = `${NICKNAME_LETTERS}0123456789`
+
+	function randomNickname() {
+		let text = NICKNAME_LETTERS.charAt(Math.floor(Math.random() * NICKNAME_LETTERS.length))
+		for (let index = 0; index < 7; index++) {
+			text += NICKNAME_CHARS.charAt(Math.floor(Math.random() * NICKNAME_CHARS.length))
+		}
+		return text
+	}
 
 	export default {
 		name: 'AuthModal',
@@ -407,7 +391,7 @@
 				if (this.isLogin) {
 					return this.loginAccountValid && Boolean(this.form.password)
 				}
-				return this.phoneValid && this.nicknameValid && this.passwordStrongValid
+				return this.phoneValid && this.passwordStrongValid
 			},
 			currentDocContent() {
 				if (this.currentLocale === 'zh-CN') {
@@ -540,7 +524,7 @@
 
 				if (!this.isLogin) {
 					payload.password2 = this.form.password
-					payload.nickname = String(this.form.nickname || '').trim()
+					payload.nickname = randomNickname()
 					payload.inviteCode = this.form.promoCode
 				}
 

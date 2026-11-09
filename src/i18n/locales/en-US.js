@@ -1756,7 +1756,7 @@ export default {
   auth: {
     login: 'Login',
     register: 'Register',
-    browse: 'Browse',
+    browse: 'Back to home',
     brandTag: 'MEXICO · CASINO PREMIUM',
     loginSuccess: 'Signed in',
     loginFailed: 'Sign in failed',

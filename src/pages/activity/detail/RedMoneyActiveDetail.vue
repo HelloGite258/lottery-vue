@@ -78,7 +78,6 @@
 	import {
 		RED_MONEY_ACTIVITY_ID,
 		formatCountdown,
-		formatHangCountdown,
 		parseRedMoneyConfig,
 		resolveRedMoneyCountdown,
 		resolveRedMoneySchedule,
@@ -128,10 +127,10 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 			nextCountdown() {
 				if (this.running) return ''
 				if (this.nextRemainSeconds != null && this.nextRemainSeconds > 0) {
-					return formatHangCountdown(this.nextRemainSeconds)
+					return formatCountdown(this.nextRemainSeconds)
 				}
 				const next = resolveRedMoneyCountdown(this.config.timeList, this.nowTick)
-				if (next && !next.running && next.seconds > 0) return formatHangCountdown(next.seconds)
+				if (next && !next.running && next.seconds > 0) return formatCountdown(next.seconds)
 				return ''
 			},
 			// 场次卡：直接把每天的时间段全列出来（进行中的那条高亮）
