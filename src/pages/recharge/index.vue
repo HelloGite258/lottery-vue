@@ -12,6 +12,7 @@
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
 
@@ -153,7 +154,7 @@
 	import { startRechargeBalanceWatch } from '@/utils/recharge-balance-watcher.js'
 	import { setMoneyRainPaymentBlocked } from '@/utils/money-rain.js'
 	import { navigateBackWithProgress } from '@/utils/route-progress.js'
-	import { openCustomerChat } from '@/utils/customer-chat.js'
+	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 
 	export default {
@@ -168,7 +169,8 @@
 				selectedChannelId: '',
 				submitting: false,
 				paymentUrl: '',
-				paymentModalVisible: false
+				paymentModalVisible: false,
+				customerChatUnread: false
 			}
 		},
 		computed: {
@@ -252,8 +254,12 @@
 				setMoneyRainPaymentBlocked(value)
 			}
 		},
+		mounted() {
+			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+		},
 		beforeUnmount() {
 			setMoneyRainPaymentBlocked(false)
+			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		created() {
 			this.bootRecharge()
@@ -546,6 +552,17 @@
 
 	.support-btn:active {
 		opacity: 0.75;
+	}
+
+	.support-dot {
+		position: absolute;
+		top: 8rpx;
+		right: 8rpx;
+		width: 14rpx;
+		height: 14rpx;
+		border: 3rpx solid #141414;
+		border-radius: 50%;
+		background: #ff284f;
 	}
 
 	.header-title {

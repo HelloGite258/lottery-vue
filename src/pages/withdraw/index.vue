@@ -12,6 +12,7 @@
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
 
@@ -286,7 +287,7 @@
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
 	import { getPlayerState, getTakeCardList, getWithdrawConfig, queryProcessingWithdrawOrder, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
-	import { openCustomerChat } from '@/utils/customer-chat.js'
+	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TASK_TYPE_LABEL_KEYS = {
 		1: 'withdraw.taskTypes.invite',
@@ -337,6 +338,7 @@
 				payPwdVisible: false,
 				payPasswordDigits: [],
 				payPwdError: '',
+				customerChatUnread: false,
 				submitting: false,
 				processingOrderVisible: false,
 				processingOrder: null,
@@ -422,6 +424,12 @@
 		},
 		onShow() {
 			this.bootWithdraw(false)
+		},
+		mounted() {
+			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+		},
+		beforeUnmount() {
+			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		methods: {
 			openLiveChat() {
@@ -850,6 +858,17 @@
 		background: transparent;
 		color: #f6d98a;
 		box-shadow: none;
+	}
+
+	.support-dot {
+		position: absolute;
+		top: 8rpx;
+		right: 8rpx;
+		width: 14rpx;
+		height: 14rpx;
+		border: 3rpx solid #141414;
+		border-radius: 50%;
+		background: #ff284f;
 	}
 
 	.support-btn :deep(.uni-icons),

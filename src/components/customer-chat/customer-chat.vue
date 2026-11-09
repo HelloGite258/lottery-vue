@@ -67,7 +67,7 @@
 </template>
 
 <script>
-	import { CUSTOMER_CHAT_OPEN } from '@/utils/customer-chat.js'
+	import { CUSTOMER_CHAT_OPEN, setCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
 	import { wsClient } from '@/utils/ws-client.js'
@@ -168,6 +168,7 @@
 			open() {
 				this.syncKeyboardInset()
 				this.visible = true
+				setCustomerChatUnread(false)
 				wsClient.ensure()
 				this.flushPending()
 				this.scrollToEnd()
@@ -242,6 +243,7 @@
 				}
 				writeCachedMessages(this.messages)
 				if (this.visible) this.scrollToEnd()
+				else setCustomerChatUnread(true)
 			},
 			formatClock(value) {
 				const date = new Date(Number(value) || Date.now())

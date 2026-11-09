@@ -25,6 +25,7 @@
 					</view>
 					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
 						<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+						<view v-if="customerChatUnread" class="lobby-bell-dot"></view>
 					</view>
 				</view>
 				<view v-else class="lobby-auth">
@@ -449,7 +450,7 @@
 	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
-	import { openCustomerChat } from '@/utils/customer-chat.js'
+	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown } from '@/utils/money-rain.js'
@@ -596,7 +597,8 @@
 				periodWinSummaryLoadingMap: {},
 				periodWinSummaryRequestedMap: {},
 				liveStreamUrl: '',
-				unreadMessageCount: 0
+				unreadMessageCount: 0,
+				customerChatUnread: false
 			}
 		},
 		watch: {
@@ -1091,6 +1093,7 @@
 			this.initWinNoticeMessages()
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
+			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			this.startTimer()
 			// this.initJackpotPool()
@@ -1140,6 +1143,7 @@
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
+			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		beforeUnmount() {
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
@@ -1158,6 +1162,7 @@
 			this.stopRedMoneyClock()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
+			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		methods: {
 			// 快捷选号的玩法弹层开合：隐藏底部导航防遮挡（embedded 场景转发给 index.vue 的 tabbar）

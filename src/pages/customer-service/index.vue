@@ -12,6 +12,7 @@
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
 				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
 
@@ -91,7 +92,7 @@
 <script>
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
-	import { openCustomerChat } from '@/utils/customer-chat.js'
+	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
 	const TYPE_ALIAS = {
@@ -132,7 +133,8 @@
 			return {
 				loading: false,
 				groupedContacts: {},
-				expandedType: ''
+				expandedType: '',
+				customerChatUnread: false
 			}
 		},
 		computed: {
@@ -157,6 +159,12 @@
 		created() {
 			// Vue Router 下 onLoad 可能不触发，客服列表要在创建时就拉
 			this.loadContacts()
+		},
+		mounted() {
+			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+		},
+		beforeUnmount() {
+			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		onLoad() {
 			this.loadContacts()
@@ -358,6 +366,17 @@
 		border: 1rpx solid rgba(212, 175, 55, 0.55);
 		box-shadow: inset 0 0 0 1rpx rgba(246, 217, 138, 0.12);
 		color: #f6d98a;
+	}
+
+	.support-dot {
+		position: absolute;
+		top: 6rpx;
+		right: 6rpx;
+		width: 14rpx;
+		height: 14rpx;
+		border: 3rpx solid #141414;
+		border-radius: 50%;
+		background: #ff284f;
 	}
 
 	.support-btn :deep(uni-icons),
