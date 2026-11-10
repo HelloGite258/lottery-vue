@@ -199,7 +199,7 @@
 	html[data-theme='light'] .rg-page.rg-page,
 	html[data-theme='light'] .rg-page.rg-page .page-bg {
 		background-color: #0A0A0A !important;
-		background-image: url('/static/beijn/mxg.png') !important;
+		background-image: url('/static/beijn/mxg.webp') !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -221,7 +221,7 @@
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
 		background-color: #0A0A0A;
-		background-image: url('/static/beijn/mxg.png');
+		background-image: url('/static/beijn/mxg.webp');
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -234,7 +234,7 @@
 		inset: 0;
 		z-index: 0;
 		background-color: #0A0A0A;
-		background-image: url('/static/beijn/mxg.png');
+		background-image: url('/static/beijn/mxg.webp');
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;

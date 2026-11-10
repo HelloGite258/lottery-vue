@@ -725,7 +725,7 @@ html[data-theme='light'] uni-page-body {
 html[data-theme='light'] .page-bg,
 html[data-theme='light'] .page {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	background-image: url('/static/beijn/mxg.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -772,7 +772,7 @@ html[data-theme='light'] .lobby-page .content-scroll {
 			rgba(5, 5, 4, 0.3) 50%,
 			rgba(5, 5, 4, 0.42) 100%
 		),
-		url('/static/beijn/mxg.png') !important;
+		url('/static/beijn/mxg.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
 	background-size: 100% auto !important;
@@ -866,7 +866,7 @@ html[data-theme='light'] .activity-page.is-vip-active .page-bg {
 			rgba(5, 5, 4, 0.3) 50%,
 			rgba(5, 5, 4, 0.42) 100%
 		),
-		url('/static/beijn/mxg.png') !important;
+		url('/static/beijn/mxg.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
 	background-size: 100% auto !important;
@@ -6859,7 +6859,7 @@ html .rg-page .page-bg,
 html[data-theme='light'] .rg-page,
 html[data-theme='light'] .rg-page .page-bg {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.png') !important;
+	background-image: url('/static/beijn/mxg.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
