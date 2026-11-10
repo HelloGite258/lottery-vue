@@ -109,9 +109,10 @@
 		height: calc(143rpx + env(safe-area-inset-bottom));
 		margin: 0 auto;
 		padding: 0;
-		background: url('/static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
-		border-top: 0;
-		box-shadow: none;
+		/* 参考新版首页：简洁黑底 + 细金顶线（替代繁复金框贴图） */
+		background: linear-gradient(180deg, #100c06 0%, #1a140a 100%);
+		border-top: 1rpx solid rgba(212, 175, 55, 0.55);
+		box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.45);
 		overflow: visible;
 	}
 
@@ -168,16 +169,7 @@
 	}
 
 	.nav-item.active::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 84rpx;
-		z-index: 0;
-		width: 116%;
-		height: 22rpx;
-		background: url('/static/beijn/dibugaoliang.webp') center / 100% 100% no-repeat;
-		transform: translateX(-50%);
-		pointer-events: none;
+		content: none;
 	}
 
 	.nav-item.featured {
@@ -245,7 +237,6 @@
 			inset 0 2rpx 0 rgba(var(--th-ink-rgb), 0.20);
 		transform: translateX(-50%);
 		transition: transform 160ms ease, box-shadow 180ms ease;
-		animation: featuredPulse 2.8s ease-in-out infinite;
 	}
 
 	.featured-icon-wrap::after {
@@ -258,29 +249,7 @@
 	}
 
 	.featured-icon-wrap::before {
-		content: '';
-		position: absolute;
-		inset: -8rpx;
-		border-radius: 50%;
-		background:
-			conic-gradient(
-				from 0deg,
-				transparent 0deg,
-				transparent 36deg,
-				rgba(212, 175, 55, 0.9) 50deg,
-				transparent 72deg,
-				transparent 150deg,
-				rgba(212, 175, 55, 0.7) 168deg,
-				transparent 194deg,
-				transparent 270deg,
-				rgba(240, 215, 140, 0.85) 288deg,
-				transparent 314deg,
-				transparent 360deg
-			);
-		filter: none;
-		opacity: 0.92;
-		animation: featuredOrbit 4.8s linear infinite;
-		pointer-events: none;
+		content: none;
 	}
 
 	.featured-icon {
@@ -318,21 +287,6 @@
 	.nav-label {
 		display: block;
 		white-space: nowrap;
-	}
-
-	@keyframes featuredPulse {
-		0%, 100% {
-			box-shadow:
-				0 18rpx 42rpx rgba(var(--th-accent-rgb), 0.30),
-				0 0 0 10rpx rgba(var(--th-accent-rgb), 0.05),
-				inset 0 2rpx 0 rgba(var(--th-ink-rgb), 0.20);
-		}
-		50% {
-			box-shadow:
-				0 22rpx 54rpx rgba(var(--th-accent-rgb), 0.42),
-				0 0 0 15rpx rgba(var(--th-accent-rgb), 0.08),
-				inset 0 2rpx 0 rgba(var(--th-ink-rgb), 0.24);
-		}
 	}
 
 	@keyframes featuredOrbit {

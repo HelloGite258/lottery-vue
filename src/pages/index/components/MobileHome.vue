@@ -17,7 +17,8 @@
 						<text class="lobby-balance-value">{{ userBalanceText }}</text>
 					</view>
 					<view class="lobby-plus" @tap="handleTopWalletNavigate('deposit')">
-						<text>+</text>
+						<text class="lobby-plus-sign">+</text>
+						<text class="lobby-plus-text">{{ $t('nav.recharge') }}</text>
 					</view>
 					<view class="lobby-bell" @tap="goMessages">
 						<uni-icons type="notification" size="22" color="#f6d98a"></uni-icons>
@@ -67,7 +68,53 @@
 				</view>
 				<view class="layout-grid">
 					<view class="main-column lobby-main">
+						<!-- 快捷入口卡：签到 / 宝箱 / 转盘 / 优惠券（参考新版首页布局） -->
+						<view class="lobby-quick-card">
+							<view class="lobby-quick-item" @tap="openQuickPage('/activity/sign-in')">
+								<view class="lobby-quick-ico">
+									<svg class="lobby-quick-ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" d="M7 2.8c.7 0 1.3.6 1.3 1.3v.9h7.4v-.9a1.3 1.3 0 0 1 2.6 0v.9h.9A2.8 2.8 0 0 1 22 7.8v10.4a2.8 2.8 0 0 1-2.8 2.8H4.8A2.8 2.8 0 0 1 2 18.2V7.8a2.8 2.8 0 0 1 2.8-2.8h.9v-.9c0-.7.6-1.3 1.3-1.3Zm12.4 8H4.6v7.4c0 .1.1.2.2.2h14.4c.1 0 .2-.1.2-.2v-7.4Zm-3.1 1.7 1.4 1.4-4.3 4.3a1 1 0 0 1-1.4 0l-2.3-2.3 1.4-1.4 1.6 1.6 3.6-3.6Z"/>
+									</svg>
+								</view>
+								<text class="lobby-quick-name">{{ $t('home.lobby.quickCheckin') }}</text>
+							</view>
+							<view class="lobby-quick-item" @tap="openQuickPage('/activity/first-deposit')">
+								<view class="lobby-quick-ico">
+									<svg class="lobby-quick-ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" d="M12 2.6c2.5 0 5.2.7 5.2.7l.4 2.2c1.7.5 3.4 1.3 3.4 1.3v3.4l-1.8 1 1.8 1v6.2c0 1.2-.9 2.2-2.1 2.2H5.1a2.2 2.2 0 0 1-2.1-2.2v-6.2l1.8-1-1.8-1V6.8s1.7-.8 3.4-1.3l.4-2.2s2.7-.7 5.2-.7Zm0 2.6c-1.9 0-3.6.4-3.6.4l-.2 1.3c-1 .3-2 .7-2 .7v1.6h11.6V8.2s-1-.4-2-.7l-.2-1.3s-1.7-.4-3.6-.4ZM4.6 14l1.9 1.1v1.7L4.6 18v-4Zm14.8 0v4l-1.9-1.2v-1.7L19.4 14ZM9.8 13.2h4.4v2.6H9.8v-2.6Z"/>
+									</svg>
+								</view>
+								<text class="lobby-quick-name">{{ $t('home.lobby.quickChest') }}</text>
+							</view>
+							<view class="lobby-quick-item" @tap="openQuickPage('/activity/betting-wheel')">
+								<view class="lobby-quick-ico">
+									<svg class="lobby-quick-ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2Zm0 1.6 1.2 3.1 3.3-1a7.6 7.6 0 0 0-2.5-2.2L12 6Zm-2 0a7.6 7.6 0 0 0-2.5 2.2l3.3 1L10 6ZM4.6 12l2.5-2.2-2.1-2.6A7.6 7.6 0 0 0 4.4 12h.2Zm.3 2.6a7.6 7.6 0 0 0 2.2 2.5l1-3.3-3.2-.8v1.6Zm4.9 4.6a7.6 7.6 0 0 0 3.4 0l-1.7-2.8-1.7 2.8Zm5.9-2.1a7.6 7.6 0 0 0 2.2-2.5l-3.2.8 1 3.3v-1.6Zm2.5-5.1a7.6 7.6 0 0 0-.4-2.6l-2.1 2.6L18.2 12ZM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/>
+									</svg>
+								</view>
+								<text class="lobby-quick-name">{{ $t('home.lobby.quickWheel') }}</text>
+							</view>
+							<view class="lobby-quick-item" @tap="openQuickPage('/redeem')">
+								<view class="lobby-quick-ico">
+									<svg class="lobby-quick-ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" d="M12 3.4 13.9 6c.5.7 1.3 1.1 2.2 1.1h3.1c1.2 0 2.2 1 2.2 2.2v9.5c0 1.2-1 2.2-2.2 2.2H4.8a2.2 2.2 0 0 1-2.2-2.2V9.3c0-1.2 1-2.2 2.2-2.2h3.1c.9 0 1.7-.4 2.2-1.1L12 3.4Zm0 6.2a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Zm0 2.1a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/>
+									</svg>
+								</view>
+								<text class="lobby-quick-name">{{ $t('home.lobby.quickCoupon') }}</text>
+							</view>
+						</view>
+
+						<!-- 热门厂商：品牌 logo 横滑（参考新版首页布局） -->
 						<view v-if="lobbyBrandCards.length" class="lobby-section">
+							<view class="lobby-section-head">
+								<view class="lobby-section-title">
+									<svg viewBox="0 0 24 24" class="lobby-section-ico is-flame">
+										<path fill="currentColor" d="M12.4 2.4c.5 3.1-.8 4.9-2.5 6.6C8.1 10.8 6.2 12.7 6.2 15.7a5.9 5.9 0 0 0 11.8.2c0-2.1-.9-3.7-2-5.2-.3 1.1-1 1.9-2 2.3.6-2.8-.3-6.7-1.6-10.6Z"/>
+									</svg>
+									<text>{{ $t('home.lobby.hotProviders') }}</text>
+								</view>
+								<text class="lobby-more" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
+							</view>
 							<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
 								<view class="lobby-brand-row">
 									<view
@@ -164,6 +211,40 @@
 										<game-fav-btn :game-key="gameFavKey(card)" @tap.stop></game-fav-btn>
 									</view>
 									<text class="lobby-tile-name">{{ card.title }}</text>
+								</view>
+							</view>
+						</view>
+
+						<!-- 游戏分类：优先用品牌接口的 gameCategoryList，无数据时退回固定五项 -->
+						<view class="lobby-section">
+							<view class="lobby-section-head">
+								<view class="lobby-section-title">
+									<svg viewBox="0 0 24 24" class="lobby-section-ico is-gold">
+										<path fill="currentColor" d="M4.6 3h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6H4.6a1.6 1.6 0 0 1-1.6-1.6V4.6c0-.9.7-1.6 1.6-1.6Zm9.2 0h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6h-5.6a1.6 1.6 0 0 1-1.6-1.6V4.6c0-.9.7-1.6 1.6-1.6ZM4.6 12.2h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6H4.6a1.6 1.6 0 0 1-1.6-1.6v-5.6c0-.9.7-1.6 1.6-1.6Zm9.2 0h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6h-5.6a1.6 1.6 0 0 1-1.6-1.6v-5.6c0-.9.7-1.6 1.6-1.6Z"/>
+									</svg>
+									<text>{{ $t('home.lobby.gameCategories') }}</text>
+								</view>
+								<text class="lobby-more" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
+							</view>
+							<view class="lobby-category-row">
+								<view
+									v-for="cat in lobbyCategoryRow"
+									:key="`lobby-cat-${cat.key}`"
+									class="lobby-category-item"
+									@tap="openCategory(cat)"
+								>
+									<view class="lobby-category-badge">
+										<image
+											v-if="cat.icon"
+											class="lobby-category-ico"
+											:src="cat.icon"
+											mode="aspectFit"
+										></image>
+										<svg v-else class="lobby-category-ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+											<path fill="currentColor" d="M12 2.6 21.4 12 12 21.4 2.6 12 12 2.6Zm0 3.4L6 12l6 6 6-6-6-6Zm0 3.4 2.6 2.6L12 14.6 9.4 12 12 9.4Z"/>
+										</svg>
+									</view>
+									<text class="lobby-category-name">{{ cat.name }}</text>
 								</view>
 							</view>
 						</view>
@@ -538,6 +619,8 @@
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
 				lobbyBrandsLoading: false,
+				// 游戏分类行数据：取自品牌接口 blist 的 gameCategoryList（首个非空品牌）
+				lobbyCategories: [],
 				popularPage: 1,
 				lobbyPages: {},
 				quickSheetOpen: false,
@@ -707,6 +790,19 @@
 			registerBonusAmountText() {
 				const amount = Number(this.registerBonusAmount) || 0
 				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+			},
+			// 「游戏分类」行：优先用 blist 的 gameCategoryList，没有则退回固定五项（跳全部游戏）
+			lobbyCategoryRow() {
+				if (this.lobbyCategories && this.lobbyCategories.items && this.lobbyCategories.items.length) {
+					return this.lobbyCategories.items
+				}
+				return [
+					{ key: 'cat-slot', name: this.$t('home.lobby.catSlot'), categoryId: null, icon: '' },
+					{ key: 'cat-live', name: this.$t('home.lobby.catLive'), categoryId: null, icon: '' },
+					{ key: 'cat-lottery', name: this.$t('home.lobby.catLottery'), categoryId: null, icon: '' },
+					{ key: 'cat-fishing', name: this.$t('home.lobby.catFishing'), categoryId: null, icon: '' },
+					{ key: 'cat-other', name: this.$t('home.lobby.catOther'), categoryId: null, icon: '' }
+				]
 			},
 			userBalanceText() {
 				if (this.isUserLoggedIn) {
@@ -1979,6 +2075,21 @@
 				const query = name ? `?brand=${encodeURIComponent(name)}` : ''
 				navigateToWithProgress(`/slot-games${query}`)
 			},
+			// 快捷入口卡：签到/宝箱/转盘/优惠券
+			openQuickPage(url) {
+				navigateToWithProgress({ url })
+			},
+			// 游戏分类：带 categoryId（及来源品牌）进 slot-games；无分类数据则进全部游戏
+			openCategory(cat) {
+				const id = Number(cat && cat.categoryId)
+				if (Number.isFinite(id) && id > 0) {
+					const brand = this.lobbyCategories && this.lobbyCategories.title
+					const brandQuery = brand ? `&brand=${encodeURIComponent(brand)}` : ''
+					navigateToWithProgress(`/slot-games?categoryId=${id}${brandQuery}`)
+					return
+				}
+				this.openAllSlotGames()
+			},
 			openPopularGame(card) {
 				this.launchLobbyGame(card)
 			},
@@ -2010,12 +2121,20 @@
 				this.fetchBrandList()
 					.then((data) => {
 						const list = this.extractPopularGameList(data)
-						this.lobbyBrandCards = list
-							.map((item, index) => this.normalizeBlistBrand(item, index))
-							.filter(Boolean)
+					this.lobbyBrandCards = list
+						.map((item, index) => this.normalizeBlistBrand(item, index))
+						.filter(Boolean)
+					// 游戏分类：取首个带 gameCategoryList 的品牌，最多 5 项
+					const brandWithCats = this.lobbyBrandCards.find(
+						(brand) => Array.isArray(brand.gameCategoryList) && brand.gameCategoryList.length
+					)
+					this.lobbyCategories = brandWithCats
+						? { title: brandWithCats.title, items: brandWithCats.gameCategoryList.slice(0, 5) }
+						: null
 					})
 					.catch(() => {
 						this.lobbyBrandCards = []
+						this.lobbyCategories = null
 					})
 					.finally(() => {
 						this.lobbyBrandsLoading = false
@@ -2032,7 +2151,24 @@
 					|| this.normalizeBannerImageUrl(item.brandIcon || item.icon)
 				const brandId = item.brandId != null ? item.brandId : (item.id != null ? item.id : null)
 				if (!title && !imageUrl) return null
-				return { key: `${title || index}-${index}`, title, imageUrl, brandId }
+				// 品牌自带的游戏分类（categoryId/name/icon），供首页「游戏分类」行使用
+				const rawCategories = Array.isArray(item.gameCategoryList) ? item.gameCategoryList : []
+				const gameCategoryList = rawCategories
+					.map((cat, catIndex) => {
+						if (!cat || typeof cat !== 'object') return null
+						const catId = Number(cat.categoryId != null ? cat.categoryId : cat.id)
+						const catName = this.pickPopularGameField(cat, ['name', 'title'])
+						const catIcon = this.normalizeBannerImageUrl(cat.icon) || this.normalizeBannerImageUrl(cat.image || cat.img)
+						if (!Number.isFinite(catId) && !catName) return null
+						return {
+							key: `${catName || catId}-${catIndex}`,
+							categoryId: Number.isFinite(catId) && catId > 0 ? catId : null,
+							name: catName || '',
+							icon: catIcon || ''
+						}
+					})
+					.filter(Boolean)
+				return { key: `${title || index}-${index}`, title, imageUrl, brandId, gameCategoryList }
 			},
 			lobbyBrandImage(name) {
 				const title = String(name || '').trim()
@@ -3628,14 +3764,10 @@
 		position: relative;
 		padding: 0;
 		overflow: visible;
-		border-style: solid;
-		border-width: 28rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image: url('/static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch;
+		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border-radius: 20rpx;
 		background-color: #0a0a0a;
 		background-image: none;
-		background-clip: padding-box;
 		box-shadow: none;
 	}
 
@@ -3798,8 +3930,9 @@
 		bottom: 2rpx;
 		z-index: 0;
 		width: 86%;
-		height: 18rpx;
-		background: url('/static/beijn/dibugaoliang.webp') center / 100% 100% no-repeat;
+		height: 4rpx;
+		border-radius: 4rpx;
+		background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), #D4AF37, rgba(212, 175, 55, 0.15));
 		transform: translateX(-50%);
 		pointer-events: none;
 	}
@@ -7164,14 +7297,12 @@
 	}
 
 	.lobby-topbar {
-		border-style: solid;
-		border-width: 16rpx 24rpx;
-		border-color: transparent;
+		/* 参考新版头部：简洁黑底，无花框贴图 */
+		border: 0;
 		border-radius: 0;
-		border-image: url('/static/beijn/tanchuang.webp') 12 fill / 16rpx 24rpx / 0 stretch;
+		border-image: none;
 		background-color: transparent;
 		background-image: none;
-		background-clip: padding-box;
 		backdrop-filter: none;
 		padding: 10rpx 28rpx 10rpx;
 	}
@@ -7301,7 +7432,7 @@
 	}
 
 	.lobby-balance-value {
-		color: #f6d98a;
+		color: #ffffff;
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1.15;
@@ -7316,25 +7447,46 @@
 	}
 
 	.lobby-menu {
-		border-radius: 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.72);
-		background: rgba(212, 175, 55, 0.12);
+		/* 参考图：无框纯金色汉堡图标 */
+		border: 0;
+		background: none;
 	}
 
 	.lobby-plus {
-		border-radius: 18rpx;
-		background: #D4AF37;
-		color: #fff;
-		font-size: 42rpx;
+		display: flex;
+		align-items: center;
+		gap: 6rpx;
+		width: auto;
+		height: 60rpx;
+		padding: 0 22rpx 0 16rpx;
+		border-radius: 999rpx;
+		background:
+			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		box-shadow:
+			0 6rpx 16rpx rgba(212, 175, 55, 0.4),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+	}
+
+	.lobby-plus-sign {
+		color: #4a3305;
+		font-size: 30rpx;
+		font-weight: 900;
 		line-height: 1;
-		box-shadow: 0 8rpx 16rpx rgba(255, 75, 125, 0.28);
+	}
+
+	.lobby-plus-text {
+		color: #4a3305;
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 1;
+		white-space: nowrap;
 	}
 
 	.lobby-bell {
 		position: relative;
-		border-radius: 50%;
-		border: 1rpx solid rgba(212, 175, 55, 0.72);
-		background: rgba(212, 175, 55, 0.12);
+		border: 0;
+		background: none;
 		box-shadow: none;
 	}
 
@@ -7369,22 +7521,29 @@
 		border: 0;
 	}
 
-	.lobby-auth-btn.ghost,
+	.lobby-auth-btn.ghost {
+		overflow: visible;
+		height: 60rpx;
+		padding: 0 26rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.85);
+		border-radius: 999rpx;
+		background: rgba(212, 175, 55, 0.1);
+		color: #f3d78a;
+	}
+
 	.lobby-auth-btn.solid {
 		overflow: visible;
-		border-style: solid;
-		border-width: 10rpx 14rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/youxi.webp');
-		border-image-slice: 8 fill;
-		border-image-width: 10rpx 14rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		color: #D4AF37;
+		height: 60rpx;
+		padding: 0 26rpx;
+		border: 1rpx solid rgba(255, 244, 214, 0.75);
+		border-radius: 999rpx;
+		background:
+			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		color: #4a3305;
+		box-shadow:
+			0 6rpx 16rpx rgba(212, 175, 55, 0.4),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 	}
 
 	.lobby-main {
@@ -7617,6 +7776,7 @@
 		color: #ffffff;
 		font-size: 34rpx;
 		font-weight: 800;
+		font-style: italic;
 		line-height: 1.12;
 	}
 
@@ -7633,19 +7793,134 @@
 		align-self: flex-start;
 		gap: 6rpx;
 		margin-top: 10rpx;
-		padding: 4rpx 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.85);
+		padding: 6rpx 20rpx;
+		border: 1rpx solid rgba(255, 244, 214, 0.75);
 		border-radius: 999rpx;
-		background: rgba(0, 0, 0, 0.35);
-		color: #f3d78a;
+		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
+		color: #3a2405;
 		font-size: 20rpx;
-		font-weight: 700;
+		font-weight: 800;
 		line-height: 1.4;
+		box-shadow: 0 4rpx 10rpx rgba(212, 175, 55, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 	}
 
 	.lobby-action-cta-arrow {
 		font-size: 24rpx;
 		line-height: 1;
+	}
+
+	/* ── 快捷入口卡：签到/宝箱/转盘/优惠券（参考新版首页） ── */
+	.lobby-quick-card {
+		display: flex;
+		align-items: stretch;
+		margin-bottom: 24rpx;
+		padding: 22rpx 6rpx;
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, rgba(64, 46, 15, 0.85) 0%, rgba(32, 23, 9, 0.92) 100%);
+		border: 1rpx solid rgba(212, 175, 55, 0.42);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 232, 168, 0.16),
+			0 10rpx 26rpx rgba(0, 0, 0, 0.35);
+	}
+
+	.lobby-quick-item {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12rpx;
+		min-width: 0;
+	}
+
+	.lobby-quick-item + .lobby-quick-item {
+		border-left: 1rpx solid rgba(212, 175, 55, 0.2);
+	}
+
+	.lobby-quick-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 88rpx;
+		height: 88rpx;
+		border-radius: 50%;
+		background: radial-gradient(circle at 50% 28%, #ffe9ad 0%, #e9c765 42%, #d4af37 68%, #8a6a1f 100%);
+		border: 1rpx solid rgba(255, 244, 214, 0.65);
+		box-shadow:
+			0 6rpx 14rpx rgba(212, 175, 55, 0.35),
+			inset 0 2rpx 4rpx rgba(255, 255, 255, 0.45);
+	}
+
+	.lobby-quick-ico-svg {
+		width: 46rpx;
+		height: 46rpx;
+		color: #4a2a05;
+	}
+
+	.lobby-quick-name {
+		max-width: 100%;
+		padding: 0 6rpx;
+		color: #f3d78a;
+		font-size: 22rpx;
+		font-weight: 700;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.lobby-section-ico.is-flame {
+		color: #f5a623;
+	}
+
+	.lobby-section-ico.is-gold {
+		color: #D4AF37;
+	}
+
+	/* ── 游戏分类行（参考新版首页） ── */
+	.lobby-category-row {
+		display: flex;
+		gap: 16rpx;
+	}
+
+	.lobby-category-item {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12rpx;
+		min-width: 0;
+	}
+
+	.lobby-category-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 112rpx;
+		border-radius: 16rpx;
+		background: linear-gradient(180deg, rgba(64, 46, 15, 0.85) 0%, rgba(32, 23, 9, 0.92) 100%);
+		border: 1rpx solid rgba(212, 175, 55, 0.42);
+		box-shadow: inset 0 1rpx 0 rgba(255, 232, 168, 0.16);
+	}
+
+	.lobby-category-ico {
+		width: 62rpx;
+		height: 62rpx;
+	}
+
+	.lobby-category-ico-svg {
+		width: 56rpx;
+		height: 56rpx;
+		color: #D4AF37;
+	}
+
+	.lobby-category-name {
+		max-width: 100%;
+		color: #f3d78a;
+		font-size: 22rpx;
+		font-weight: 700;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.lobby-section-head {
@@ -7677,7 +7952,7 @@
 	}
 
 	.lobby-section-ico.is-purple {
-		color: #7b5cff;
+		color: #D4AF37;
 	}
 
 	.lobby-brand-mark {
@@ -7692,14 +7967,22 @@
 		justify-content: center;
 		box-sizing: border-box;
 		height: 48rpx;
-		padding: 0 22rpx;
+		padding: 0 4rpx;
 		border-radius: 0;
-		background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat;
+		background: none;
 		color: #D4AF37;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1;
 		text-shadow: none;
+	}
+
+	/* 参考图样式：纯文字 + 右箭头 */
+	.lobby-more::after {
+		content: '›';
+		margin-left: 4rpx;
+		font-size: 28rpx;
+		line-height: 1;
 	}
 
 	.lobby-row-scroll {
@@ -7856,12 +8139,9 @@
 		box-sizing: border-box;
 		width: 148rpx;
 		height: 148rpx;
-		overflow: visible;
-		border-style: solid;
-		border-width: 22rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image: url('/static/beijn/youxi.webp') 20 / 22rpx / 0 stretch;
+		overflow: hidden;
+		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border-radius: 16rpx;
 		background: #0a0a0a;
 		box-shadow: none;
 	}
@@ -7882,9 +8162,9 @@
 		width: 48rpx;
 		height: 48rpx;
 		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat;
+		border: 1rpx solid rgba(212, 175, 55, 0.55);
+		border-radius: 12rpx;
+		background: rgba(212, 175, 55, 0.1);
 		color: #D4AF37;
 		line-height: 0;
 	}
@@ -8055,14 +8335,10 @@
 	}
 
 	.lobby-page .draw-hub-card {
-		border-style: solid !important;
-		border-width: 28rpx !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image: url('/static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch !important;
+		border: 1rpx solid rgba(212, 175, 55, 0.4) !important;
+		border-radius: 20rpx !important;
 		background-color: #0a0a0a !important;
 		background-image: none !important;
-		background-clip: padding-box !important;
 		box-shadow: none !important;
 		backdrop-filter: none;
 		overflow: visible !important;
@@ -8280,9 +8556,9 @@
 		flex: 1;
 		height: 88rpx;
 		padding: 0 8rpx;
-		border: 0;
-		border-radius: 0;
-		background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat;
+		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border-radius: 12rpx;
+		background: rgba(212, 175, 55, 0.08);
 		box-shadow: none;
 		color: #D4AF37;
 		font-size: 40rpx;
@@ -8370,7 +8646,9 @@
 	}
 
 	.lobby-page .draw-hub-tab.active::after {
-		background: url('/static/beijn/dibugaoliang.webp') center / 100% 100% no-repeat;
+		height: 4rpx;
+		border-radius: 4rpx;
+		background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), #D4AF37, rgba(212, 175, 55, 0.15));
 	}
 
 	.lobby-page .draw-hub-tabs,

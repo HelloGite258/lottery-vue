@@ -1090,18 +1090,12 @@ html .pwa-sheet {
 html .lobby-topbar {
 	box-sizing: border-box !important;
 	height: auto !important;
-	border-style: solid !important;
-	border-width: 8px 12px !important;
-	border-color: transparent !important;
+	/* 参考新版头部：简洁黑底，无花框贴图 */
+	border: 0 !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 8px 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
+	border-image: none !important;
 	background-color: transparent !important;
 	background-image: none !important;
-	background-clip: padding-box !important;
 	box-shadow: none !important;
 	overflow: visible !important;
 	backdrop-filter: none !important;
@@ -1287,11 +1281,11 @@ html[data-theme='light'] .manual-header .header-record-btn [class*='uniui-'] {
 	color: #D4AF37 !important;
 }
 
-/* ── 底部导航：黑底金框。中间投注圆钮不走这套格子 ── */
+/* ── 底部导航：简洁黑底 + 细金顶线（参考新版首页，替代金框贴图）。中间投注圆钮不走这套格子 ── */
 html[data-theme='light'] .bottom-nav {
-	border-top: 0;
-	background: url('/static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
-	box-shadow: none;
+	border-top: 1rpx solid rgba(212, 175, 55, 0.55);
+	background: linear-gradient(180deg, #100c06 0%, #1a140a 100%);
+	box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.45);
 }
 
 /* 底栏下沿再向下补一段同色底：覆盖 fixed 底栏与视口底部之间可能露出的缝隙
@@ -1553,24 +1547,33 @@ html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-register {
 	color: #f6d98a !important;
 }
 
-/* 首页顶栏的登录/注册：youxi.webp 九宫格 */
-html .lobby-auth-btn.ghost,
+/* 首页顶栏的登录/注册：参考新版头部金胶囊 */
+html .lobby-auth-btn.ghost {
+	box-sizing: border-box !important;
+	overflow: visible !important;
+	height: 60rpx !important;
+	padding: 0 26rpx !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.85) !important;
+	border-radius: 999rpx !important;
+	background: rgba(212, 175, 55, 0.1) !important;
+	color: #f3d78a !important;
+	box-shadow: none !important;
+}
+
 html .lobby-auth-btn.solid {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 10rpx 14rpx !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
-	border-image-slice: 8 fill !important;
-	border-image-width: 10rpx 14rpx !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
-	background-clip: padding-box !important;
-	box-shadow: none !important;
+	height: 60rpx !important;
+	padding: 0 26rpx !important;
+	border: 1rpx solid rgba(255, 244, 214, 0.75) !important;
+	border-radius: 999rpx !important;
+	background:
+		radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+		linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%) !important;
+	color: #4a3305 !important;
+	box-shadow:
+		0 6rpx 16rpx rgba(212, 175, 55, 0.4),
+		inset 0 1rpx 0 rgba(255, 255, 255, 0.5) !important;
 }
 
 /* 余额面板背景由账户页 biankuang2.webp 绘制 */
@@ -3034,8 +3037,8 @@ html[data-theme='light'] .bet-play-card.gold {
 }
 
 html[data-theme='light'] .bottom-nav {
-	border-top: 0;
-	background: url('/static/beijn/dibu.webp') center top / 100% 143rpx no-repeat;
+	border-top: 1rpx solid rgba(212, 175, 55, 0.55);
+	background: linear-gradient(180deg, #100c06 0%, #1a140a 100%);
 	backdrop-filter: none;
 }
 
@@ -5752,16 +5755,12 @@ html[data-theme='light'] .security-page .status-tag.is-unbound .status-tag-text 
 	color: rgba(246, 217, 138, 0.72) !important;
 }
 
-/* 首页开奖卡：内容收进 tris.webp 金边，三场名称均分，倒计时不再顶到边框 */
+/* 首页开奖卡：简洁深底金边（参考新版布局），不再用 wode.webp 九宫格 */
 html .lobby-page .draw-hub-card.draw-board {
-	border-style: solid !important;
-	border-width: 28rpx !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image: url('/static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.4) !important;
+	border-radius: 20rpx !important;
 	background-color: #0a0a0a !important;
 	background-image: none !important;
-	background-clip: padding-box !important;
 	box-shadow: none !important;
 	overflow: visible !important;
 }
