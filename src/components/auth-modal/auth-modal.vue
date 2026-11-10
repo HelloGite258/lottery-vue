@@ -134,11 +134,6 @@
 					</view>
 				</view>
 				<view class="auth-trust">
-					<image
-						class="auth-trust-logo"
-						src="/static/confianza.png"
-						mode="widthFix"
-					></image>
 					<text class="auth-age-warning">{{ $t('auth.ageWarning') }}</text>
 				</view>
 			</view>
@@ -1373,9 +1368,6 @@
 		border-top: 0;
 	}
 
-	.auth-trust-logo {
-		display: none;
-	}
 
 	.auth-age-warning {
 		display: block;
