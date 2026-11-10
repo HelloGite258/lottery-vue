@@ -62,7 +62,7 @@
 
 			<view class="hz-payout">
 				<view
-					v-for="row in displayPayouts"
+					v-for="row in payouts"
 					:key="row.hits"
 					:class="['hz-payout-card', { 'is-on': selectedHits === row.hits }]"
 					@tap="selectHits(row.hits)"
@@ -239,15 +239,15 @@
 			}
 		},
 		computed: {
-			// 奖金表按票面单位（ticketUnit）报价，展示时按当前每注金额线性缩放
-			displayPayouts() {
+			// 奖金表按票面单位（ticketUnit）固定报价，不随每注金额变化；
+			// 「最高可赢」单独按 当前每注金额 / 票面单位 线性缩放
+			payoutRatio() {
 				const unit = Number(this.ticketUnit) || 0
 				const amount = Number(this.ticketAmount) || 0
-				const ratio = unit > 0 && amount > 0 ? amount / unit : 1
-				return this.payouts.map((row) => ({ ...row, amount: row.amount * ratio }))
+				return unit > 0 && amount > 0 ? amount / unit : 1
 			},
 			selectedPayout() {
-				return this.displayPayouts.find((row) => row.hits === this.selectedHits) || this.displayPayouts[0]
+				return this.payouts.find((row) => row.hits === this.selectedHits) || this.payouts[0]
 			},
 			canPlay() {
 				return this.combosTotal > 0 && this.configActive && this.pickedSessions.length > 0 && !this.betting
@@ -287,7 +287,8 @@
 			},
 			selectedPrize() {
 				const row = this.selectedPayout
-				return row ? Number(row.amount) || 0 : Number(this.maxWin) || 0
+				const base = row ? Number(row.amount) || 0 : Number(this.maxWin) || 0
+				return base * this.payoutRatio
 			},
 			balanceText() {
 				const raw = this.userInfo ? this.userInfo.money : 0
