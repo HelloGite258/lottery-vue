@@ -62,7 +62,7 @@
 
 			<view class="hz-payout">
 				<view
-					v-for="row in displayPayouts"
+					v-for="row in payouts"
 					:key="row.hits"
 					:class="['hz-payout-card', { 'is-on': selectedHits === row.hits }]"
 					@tap="selectHits(row.hits)"
