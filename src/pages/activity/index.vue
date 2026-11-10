@@ -119,7 +119,7 @@
 				rgba(5, 5, 4, 0.3) 50%,
 				rgba(5, 5, 4, 0.42) 100%
 			),
-			url('/static/beijn/mxg.png');
+			url('/static/beijn/mxg.webp');
 		background-repeat: no-repeat;
 		background-position: center top;
 		background-size: 100% auto;

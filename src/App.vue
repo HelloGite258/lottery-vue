@@ -126,7 +126,7 @@ textarea,
   overflow: hidden;
   text-align: center;
   background-color: #1a1408;
-  background-image: url('/static/beijn/mxg.png');
+  background-image: url('/static/beijn/mxg.webp');
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
