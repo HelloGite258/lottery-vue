@@ -62,7 +62,7 @@
 
 			<view class="hz-payout">
 				<view
-					v-for="row in payouts"
+					v-for="row in displayPayouts"
 					:key="row.hits"
 					:class="['hz-payout-card', { 'is-on': selectedHits === row.hits }]"
 					@tap="selectHits(row.hits)"
@@ -239,8 +239,15 @@
 			}
 		},
 		computed: {
+      // 奖金表按票面单位（ticketUnit）报价，展示时按当前每注金额线性缩放
+      displayPayouts() {
+        const unit = Number(this.ticketUnit) || 0
+        const amount = Number(this.ticketAmount) || 0
+        const ratio = unit > 0 && amount > 0 ? amount / unit : 1
+        return this.payouts.map((row) => ({ ...row, amount: row.amount * ratio }))
+      },
 			selectedPayout() {
-				return this.payouts.find((row) => row.hits === this.selectedHits) || this.payouts[0]
+				return this.displayPayouts.find((row) => row.hits === this.selectedHits) || this.displayPayouts[0]
 			},
 			canPlay() {
 				return this.combosTotal > 0 && this.configActive && this.pickedSessions.length > 0 && !this.betting
