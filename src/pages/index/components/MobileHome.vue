@@ -13,7 +13,6 @@
 
 				<view v-if="isUserLoggedIn" class="lobby-header-right">
 					<view class="lobby-balance" @tap="handleTopWalletNavigate('deposit')">
-						<text class="lobby-balance-label">{{ $t('home.lobby.balance') }}</text>
 						<text class="lobby-balance-value">{{ userBalanceText }}</text>
 					</view>
 					<view class="lobby-plus" @tap="handleTopWalletNavigate('deposit')">
@@ -115,27 +114,32 @@
 								</view>
 								<text class="lobby-more" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
 							</view>
-							<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
-								<view class="lobby-brand-row">
-									<view
-										v-for="brand in lobbyBrandCards"
-										:key="`lobby-recent-brand-${brand.key}`"
-										class="lobby-brand-item"
-										@tap="openAllSlotGames(brand.title)"
-									>
-										<view class="lobby-brand-badge">
-											<image
-												v-if="brand.imageUrl"
-												class="lobby-brand-logo"
-												:src="brand.imageUrl"
-												mode="aspectFit"
-											></image>
-											<text v-else class="lobby-brand-fallback">{{ brand.title }}</text>
+							<view class="lobby-brand-wrap">
+								<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
+									<view class="lobby-brand-row">
+										<view
+											v-for="brand in lobbyBrandCards"
+											:key="`lobby-recent-brand-${brand.key}`"
+											class="lobby-brand-item"
+											@tap="openAllSlotGames(brand.title)"
+										>
+											<view class="lobby-brand-badge">
+												<image
+													v-if="brand.imageUrl"
+													class="lobby-brand-logo"
+													:src="brand.imageUrl"
+													mode="aspectFit"
+												></image>
+												<text v-else class="lobby-brand-fallback">{{ brand.title }}</text>
+											</view>
+											<text class="lobby-brand-name">{{ brand.title }}</text>
 										</view>
-										<text class="lobby-brand-name">{{ brand.title }}</text>
 									</view>
+								</scroll-view>
+								<view class="lobby-brand-arrow" @tap="openAllSlotGames()">
+									<text class="lobby-brand-arrow-ico">›</text>
 								</view>
-							</scroll-view>
+							</view>
 						</view>
 
 						<view class="lobby-actions">
@@ -806,7 +810,8 @@
 			},
 			userBalanceText() {
 				if (this.isUserLoggedIn) {
-					return formatUserBalance(this.authSession.userInfo)
+					// 参考图：MX$ 前缀单行显示
+					return 'MX' + formatUserBalance(this.authSession.userInfo)
 				}
 				return this.homeData.user.balance
 			},
@@ -7417,8 +7422,8 @@
 	}
 
 	.lobby-balance {
-		flex-direction: column;
-		align-items: flex-end;
+		flex-direction: row;
+		align-items: center;
 		margin-right: 4rpx;
 	}
 
@@ -7436,6 +7441,7 @@
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1.15;
+		white-space: nowrap;
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
 	}
 
@@ -7559,8 +7565,8 @@
 	.lobby-hero-swiper {
 		height: 360rpx;
 		overflow: hidden;
-		-webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20rpx), transparent 100%);
-		mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20rpx), transparent 100%);
+		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border-radius: 20rpx;
 	}
 
 	.lobby-hero-swiper :deep(.uni-swiper),
@@ -7586,7 +7592,7 @@
 	.lobby-dots {
 		position: absolute;
 		right: 0;
-		bottom: 32rpx;
+		bottom: 14rpx;
 		left: 0;
 		z-index: 2;
 		display: flex;
@@ -7694,7 +7700,7 @@
 	.lobby-dots {
 		position: absolute;
 		right: 0;
-		bottom: 32rpx;
+		bottom: 14rpx;
 		left: 0;
 		z-index: 2;
 		display: flex;
@@ -8051,7 +8057,7 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: center;
-		width: 128rpx;
+		width: 152rpx;
 		flex-shrink: 0;
 	}
 
@@ -8060,19 +8066,62 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 128rpx;
-		height: 128rpx;
-		border: 0;
-		border-radius: 0;
-		box-shadow: none;
-		background: url('/static/beijn/pingpai.webp') center / 100% 100% no-repeat;
+		width: 152rpx;
+		height: 96rpx;
+		border: 2rpx solid rgba(212, 175, 55, 0.9);
+		border-radius: 18rpx;
+		box-shadow:
+			inset 0 0 12rpx rgba(212, 175, 55, 0.12),
+			0 4rpx 10rpx rgba(0, 0, 0, 0.45);
+		background: linear-gradient(180deg, #23201a 0%, #12100c 100%);
 		box-sizing: border-box;
-		overflow: visible;
+		overflow: hidden;
+	}
+
+	.lobby-brand-wrap {
+		position: relative;
+		width: 100%;
+	}
+
+	.lobby-brand-arrow {
+		position: absolute;
+		right: 0;
+		top: 20rpx;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56rpx;
+		height: 56rpx;
+		border: 2rpx solid rgba(212, 175, 55, 0.9);
+		border-radius: 50%;
+		background: linear-gradient(180deg, #2a251c 0%, #14110c 100%);
+		box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.5);
+	}
+
+	.lobby-brand-arrow::after {
+		content: '';
+		position: absolute;
+		top: -12rpx;
+		bottom: -12rpx;
+		left: -40rpx;
+		z-index: -1;
+		width: 60rpx;
+		background: linear-gradient(to right, transparent, rgba(10, 8, 5, 0.9));
+		pointer-events: none;
+	}
+
+	.lobby-brand-arrow-ico {
+		color: #D4AF37;
+		font-size: 34rpx;
+		font-weight: 800;
+		line-height: 1;
+		margin-top: -4rpx;
 	}
 
 	.lobby-brand-logo {
-		width: 62%;
-		height: 62%;
+		width: 74%;
+		height: 66%;
 	}
 
 	.lobby-brand-fallback {
@@ -8086,7 +8135,7 @@
 	}
 
 	.lobby-brand-name {
-		width: 128rpx;
+		width: 152rpx;
 		margin-top: 10rpx;
 		color: #D4AF37;
 		font-size: 22rpx;
