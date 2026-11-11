@@ -753,14 +753,10 @@ html[data-theme='light'] .messages-page .page-bg {
 		radial-gradient(circle at 92% 1%, rgba(var(--th-blue-rgb), 0.1), transparent 28%) !important;
 }
 
+/* 首页底图挂在整个页面容器上（含顶栏那一块），不再只挂在滚动内容区：
+   这样顶栏圆角外侧、页脚、底栏透出的都是同一张纹理，不会露出方块黑底 */
 html .lobby-page,
 html[data-theme='light'] .lobby-page {
-	background-color: #0a0a0a !important;
-	background-image: none !important;
-}
-
-html .lobby-page .content-scroll,
-html[data-theme='light'] .lobby-page .content-scroll {
 	background-color: #0a0a0a !important;
 	/* 背景图整体轻压一层黑（18%→42%），图像仍清晰可见，只是降低金色亮度让文字更好读。
 	   注意：多层 background-image 的 !important 只能写在整条声明末尾，写进每一层是非法语法，
@@ -775,7 +771,21 @@ html[data-theme='light'] .lobby-page .content-scroll {
 		url('/static/beijn/mxg.webp') !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
-	background-size: 100% auto !important;
+	background-size: cover !important;
+}
+
+/* 滚动内容区改为透明，透出 .lobby-page 上的整页底图（否则实心黑底会把底图盖住） */
+html .lobby-page .content-scroll,
+html[data-theme='light'] .lobby-page .content-scroll {
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+/* 首页外壳也要放开：上面那条 html[data-theme='light'] .app-shell 的黑渐变
+   会把 .lobby-page 的整页底图盖住，首页内不再铺，透出同一张底图 */
+html .lobby-page .app-shell,
+html[data-theme='light'] .lobby-page .app-shell {
+	background: transparent !important;
 }
 
 /* 全部游戏列表透出 page-bg，不套首页 .content-scroll 的实心黑底 */

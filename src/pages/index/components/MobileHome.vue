@@ -7158,15 +7158,14 @@
 		padding-bottom: 0;
 	}
 
+	/* 首页底图统一挂在外层 .lobby-page（见 theme.css），滚动区透明透出即可，
+	   不要在这里再铺一层实心底，否则会盖住整页底图 */
 	.lobby-page .content-scroll {
 		flex: 1 1 auto;
 		height: auto !important;
 		min-height: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/mxg3.webp');
-		background-repeat: no-repeat;
-		background-position: center top;
-		background-size: 100% auto;
+		background-color: transparent;
+		background-image: none;
 	}
 
 	.lobby-topbar {
@@ -7400,7 +7399,8 @@
 	.lobby-hero-wrap {
 		position: relative;
 		width: auto;
-		margin: 0 28rpx 28rpx;
+		/* 顶部留 24rpx：顶栏金框有厚度，贴着顶栏会像被压住/挡住，往下让出一点呼吸感 */
+		margin: 24rpx 28rpx 28rpx;
 	}
 
 	.lobby-hero-swiper {
