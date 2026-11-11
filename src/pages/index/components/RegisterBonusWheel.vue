@@ -288,10 +288,12 @@
 		50% { transform: scale(1.08); }
 	}
 
-	/* 中奖领取栏：金琥珀渐变胶囊，与首页注册胶囊同风格 */
+	/* 中奖领取栏：金琥珀渐变胶囊，与首页注册胶囊同风格；宽度与机架一致，文案可换行防裁切 */
 	.rbw-claim-bar {
 		display: flex;
 		align-items: center;
+		width: 620rpx;
+		box-sizing: border-box;
 		margin-top: 18rpx;
 		padding: 14rpx 18rpx 14rpx 28rpx;
 		border-radius: 999rpx;
@@ -310,10 +312,11 @@
 
 	.rbw-claim-win {
 		flex: 1;
-		font-size: 28rpx;
+		min-width: 0;
+		font-size: 26rpx;
 		font-weight: 900;
 		color: #4a2a05;
-		white-space: nowrap;
+		line-height: 1.3;
 	}
 
 	.rbw-claim-btn {

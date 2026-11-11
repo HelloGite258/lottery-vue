@@ -305,8 +305,11 @@
 			</scroll-view>
 		</view>
 
-		<!-- PWA「添加到主屏幕」引导：已安装/静默期内/桌面端都不显示，判定在 utils/pwa-install.js -->
+		<!-- PWA「添加到主屏幕」自动引导弹窗已下线（产品要求不再主动弹）。
+		     组件、i18n 文案、utils/pwa-install.js 判定逻辑全部保留，
+		     需要恢复时取消下面注释即可（首屏 12s 后弹，已装/静默期内/桌面端不弹）。
 		<pwa-install-guide />
+		-->
 
 		<!-- 左下角首充悬浮 GIF 已下线：改为未充值玩家登录后首次进入弹窗提示（firstDepositPopupVisible），
 		     保留结构备用，如需恢复取消注释即可

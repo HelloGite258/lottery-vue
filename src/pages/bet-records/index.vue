@@ -207,7 +207,7 @@
 								<view class="detail-line">
 									<view v-if="detail.display && detail.display.numberGroups.length" class="detail-num-groups">
 										<template v-for="(group, gi) in detail.display.numberGroups">
-											<view v-if="detail.display.numberGroups.length > 1 && group.length > 1" :key="'chip-' + gi" class="detail-num-chip">
+											<view v-if="group.length > 1 && (detail.display.numberGroups.length > 1 || detail.display.mergeNumbers)" :key="'chip-' + gi" class="detail-num-chip">
 												<text>{{ group.join('') }}</text>
 											</view>
 											<view v-else :key="'ball-' + gi" class="detail-num-group">
@@ -216,7 +216,6 @@
 												</view>
 											</view>
 										</template>
-										<text v-if="detail.display.moreGroups" class="slip-type-bet-item">+{{ detail.display.moreGroups }}</text>
 									</view>
 									<view v-else-if="detail.display && detail.display.badges.length" class="slip-type-bet-items">
 										<template v-for="(badge, bi) in detail.display.badges" :key="bi">
@@ -237,11 +236,16 @@
 									<text v-else-if="!detail.display" class="detail-summary">{{ detail.summaryText }}</text>
 									<view v-if="!detail.isCancel && !detail.race" class="detail-more">{{ $t('betRecordsPage.viewNumbers') }}</view>
 								</view>
-								<view v-if="detail.display && detail.display.numberGroups.length && detail.display.badges.length" class="slip-type-bet-items">
+								<view v-if="detail.display && detail.display.numberGroups.length && (detail.display.badges.length || detail.display.numberTotal)" class="slip-type-bet-items">
 									<template v-for="(badge, bi) in detail.display.badges" :key="'b' + bi">
 										<text v-if="badge.op" :class="['slip-dt-operator', badge.cls]">{{ badge.text }}</text>
 										<text v-else :class="['slip-type-bet-item', badge.cls]">{{ badge.text }}</text>
 									</template>
+									<!-- 号码总数角标：仅 1 个号码时不显示（×1 无意义）；×2 起 = 一共买了几个号码，点「查看号码」看全部 -->
+									<text
+										v-if="detail.display.numberTotal > 1"
+										class="slip-type-bet-item slip-merge-count"
+									>×{{ detail.display.numberTotal }}</text>
 								</view>
 							</view>
 						</view>
@@ -373,16 +377,18 @@
 				cancelingOrderId: null,
 				expandedMainId: null,
 				detailStateMap: {},
-				numberModal: {
-					visible: false,
-					detailId: null,
-					detailTitle: '',
-					pageNo: 1,
-					pageSize: 20,
-					total: 0,
-					records: [],
-					loading: false
-				}
+						numberModal: {
+							visible: false,
+							detailId: null,
+							detailTitle: '',
+							pageNo: 1,
+							pageSize: 20,
+							total: 0,
+							records: [],
+							loading: false,
+							// 合并卡的号码弹窗：明细 id -> 单注单价（如 73/74 各 $1），null = 普通单明细
+							unitByDetailId: null
+						}
 			}
 		},
 		computed: {
@@ -610,19 +616,33 @@
 			async loadDetailList(mainId, reset) {
 				const state = this.ensureDetailState(mainId)
 				if (state.loading) return
-				const pageNo = reset ? 1 : state.pageNo
-				this.patchDetailState(mainId, { pageNo, loading: true })
+				this.patchDetailState(mainId, { pageNo: 1, loading: true })
 				try {
-					const page = await queryBetDetailList({
-						mainId,
-						pageNo,
-						pageSize: state.pageSize
-					})
-					const records = this.extractRecords(page)
+					// 一次性拉全该订单的明细：明细分页器已下线，同玩法单注在 formatDetailList 里合并成一张卡，
+					// 号码超出 MAX_GROUPS 用 +N 省略；reset 参数保留兼容旧调用
+					const PAGE_SIZE = 100
+					const all = []
+					let pageNo = 1
+					let fetched = 0
+					let total = 0
+					do {
+						const page = await queryBetDetailList({
+							mainId,
+							pageNo,
+							pageSize: PAGE_SIZE
+						})
+						const records = this.extractRecords(page)
+						;(records || []).forEach(record => all.push(record))
+						total = Number(page && page.total) || fetched + (records || []).length
+						fetched += (records || []).length
+						pageNo++
+					} while (fetched < total && pageNo <= 50)
 					this.patchDetailState(mainId, {
-						pageNo,
-						total: Number(page && page.total) || records.length,
-						records,
+						pageNo: 1,
+						total: all.length,
+						// pageSize 与 total 一致 → getDetailPages 恒为 1，分页器不再出现
+						pageSize: Math.max(all.length, 1),
+						records: all,
 						loading: false
 					})
 				} catch (e) {
@@ -651,7 +671,7 @@
 				const main = (this.list || []).find(r => r && r.id === mainId)
 				const produkCode = main && main.produkCode
 				const isRace = isRaceProduk(produkCode) || (main && String(main.gameCode || '').toUpperCase() === 'RANK')
-				return state.records.map(item => {
+				const list = state.records.map(item => {
 					const status = this.getDetailStatus(item)
 					const profit = item.profit != null
 						? Number(item.profit)
@@ -676,6 +696,50 @@
 						summaryText: race ? race.text : this.buildDetailSummary(item)
 					}
 				})
+				// 相邻的同玩法、同状态的定位单注（如任2 的 73、74 各一张卡）合并为一张卡：
+				// 号码行并排显示（73 74），徽章（十/个）只保留一份，金额改为合计，避免整屏同款小卡
+				// MERGE_MAX_CHIPS：合并卡上号码芯片的展示上限，超出的不铺开，只在徽章行显示 ×号码总数
+				const MERGE_MAX_CHIPS = 7
+				const merged = []
+				list.forEach(detail => {
+					const prev = merged[merged.length - 1]
+					if (
+						prev && detail && !prev.race && !detail.race &&
+						!prev.isCancel && !detail.isCancel &&
+						prev.display && detail.display &&
+						prev.display.mergeNumbers && detail.display.mergeNumbers &&
+						prev.display.numberGroups.length && detail.display.numberGroups.length &&
+						prev.playTitle === detail.playTitle &&
+						prev.statusText === detail.statusText &&
+						prev.statusTone === detail.statusTone &&
+						prev.amountTone === detail.amountTone &&
+						prev.mergeMode === detail.mergeMode
+					) {
+						// 记录每条被合并明细的单注单价，「查看号码」弹窗按明细分别拉取、逐行摊算金额
+						const unitOf = d => Number(d.totalAmount || 0) / Math.max(1, Number(d.betCount) || 1)
+						if (!prev.mergeUnits) prev.mergeUnits = { [prev.id]: unitOf(prev) }
+						prev.mergeUnits[detail.id] = unitOf(detail)
+						// 号码芯片只展示前 MERGE_MAX_CHIPS 个，剩余不铺开；numberTotal 记号码总数，模板在徽章行显示 ×总数
+						const combined = prev.display.numberGroups.concat(detail.display.numberGroups)
+						const total = (Number(prev.display.numberTotal) || prev.display.numberGroups.length) +
+							(Number(detail.display.numberTotal) || detail.display.numberGroups.length)
+						const shown = combined.slice(0, MERGE_MAX_CHIPS)
+						prev.display = {
+							...prev.display,
+							numberGroups: shown,
+							numberTotal: total,
+							moreGroups: Math.max(0, total - shown.length)
+						}
+						// 金额合计：未开奖求和投注额，已结算求和盈亏
+						prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
+						prev.amountText = prev.amountTone === 'is-stake'
+							? this.formatMoney(Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0))
+							: this.formatSignedMoney(prev.profit)
+					} else {
+						merged.push(detail)
+					}
+				})
+				return merged
 			},
 			openNumberModal(detail) {
 				if (!detail || !detail.id) return
@@ -686,6 +750,8 @@
 					pending: Number(detail.settleStatus) === 0 && !detail.isCancel,
 					// number 表不存每行金额,由主明细摊算:总额 ÷ 总注数 = 单注价(全玩法统一单价,PACK 也一致,摊算即精确值)
 					lineUnitAmount: Number(detail.betCount) > 0 ? Number(detail.totalAmount || 0) / Number(detail.betCount) : 0,
+					// 合并卡(如 73/74 两条明细并一张)带上各明细单价,loadNumberList 会逐明细拉取
+					unitByDetailId: detail.mergeUnits || null,
 					detailId: detail.id,
 					detailTitle: detail.playTitle || this.getDetailPlayTitle(detail),
 					pageNo: 1,
@@ -708,6 +774,35 @@
 					loading: true
 				}
 				try {
+					const mergedUnits = this.numberModal.unitByDetailId
+					if (mergedUnits && Object.keys(mergedUnits).length > 1) {
+						// 合并卡：逐明细把号码行全部拉出来拼在一起（每行带上所属明细的单注单价），
+						// 一次性给完，弹窗内不再分页（getNumberPages 会因 total==pageSize 显示单页）
+						const MERGE_PAGE_SIZE = 100
+						const all = []
+						for (const id of Object.keys(mergedUnits)) {
+							const unit = Number(mergedUnits[id]) || this.numberModal.lineUnitAmount
+							let pageNo = 1
+							let fetched = 0
+							let total = 0
+							do {
+								const page = await queryDetailNumbers({ detailId: id, pageNo, pageSize: MERGE_PAGE_SIZE })
+								const records = this.extractRecords(page)
+								;(records || []).forEach(record => all.push({ ...record, _unitAmount: unit }))
+								total = Number(page && page.total) || fetched + (records || []).length
+								fetched += (records || []).length
+								pageNo++
+							} while (fetched < total && pageNo <= 100)
+						}
+						this.numberModal = {
+							...this.numberModal,
+							total: all.length,
+							pageSize: Math.max(all.length, 1),
+							records: all,
+							loading: false
+						}
+						return
+					}
 					const page = await queryDetailNumbers({
 						detailId: this.numberModal.detailId,
 						pageNo: this.numberModal.pageNo,
@@ -751,7 +846,9 @@
 					const pending = !isWin && (item.settleStatus != null ? Number(item.settleStatus) === 0 : this.numberModal.pending)
 					// 金额栏与外层 detail 口径统一,显示净输赢:中奖 = winAmount - 本行投注额(绿),
 					// 其余(未开奖/未中) = -投注额(红)。各行相加恰好等于外层 detail 的盈亏,不会出现 +9/-1 加不出 +5 的误导
-					const lineAmount = this.numberModal.lineUnitAmount * Math.max(1, Number(item.betCount) || 1)
+					// 合并卡的行优先用所属明细的单注单价(_unitAmount),普通卡回退整单摊算价
+					const lineUnit = Number(item._unitAmount) || this.numberModal.lineUnitAmount
+					const lineAmount = lineUnit * Math.max(1, Number(item.betCount) || 1)
 					return {
 						...item,
 						statusText: pending
@@ -889,6 +986,9 @@
 				const badges = []
 				const numberGroups = []
 				let moreGroups = 0
+				// 号码总数（含未展示的），模板在徽章行渲染 ×N：N = 一共买了多少个号码
+				let numberTotal = 0
+				let hasPositionPlay = false
 				const chip = (text, cls) => {
 					if (text !== '' && text !== null && text !== undefined) badges.push({ text: String(text), cls: cls || '' })
 				}
@@ -902,9 +1002,11 @@
 					const groups = (Array.isArray(list) ? list : [])
 						.map(value => String(value == null ? '' : value).replace(/\D/g, ''))
 						.filter(Boolean)
-					const MAX_GROUPS = 12
+					// 只展示 MAX_GROUPS 个号码芯片，其余不铺开，靠 ×总数 角标提示
+					const MAX_GROUPS = 7
 					groups.slice(0, MAX_GROUPS).forEach(group => numberGroups.push(group.split('')))
 					if (groups.length > MAX_GROUPS) moreGroups = groups.length - MAX_GROUPS
+					numberTotal = groups.length
 				}
 				// 复式/胆拖默认定位缺省时，从 basePrizeRef(DIRECTA_N) 推出尾部 N 位
 				const positionsOrRef = () => {
@@ -987,6 +1089,8 @@
 					countChip()
 				} else {
 					// 直选类：单注 numbers；合并后为 numberList（每个号码一组号码球）
+					// 定位类玩法（如任2 十/个）标记 mergeNumbers：整号合并显示（26、36 一块），不拆单数字球
+					hasPositionPlay = Array.isArray(json.positions) && json.positions.length > 0
 					posChip(json.positions, '/')
 					if (Array.isArray(json.numberList) && json.numberList.length) {
 						pushNumbers(json.numberList)
@@ -996,7 +1100,7 @@
 				}
 
 				if (!badges.length && !numberGroups.length) return null
-				return { badges, numberGroups, moreGroups }
+				return { badges, numberGroups, moreGroups, numberTotal, mergeNumbers: hasPositionPlay }
 			},
 			getDragonTigerKeyClass(key) {
 				const text = String(key || '').toUpperCase()
