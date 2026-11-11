@@ -1,8 +1,9 @@
 <template>
 	<!-- 红包雨：钞票飘落层（可直接点钞票抢） + 活动面板 -->
 	<teleport to="body">
-		<view v-if="visible" class="money-rain-root" :class="{ 'is-playing': isPlaying }">
-			<view class="mr-mask"></view>
+		<view v-if="visible" class="money-rain-root" :class="{ 'is-playing': isPlaying, 'is-modal': showCard }">
+			<!-- 遮罩：抢钱中 + 结算/已领取大卡时显示；待开抢横条不遮罩，不挡下方首页滑动 -->
+			<view v-if="isPlaying || showCard" class="mr-mask"></view>
 
 			<!-- 钞票飘落层：每张钞票绑定服务端下发的一个红包包，点中即入账 -->
 			<view class="mr-layer">
@@ -43,8 +44,27 @@
 				</button>
 			</view>
 
-			<!-- 活动面板：待开抢 / 本场结束 / 已领取（抢钱中不显示） -->
-			<view v-if="showDialog" class="mr-dialog">
+			<!-- 待开抢横条：左侧文案提示、右侧参与按钮，盖在顶栏上；抢钱中/结算时不显示 -->
+			<view v-if="showBar" class="mr-bar">
+				<button class="mr-bar-close" @tap="onClose">
+					<uni-icons type="closeempty" size="18" color="rgba(255, 232, 178, 0.85)"></uni-icons>
+				</button>
+
+				<view class="mr-bar-info">
+					<text class="mr-bar-title">{{ titleText }}</text>
+					<text class="mr-bar-note">{{ bannerNote }}</text>
+				</view>
+
+				<button
+					class="mr-bar-action"
+					:class="{ 'mr-bar-action-done': claimed || (inactive && !isOver), 'mr-action-loading': claiming }"
+					:disabled="claiming || claimed || (inactive && !isOver)"
+					@tap="onAction"
+				>{{ actionText }}</button>
+			</view>
+
+			<!-- 结算 / 已领取大卡：恢复原版居中弹窗样式（金额框 + 按钮） -->
+			<view v-if="showCard" class="mr-dialog">
 				<button class="mr-close" @tap="onClose">
 					<uni-icons type="closeempty" size="22" color="rgba(255, 232, 178, 0.85)"></uni-icons>
 				</button>
@@ -220,6 +240,14 @@
 			showDialog() {
 				return this.phase !== 'playing'
 			},
+			// 待开抢横条（头部悬浮条）：只用于 ready 且未领取
+			showBar() {
+				return this.showDialog && this.phase === 'ready' && !this.claimed
+			},
+			// 结算 / 已领取：恢复原版居中大卡（带遮罩）
+			showCard() {
+				return this.showDialog && !this.showBar
+			},
 			countdownText() {
 				return formatCountdown(this.remainSeconds)
 			},
@@ -233,6 +261,12 @@
 			titleText() {
 				if (this.isOver) return this.$t('home.moneyRain.overTitle')
 				return this.title || this.$t('home.moneyRain.title')
+			},
+			// 横条左侧第二行：副标题 + 场次/倒计时信息
+			bannerNote() {
+				const parts = [this.subtitle || this.$t('home.moneyRain.subtitle')]
+				if (this.amountNote) parts.push(this.amountNote)
+				return parts.filter(Boolean).join(' · ')
 			},
 			subtitleText() {
 				// 结算面板不再重复副标题，只留金额
@@ -550,6 +584,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		/* 默认不拦截触摸（待开抢横条穿透）；抢钱中/结算大卡恢复交互 */
+		pointer-events: none;
+	}
+
+	.money-rain-root.is-playing,
+	.money-rain-root.is-modal {
+		pointer-events: auto;
 	}
 
 	/* 抢钱中：压暗一点背景，钞票更清楚（面板此时已收起） */
@@ -734,6 +775,7 @@
 	}
 
 	.mr-dialog {
+		/* 结算 / 已领取：原版居中大卡 */
 		position: relative;
 		width: 600rpx;
 		max-width: 88vw;
@@ -748,6 +790,48 @@
 			0 24rpx 64rpx rgba(0, 0, 0, 0.6),
 			inset 0 1rpx 0 rgba(255, 232, 178, 0.28);
 		overflow: hidden;
+	}
+
+	.mr-bar {
+		/* 待开抢横条：左文案 + 右按钮，宽远大于高，盖在顶栏位置；不挡下方首页滑动 */
+		position: absolute;
+		top: calc(12rpx + env(safe-area-inset-top, 0px));
+		left: 16rpx;
+		right: 16rpx;
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		padding: 22rpx 88rpx 22rpx 28rpx;
+		box-sizing: border-box;
+		border-radius: 24rpx;
+		border: 2rpx solid rgba(212, 175, 55, 0.72);
+		background:
+			radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.28), transparent 62%),
+			linear-gradient(180deg, #1a1305 0%, #0b0a09 58%, #080807 100%);
+		box-shadow:
+			0 24rpx 64rpx rgba(0, 0, 0, 0.6),
+			inset 0 1rpx 0 rgba(255, 232, 178, 0.28);
+		overflow: hidden;
+		/* 只有横条本身接收点击，横条外的触摸全部穿透到首页 */
+		pointer-events: auto;
+	}
+
+	.mr-bar-info {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6rpx;
+	}
+
+	.mr-bar-note {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		font-size: 22rpx;
+		line-height: 1.4;
+		color: rgba(255, 236, 196, 0.68);
 	}
 
 	.mr-glow {
@@ -778,6 +862,26 @@
 		z-index: 2;
 	}
 
+	/* 横条的关闭按钮：垂直居中在右缘 */
+	.mr-bar-close {
+		position: absolute;
+		top: 50%;
+		right: 14rpx;
+		transform: translateY(-50%);
+		width: 48rpx;
+		height: 48rpx;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: none;
+		background: transparent;
+		line-height: 1;
+		z-index: 2;
+		pointer-events: auto;
+	}
+
 	.mr-close::after {
 		border: none;
 	}
@@ -791,6 +895,21 @@
 		letter-spacing: 1rpx;
 		color: #ffe8b2;
 		text-shadow: 0 4rpx 16rpx rgba(255, 191, 82, 0.4);
+	}
+
+	/* 横条标题：左对齐小字号，超宽省略 */
+	.mr-bar-title {
+		position: relative;
+		display: block;
+		text-align: left;
+		font-size: 28rpx;
+		font-weight: 700;
+		letter-spacing: 1rpx;
+		color: #ffe8b2;
+		text-shadow: 0 4rpx 16rpx rgba(255, 191, 82, 0.4);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.mr-subtitle {
@@ -877,6 +996,26 @@
 		letter-spacing: 2rpx;
 	}
 
+	/* 横条按钮：紧凑金胶囊 */
+	.mr-bar-action {
+		position: relative;
+		flex: 0 0 auto;
+		margin: 0;
+		padding: 0 26rpx;
+		height: 72rpx;
+		line-height: 72rpx;
+		border-radius: 999rpx;
+		border: 2rpx solid rgba(255, 232, 178, 0.9);
+		background: linear-gradient(180deg, #ffe6a5 0%, #ffc94f 46%, #d99b1f 100%);
+		box-shadow: 0 12rpx 28rpx rgba(217, 155, 31, 0.34);
+		color: #4a2c00;
+		font-size: 24rpx;
+		font-weight: 700;
+		letter-spacing: 1rpx;
+		white-space: nowrap;
+		pointer-events: auto;
+	}
+
 	.mr-action::after {
 		border: none;
 	}
@@ -891,14 +1030,16 @@
 	}
 
 	/* 已领取：不再用实心金按钮，避免用户以为还能再点 */
-	.mr-action-done {
+	.mr-action-done,
+	.mr-bar-action-done {
 		background: rgba(255, 213, 116, 0.12);
 		border-color: rgba(255, 232, 178, 0.42);
 		box-shadow: none;
 		color: #ffd76b;
 	}
 
-	.mr-action[disabled] {
+	.mr-action[disabled],
+	.mr-bar-action[disabled] {
 		opacity: 1;
 	}
 </style>

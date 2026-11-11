@@ -350,6 +350,8 @@
 		</view>
 		-->
 
+		<!-- 首充活动弹窗已下线（产品要求不再自动弹）。判定逻辑（firstDepositPopupVisible / 档位数据 / 关闭记录）
+		     和样式全部保留，需要恢复时取消下面注释即可。
 		<view v-if="firstDepositPopupVisible" class="first-deposit-popup-mask" @tap="closeFirstDepositPopup">
 			<view class="first-deposit-popup-wrap" @tap.stop>
 				<view class="first-deposit-popup">
@@ -400,6 +402,7 @@
 				</button>
 			</view>
 		</view>
+		-->
 
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
