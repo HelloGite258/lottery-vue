@@ -113,6 +113,11 @@
 		computed: {
 			displayTitle() { return this.$t('firstDepositDetail.title') },
 			selectedTier() { return this.tiers[this.selectedIndex] || this.tiers[0] || null },
+			// 打码倍数：读接口配置的 betAmountLimit（每个档位一个），没配或 ≤0 视为无打码要求
+			wagerOdd() {
+				const odd = Number(this.selectedTier && this.selectedTier.betAmountLimit)
+				return Number.isFinite(odd) && odd > 0 ? odd : 0
+			},
 			highestTier() { return this.tiers[this.tiers.length - 1] || null },
 			highestReward() { return this.highestTier ? this.rewardDisplay(this.highestTier) : this.$t('firstDepositDetail.bonus') },
 			highestRewardLabel() { return this.highestTier && Number(this.highestTier.modelType) === 2 ? this.$t('firstDepositDetail.extra') : '' },
@@ -125,7 +130,15 @@
 			claimRuleLines() {
 				const sample = 100
 				const principalOdd = 1
-				const bonusOdd = 20
+				// 赠金部分打码倍数 = 接口配置的 betAmountLimit（随所选档位变化）
+				const bonusOdd = this.wagerOdd
+				const bonusBody = bonusOdd > 0
+					? this.$t('firstDepositDetail.bonusBody', {
+						odd: bonusOdd,
+						amount: this.money(sample),
+						turnover: this.money(sample * bonusOdd)
+					})
+					: this.$t('firstDepositDetail.noWager')
 				return [
 					{
 						title: this.$t('firstDepositDetail.claim1Title'),
@@ -148,11 +161,7 @@
 							},
 							{
 								title: this.$t('firstDepositDetail.bonusTitle'),
-								body: this.$t('firstDepositDetail.bonusBody', {
-									odd: bonusOdd,
-									amount: this.money(sample),
-									turnover: this.money(sample * bonusOdd)
-								})
+								body: bonusBody
 							},
 							{
 								title: this.$t('firstDepositDetail.totalTitle'),
@@ -163,12 +172,21 @@
 				]
 			},
 			exampleBody() {
-				const deposit = 1000
-				const bonus = 250
+				const tier = this.selectedTier
 				const principalOdd = 1
-				const bonusOdd = 20
+				const bonusOdd = this.wagerOdd
+				// 示例金额按所选档位走接口配置：充值 = depositAmountLimit，获赠 = 按该档位奖励规则折算
+				const deposit = tier ? (Number(tier.depositAmountLimit) || 1000) : 1000
+				const bonus = tier ? (this.rewardAtDeposit(tier) || 250) : 250
 				const principalTurnover = deposit * principalOdd
 				const bonusTurnover = bonus * bonusOdd
+				if (bonusOdd <= 0) {
+					return this.$t('firstDepositDetail.exampleBodyNoBonus', {
+						deposit: this.money(deposit),
+						principalOdd,
+						principalTurnover: this.plain(principalTurnover)
+					})
+				}
 				return this.$t('firstDepositDetail.exampleBody', {
 					deposit: this.money(deposit),
 					bonus: this.money(bonus),
