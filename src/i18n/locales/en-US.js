@@ -1914,6 +1914,7 @@ export default {
     totalBody: 'Both requirements must be finished before you can request a withdrawal.',
     exampleTitle: 'Example:',
     exampleBody: 'You deposit {deposit} for the first time and receive {bonus}. You must complete deposit {deposit} x {principalOdd}x + bonus {bonus} x {bonusOdd}x = {principalTurnover} + {bonusTurnover} = {total} in valid bets. After that, the whole balance can be withdrawn.',
+    exampleBodyNoBonus: 'You deposit {deposit} for the first time. You must complete deposit {deposit} x {principalOdd}x = {principalTurnover} in valid bets. After that, the whole balance can be withdrawn.',
     note1: 'Hedged, matched, zero-risk, and invalid bets do not count as valid turnover.',
     note2: 'The same device, IP, or identity can use this once. Batch registration or bonus abuse can have all rewards and winnings removed.',
     note3: 'The turnover must be finished within {days} days after the deposit. After that, the reward and winnings are cleared.'

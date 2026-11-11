@@ -1913,6 +1913,7 @@ export default {
     totalBody: 'Hay que completar ambos requisitos antes de solicitar un retiro.',
     exampleTitle: 'Ejemplo:',
     exampleBody: 'Depositas {deposit} por primera vez y recibes {bonus}. Debes completar depósito {deposit} x {principalOdd} veces + bono {bonus} x {bonusOdd} veces = {principalTurnover} + {bonusTurnover} = {total} en apuestas válidas. Después, todo el saldo se puede retirar.',
+    exampleBodyNoBonus: 'Depositas {deposit} por primera vez. Debes completar dep\u00f3sito {deposit} x {principalOdd} veces = {principalTurnover} en apuestas v\u00e1lidas. Despu\u00e9s, todo el saldo se puede retirar.',
     note1: 'Las apuestas cubiertas, entre cuentas, de riesgo cero o inválidas no cuentan como apuesta válida.',
     note2: 'El mismo dispositivo, la misma IP o la misma identidad solo pueden usarlo una vez. Los registros masivos o el abuso pueden perder el premio y las ganancias.',
     note3: 'El volumen debe completarse en los {days} días posteriores al depósito. Después, el premio y las ganancias se eliminan.'

@@ -1914,6 +1914,7 @@ export default {
     totalBody: '需先完成以上两项打码，方可申请提现。',
     exampleTitle: '示例：',
     exampleBody: '您首充 {deposit}，获赠 {bonus}。则需完成 本金 {deposit} x {principalOdd}倍 + 赠金 {bonus} x {bonusOdd}倍 = {principalTurnover} + {bonusTurnover} = {total} 有效投注后，账户内所有余额均可提现。',
+    exampleBodyNoBonus: '您首充 {deposit}。需完成 本金 {deposit} x {principalOdd}倍 = {principalTurnover} 有效投注后，账户内所有余额均可提现。',
     note1: '对押、对打、零风险投注、无效注单等异常行为不计入有效投注。',
     note2: '同一设备、同一IP、同一身份信息仅可享受一次，如发现批量注册、套利行为，平台有权扣除所有奖励及盈利。',
     note3: '需在充值后{days}日内完成对应打码要求，逾期奖励及盈利将被清零。'
