@@ -17,10 +17,16 @@
 					></image>
 					<text v-else class="drawer-brand-text">{{ siteName }}</text>
 				</view>
-				<button class="drawer-close" aria-label="Close" @tap.stop="closeDrawer">&#215;</button>
+				<button class="drawer-close" aria-label="Close" @tap.stop="closeDrawer">
+					<svg class="drawer-close-svg" viewBox="0 0 24 24" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+				</button>
 			</view>
 
 			<scroll-view scroll-y class="drawer-scroll" :show-scrollbar="false">
+				<view class="drawer-body">
 				<view class="drawer-user-card">
 					<view class="drawer-user-main">
 						<image
@@ -74,6 +80,7 @@
 
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
+				<view class="drawer-menu-card">
 				<view class="drawer-menu-row" @tap="goResults">
 					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -82,7 +89,7 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('drawer.items.drawHistory') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<view class="drawer-menu-row" @tap="goBetRecords">
 					<view class="drawer-menu-icon">
@@ -96,12 +103,14 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('account.betRecords') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
+				</view>
 				</view>
 			</view>
 
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
+				<view class="drawer-menu-card">
 				<view class="drawer-menu-row" @tap="goPromotions">
 					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -111,7 +120,7 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
 					<view class="drawer-menu-icon">
@@ -121,7 +130,7 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/responsible-gaming')">
 					<view class="drawer-menu-icon">
@@ -130,7 +139,7 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('drawer.items.responsibleGaming') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
 				<!-- #ifdef H5 -->
@@ -143,22 +152,24 @@
 						</svg>
 					</view>
 					<text class="drawer-menu-label">{{ $t('drawer.items.addToHome') }}</text>
-					<text class="drawer-menu-arrow">&#8250;</text>
+					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<!-- #endif -->
+				</view>
 			</view>
-
-				<view class="drawer-tool-row">
-					<view class="drawer-tool-item" @tap="openLanguageModal">
-						<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
-						<text>{{ currentLocaleLabel || $t('common.language') }}</text>
-					</view>
-					<view class="drawer-tool-item" @tap="handleSimpleAction('', '/about')">
-						<uni-icons type="info" size="15" color="#f6d98a"></uni-icons>
-						<text>{{ $t('drawer.items.about') }}</text>
-					</view>
 				</view>
 			</scroll-view>
+
+			<view class="drawer-tool-row">
+				<view class="drawer-tool-item" @tap="openLanguageModal">
+					<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
+					<text>{{ currentLocaleLabel || $t('common.language') }}</text>
+				</view>
+				<view class="drawer-tool-item" @tap="handleSimpleAction('', '/about')">
+					<uni-icons type="info" size="15" color="#C8B08A"></uni-icons>
+					<text>{{ $t('drawer.items.about') }}</text>
+				</view>
+			</view>
 		</view>
 
 		<!-- 添加到主屏幕指引：iOS 展示截图（加载失败退回文字步骤），安卓/其它用文字步骤 -->
@@ -194,7 +205,7 @@
 			</view>
 		</view>
 
-		<view v-if="langModalVisible" class="modal-mask" @tap.stop="closeLanguageModal">
+		<view v-if="langModalVisible" class="modal-mask lang-modal-mask" @tap.stop="closeLanguageModal">
 			<view class="modal-box lang-modal" @tap.stop>
 				<text class="modal-title">{{ $t('drawer.items.language') }}</text>
 				<view class="lang-list">
@@ -208,15 +219,14 @@
 							<image class="lang-item-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
 							<text class="lang-item-label">{{ option.label }}</text>
 						</view>
-						<uni-icons
-							v-if="activeLocale === option.code"
-							type="checkmarkempty"
-							size="20"
-							color="var(--th-accent)"
-						></uni-icons>
+						<view class="lang-check">
+							<svg class="lang-check-svg" viewBox="0 0 24 24" aria-hidden="true">
+								<polyline points="20 6 9 17 4 12"></polyline>
+							</svg>
+						</view>
 					</view>
 				</view>
-				<button class="modal-btn is-cancel" @tap="closeLanguageModal">
+				<button class="modal-btn is-cancel lang-cancel" @tap="closeLanguageModal">
 					{{ $t('common.cancel') }}
 				</button>
 			</view>
@@ -634,7 +644,7 @@
 	.drawer-layer {
 		position: fixed;
 		inset: 0;
-		z-index: 80;
+		z-index: 400;
 	}
 
 	.drawer-mask {
@@ -702,9 +712,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 20rpx;
-		padding-bottom: 22rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
+		box-sizing: border-box;
+		height: 32px;
+		min-height: 32px;
+		max-height: 32px;
+		margin: 0 0 18px;
+		padding: 0;
+		border: 0;
 	}
 
 	.drawer-brand {
@@ -728,15 +742,19 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 52rpx;
-		height: 52rpx;
+		box-sizing: border-box;
+		width: 32px;
+		height: 32px;
+		min-height: 32px;
+		max-height: 32px;
 		padding: 0;
 		margin: 0;
-		border: 1rpx solid rgba(212, 175, 55, 0.32);
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.06);
-		color: #f6d98a;
-		font-size: 36rpx;
+		background: rgba(255, 255, 255, 0.04);
+		color: #C8B08A;
+		font-size: 16px;
 		line-height: 1;
 	}
 
@@ -744,8 +762,34 @@
 		border: 0;
 	}
 
+	.drawer-close-svg {
+		display: block;
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	.drawer-body {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		min-height: 100%;
+		box-sizing: border-box;
+	}
+
+	.drawer-menu-card {
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background: rgba(255, 255, 255, 0.025);
+	}
+
 	.drawer-scroll {
-		flex: 1;
+		flex: 1 1 0%;
+		height: 0;
 		min-height: 0;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
@@ -760,21 +804,20 @@
 	}
 
 	.drawer-section {
-		padding: 24rpx 0;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
-	}
-
-	.drawer-section:last-child {
-		border-bottom: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
 	}
 
 	.drawer-section-title {
 		display: block;
-		margin-bottom: 16rpx;
-		color: #e8c96a;
-		font-size: 22rpx;
-		font-weight: 900;
-		text-transform: uppercase;
+		margin: 0 0 8px;
+		padding-left: 4px;
+		color: #8C7E6A;
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.5px;
+		text-transform: none;
 	}
 
 	.drawer-user-card {
@@ -1138,8 +1181,8 @@
 	}
 
 	.drawer-head {
-		padding-bottom: 24rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
+		padding: 0;
+		border: 0;
 	}
 
 	.drawer-brand-text {
@@ -1148,10 +1191,12 @@
 	}
 
 	.drawer-close {
-		border: 1rpx solid rgba(212, 175, 55, 0.32);
-		background: rgba(255, 255, 255, 0.06);
-		color: #f6d98a;
-		font-size: 40rpx;
+		width: 32px;
+		height: 32px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: rgba(255, 255, 255, 0.04);
+		color: #C8B08A;
+		font-size: 16px;
 	}
 
 	.drawer-user-card {
@@ -1308,15 +1353,17 @@
 	}
 
 	.drawer-section {
-		padding: 18rpx 0;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
+		padding: 0;
+		border: 0;
+		background: transparent;
 	}
 
 	.drawer-section-title {
-		margin-bottom: 14rpx;
-		color: #e8c96a;
-		font-size: 21rpx;
-		font-weight: 800;
+		margin: 0 0 8px;
+		padding-left: 4px;
+		color: #8C7E6A;
+		font-size: 12px;
+		font-weight: 600;
 		text-transform: none;
 	}
 
@@ -1334,25 +1381,27 @@
 	}
 
 	.drawer-menu-label {
-		color: #f2ead8;
-		font-size: 22rpx;
-		font-weight: 800;
+		color: #E2D4BC;
+		font-size: 14px;
+		font-weight: 400;
 	}
 
 	.drawer-menu-arrow {
-		color: rgba(246, 217, 138, 0.5);
-		font-size: 34rpx;
+		color: #6E6559;
+		font-size: 14px;
 	}
 
 	.drawer-tool-row {
 		display: grid;
+		flex-shrink: 0;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 2rpx;
-		margin: 0 -8rpx;
-		padding-top: 22rpx;
-		color: rgba(246, 217, 138, 0.78);
-		font-size: 21rpx;
-		font-weight: 500;
+		gap: 10px;
+		margin-top: 0;
+		padding-top: 14px;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		color: #C8B08A;
+		font-size: 13px;
+		font-weight: 400;
 	}
 
 	.drawer-tool-item {
@@ -1506,53 +1555,157 @@
 		line-height: 1.2;
 	}
 
-	.lang-list {
+	.lang-modal-mask {
+		align-items: center;
+		padding: 20px;
+		background: rgba(0, 0, 0, 0.78);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+
+	.lang-modal {
+		position: relative;
 		width: 100%;
-		margin-top: 28rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
-		border-radius: 16rpx;
-		overflow: hidden;
+		max-width: 340px;
+		margin: 0 auto;
+		padding: 22px 18px 18px;
+		border: 0;
+		border-radius: 20px;
+		background: radial-gradient(130% 130% at 20% 10%, #26262A 0%, #121214 100%);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.14),
+			0 20px 50px rgba(0, 0, 0, 0.85);
+		animation: langModalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.lang-modal::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1px;
+		background: linear-gradient(135deg, rgba(223, 199, 158, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	.lang-modal .modal-title {
+		display: block;
+		width: 100%;
+		margin-bottom: 18px;
+		color: #F3E5D0;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 1px;
+		text-align: center;
+	}
+
+	.lang-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		width: 100%;
+		margin: 0 0 18px;
+		border: 0;
+		border-radius: 0;
+		overflow: visible;
+		background: transparent;
 	}
 
 	.lang-item {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 96rpx;
-		padding: 0 28rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
-		color: rgba(var(--th-ink-rgb), 0.72);
+		height: auto;
+		padding: 13px 16px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.025);
+		color: #B5AA99;
 	}
 
 	.lang-item:last-child {
-		border-bottom: 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
 	.lang-item:active {
-		background: rgba(var(--th-ink-rgb), 0.04);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.lang-item.is-active {
-		color: var(--th-accent);
+		background: linear-gradient(90deg, rgba(212, 175, 115, 0.12) 0%, rgba(212, 175, 115, 0.03) 100%);
+		border-color: rgba(223, 199, 158, 0.45);
+		color: #F3E5D0;
 	}
 
 	.lang-item-copy {
 		display: flex;
 		align-items: center;
-		gap: 16rpx;
+		gap: 12px;
 		min-width: 0;
 	}
 
 	.lang-item-flag {
 		flex-shrink: 0;
-		width: 40rpx;
-		height: 28rpx;
-		border-radius: 4rpx;
+		width: 22px;
+		height: 16px;
+		border-radius: 2px;
 	}
 
 	.lang-item-label {
-		font-size: 28rpx;
-		font-weight: 700;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.lang-item.is-active .lang-item-label {
+		font-weight: 600;
+	}
+
+	.lang-check {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 18px;
+		height: 18px;
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 50%;
+		color: transparent;
+	}
+
+	.lang-item.is-active .lang-check {
+		border-color: transparent;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		color: #141311;
+	}
+
+	.lang-check-svg {
+		width: 11px;
+		height: 11px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		opacity: 0;
+	}
+
+	.lang-item.is-active .lang-check-svg {
+		opacity: 1;
+	}
+
+	.lang-modal .lang-cancel {
+		height: 42px;
+		margin-top: 0;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #C8B08A;
+		font-size: 14px;
+		font-weight: 600;
 	}
 
 	.modal-btn {
@@ -1572,6 +1725,16 @@
 		border: 1rpx solid var(--th-accent);
 		background: var(--th-accent);
 		color: var(--th-white);
+	}
+
+	@keyframes langModalIn {
+		0% {
+			transform: scale(0.94);
+		}
+
+		100% {
+			transform: scale(1);
+		}
 	}
 
 	@keyframes drawerIn {
@@ -1647,9 +1810,12 @@
 		position: relative;
 		z-index: 1;
 		flex-shrink: 0;
-		margin: 0;
-		padding-bottom: 22rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
+		height: 32px;
+		min-height: 32px;
+		max-height: 32px;
+		margin: 0 0 18px;
+		padding: 0;
+		border: 0;
 		border-radius: 0;
 		background: transparent;
 	}

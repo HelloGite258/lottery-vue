@@ -833,6 +833,15 @@ html .page.lobby-page .lobby-brand-badge,
 html .page.lobby-page .lobby-tile-thumb,
 html .page.lobby-page .lobby-online,
 html .page.lobby-page .game-fav,
+html .page.lobby-page .lobby-main > .home-notice-wrap {
+	margin: 0 !important;
+}
+
+html .page.lobby-page .home-notice-wrap .notice-sound,
+html .page.lobby-page .home-notice-wrap .notice-svg {
+	color: #DFC79E !important;
+}
+
 html .page.lobby-page .home-notice-wrap {
 	background-color: #131315 !important;
 	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
@@ -971,7 +980,6 @@ html .page.lobby-page .lobby-online-num,
 html .page.lobby-page .lobby-register-bonus-text,
 html .page.lobby-page .home-legal-link,
 html .page.lobby-page .feature-title,
-html .page.lobby-page .lobby-section-ico,
 html .page.lobby-page .lobby-quick-ico-svg {
 	color: var(--lobby-text) !important;
 	text-shadow: none !important;
@@ -1000,14 +1008,164 @@ html[data-theme='light'] .page.lobby-page .copyright-p {
 }
 
 html .page.lobby-page .lobby-category-ico-svg path,
-html .page.lobby-page .lobby-section-ico path,
 html .page.lobby-page .lobby-quick-ico-svg path {
 	fill: var(--lobby-text) !important;
+}
+
+/* 栏目标题图标恢复原来的颜色：火热橙、热门游戏紫、游戏分类金。
+   上面的首页统一米金色不覆盖这三处。 */
+html .page.lobby-page .lobby-section-ico.is-flame {
+	width: 34rpx !important;
+	height: 34rpx !important;
+	border-radius: 0 !important;
+	background: none !important;
+	background-image: none !important;
+	color: #ff4b1a !important;
+}
+
+html .page.lobby-page .lobby-section-ico.is-flame path {
+	fill: #ff4b1a !important;
+}
+
+html .page.lobby-page .lobby-section-ico.is-flame-red {
+	width: 34rpx !important;
+	height: 34rpx !important;
+	border-radius: 0 !important;
+	background: none !important;
+	background-image: none !important;
+	color: #ff2a2a !important;
+}
+
+html .page.lobby-page .lobby-section-ico.is-flame-red path {
+	fill: #ff2a2a !important;
+}
+
+html .page.lobby-page .lobby-section-ico.is-purple,
+html .page.lobby-page .lobby-section-ico.is-purple path {
+	color: #7b5cff !important;
+	fill: #7b5cff !important;
+}
+
+html .page.lobby-page .lobby-section-ico.is-gold,
+html .page.lobby-page .lobby-section-ico.is-gold path {
+	color: #D4AF37 !important;
+	fill: #D4AF37 !important;
 }
 
 html .page.lobby-page .home-copy,
 html .page.lobby-page .home-legal-icons {
 	border-color: rgba(225, 200, 163, 0.22) !important;
+}
+
+/* 栏目右侧控制组（test.html .section-bar-right）：翻页键与「查看全部」胶囊同高 26px。
+   厂商/分类标题旁是 .section-more 浅褐文字，游戏栏目旁是 .view-all-pill。 */
+html .page.lobby-page .lobby-section-tools,
+html .page.lobby-page .lobby-pager {
+	gap: 6px !important;
+}
+
+html .page.lobby-page .lobby-pager-btn {
+	width: 26px !important;
+	height: 26px !important;
+	min-height: 26px !important;
+	padding: 0 !important;
+	border-radius: 8px !important;
+	background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%) !important;
+	background-image: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-image: none !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+	color: #DFC79E !important;
+}
+
+html .page.lobby-page .lobby-pager-btn::after {
+	content: none !important;
+	display: none !important;
+}
+
+html .page.lobby-page .lobby-pager-btn .lobby-pager-arrow {
+	border-color: #DFC79E !important;
+}
+
+html .page.lobby-page .lobby-pager-btn.disabled {
+	color: #544E45 !important;
+	border-color: rgba(255, 255, 255, 0.04) !important;
+	opacity: 1 !important;
+}
+
+html .page.lobby-page .lobby-pager-btn.disabled .lobby-pager-arrow {
+	border-color: #544E45 !important;
+}
+
+html .page.lobby-page .lobby-more.is-link,
+html .page.lobby-page text.lobby-more.is-link,
+html .page.lobby-page uni-text.lobby-more.is-link {
+	height: auto !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: #8C7E6A !important;
+	font-size: 12px !important;
+	font-weight: 400 !important;
+	line-height: 1 !important;
+	text-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-more.is-pill {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 3px !important;
+	box-sizing: border-box !important;
+	height: 26px !important;
+	padding: 0 10px !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-image: none !important;
+	border-radius: 8px !important;
+	background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%) !important;
+	background-image: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+	color: #C8B08A !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: 1 !important;
+	text-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-more.is-pill text,
+html .page.lobby-page .lobby-more.is-pill uni-text {
+	color: #C8B08A !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: 1 !important;
+	text-shadow: none !important;
+	background: transparent !important;
+	background-image: none !important;
+	border: 0 !important;
+}
+
+html .page.lobby-page .lobby-more.is-pill:active {
+	background: rgba(212, 175, 115, 0.12) !important;
+	background-image: none !important;
+	color: #F3E5D0 !important;
+}
+
+html .page.lobby-page .lobby-more.is-pill:active text,
+html .page.lobby-page .lobby-more.is-pill:active uni-text {
+	color: #F3E5D0 !important;
+}
+
+html .page.lobby-page .lobby-more-chevron {
+	width: 12px !important;
+	height: 12px !important;
+	flex-shrink: 0 !important;
+	color: currentColor !important;
+	opacity: 0.8 !important;
 }
 
 /* ── 底部导航栏（对齐 test.html .bottom-tabbar）──
@@ -1102,11 +1260,29 @@ html .bottom-nav .featured-icon-wrap::after {
 
 html .bottom-nav .nav-item.featured,
 html .bottom-nav .nav-item.featured.active,
-html .bottom-nav .nav-item.featured .nav-label,
+html[data-theme='light'] .bottom-nav .nav-item.featured {
+	justify-content: center !important;
+	gap: 6rpx !important;
+	font-size: 17rpx !important;
+	line-height: 1 !important;
+	color: #DFC79E !important;
+	font-weight: 600 !important;
+	text-shadow: none !important;
+}
+
 html .bottom-nav .featured-label-spacer,
+html[data-theme='light'] .bottom-nav .featured-label-spacer {
+	width: 33rpx !important;
+	height: 33rpx !important;
+	flex-shrink: 0 !important;
+}
+
+html .bottom-nav .nav-item.featured .nav-label,
 html .bottom-nav .uni-image.nav-icon.featured-icon,
-html[data-theme='light'] .bottom-nav .nav-item.featured,
 html[data-theme='light'] .bottom-nav .nav-item.featured .nav-label {
+	margin: 0 !important;
+	font-size: 17rpx !important;
+	line-height: 1 !important;
 	color: #DFC79E !important;
 	font-weight: 600 !important;
 	text-shadow: none !important;
@@ -1422,15 +1598,27 @@ html .pwa-sheet {
 }
 
 /* ── 顶部毛玻璃导航栏（对齐 test.html .app-header）──
-   rgba(14,14,16,.85) + blur(14px) + 底部 1px 克金线，不再套首页哑光卡面。
-   复合选择器压过组件 scoped 的 .lobby-topbar 与 light 主题旧规则。 */
+   58px 固定高度，禁止在纵向 flex 里被内容区挤没。
+   rgba(14,14,16,.85) + blur(14px) + 底部 1px 克金线。 */
+html .page.lobby-page .content-scroll,
+html[data-theme='light'] .page.lobby-page .content-scroll {
+	flex: 1 1 0% !important;
+	height: 0 !important;
+	min-height: 0 !important;
+	overflow-y: auto !important;
+}
+
 html .page.lobby-page .topbar.lobby-topbar,
 html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar {
+	position: relative !important;
+	z-index: 10 !important;
 	box-sizing: border-box !important;
-	height: 90rpx !important;
-	min-height: 0 !important;
-	padding: 0 25rpx !important;
-	background-color: rgba(14, 14, 16, 0.96) !important;
+	flex: 0 0 58px !important;
+	height: 58px !important;
+	min-height: 58px !important;
+	max-height: 58px !important;
+	padding: 0 16px !important;
+	background-color: rgba(14, 14, 16, 0.85) !important;
 	background-image: none !important;
 	background-repeat: no-repeat !important;
 	backdrop-filter: blur(14px) !important;
@@ -1457,6 +1645,22 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-bell {
 	color: #C8B08A !important;
 }
 
+html .page.lobby-page .topbar .lobby-menu {
+	width: auto !important;
+	height: auto !important;
+	padding: 4px !important;
+}
+
+html .page.lobby-page .topbar .lobby-menu-svg {
+	display: block !important;
+	width: 20px !important;
+	height: 20px !important;
+	fill: none !important;
+	stroke: #C8B08A !important;
+	stroke-width: 1.8 !important;
+	stroke-linecap: round !important;
+}
+
 html .page.lobby-page .topbar .lobby-menu .uni-icons,
 html .page.lobby-page .topbar .lobby-bell .uni-icons,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-menu .uni-icons,
@@ -1468,8 +1672,9 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-bell .uni-icons {
 html .page.lobby-page .topbar .lobby-balance,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-balance {
 	box-sizing: border-box !important;
-	min-height: 64rpx !important;
-	padding: 0 28rpx !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 14px !important;
 	background: rgba(255, 255, 255, 0.04) !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
@@ -1490,8 +1695,9 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-balance .lobby-balance-
 html .page.lobby-page .topbar .lobby-plus,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-plus {
 	box-sizing: border-box !important;
-	min-height: 64rpx !important;
-	padding: 0 32rpx !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 16px !important;
 	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
 	border: 1px solid rgba(243, 229, 208, 0.35) !important;
 	border-radius: 10px !important;
@@ -1512,12 +1718,18 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-text {
 /* 注册奖励角标（.promo-tag）：深底 + 克金细边 */
 html .page.lobby-page .topbar .lobby-register-bonus,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus {
+	top: -8px !important;
+	right: -4px !important;
+	margin: 0 !important;
+	padding: 1px 5px !important;
 	background: #1A1815 !important;
 	border: 1px solid #C8B08A !important;
 	border-radius: 6px !important;
 	box-shadow: none !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
+	animation: none !important;
+	gap: 2px !important;
 }
 
 html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-text,
@@ -1986,36 +2198,58 @@ html .page.lobby-page .lobby-auth .lobby-auth-btn.ghost,
 html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.ghost {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	height: 50rpx !important;
-	padding: 0 22rpx !important;
+	height: 32px !important;
+	padding: 0 14px !important;
 	border: 1px solid rgba(255, 255, 255, 0.12) !important;
-	border-radius: 16rpx !important;
+	border-radius: 10px !important;
 	background: rgba(255, 255, 255, 0.04) !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
 	color: #D6C5A9 !important;
-	font-size: 20rpx !important;
+	font-size: 13px !important;
 	font-weight: 400 !important;
-	line-height: 48rpx !important;
+	line-height: 30px !important;
 	box-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-auth .lobby-auth-btn.ghost text,
+html .page.lobby-page .lobby-auth .lobby-auth-btn.ghost uni-text,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.ghost text,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.ghost uni-text {
+	color: #D6C5A9 !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+	background: transparent !important;
+	border: 0 !important;
 }
 
 html .page.lobby-page .lobby-auth .lobby-auth-btn.solid,
 html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.solid {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	height: 50rpx !important;
-	padding: 0 25rpx !important;
+	height: 32px !important;
+	padding: 0 16px !important;
 	border: 1px solid rgba(243, 229, 208, 0.35) !important;
-	border-radius: 16rpx !important;
+	border-radius: 10px !important;
 	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
 	color: #141311 !important;
-	font-size: 20rpx !important;
+	font-size: 13px !important;
 	font-weight: 700 !important;
-	line-height: 48rpx !important;
+	line-height: 30px !important;
 	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .page.lobby-page .lobby-auth .lobby-auth-btn.solid text,
+html .page.lobby-page .lobby-auth .lobby-auth-btn.solid uni-text,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.solid text,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.solid uni-text {
+	color: #141311 !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	background: transparent !important;
+	border: 0 !important;
 }
 
 /* 余额面板背景由账户页 biankuang2.webp 绘制 */
@@ -6507,23 +6741,139 @@ html[data-theme='light'] .result-select-sheet.is-period {
 	border-image-source: url('/static/beijn/tanchuang.webp') !important;
 }
 
-html .modal-box.lang-modal,
-html[data-theme='light'] .modal-box.lang-modal {
+html .drawer-layer .lang-modal-mask,
+html[data-theme='light'] .drawer-layer .lang-modal-mask {
+	align-items: center !important;
+	justify-content: center !important;
+	padding: 20px !important;
+	background: rgba(0, 0, 0, 0.78) !important;
+	backdrop-filter: blur(8px) !important;
+	-webkit-backdrop-filter: blur(8px) !important;
+}
+
+html .drawer-layer .modal-box.lang-modal,
+html[data-theme='light'] .drawer-layer .modal-box.lang-modal {
+	position: relative !important;
 	box-sizing: border-box !important;
+	width: 100% !important;
+	max-width: 340px !important;
+	max-height: none !important;
+	margin: 0 auto !important;
+	padding: 22px 18px 18px !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
+	border: 0 !important;
+	border-image: none !important;
+	border-radius: 20px !important;
+	background-color: #121214 !important;
+	background-image: radial-gradient(130% 130% at 20% 10%, #26262A 0%, #121214 100%) !important;
+	background-clip: border-box !important;
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.14),
+		0 20px 50px rgba(0, 0, 0, 0.85) !important;
+	animation: langModalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+html .drawer-layer .lang-modal::after,
+html[data-theme='light'] .drawer-layer .lang-modal::after {
+	content: '' !important;
+	position: absolute !important;
+	inset: 0 !important;
+	border-radius: inherit !important;
+	padding: 1px !important;
+	background: linear-gradient(135deg, rgba(223, 199, 158, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%) !important;
+	-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+	-webkit-mask-composite: xor !important;
+	mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+	mask-composite: exclude !important;
+	pointer-events: none !important;
+}
+
+html .drawer-layer .lang-modal .modal-title,
+html[data-theme='light'] .drawer-layer .lang-modal .modal-title {
+	display: block !important;
+	width: 100% !important;
+	margin: 0 0 18px !important;
+	color: #F3E5D0 !important;
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	letter-spacing: 1px !important;
+	text-align: center !important;
+	background: transparent !important;
+}
+
+html .drawer-layer .lang-modal .lang-list,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-list {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 10px !important;
+	width: 100% !important;
+	margin: 0 0 18px !important;
+	padding: 0 !important;
+	border: 0 !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
+	overflow: visible !important;
+	background: transparent !important;
+}
+
+html .drawer-layer .lang-modal .lang-item,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-item {
+	height: auto !important;
+	padding: 13px 16px !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 12px !important;
+	background: rgba(255, 255, 255, 0.025) !important;
+	color: #B5AA99 !important;
+}
+
+html .drawer-layer .lang-modal .lang-item.is-active,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-item.is-active {
+	background: linear-gradient(90deg, rgba(212, 175, 115, 0.12) 0%, rgba(212, 175, 115, 0.03) 100%) !important;
+	border-color: rgba(223, 199, 158, 0.45) !important;
+	color: #F3E5D0 !important;
+}
+
+html .drawer-layer .lang-modal .lang-item-label,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-item-label {
+	color: #B5AA99 !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
+	background: transparent !important;
+}
+
+html .drawer-layer .lang-modal .lang-item.is-active .lang-item-label,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-item.is-active .lang-item-label {
+	color: #F3E5D0 !important;
+	font-weight: 600 !important;
+}
+
+html .drawer-layer .lang-modal .lang-cancel,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-cancel {
+	height: 42px !important;
+	margin-top: 0 !important;
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 12px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
 	background-image: none !important;
-	background-clip: padding-box !important;
+	color: #C8B08A !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
 	box-shadow: none !important;
+}
+
+html .drawer-layer .lang-modal .lang-cancel text,
+html .drawer-layer .lang-modal .lang-cancel uni-text,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-cancel text,
+html[data-theme='light'] .drawer-layer .lang-modal .lang-cancel uni-text {
+	color: #C8B08A !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	background: transparent !important;
+	border: 0 !important;
+}
+
+@keyframes langModalIn {
+	0% { transform: scale(0.94); }
+	100% { transform: scale(1); }
 }
 
 html .first-deposit-popup,
@@ -7604,19 +7954,26 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item {
 	-webkit-backdrop-filter: none !important;
 }
 
-/* 正圆哑光按钮：去掉 v6 的噪点层与 1px 渐变高光边，只留柔和渐变 + 内外阴影 */
+/* 快捷入口图标：透明底立体图，不再套线框小方块 */
 html .page.lobby-page .lobby-quick-ico,
 html[data-theme='light'] .page.lobby-page .lobby-quick-ico {
-	/* 参考 .action-icon：34px 圆角方形 + 极淡金底 + 金边，内嵌金图标 */
-	width: 53rpx !important;
-	height: 53rpx !important;
-	border: 1px solid rgba(212, 175, 115, 0.2) !important;
-	border-radius: 16rpx !important;
-	background-color: rgba(212, 175, 115, 0.08) !important;
+	width: 72rpx !important;
+	height: 72rpx !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	background-color: transparent !important;
 	background-image: none !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
 	box-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-quick-ico-img,
+html[data-theme='light'] .page.lobby-page .lobby-quick-ico-img {
+	display: block !important;
+	width: 72rpx !important;
+	height: 72rpx !important;
 }
 
 html .page.lobby-page .lobby-quick-ico::after,
@@ -7651,6 +8008,11 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-name {
 }
 
 /* ── ③ 侧边抽屉（test.html .drawer-overlay / .side-drawer）── */
+html .drawer-layer,
+html[data-theme='light'] .drawer-layer {
+	z-index: 400 !important;
+}
+
 html .drawer-layer .drawer-mask,
 html[data-theme='light'] .drawer-layer .drawer-mask {
 	background: rgba(0, 0, 0, 0.72) !important;
@@ -7660,9 +8022,11 @@ html[data-theme='light'] .drawer-layer .drawer-mask {
 
 html .drawer-layer .drawer-panel,
 html[data-theme='light'] .drawer-layer .drawer-panel {
+	display: flex !important;
+	flex-direction: column !important;
 	width: 82% !important;
 	max-width: 310px !important;
-	padding: 36rpx 32rpx 48rpx !important;
+	padding: 18px 16px 24px !important;
 	background-color: #0B0B0D !important;
 	background-image: linear-gradient(180deg, #161619 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
@@ -7682,27 +8046,74 @@ html[data-theme='light'] .drawer-layer .drawer-panel::before {
 
 html .drawer-layer .drawer-scroll,
 html[data-theme='light'] .drawer-layer .drawer-scroll {
+	flex: 1 1 0% !important;
+	height: 0 !important;
+	min-height: 0 !important;
 	background: transparent !important;
 }
 
 html .drawer-layer .drawer-head,
 html[data-theme='light'] .drawer-layer .drawer-head {
-	padding-bottom: 28rpx !important;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	flex-shrink: 0 !important;
+	box-sizing: border-box !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	max-height: 32px !important;
+	margin: 0 0 18px !important;
+	padding: 0 !important;
+	border: 0 !important;
 	border-radius: 0 !important;
 	background: transparent !important;
 }
 
+html .drawer-layer .drawer-body,
+html[data-theme='light'] .drawer-layer .drawer-body {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 18px !important;
+	min-height: 100% !important;
+	box-sizing: border-box !important;
+}
+
+html .drawer-layer .drawer-logo,
+html[data-theme='light'] .drawer-layer .drawer-logo {
+	display: block !important;
+	height: 24px !important;
+	max-width: 160px !important;
+}
+
 html .drawer-layer .drawer-brand-text,
 html[data-theme='light'] .drawer-layer .drawer-brand-text {
-	color: #F3E5D0 !important;
+	font-family: Georgia, serif !important;
+	font-size: 24px !important;
+	font-weight: 900 !important;
+	letter-spacing: 0.5px !important;
+	background: linear-gradient(135deg, #F3E5D0 0%, #C8B08A 50%, #9E835C 100%) !important;
+	-webkit-background-clip: text !important;
+	background-clip: text !important;
+	-webkit-text-fill-color: transparent !important;
+	color: transparent !important;
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)) !important;
 }
 
 html .drawer-layer .drawer-close,
 html[data-theme='light'] .drawer-layer .drawer-close {
-	width: 50rpx !important;
-	height: 50rpx !important;
-	font-size: 24rpx !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex-shrink: 0 !important;
+	box-sizing: border-box !important;
+	width: 32px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	max-height: 32px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 1 !important;
+	overflow: hidden !important;
 	background: rgba(255, 255, 255, 0.04) !important;
 	border: 1px solid rgba(255, 255, 255, 0.1) !important;
 	border-radius: 50% !important;
@@ -7710,18 +8121,30 @@ html[data-theme='light'] .drawer-layer .drawer-close {
 	box-shadow: none !important;
 }
 
+html .drawer-layer .drawer-close-svg,
+html[data-theme='light'] .drawer-layer .drawer-close-svg {
+	display: block !important;
+	width: 16px !important;
+	height: 16px !important;
+	fill: none !important;
+	stroke: #C8B08A !important;
+	stroke-width: 2 !important;
+	stroke-linecap: round !important;
+}
+
 /* 用户卡：与首页 .matte-box 同源的哑光深灰渐变 + 克金细边 */
 html .drawer-layer .drawer-user-card,
 html[data-theme='light'] .drawer-layer .drawer-user-card {
 	box-sizing: border-box !important;
-	padding: 25rpx !important;
+	margin: 0 !important;
+	padding: 16px !important;
 	background-color: #131315 !important;
 	background-image: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%) !important;
 	background-repeat: no-repeat !important;
 	background-size: 100% 100% !important;
 	border: 1px solid rgba(212, 175, 115, 0.22) !important;
 	border-image: none !important;
-	border-radius: 25rpx !important;
+	border-radius: 16px !important;
 	box-shadow:
 		inset 0 1px 1px rgba(255, 255, 255, 0.12),
 		0 8px 20px rgba(0, 0, 0, 0.45) !important;
@@ -7732,9 +8155,9 @@ html[data-theme='light'] .drawer-layer .drawer-user-card {
 html .drawer-layer .drawer-avatar,
 html[data-theme='light'] .drawer-layer .drawer-avatar {
 	box-sizing: border-box !important;
-	width: 78rpx !important;
-	height: 78rpx !important;
-	padding: 4rpx !important;
+	width: 50px !important;
+	height: 50px !important;
+	padding: 2px !important;
 	background: linear-gradient(135deg, #F3E5D0 0%, #9E835C 100%) !important;
 	border: 0 !important;
 	border-radius: 50% !important;
@@ -7743,14 +8166,15 @@ html[data-theme='light'] .drawer-layer .drawer-avatar {
 html .drawer-layer .drawer-avatar-fallback,
 html[data-theme='light'] .drawer-layer .drawer-avatar-fallback {
 	background: #1C1C20 !important;
-	border: 4rpx solid rgba(243, 229, 208, 0.35) !important;
+	border: 0 !important;
 	color: #C8B08A !important;
+	font-size: 16px !important;
 }
 
 html .drawer-layer .drawer-user-name,
 html[data-theme='light'] .drawer-layer .drawer-user-name {
 	color: #F3E5D0 !important;
-	font-size: 25rpx !important;
+	font-size: 16px !important;
 	font-weight: 700 !important;
 }
 
@@ -7759,16 +8183,22 @@ html .drawer-layer .drawer-user-balance,
 html[data-theme='light'] .drawer-layer .drawer-user-id,
 html[data-theme='light'] .drawer-layer .drawer-user-balance {
 	color: #8C8275 !important;
-	font-size: 19rpx !important;
+	font-size: 12px !important;
+}
+
+html .drawer-layer .drawer-wallet-actions,
+html[data-theme='light'] .drawer-layer .drawer-wallet-actions {
+	gap: 10px !important;
+	margin-top: 16px !important;
 }
 
 /* 钱包/登录/注册：与头部按钮同一套主次语言，36px 高、10px 圆角 */
 html .drawer-layer .drawer-wallet-btn,
 html[data-theme='light'] .drawer-layer .drawer-wallet-btn {
 	box-sizing: border-box !important;
-	height: 56rpx !important;
-	border-radius: 16rpx !important;
-	font-size: 20rpx !important;
+	height: 36px !important;
+	border-radius: 10px !important;
+	font-size: 13px !important;
 	font-weight: 700 !important;
 	box-shadow: none !important;
 }
@@ -7780,12 +8210,24 @@ html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw,
 html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login,
 html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw {
 	box-sizing: border-box !important;
-	height: 56rpx !important;
+	height: 36px !important;
 	border: 1px solid rgba(255, 255, 255, 0.12) !important;
-	border-radius: 16rpx !important;
+	border-radius: 10px !important;
 	background: rgba(255, 255, 255, 0.04) !important;
 	color: #D6C5A9 !important;
 	box-shadow: none !important;
+}
+
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login uni-text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw uni-text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login uni-text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw uni-text {
+	color: #D6C5A9 !important;
+	background: transparent !important;
 }
 
 html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register,
@@ -7793,46 +8235,70 @@ html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit,
 html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register,
 html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit {
 	box-sizing: border-box !important;
-	height: 56rpx !important;
+	height: 36px !important;
 	border: 1px solid rgba(243, 229, 208, 0.35) !important;
-	border-radius: 16rpx !important;
+	border-radius: 10px !important;
 	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
 	color: #141311 !important;
 	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
 }
 
-/* 分组卡：把 .drawer-section 本身做成参考页 .menu-group-card */
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register uni-text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit text,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit uni-text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register uni-text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit text,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit uni-text {
+	color: #141311 !important;
+	background: transparent !important;
+}
+
+/* 分组：标题在卡片外，菜单行收进 .menu-group-card */
 html .drawer-layer .drawer-section,
 html[data-theme='light'] .drawer-layer .drawer-section {
-	margin: 0 0 28rpx !important;
+	margin: 0 !important;
 	padding: 0 !important;
-	overflow: hidden !important;
-	background: rgba(255, 255, 255, 0.025) !important;
-	border: 1px solid rgba(255, 255, 255, 0.06) !important;
-	border-radius: 22rpx !important;
+	overflow: visible !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
 }
 
 html .drawer-layer .drawer-section-title,
 html[data-theme='light'] .drawer-layer .drawer-section-title {
 	display: block !important;
-	margin: 0 !important;
-	padding: 12rpx 22rpx 12rpx !important;
+	margin: 0 0 8px !important;
+	padding: 0 0 0 4px !important;
 	color: #8C7E6A !important;
-	font-size: 19rpx !important;
+	font-size: 12px !important;
 	font-weight: 600 !important;
-	letter-spacing: 1rpx !important;
+	letter-spacing: 0.5px !important;
 	text-transform: none !important;
+	background: transparent !important;
+}
+
+html .drawer-layer .drawer-menu-card,
+html[data-theme='light'] .drawer-layer .drawer-menu-card {
+	overflow: hidden !important;
+	background: rgba(255, 255, 255, 0.025) !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 14px !important;
+	box-shadow: none !important;
 }
 
 html .drawer-layer .drawer-menu-row,
 html[data-theme='light'] .drawer-layer .drawer-menu-row {
 	min-height: 0 !important;
-	padding: 20rpx 22rpx !important;
-	gap: 16rpx !important;
+	padding: 13px 14px !important;
+	gap: 10px !important;
 	border-radius: 0 !important;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
 	background: transparent !important;
 	color: #E2D4BC !important;
+	font-size: 14px !important;
 }
 
 html .drawer-layer .drawer-menu-row:last-child,
@@ -7842,8 +8308,8 @@ html[data-theme='light'] .drawer-layer .drawer-menu-row:last-child {
 
 html .drawer-layer .drawer-menu-icon,
 html[data-theme='light'] .drawer-layer .drawer-menu-icon {
-	width: 36rpx !important;
-	height: 36rpx !important;
+	width: 18px !important;
+	height: 18px !important;
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
@@ -7852,8 +8318,8 @@ html[data-theme='light'] .drawer-layer .drawer-menu-icon {
 
 html .drawer-layer .drawer-menu-svg,
 html[data-theme='light'] .drawer-layer .drawer-menu-svg {
-	width: 36rpx !important;
-	height: 36rpx !important;
+	width: 18px !important;
+	height: 18px !important;
 	fill: none !important;
 	stroke: #C8B08A !important;
 	stroke-width: 1.8 !important;
@@ -7864,34 +8330,37 @@ html[data-theme='light'] .drawer-layer .drawer-menu-svg {
 html .drawer-layer .drawer-menu-label,
 html[data-theme='light'] .drawer-layer .drawer-menu-label {
 	color: #E2D4BC !important;
-	font-size: 28rpx !important;
+	font-size: 14px !important;
 	font-weight: 400 !important;
 }
 
 html .drawer-layer .drawer-menu-arrow,
 html[data-theme='light'] .drawer-layer .drawer-menu-arrow {
 	color: #6E6559 !important;
-	font-size: 28rpx !important;
+	font-size: 14px !important;
 }
 
 /* 底部语言 / 关于我们：两枚玻璃胶囊 */
 html .drawer-layer .drawer-tool-row,
 html[data-theme='light'] .drawer-layer .drawer-tool-row {
-	gap: 20rpx !important;
-	padding-top: 28rpx !important;
+	flex-shrink: 0 !important;
+	margin: 0 !important;
+	gap: 10px !important;
+	padding-top: 14px !important;
 	border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 	border-bottom: 0 !important;
+	background: transparent !important;
 }
 
 html .drawer-layer .drawer-tool-item,
 html[data-theme='light'] .drawer-layer .drawer-tool-item {
 	box-sizing: border-box !important;
-	height: 72rpx !important;
+	height: 36px !important;
 	background: rgba(255, 255, 255, 0.03) !important;
 	border: 1px solid rgba(255, 255, 255, 0.06) !important;
-	border-radius: 20rpx !important;
+	border-radius: 10px !important;
 	color: #C8B08A !important;
-	font-size: 26rpx !important;
+	font-size: 13px !important;
 	font-weight: 400 !important;
 	box-shadow: none !important;
 }

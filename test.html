@@ -632,6 +632,110 @@
             color: #C8B08A;
             text-decoration: none;
         }
+        /* ================= 栏目标题与右侧控制组 ================= */
+         .section-bar {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             margin-bottom: 12px;
+             padding: 2px 0;
+         }
+
+        /* 左侧标题区 */
+        .section-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 统一风格的 3px 流金竖线 */
+        .title-gold-bar {
+            width: 3px;
+            height: 15px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #F3D999 0%, #A88B5B 100%);
+        }
+
+        /* 厂商小图标单色香槟金处理（告别花哨原色） */
+        .vendor-mini-icon {
+            height: 18px;
+            width: auto;
+            filter: grayscale(100%) sepia(40%) brightness(110%) contrast(110%);
+        }
+
+        .section-bar-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #F3E5D0;
+        }
+
+        /* 右侧控制组（翻页键 + 查看全部胶囊，严格保持 26px 统一高度） */
+        .section-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 左右翻页小方块 */
+        .nav-arrow-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            color: #DFC79E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* 不可点击/禁用状态（如第一页的左箭头） */
+        .nav-arrow-btn.disabled {
+            color: #544E45;
+            border-color: rgba(255, 255, 255, 0.04);
+            cursor: not-allowed;
+        }
+
+        .nav-arrow-btn:not(.disabled):active {
+            transform: scale(0.94);
+            border-color: rgba(223, 199, 158, 0.4);
+        }
+
+        /* 重构后的“查看全部”暗黑磨砂微胶囊 */
+        .view-all-pill {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
+            border: 1px solid rgba(212, 175, 115, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            color: #C8B08A;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            transition: all 0.2s ease;
+        }
+
+        .view-all-pill:active {
+            background: rgba(212, 175, 115, 0.12);
+            color: #F3E5D0;
+        }
+
+        .view-all-pill svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
@@ -742,6 +846,40 @@
                 </div>
             </div>
         </section>
+
+        <!-- 栏目标题 HTML 结构 -->
+        <div class="section-bar">
+            <!-- 左侧：流金竖线 + 标题 -->
+            <div class="section-bar-left">
+                <span class="title-gold-bar"></span>
+                <!-- 如果有厂商图标，可加上 class="vendor-mini-icon" 统一成香槟金 -->
+                <h3 class="section-bar-title">TADA</h3>
+            </div>
+
+            <!-- 右侧：等高对齐的翻页按钮与“查看全部”胶囊 -->
+            <div class="section-bar-right">
+                <button class="nav-arrow-btn disabled" aria-label="上一页">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <button class="nav-arrow-btn" aria-label="下一页">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+
+                <a href="javascript:void(0)" class="view-all-pill">
+                    <span>查看全部</span>
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </div>
+        </div>
     </main>
 
     <!-- 3. 底部导航栏 -->
@@ -791,6 +929,8 @@
             <span>我的</span>
         </a>
     </nav>
+
+
 </div>
 
 <script>
@@ -932,6 +1072,248 @@
     if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
     if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
 </script>
+<style>
+    /* ================= 语言选择弹窗样式 ================= */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* 弹窗主卡片（与首页同源哑光黑金质感） */
+    .lang-modal {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        border-radius: 20px;
+        padding: 22px 18px 18px;
+        background: radial-gradient(130% 130% at 20% 10%, #26262A 0%, #121214 100%);
+        box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.14),
+                0 20px 50px rgba(0, 0, 0, 0.85);
+        transform: scale(0.94);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.show .lang-modal {
+        transform: scale(1);
+    }
+
+    /* 1px 渐变受光边框 */
+    .lang-modal::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(223, 199, 158, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    /* 弹窗标题 */
+    .modal-title {
+        text-align: center;
+        font-size: 17px;
+        font-weight: 700;
+        color: #F3E5D0;
+        letter-spacing: 1px;
+        margin-bottom: 18px;
+    }
+
+    /* 语言列表容器 */
+    .lang-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    /* 单个语言选项卡片 */
+    .lang-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: #B5AA99;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .lang-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .lang-flag {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    /* 选中激活态：香槟金细边框 + 微弱暖金底光 */
+    .lang-option.selected {
+        background: linear-gradient(90deg, rgba(212, 175, 115, 0.12) 0%, rgba(212, 175, 115, 0.03) 100%);
+        border-color: rgba(223, 199, 158, 0.45);
+        color: #F3E5D0;
+        font-weight: 600;
+    }
+
+    /* 右侧选中对勾圆环 */
+    .check-circle {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .lang-option.selected .check-circle {
+        background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+        border-color: transparent;
+        color: #141311;
+    }
+
+    .check-circle svg {
+        width: 11px;
+        height: 11px;
+        stroke: currentColor;
+        stroke-width: 2.8;
+        fill: none;
+        opacity: 0;
+    }
+
+    .lang-option.selected .check-circle svg {
+        opacity: 1;
+    }
+
+    /* 底部克制的“取消”按钮（不再使用刺眼大黄块） */
+    .modal-cancel-btn {
+        width: 100%;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #C8B08A;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .modal-cancel-btn:active {
+        background: rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+<!-- 语言弹窗 HTML 结构 -->
+<div class="modal-backdrop" id="langModalBackdrop">
+    <div class="lang-modal">
+        <h3 class="modal-title">选择语言</h3>
+
+        <div class="lang-list" id="langList">
+            <!-- 选项 1：中文（默认选中） -->
+            <div class="lang-option selected" data-lang="中文">
+                <div class="lang-left">
+                    <span class="lang-flag">🇨🇳</span>
+                    <span>中文</span>
+                </div>
+                <div class="check-circle">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+            </div>
+
+            <!-- 选项 2：English -->
+            <div class="lang-option" data-lang="English">
+                <div class="lang-left">
+                    <span class="lang-flag">🇬🇧</span>
+                    <span>English</span>
+                </div>
+                <div class="check-circle">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+            </div>
+
+            <!-- 选项 3：Español -->
+            <div class="lang-option" data-lang="Español">
+                <div class="lang-left">
+                    <span class="lang-flag">🇲🇽</span>
+                    <span>Español</span>
+                </div>
+                <div class="check-circle">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+            </div>
+        </div>
+
+        <button class="modal-cancel-btn" id="closeLangModalBtn">取消</button>
+    </div>
+</div>
+
+<script>
+    const langModalBackdrop = document.getElementById('langModalBackdrop');
+    const closeLangModalBtn = document.getElementById('closeLangModalBtn');
+    const langOptions = document.querySelectorAll('#langList .lang-option');
+
+    // 绑定侧边抽屉底部的“中文”按钮打开弹窗
+    const drawerLangBtn = document.querySelector('.drawer-footer .footer-pill:first-child');
+    if (drawerLangBtn) {
+        drawerLangBtn.addEventListener('click', () => {
+            langModalBackdrop.classList.add('show');
+        });
+    }
+
+    // 点击取消或遮罩关闭弹窗
+    function closeLangModal() {
+        langModalBackdrop.classList.remove('show');
+    }
+    closeLangModalBtn.addEventListener('click', closeLangModal);
+    langModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === langModalBackdrop) closeLangModal();
+    });
+
+    // 点击切换语言选中状态并同步更新抽屉文字
+    langOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            langOptions.forEach(el => el.classList.remove('selected'));
+            this.classList.add('selected');
+
+            const selectedLang = this.getAttribute('data-lang');
+            if (drawerLangBtn) {
+                drawerLangBtn.querySelector('span:last-child').textContent = selectedLang;
+            }
+            setTimeout(closeLangModal, 180);
+        });
+    });
+</script>
+
+
+
 
 </body>
 

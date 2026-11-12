@@ -196,16 +196,19 @@
 
 	.nav-item.featured {
 		z-index: 2;
-		justify-content: flex-start;
-		gap: 8rpx;
+		/* 与普通项同一套垂直居中：占位块等于图标高，文字才能落在同一条基线上 */
+		justify-content: center;
+		gap: 6rpx;
 		padding-bottom: 0;
 		color: #D4AF37;
+		font-size: 17rpx;
+		line-height: 1;
 		overflow: visible;
 	}
 
 	.featured-label-spacer {
-		width: 44rpx;
-		height: 44rpx;
+		width: 33rpx;
+		height: 33rpx;
 		flex-shrink: 0;
 	}
 
@@ -329,7 +332,7 @@
 		margin: 0;
 		color: #D4AF37;
 		font-size: 17rpx;
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1;
 		transform: none;
 	}
