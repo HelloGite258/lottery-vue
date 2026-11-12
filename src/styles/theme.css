@@ -753,16 +753,54 @@ html[data-theme='light'] .messages-page .page-bg {
 		radial-gradient(circle at 92% 1%, rgba(var(--th-blue-rgb), 0.1), transparent 28%) !important;
 }
 
-/* 首页背景图直接挂在 .lobby-page 容器上（CSS background，不额外加 DOM 背景层）。
-   .app-shell / .content-scroll 必须保持透明：浅色主题会给它们铺实心深色渐变，
-   不清掉就会把 .lobby-page 的底图整张盖住。 */
-html .lobby-page,
-html[data-theme='light'] .lobby-page {
-	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/mxg.webp') !important;
+/* ── 首页设计 token：mobile-wrapper 底 / matte-box 哑光磨砂面 / 米金字 ──
+   按 test.html 当前版本对齐（旧版类名为 .page-container / .matte-gold-card，
+   新版改名 .mobile-wrapper / .matte-box，数值也微调）：
+   · 底 = #0B0B0D + 85% 35% 顶部暖金微光 + 100% 70% 深炭灰径向过渡 + 全屏微胶片颗粒；
+   · 面 = 左上光源的哑光深灰径向渐变 #2B2B2F → #131315 + feTurbulence 噪点
+     + inset 1px 内高光 / 深邃外阴影 + 1px 渐变高光描边。
+   ⚠️ 磨砂感来自噪点 + 哑光渐变，不是 backdrop-filter：纯色底上 blur 没有可模糊的内容，
+   保留 blur 只为兼容此前约定，不再是质感来源。
+   ⚠️ test.html 里的噪点 data URI 是坏的（xmlns='http://w3.org id='noiseFilter'
+   缺 /2000/svg 与 <filter> 开标签），照抄仍不会有颗粒；此处用修正后的合法 SVG。
+   作用域严格限定 .page.lobby-page；复合选择器 + !important 压过
+   html[data-theme='light'] .page 的 mxg.webp、.top-auth-btn 的 youxi.webp 金框等旧规则。 */
+html .page.lobby-page,
+html[data-theme='light'] .page.lobby-page {
+	--lobby-bg: #0B0B0D;
+	--lobby-text: #E1C8A3;
+	--lobby-card-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+	--lobby-card-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.12),
+		0 8px 20px rgba(0, 0, 0, 0.5);
+	--lobby-edge-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.5) 100%);
+	/* 卡片颗粒：rect 自带 0.045 透明度，可直接叠在渐变上 */
+	--lobby-noise-card: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+	/* 页面颗粒：无 rect 透明度，由 ::before 的 opacity 0.025 控制 */
+	--lobby-noise-page: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
+	color: var(--lobby-text) !important;
+}
+
+/* 全屏微胶片颗粒（page-container::before）：消除纯色渐变的色彩断层，
+   fixed 铺满视口、不拦截点击；比卡片颗粒更淡（2.5%）。 */
+html .page.lobby-page::before,
+html[data-theme='light'] .page.lobby-page::before {
+	content: "" !important;
+	position: fixed !important;
+	inset: 0 !important;
+	opacity: 0.025 !important;
+	pointer-events: none !important;
+	z-index: 0 !important;
+	background-image: var(--lobby-noise-page) !important;
+	background-repeat: repeat !important;
+	background-size: 200px 200px !important;
 }
 
 html .lobby-page .app-shell,
@@ -770,6 +808,308 @@ html[data-theme='light'] .lobby-page .app-shell,
 html .lobby-page .content-scroll,
 html[data-theme='light'] .lobby-page .content-scroll {
 	background: transparent !important;
+}
+
+/* 面：test.html .matte-gold-card 的哑光磨砂四件套——
+   ① 左上光源的深灰径向渐变（不是半透明白平铺）；
+   ② feTurbulence 噪点作为 background-image 第一层（不用伪元素，避免撞组件自有 ::before）；
+   ③ inset 1px 内高光 + 0 10px 25px 深邃外阴影；
+   ④ 1px 渐变高光描边由下方 ::after + mask 实现。
+   ⚠️ 只列 badge / ico / thumb 这类卡片本体；外层 item 容器（卡片 + 名称）不能入列，
+   否则名称后面会多出一块背景（见下方「透明容器」块）。 */
+/* 注意：顶栏及其按钮不走这张哑光卡面——参考 test.html 里 .app-header 是
+   半透明毛玻璃 + 14px 模糊 + 1px 金线，头部按钮另有一套玻璃/金渐变语言，
+   统一在下方「顶部毛玻璃导航栏 / 按钮」区块处理。 */
+html .page.lobby-page .lobby-quick-ico,
+html .page.lobby-page .lobby-pager-btn,
+html .page.lobby-page .lobby-action,
+html .page.lobby-page .lobby-action-tris,
+html .page.lobby-page .lobby-action-results,
+html .page.lobby-page .lobby-action-cta,
+html .page.lobby-page .quick-play-btn,
+html .page.lobby-page .lobby-hero-cta,
+html .page.lobby-page .lobby-category-badge,
+html .page.lobby-page .lobby-brand-badge,
+html .page.lobby-page .lobby-tile-thumb,
+html .page.lobby-page .lobby-online,
+html .page.lobby-page .game-fav,
+html .page.lobby-page .home-notice-wrap {
+	background-color: #131315 !important;
+	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
+	background-repeat: repeat, no-repeat !important;
+	background-size: 200px 200px, 100% 100% !important;
+	backdrop-filter: blur(12px) !important;
+	-webkit-backdrop-filter: blur(12px) !important;
+	border-image: none !important;
+	border-color: rgba(255, 255, 255, 0.10) !important;
+	color: var(--lobby-text) !important;
+	box-shadow: var(--lobby-card-shadow) !important;
+	text-shadow: none !important;
+}
+
+/* 1px 渐变高光边框（test.html ::after）：左上亮灰 → 右下暗黑，mask 镂空只留 1px 边缘。
+   只给没有自有 ::after 的卡片本体加；.lobby-auth-btn / .top-auth-btn / .lobby-more
+   已有自己的 ::after，绝对定位的 .game-fav / .lobby-online 也不能改 position，故排除。 */
+html .page.lobby-page .lobby-brand-badge,
+html .page.lobby-page .lobby-category-badge,
+html .page.lobby-page .lobby-quick-ico,
+html .page.lobby-page .lobby-pager-btn,
+html .page.lobby-page .lobby-action-tris,
+html .page.lobby-page .lobby-action-results,
+html .page.lobby-page .lobby-tile-thumb {
+	position: relative !important;
+	border-color: transparent !important;
+}
+
+html .page.lobby-page .lobby-brand-badge::after,
+html .page.lobby-page .lobby-category-badge::after,
+html .page.lobby-page .lobby-quick-ico::after,
+html .page.lobby-page .lobby-pager-btn::after,
+html .page.lobby-page .lobby-action-tris::after,
+html .page.lobby-page .lobby-action-results::after,
+html .page.lobby-page .lobby-tile-thumb::after {
+	content: "" !important;
+	position: absolute !important;
+	inset: 0 !important;
+	box-sizing: border-box !important;
+	border-radius: inherit !important;
+	padding: 1px !important;
+	background: var(--lobby-edge-image) !important;
+	-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+	-webkit-mask-composite: xor !important;
+	mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+	mask-composite: exclude !important;
+	pointer-events: none !important;
+}
+
+/* 外层容器只负责布局：名称（品牌/分类/游戏/快捷入口）必须直接落在页面底上，
+   不能带面、描边、模糊，否则文字后面会出现色块（与参考图不符）。
+   显式 transparent 用于压过组件 scoped 里的旧金棕渐变卡（.lobby-quick-item）与金边。 */
+html .page.lobby-page .lobby-quick-card,
+html .page.lobby-page .lobby-quick-item,
+html .page.lobby-page .lobby-category-row,
+html .page.lobby-page .lobby-category-item,
+html .page.lobby-page .lobby-brand-wrap,
+html .page.lobby-page .lobby-brand-row,
+html .page.lobby-page .lobby-brand-item,
+html .page.lobby-page .lobby-tile {
+	background: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+/* 名称文字本身也兜底透明，避免 uni-app <text> 的全局底色 */
+html .page.lobby-page .lobby-brand-name,
+html .page.lobby-page .lobby-category-name,
+html .page.lobby-page .lobby-quick-name,
+html .page.lobby-page .lobby-tile-name {
+	background: transparent !important;
+	background-image: none !important;
+}
+
+/* 顶栏旧版 .top-auth-btn（youxi.webp 金框）特异性更高，单独压制：
+   与 test.html .btn-login 对齐——4% 白玻璃 + 中性细边 + 10px 圆角。 */
+html .page.lobby-page .topbar .top-auth-btn,
+html .page.lobby-page .topbar .top-auth-btn.ghost,
+html[data-theme='light'] .page.lobby-page .topbar .top-auth-btn,
+html[data-theme='light'] .page.lobby-page .topbar .top-auth-btn.ghost {
+	box-sizing: border-box !important;
+	height: 64rpx !important;
+	padding: 0 28rpx !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	background-image: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-image: none !important;
+	border-radius: 10px !important;
+	color: #D6C5A9 !important;
+	box-shadow: none !important;
+	font-size: 26rpx !important;
+	font-weight: 400 !important;
+}
+
+/* 旧类名 .top-auth-btn.solid 沿用参考页 .btn-register 的克合金渐变主按钮 */
+html .page.lobby-page .topbar .top-auth-btn.solid,
+html[data-theme='light'] .page.lobby-page .topbar .top-auth-btn.solid {
+	box-sizing: border-box !important;
+	height: 64rpx !important;
+	padding: 0 32rpx !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-image: none !important;
+	border-radius: 10px !important;
+	color: #141311 !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+	font-size: 26rpx !important;
+	font-weight: 700 !important;
+}
+
+/* 字：首页全部文案统一 #E1C8A3；text / uni-text 作兜底，去掉金色发光描边 */
+html .page.lobby-page,
+html .page.lobby-page text,
+html .page.lobby-page uni-text,
+html .page.lobby-page button,
+html .page.lobby-page .lobby-section-title,
+html .page.lobby-page .lobby-tile-name,
+html .page.lobby-page .lobby-brand-name,
+html .page.lobby-page .lobby-category-name,
+html .page.lobby-page .lobby-quick-name,
+html .page.lobby-page .lobby-more,
+html .page.lobby-page .lobby-balance-value,
+html .page.lobby-page .lobby-balance-label,
+html .page.lobby-page .lobby-plus-sign,
+html .page.lobby-page .lobby-plus-text,
+html .page.lobby-page .lobby-action-kicker,
+html .page.lobby-page .lobby-action-title,
+html .page.lobby-page .lobby-action-sub,
+html .page.lobby-page .lobby-action-cta-arrow,
+html .page.lobby-page .lobby-online-num,
+html .page.lobby-page .lobby-register-bonus-text,
+html .page.lobby-page .home-legal-link,
+html .page.lobby-page .feature-title,
+html .page.lobby-page .lobby-section-ico,
+html .page.lobby-page .lobby-quick-ico-svg {
+	color: var(--lobby-text) !important;
+	text-shadow: none !important;
+}
+
+/* currentColor / 硬编码描边图标跟随米金 */
+html .page.lobby-page .game-fav-icon path {
+	stroke: var(--lobby-text) !important;
+}
+
+/* 图标与页脚：清掉剩余硬编码金色（uni-icons 字体图标、分类菱形、法律信息）。
+   注意 uni-icons 实际渲染为 span.uni-icons，且 color 来自 inline style，必须用类选择器 + !important。 */
+html .page.lobby-page .uni-icons,
+html[data-theme='light'] .page.lobby-page .topbar .uni-icons,
+html .page.lobby-page .lobby-category-ico-svg,
+html .page.lobby-page .home-legal-svg,
+html .page.lobby-page .home-legal-badge {
+	color: var(--lobby-text) !important;
+}
+
+/* 版权文案：旧规则 html[data-theme='light'] .lobby-page .copyright-p 与本块同特异性但位置靠后，
+   故此处用 0-4-1 的复合选择器压制。 */
+html .page.lobby-page .copyright-p,
+html[data-theme='light'] .page.lobby-page .copyright-p {
+	color: var(--lobby-text) !important;
+}
+
+html .page.lobby-page .lobby-category-ico-svg path,
+html .page.lobby-page .lobby-section-ico path,
+html .page.lobby-page .lobby-quick-ico-svg path {
+	fill: var(--lobby-text) !important;
+}
+
+html .page.lobby-page .home-copy,
+html .page.lobby-page .home-legal-icons {
+	border-color: rgba(225, 200, 163, 0.22) !important;
+}
+
+/* ── 底部导航栏（对齐 test.html .bottom-tabbar）──
+   rgba(15,15,17,.92) + blur(16px) 毛玻璃、顶部 1px 三段渐变金线、朝上的深色外阴影。
+   底栏是全站共享组件、不在 .page.lobby-page 内，CSS 变量继承不到，故色值写字面量；
+   全部带 !important，压过下方 light 主题里的旧金棕渐变/金币规则。 */
+html .bottom-nav,
+html[data-theme='light'] .bottom-nav {
+	background: rgba(15, 15, 17, 0.92) !important;
+	background-image: none !important;
+	backdrop-filter: blur(16px) !important;
+	-webkit-backdrop-filter: blur(16px) !important;
+	border-top: 0 !important;
+	box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* 顶线：两端淡、中间亮的 1px 金渐变（参考 .bottom-tabbar::before） */
+html .bottom-nav::before,
+html[data-theme='light'] .bottom-nav::before {
+	content: '' !important;
+	position: absolute !important;
+	top: 0 !important;
+	left: 0 !important;
+	right: 0 !important;
+	width: auto !important;
+	height: 1px !important;
+	transform: none !important;
+	background: linear-gradient(90deg,
+		rgba(212, 175, 115, 0.05) 0%,
+		rgba(212, 175, 115, 0.35) 50%,
+		rgba(212, 175, 115, 0.05) 100%) !important;
+	pointer-events: none !important;
+}
+
+/* Tab 文字/图标：未选中 #7D7467，选中 #DFC79E + 柔光晕 */
+html .bottom-nav .nav-item:not(.featured),
+html[data-theme='light'] .bottom-nav .nav-item:not(.featured) {
+	color: #7D7467 !important;
+	font-size: 17rpx !important;
+	font-weight: 500 !important;
+	text-shadow: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+html .bottom-nav .nav-item:not(.featured).active,
+html[data-theme='light'] .bottom-nav .nav-item:not(.featured).active {
+	color: #DFC79E !important;
+	font-weight: 600 !important;
+}
+
+html .bottom-nav .nav-icon-mask,
+html[data-theme='light'] .bottom-nav .nav-icon-mask {
+	background-color: #7D7467 !important;
+	filter: none !important;
+}
+
+html .bottom-nav .nav-item.active .nav-icon-mask,
+html[data-theme='light'] .bottom-nav .nav-item.active .nav-icon-mask {
+	background-color: #DFC79E !important;
+	filter: drop-shadow(0 0 6px rgba(223, 199, 158, 0.35)) !important;
+}
+
+/* 参考页选中项没有骑线光条，隐藏组件自带的亮金横条 */
+html .bottom-nav .nav-item.active:not(.featured)::before {
+	display: none !important;
+}
+
+/* 中央圆钮（.center-disc）：深炭径向渐变 + 克金细边，不再是实心金币 */
+html .bottom-nav .featured-icon-wrap,
+html[data-theme='light'] .bottom-nav .featured-icon-wrap,
+html .bottom-nav .nav-item.featured.active .featured-icon-wrap {
+	background: radial-gradient(120% 120% at 30% 20%, #2C2A27 0%, #121214 100%) !important;
+	border: 1px solid rgba(223, 199, 158, 0.45) !important;
+	width: 84rpx !important;
+	height: 84rpx !important;
+	top: -31rpx !important;
+	box-shadow:
+		0 6px 16px rgba(0, 0, 0, 0.85),
+		inset 0 1px 2px rgba(255, 240, 210, 0.25) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .bottom-nav .nav-item.featured::after {
+	display: none !important;
+}
+
+html .bottom-nav .featured-icon-wrap::after {
+	display: none !important;
+}
+
+html .bottom-nav .nav-item.featured,
+html .bottom-nav .nav-item.featured.active,
+html .bottom-nav .nav-item.featured .nav-label,
+html .bottom-nav .featured-label-spacer,
+html .bottom-nav .uni-image.nav-icon.featured-icon,
+html[data-theme='light'] .bottom-nav .nav-item.featured,
+html[data-theme='light'] .bottom-nav .nav-item.featured .nav-label {
+	color: #DFC79E !important;
+	font-weight: 600 !important;
+	text-shadow: none !important;
 }
 
 /* 全部游戏列表透出 page-bg，不套首页 .content-scroll 的实心黑底 */
@@ -1081,19 +1421,109 @@ html .pwa-sheet {
 	border-radius: 0 !important;
 }
 
-html .lobby-topbar {
+/* ── 顶部毛玻璃导航栏（对齐 test.html .app-header）──
+   rgba(14,14,16,.85) + blur(14px) + 底部 1px 克金线，不再套首页哑光卡面。
+   复合选择器压过组件 scoped 的 .lobby-topbar 与 light 主题旧规则。 */
+html .page.lobby-page .topbar.lobby-topbar,
+html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar {
 	box-sizing: border-box !important;
-	height: auto !important;
-	/* 参考新版头部：简洁黑底，无花框贴图 */
-	border: 0 !important;
-	border-radius: 0 !important;
-	border-image: none !important;
-	background-color: transparent !important;
+	height: 90rpx !important;
+	min-height: 0 !important;
+	padding: 0 25rpx !important;
+	background-color: rgba(14, 14, 16, 0.96) !important;
 	background-image: none !important;
+	background-repeat: no-repeat !important;
+	backdrop-filter: blur(14px) !important;
+	-webkit-backdrop-filter: blur(14px) !important;
+	border: 0 !important;
+	border-bottom: 1px solid rgba(212, 175, 115, 0.12) !important;
+	border-image: none !important;
+	border-radius: 0 !important;
 	box-shadow: none !important;
 	overflow: visible !important;
+}
+
+/* 头部图标按钮（.menu-btn）：透明无框、克合金图标 */
+html .page.lobby-page .topbar .lobby-menu,
+html .page.lobby-page .topbar .lobby-bell,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-menu,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-bell {
+	background: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
+	color: #C8B08A !important;
+}
+
+html .page.lobby-page .topbar .lobby-menu .uni-icons,
+html .page.lobby-page .topbar .lobby-bell .uni-icons,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-menu .uni-icons,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-bell .uni-icons {
+	color: #C8B08A !important;
+}
+
+/* 余额胶囊（.btn-login 玻璃小按钮） */
+html .page.lobby-page .topbar .lobby-balance,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-balance {
+	box-sizing: border-box !important;
+	min-height: 64rpx !important;
+	padding: 0 28rpx !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+}
+
+html .page.lobby-page .topbar .lobby-balance .lobby-balance-value,
+html .page.lobby-page .topbar .lobby-balance .lobby-balance-label,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-balance .lobby-balance-value,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-balance .lobby-balance-label {
+	color: #D6C5A9 !important;
+	text-shadow: none !important;
+}
+
+/* 充值主按钮（.btn-register 克合金渐变） */
+html .page.lobby-page .topbar .lobby-plus,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-plus {
+	box-sizing: border-box !important;
+	min-height: 64rpx !important;
+	padding: 0 32rpx !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 10px !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .page.lobby-page .topbar .lobby-plus .lobby-plus-sign,
+html .page.lobby-page .topbar .lobby-plus .lobby-plus-text,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-sign,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-text {
+	color: #141311 !important;
+	font-weight: 700 !important;
+	text-shadow: none !important;
+}
+
+/* 注册奖励角标（.promo-tag）：深底 + 克金细边 */
+html .page.lobby-page .topbar .lobby-register-bonus,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus {
+	background: #1A1815 !important;
+	border: 1px solid #C8B08A !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-text,
+html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-flame,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-text {
+	color: #DFC79E !important;
 }
 
 html[data-theme='light'] .page-header {
@@ -1442,12 +1872,14 @@ html[data-theme='light'] .menu-btn uni-text {
 	background: var(--th-accent);
 }
 
-/* ── 侧边抽屉：chouti.webp 九宫格，角不拉伸，中间在内容下面 ── */
+/* ── 侧边抽屉：简约深色玻璃态（弃用 chouti.webp 九宫格金框） ── */
 html .drawer-panel,
 html[data-theme='light'] .drawer-panel {
-	background-color: #070707 !important;
-	background-image: none !important;
-	box-shadow: none !important;
+	border-right: 1rpx solid rgba(212, 175, 55, 0.26) !important;
+	background: linear-gradient(180deg, rgba(20, 18, 13, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%) !important;
+	backdrop-filter: blur(18px) !important;
+	-webkit-backdrop-filter: blur(18px) !important;
+	box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55) !important;
 }
 
 html .drawer-panel::before,
@@ -1456,16 +1888,10 @@ html[data-theme='light'] .drawer-panel::before {
 	position: absolute !important;
 	inset: 0 !important;
 	z-index: auto !important;
-	box-sizing: border-box !important;
 	pointer-events: none !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
+	border: 0 !important;
+	border-image: none !important;
+	background: radial-gradient(circle at 10% -6%, rgba(212, 175, 55, 0.14), transparent 46%) !important;
 }
 
 /* 侧边栏顶部品牌区的深绿底由 home-drawer.vue 组件内的浅色块负责
@@ -1476,35 +1902,29 @@ html[data-theme='light'] .drawer-brand-text {
 }
 
 html[data-theme='light'] .drawer-panel .drawer-close {
-	border: 0;
-	background: var(--th-drawer-close-bg);
-	color: var(--th-drawer-close-text);
-	box-shadow: 0 5rpx 14rpx rgba(var(--th-shadow-rgb), 0.18);
-}
-
-/* ── 侧边抽屉：玩家卡片浅色适配 ── */
-html .drawer-user-card,
-html[data-theme='light'] .drawer-user-card {
-	box-sizing: border-box !important;
-	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: rgba(10, 10, 10, 0.82) !important;
-	background-image: none !important;
-	background-clip: padding-box !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.32) !important;
+	border-radius: 50% !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: #f6d98a !important;
 	box-shadow: none !important;
 }
 
+/* ── 侧边抽屉：玩家卡片改半透明玻璃卡（弃用 tanchuang.webp 金框） ── */
+html .drawer-user-card,
+html[data-theme='light'] .drawer-user-card {
+	box-sizing: border-box !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.28) !important;
+	border-image: none !important;
+	border-radius: 20rpx !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	backdrop-filter: blur(10px) !important;
+	-webkit-backdrop-filter: blur(10px) !important;
+	box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35) !important;
+}
+
 html[data-theme='light'] .drawer-user-card .drawer-avatar {
-	border-color: var(--th-drawer-avatar-border);
-	background: var(--th-drawer-avatar-bg);
+	border-color: rgba(212, 175, 55, 0.45) !important;
+	background: rgba(212, 175, 55, 0.1) !important;
 }
 
 /* 首页快捷选号的主按钮（Apostar ahora）：白字 */
@@ -1513,8 +1933,8 @@ html[data-theme='light'] .quick-play-btn uni-text {
 	color: #ffffff;
 }
 
-/* ── 登录/注册按钮（设计稿）：登录 = 实心绿底白字胶囊；注册 = 白底绿描边绿字胶囊
-   覆盖三处：首页顶栏 / 个人页访客区 / 侧边抽屉 ── */
+/* 历史遗留：旧版 .top-auth-btn 的 youxi.webp 花纹框（无 !important，
+   首页现用 .lobby-auth-btn / .topbar .top-auth-btn 的参考页按钮语言，见上方高特异性规则）。 */
 html[data-theme='light'] .top-auth-btn.ghost,
 html[data-theme='light'] .top-auth-btn.solid,
 html[data-theme='light'] .topbar .top-auth-btn.ghost,
@@ -1530,59 +1950,72 @@ html[data-theme='light'] .topbar .top-auth-btn.solid {
 	color: #f6d98a;
 }
 
+/* 抽屉登录/注册：次级玻璃胶囊 + 主按钮实心金渐变胶囊（弃用 youxi.webp 花纹边框） */
 html .drawer-wallet-btn.is-login,
-html .drawer-wallet-btn.is-register,
 html[data-theme='light'] .drawer-wallet-btn.is-login,
-html[data-theme='light'] .drawer-wallet-btn.is-register,
 html .drawer-user-card .drawer-wallet-btn.is-login,
+html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-login {
+	box-sizing: border-box !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.5) !important;
+	border-image: none !important;
+	border-radius: 999rpx !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: #f3d78a !important;
+	box-shadow: none !important;
+}
+
+html .drawer-wallet-btn.is-register,
+html[data-theme='light'] .drawer-wallet-btn.is-register,
 html .drawer-user-card .drawer-wallet-btn.is-register,
-html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-login,
 html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-register {
 	box-sizing: border-box !important;
-	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 6px 7px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
-	border-image-slice: 8 fill !important;
-	border-image-width: 6px 7px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
-	background-clip: padding-box !important;
-	box-shadow: none !important;
-	color: #f6d98a !important;
-}
-
-/* 首页顶栏的登录/注册：登录=实心深棕胶囊，注册=实心金渐变胶囊 */
-html .lobby-auth-btn.ghost {
-	box-sizing: border-box !important;
-	overflow: visible !important;
-	height: 60rpx !important;
-	padding: 0 26rpx !important;
-	border: 1rpx solid rgba(212, 175, 55, 0.5) !important;
-	border-radius: 999rpx !important;
-	background: linear-gradient(180deg, #2a2113 0%, #1a1409 100%) !important;
-	color: #f3d78a !important;
-	box-shadow: inset 0 1rpx 0 rgba(255, 232, 168, 0.12) !important;
-}
-
-html .lobby-auth-btn.solid {
-	box-sizing: border-box !important;
-	overflow: visible !important;
-	height: 60rpx !important;
-	padding: 0 26rpx !important;
 	border: 1rpx solid rgba(255, 244, 214, 0.6) !important;
+	border-image: none !important;
 	border-radius: 999rpx !important;
-	background:
-		radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
+	background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
 		linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%) !important;
 	color: #4a3305 !important;
-	box-shadow:
-		0 6rpx 16rpx rgba(212, 175, 55, 0.35),
-		inset 0 1rpx 0 rgba(255, 255, 255, 0.45) !important;
+	box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35) !important;
+}
+
+/* ── 首页顶栏登录/注册（对齐 test.html .btn-login / .btn-register）──
+   登录 = 4% 白玻璃小按钮 + 中性细边 + 10px 圆角；
+   注册 = 克合金渐变实心 + 深色字 + 柔和金光外阴影。
+   高特异性压过上方「首页文案统一米金」的 html .page.lobby-page button 规则。 */
+html .page.lobby-page .lobby-auth .lobby-auth-btn.ghost,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.ghost {
+	box-sizing: border-box !important;
+	overflow: visible !important;
+	height: 50rpx !important;
+	padding: 0 22rpx !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 16rpx !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	color: #D6C5A9 !important;
+	font-size: 20rpx !important;
+	font-weight: 400 !important;
+	line-height: 48rpx !important;
+	box-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-auth .lobby-auth-btn.solid,
+html[data-theme='light'] .page.lobby-page .lobby-auth .lobby-auth-btn.solid {
+	box-sizing: border-box !important;
+	overflow: visible !important;
+	height: 50rpx !important;
+	padding: 0 25rpx !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 16rpx !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	color: #141311 !important;
+	font-size: 20rpx !important;
+	font-weight: 700 !important;
+	line-height: 48rpx !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
 }
 
 /* 余额面板背景由账户页 biankuang2.webp 绘制 */
@@ -1630,50 +2063,44 @@ html[data-theme='light'] .topbar .fund-dropdown-icon {
 	color: var(--th-accent);
 }
 
-/* 抽屉钱包（已登录）：充值/提现与全局主次按钮对齐 */
+/* 抽屉钱包（已登录）：与登录/注册同一套主次按钮 */
 html[data-theme='light'] .drawer-wallet-btn.is-deposit {
-	border: 0;
-	border-radius: 6px;
-	background: var(--th-drawer-primary-bg);
-	color: var(--th-drawer-primary-text);
-	box-shadow: 0 3px 8px rgba(var(--th-accent-rgb), 0.25);
+	border: 1rpx solid rgba(255, 244, 214, 0.6) !important;
+	border-radius: 999rpx !important;
+	background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%) !important;
+	color: #4a3305 !important;
+	box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35) !important;
 }
 
 html[data-theme='light'] .drawer-wallet-btn.is-withdraw {
-	border: 1px solid var(--th-drawer-secondary-border);
-	border-radius: 6px;
-	background: var(--th-drawer-secondary-bg);
-	color: var(--th-drawer-secondary-text);
-	box-sizing: border-box;
+	box-sizing: border-box !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.5) !important;
+	border-radius: 999rpx !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: #f3d78a !important;
 }
 
 html .drawer-quick-card,
 html[data-theme='light'] .drawer-quick-card {
 	box-sizing: border-box !important;
-	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 6px 7px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/youxi.webp') !important;
-	border-image-slice: 8 fill !important;
-	border-image-width: 6px 7px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: rgba(10, 10, 10, 0.72) !important;
-	background-image: none !important;
-	background-clip: padding-box !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.26) !important;
+	border-image: none !important;
+	border-radius: 16rpx !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	box-shadow: none !important;
 	color: #f6d98a !important;
 }
 
 html[data-theme='light'] .drawer-section,
-html[data-theme='light'] .drawer-tool-row {
-	border-color: var(--th-drawer-divider);
+html[data-theme='light'] .drawer-tool-row,
+html .drawer-panel .drawer-section,
+html .drawer-panel .drawer-tool-row {
+	border-bottom-color: rgba(212, 175, 55, 0.16) !important;
 }
 
 html[data-theme='light'] .drawer-tool-row,
 html[data-theme='light'] .drawer-tool-item {
-	color: var(--th-drawer-footer-text);
+	color: rgba(246, 217, 138, 0.78) !important;
 	font-weight: 600;
 }
 
@@ -7143,4 +7570,333 @@ html[data-theme='light'] .customer-page .support-btn path {
 * {
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: transparent;
+}
+
+/* =====================================================================
+ * v8：对齐 C:\Users\13676\WebstormProjects\untitled3\test.html（939 行版）
+ * ① 底栏：4 个普通 tab 的图标素材已直接换成参考页 SVG（public/static/tabbar/*.svg），
+ *    栏高 64px（128rpx）、tab 垂直居中、图标 21px —— 在 app-tabbar.vue 的 style 里改；
+ * ② 快捷入口：按参考截图「正圆哑光深灰按钮 + 实心米金图标 + 描边浮雕文字」；
+ * ③ 侧边抽屉：复刻参考页 .drawer-overlay / .side-drawer / .user-profile-card /
+ *    .menu-group-card / .menu-list-item / .footer-pill 整套配色与层级。
+ * 本块置于文件末尾，用高特异性 + !important 压过此前所有首页/抽屉覆盖规则。
+ * ===================================================================== */
+
+/* ── ② 快捷入口（用户截图）── */
+html .page.lobby-page .lobby-quick-card,
+html[data-theme='light'] .page.lobby-page .lobby-quick-card {
+	gap: 12rpx !important;
+}
+
+html .page.lobby-page .lobby-quick-item,
+html[data-theme='light'] .page.lobby-page .lobby-quick-item {
+	align-items: center !important;
+	gap: 12rpx !important;
+	padding: 22rpx 9rpx !important;
+	border-radius: 25rpx !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	border: 0 !important;
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.12),
+		0 8px 20px rgba(0, 0, 0, 0.5) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+/* 正圆哑光按钮：去掉 v6 的噪点层与 1px 渐变高光边，只留柔和渐变 + 内外阴影 */
+html .page.lobby-page .lobby-quick-ico,
+html[data-theme='light'] .page.lobby-page .lobby-quick-ico {
+	/* 参考 .action-icon：34px 圆角方形 + 极淡金底 + 金边，内嵌金图标 */
+	width: 53rpx !important;
+	height: 53rpx !important;
+	border: 1px solid rgba(212, 175, 115, 0.2) !important;
+	border-radius: 16rpx !important;
+	background-color: rgba(212, 175, 115, 0.08) !important;
+	background-image: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	box-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-quick-ico::after,
+html[data-theme='light'] .page.lobby-page .lobby-quick-ico::after {
+	display: none !important;
+}
+
+html .page.lobby-page .lobby-quick-ico-svg,
+html[data-theme='light'] .page.lobby-page .lobby-quick-ico-svg {
+	width: 28rpx !important;
+	height: 28rpx !important;
+	color: #DFC79E !important;
+}
+
+html .page.lobby-page .lobby-quick-ico-svg path,
+html[data-theme='light'] .page.lobby-page .lobby-quick-ico-svg path {
+	fill: #DFC79E !important;
+	stroke: none !important;
+}
+
+/* 米金粗体 + 深色描边浮雕（参考截图的文字处理） */
+html .page.lobby-page .lobby-quick-name,
+html[data-theme='light'] .page.lobby-page .lobby-quick-name {
+	color: #D6C5A9 !important;
+	font-size: 19rpx !important;
+	font-weight: 500 !important;
+	letter-spacing: 0 !important;
+	white-space: nowrap !important;
+	background: transparent !important;
+	-webkit-text-stroke: 0 !important;
+	text-shadow: none !important;
+}
+
+/* ── ③ 侧边抽屉（test.html .drawer-overlay / .side-drawer）── */
+html .drawer-layer .drawer-mask,
+html[data-theme='light'] .drawer-layer .drawer-mask {
+	background: rgba(0, 0, 0, 0.72) !important;
+	backdrop-filter: blur(4px) !important;
+	-webkit-backdrop-filter: blur(4px) !important;
+}
+
+html .drawer-layer .drawer-panel,
+html[data-theme='light'] .drawer-layer .drawer-panel {
+	width: 82% !important;
+	max-width: 310px !important;
+	padding: 36rpx 32rpx 48rpx !important;
+	background-color: #0B0B0D !important;
+	background-image: linear-gradient(180deg, #161619 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	border: 0 !important;
+	border-right: 1px solid rgba(212, 175, 115, 0.16) !important;
+	border-radius: 0 !important;
+	box-shadow: 12px 0 35px rgba(0, 0, 0, 0.85) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .drawer-layer .drawer-panel::before,
+html[data-theme='light'] .drawer-layer .drawer-panel::before {
+	display: none !important;
+}
+
+html .drawer-layer .drawer-scroll,
+html[data-theme='light'] .drawer-layer .drawer-scroll {
+	background: transparent !important;
+}
+
+html .drawer-layer .drawer-head,
+html[data-theme='light'] .drawer-layer .drawer-head {
+	padding-bottom: 28rpx !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+html .drawer-layer .drawer-brand-text,
+html[data-theme='light'] .drawer-layer .drawer-brand-text {
+	color: #F3E5D0 !important;
+}
+
+html .drawer-layer .drawer-close,
+html[data-theme='light'] .drawer-layer .drawer-close {
+	width: 50rpx !important;
+	height: 50rpx !important;
+	font-size: 24rpx !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	border: 1px solid rgba(255, 255, 255, 0.1) !important;
+	border-radius: 50% !important;
+	color: #C8B08A !important;
+	box-shadow: none !important;
+}
+
+/* 用户卡：与首页 .matte-box 同源的哑光深灰渐变 + 克金细边 */
+html .drawer-layer .drawer-user-card,
+html[data-theme='light'] .drawer-layer .drawer-user-card {
+	box-sizing: border-box !important;
+	padding: 25rpx !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-image: none !important;
+	border-radius: 25rpx !important;
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.12),
+		0 8px 20px rgba(0, 0, 0, 0.45) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .drawer-layer .drawer-avatar,
+html[data-theme='light'] .drawer-layer .drawer-avatar {
+	box-sizing: border-box !important;
+	width: 78rpx !important;
+	height: 78rpx !important;
+	padding: 4rpx !important;
+	background: linear-gradient(135deg, #F3E5D0 0%, #9E835C 100%) !important;
+	border: 0 !important;
+	border-radius: 50% !important;
+}
+
+html .drawer-layer .drawer-avatar-fallback,
+html[data-theme='light'] .drawer-layer .drawer-avatar-fallback {
+	background: #1C1C20 !important;
+	border: 4rpx solid rgba(243, 229, 208, 0.35) !important;
+	color: #C8B08A !important;
+}
+
+html .drawer-layer .drawer-user-name,
+html[data-theme='light'] .drawer-layer .drawer-user-name {
+	color: #F3E5D0 !important;
+	font-size: 25rpx !important;
+	font-weight: 700 !important;
+}
+
+html .drawer-layer .drawer-user-id,
+html .drawer-layer .drawer-user-balance,
+html[data-theme='light'] .drawer-layer .drawer-user-id,
+html[data-theme='light'] .drawer-layer .drawer-user-balance {
+	color: #8C8275 !important;
+	font-size: 19rpx !important;
+}
+
+/* 钱包/登录/注册：与头部按钮同一套主次语言，36px 高、10px 圆角 */
+html .drawer-layer .drawer-wallet-btn,
+html[data-theme='light'] .drawer-layer .drawer-wallet-btn {
+	box-sizing: border-box !important;
+	height: 56rpx !important;
+	border-radius: 16rpx !important;
+	font-size: 20rpx !important;
+	font-weight: 700 !important;
+	box-shadow: none !important;
+}
+
+/* 选择器必须带 .drawer-user-card：旧版 .is-login/.is-register 有
+   0-4-1 的 999rpx 胶囊规则，只写 .drawer-layer .is-login 会被它压回胶囊。 */
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-login,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-withdraw {
+	box-sizing: border-box !important;
+	height: 56rpx !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 16rpx !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: #D6C5A9 !important;
+	box-shadow: none !important;
+}
+
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register,
+html .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-register,
+html[data-theme='light'] .drawer-layer .drawer-user-card .drawer-wallet-btn.is-deposit {
+	box-sizing: border-box !important;
+	height: 56rpx !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 16rpx !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+/* 分组卡：把 .drawer-section 本身做成参考页 .menu-group-card */
+html .drawer-layer .drawer-section,
+html[data-theme='light'] .drawer-layer .drawer-section {
+	margin: 0 0 28rpx !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	background: rgba(255, 255, 255, 0.025) !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 22rpx !important;
+}
+
+html .drawer-layer .drawer-section-title,
+html[data-theme='light'] .drawer-layer .drawer-section-title {
+	display: block !important;
+	margin: 0 !important;
+	padding: 12rpx 22rpx 12rpx !important;
+	color: #8C7E6A !important;
+	font-size: 19rpx !important;
+	font-weight: 600 !important;
+	letter-spacing: 1rpx !important;
+	text-transform: none !important;
+}
+
+html .drawer-layer .drawer-menu-row,
+html[data-theme='light'] .drawer-layer .drawer-menu-row {
+	min-height: 0 !important;
+	padding: 20rpx 22rpx !important;
+	gap: 16rpx !important;
+	border-radius: 0 !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+	background: transparent !important;
+	color: #E2D4BC !important;
+}
+
+html .drawer-layer .drawer-menu-row:last-child,
+html[data-theme='light'] .drawer-layer .drawer-menu-row:last-child {
+	border-bottom: 0 !important;
+}
+
+html .drawer-layer .drawer-menu-icon,
+html[data-theme='light'] .drawer-layer .drawer-menu-icon {
+	width: 36rpx !important;
+	height: 36rpx !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	color: #C8B08A !important;
+}
+
+html .drawer-layer .drawer-menu-svg,
+html[data-theme='light'] .drawer-layer .drawer-menu-svg {
+	width: 36rpx !important;
+	height: 36rpx !important;
+	fill: none !important;
+	stroke: #C8B08A !important;
+	stroke-width: 1.8 !important;
+	stroke-linecap: round !important;
+	stroke-linejoin: round !important;
+}
+
+html .drawer-layer .drawer-menu-label,
+html[data-theme='light'] .drawer-layer .drawer-menu-label {
+	color: #E2D4BC !important;
+	font-size: 28rpx !important;
+	font-weight: 400 !important;
+}
+
+html .drawer-layer .drawer-menu-arrow,
+html[data-theme='light'] .drawer-layer .drawer-menu-arrow {
+	color: #6E6559 !important;
+	font-size: 28rpx !important;
+}
+
+/* 底部语言 / 关于我们：两枚玻璃胶囊 */
+html .drawer-layer .drawer-tool-row,
+html[data-theme='light'] .drawer-layer .drawer-tool-row {
+	gap: 20rpx !important;
+	padding-top: 28rpx !important;
+	border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-bottom: 0 !important;
+}
+
+html .drawer-layer .drawer-tool-item,
+html[data-theme='light'] .drawer-layer .drawer-tool-item {
+	box-sizing: border-box !important;
+	height: 72rpx !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 20rpx !important;
+	color: #C8B08A !important;
+	font-size: 26rpx !important;
+	font-weight: 400 !important;
+	box-shadow: none !important;
+}
+
+html .drawer-layer .drawer-tool-item .uni-icons,
+html[data-theme='light'] .drawer-layer .drawer-tool-item .uni-icons {
+	color: #C8B08A !important;
 }

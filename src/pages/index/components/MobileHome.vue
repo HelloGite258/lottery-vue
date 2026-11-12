@@ -7296,13 +7296,14 @@
 	}
 
 	.lobby-topbar {
-		/* 参考新版头部：简洁黑底，无花框贴图 */
+		/* 参考 test.html 头部：实心深黑底，绝不透出页面金色背景 */
 		border: 0;
 		border-radius: 0;
 		border-image: none;
-		background-color: transparent;
+		background-color: #0E0E10;
 		background-image: none;
-		backdrop-filter: none;
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
 		padding: 10rpx 28rpx 10rpx;
 	}
 
@@ -7348,7 +7349,7 @@
 
 	.lobby-mark-logo {
 		display: block;
-		height: 64rpx;
+		height: 48rpx;
 		max-width: 280rpx;
 	}
 
@@ -7442,8 +7443,8 @@
 	.lobby-plus,
 	.lobby-bell,
 	.lobby-menu {
-		width: 64rpx;
-		height: 64rpx;
+		width: 40rpx;
+		height: 40rpx;
 	}
 
 	.lobby-menu {
@@ -7457,7 +7458,7 @@
 		align-items: center;
 		gap: 6rpx;
 		width: auto;
-		height: 60rpx;
+		height: 50rpx;
 		padding: 0 22rpx 0 16rpx;
 		border-radius: 999rpx;
 		/* 主 CTA：实心金渐变胶囊（参考版式的主按钮），深字 */
@@ -7507,14 +7508,14 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: 64rpx;
+		height: 50rpx;
 		margin: 0;
 		padding: 0 22rpx;
 		border: 0;
-		border-radius: 18rpx;
-		font-size: 24rpx;
+		border-radius: 16rpx;
+		font-size: 20rpx;
 		font-weight: 800;
-		line-height: 64rpx;
+		line-height: 50rpx;
 		white-space: nowrap;
 	}
 
@@ -7524,8 +7525,8 @@
 
 	.lobby-auth-btn.ghost {
 		overflow: visible;
-		height: 60rpx;
-		padding: 0 26rpx;
+		height: 50rpx;
+		padding: 0 22rpx;
 		/* 次按钮：实心深棕胶囊 + 金边金字（参考版式的暗色 tab） */
 		border: 1rpx solid rgba(212, 175, 55, 0.5);
 		border-radius: 999rpx;
@@ -7536,8 +7537,8 @@
 
 	.lobby-auth-btn.solid {
 		overflow: visible;
-		height: 60rpx;
-		padding: 0 26rpx;
+		height: 50rpx;
+		padding: 0 22rpx;
 		/* 主按钮：实心金渐变胶囊 */
 		border: 1rpx solid rgba(255, 244, 214, 0.6);
 		border-radius: 999rpx;
@@ -7726,10 +7727,16 @@
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
 	}
 
+	/* 双彩票入口：左 TRIS / 右 CHISPAZO 各占一半（DOM 顺序即左右顺序）。
+	   原来的 2048/682 横幅比例与右侧 48% 插画留白是「全宽单卡」专用，
+	   并排后必须去掉，否则卡片会被压成 100rpx 高且文字只剩一半可用宽度。
+	   边框用 transparent 占位，让 theme.css 首页玻璃面的 border-color 生效。 */
 	.lobby-actions {
 		display: flex;
-		flex-direction: column;
+		flex-direction: row;
+		align-items: stretch;
 		gap: 16rpx;
+		width: 100%;
 	}
 
 	.lobby-action-tris,
@@ -7738,12 +7745,15 @@
 		display: flex;
 		align-items: center;
 		box-sizing: border-box;
-		width: 100%;
-		aspect-ratio: 2048 / 682;
-		padding: 0 48% 0 28rpx;
+		flex: 1 1 0;
+		min-width: 0;
+		width: auto;
+		min-height: 240rpx;
+		aspect-ratio: auto;
+		padding: 20rpx 18rpx;
 		overflow: hidden;
-		border: 0;
-		border-radius: 0;
+		border: 1rpx solid transparent;
+		border-radius: 20rpx;
 		background-color: transparent;
 		background-repeat: no-repeat;
 		background-position: center;
@@ -7761,9 +7771,11 @@
 
 	.lobby-action-copy {
 		display: flex;
+		flex: 1 1 auto;
 		flex-direction: column;
 		justify-content: center;
 		min-width: 0;
+		width: 100%;
 		max-width: 100%;
 	}
 
@@ -7782,6 +7794,7 @@
 		font-weight: 800;
 		font-style: italic;
 		line-height: 1.12;
+		overflow-wrap: anywhere;
 	}
 
 	.lobby-action-sub {
@@ -7789,6 +7802,7 @@
 		color: rgba(255, 255, 255, 0.78);
 		font-size: 20rpx;
 		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 
 	.lobby-action-cta {

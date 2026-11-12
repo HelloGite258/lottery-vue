@@ -109,7 +109,8 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 1180px;
-		height: calc(140rpx + env(safe-area-inset-bottom));
+		/* 参考 test.html .bottom-tabbar：64px（100rpx @480 设计宽）+ 安全区 */
+		height: calc(100rpx + env(safe-area-inset-bottom));
 		margin: 0 auto;
 		padding: 0;
 		/* 参考新版首页：简洁黑底 + 细金顶线（替代繁复金框贴图） */
@@ -138,11 +139,13 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: flex-start;
+		/* 参考 .tab-item：在 64px 栏内垂直居中，图标 21px + 4px gap + 11px 文字 */
+		justify-content: center;
+		gap: 6rpx;
 		width: 20%;
 		height: 100%;
 		box-sizing: border-box;
-		padding-top: 26rpx;
+		padding-top: 0;
 		transform: translateX(-50%);
 	}
 
@@ -159,7 +162,7 @@
 	}
 
 	.nav-item:not(.featured) {
-		gap: 8rpx;
+		gap: 6rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
@@ -215,8 +218,9 @@
 	}
 
 	.nav-item:not(.featured) .nav-icon {
-		width: 44rpx;
-		height: 44rpx;
+		/* 参考 .tab-item svg = 21px */
+		width: 33rpx;
+		height: 33rpx;
 		flex-shrink: 0;
 	}
 
@@ -255,12 +259,13 @@
 	.featured-icon-wrap {
 		position: absolute;
 		left: 50%;
-		top: -48rpx;
+		/* 参考 .center-disc top:-20px */
+		top: -40rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 112rpx;
-		height: 112rpx;
+		width: 108rpx;
+		height: 108rpx;
 		border-radius: 50%;
 		border: 1rpx solid rgba(212, 175, 55, 0.72);
 		/* 还原金属金币质感；中心略压暗让 logo 浮起 */
@@ -294,8 +299,8 @@
 	.featured-icon {
 		position: relative;
 		z-index: 1;
-		width: 72rpx;
-		height: 48rpx;
+		width: 48rpx;
+		height: 28rpx;
 		border-radius: 0;
 		filter: drop-shadow(0 2rpx 3rpx rgba(0, 0, 0, 0.45));
 	}
@@ -323,7 +328,7 @@
 		top: auto;
 		margin: 0;
 		color: #D4AF37;
-		font-size: 20rpx;
+		font-size: 17rpx;
 		font-weight: 700;
 		line-height: 1;
 		transform: none;

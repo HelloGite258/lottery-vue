@@ -72,58 +72,81 @@
 					</view>
 				</view>
 
-				<view class="drawer-section">
-					<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
-					<view class="drawer-menu-row" @tap="goResults">
-						<view class="drawer-menu-icon drawer-menu-icon--jackpot">
-							<uni-icons type="calendar" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('drawer.items.drawHistory') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
+			<view class="drawer-section">
+				<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
+				<view class="drawer-menu-row" @tap="goResults">
+					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="9"></circle>
+							<polyline points="12 7 12 12 15 15"></polyline>
+						</svg>
 					</view>
-					<view class="drawer-menu-row" @tap="goBetRecords">
-						<view class="drawer-menu-icon">
-							<uni-icons type="bars" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('account.betRecords') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
-					</view>
+					<text class="drawer-menu-label">{{ $t('drawer.items.drawHistory') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
 				</view>
+				<view class="drawer-menu-row" @tap="goBetRecords">
+					<view class="drawer-menu-icon">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<line x1="8" y1="6" x2="21" y2="6"></line>
+							<line x1="8" y1="12" x2="21" y2="12"></line>
+							<line x1="8" y1="18" x2="21" y2="18"></line>
+							<line x1="3" y1="6" x2="3.01" y2="6"></line>
+							<line x1="3" y1="12" x2="3.01" y2="12"></line>
+							<line x1="3" y1="18" x2="3.01" y2="18"></line>
+						</svg>
+					</view>
+					<text class="drawer-menu-label">{{ $t('account.betRecords') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
+				</view>
+			</view>
 
-				<view class="drawer-section">
-					<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
-					<view class="drawer-menu-row" @tap="goPromotions">
-						<view class="drawer-menu-icon drawer-menu-icon--jackpot">
-							<uni-icons type="gift" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
+			<view class="drawer-section">
+				<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
+				<view class="drawer-menu-row" @tap="goPromotions">
+					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<polyline points="20 12 20 22 4 22 4 12"></polyline>
+							<rect x="2" y="7" width="20" height="5"></rect>
+							<line x1="12" y1="22" x2="12" y2="7"></line>
+						</svg>
 					</view>
-					<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
-						<view class="drawer-menu-icon">
-							<uni-icons type="headphones" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
-					</view>
-					<view class="drawer-menu-row" @tap="handleSimpleAction('', '/responsible-gaming')">
-						<view class="drawer-menu-icon">
-							<uni-icons custom-prefix="iconfont" type="icon-shuzi18" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('drawer.items.responsibleGaming') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
-					</view>
-					<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
-					<!-- #ifdef H5 -->
-					<view class="drawer-menu-row" @tap="openInstallGuide">
-						<view class="drawer-menu-icon">
-							<uni-icons type="download" size="18" color="#f6d98a"></uni-icons>
-						</view>
-						<text class="drawer-menu-label">{{ $t('drawer.items.addToHome') }}</text>
-						<text class="drawer-menu-arrow">&#8250;</text>
-					</view>
-					<!-- #endif -->
+					<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
 				</view>
+				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
+					<view class="drawer-menu-icon">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+							<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+						</svg>
+					</view>
+					<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
+				</view>
+				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/responsible-gaming')">
+					<view class="drawer-menu-icon">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+						</svg>
+					</view>
+					<text class="drawer-menu-label">{{ $t('drawer.items.responsibleGaming') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
+				</view>
+				<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
+				<!-- #ifdef H5 -->
+				<view class="drawer-menu-row" @tap="openInstallGuide">
+					<view class="drawer-menu-icon">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+							<polyline points="7 10 12 15 17 10"></polyline>
+							<line x1="12" y1="15" x2="12" y2="3"></line>
+						</svg>
+					</view>
+					<text class="drawer-menu-label">{{ $t('drawer.items.addToHome') }}</text>
+					<text class="drawer-menu-arrow">&#8250;</text>
+				</view>
+				<!-- #endif -->
+			</view>
 
 				<view class="drawer-tool-row">
 					<view class="drawer-tool-item" @tap="openLanguageModal">
@@ -617,7 +640,9 @@
 	.drawer-mask {
 		position: absolute;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.58);
+		background: rgba(0, 0, 0, 0.62);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
 	}
 
 	.drawer-panel {
@@ -630,11 +655,13 @@
 		box-sizing: border-box;
 		width: 70%;
 		max-width: 550rpx;
-		padding: 36rpx 26rpx 28rpx;
+		padding: 36rpx 28rpx 28rpx;
 		overflow: hidden;
-		background-color: #070707;
-		background-image: none;
-		box-shadow: none;
+		border-right: 1rpx solid rgba(212, 175, 55, 0.26);
+		background: linear-gradient(180deg, rgba(20, 18, 13, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
 	}
 
 	.drawer-panel::before {
@@ -644,14 +671,7 @@
 		z-index: auto;
 		box-sizing: border-box;
 		pointer-events: none;
-		border-style: solid;
-		border-width: 24rpx;
-		border-color: transparent;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
+		background: radial-gradient(circle at 10% -6%, rgba(212, 175, 55, 0.14), transparent 46%);
 	}
 
 	.drawer-head,
@@ -684,7 +704,7 @@
 		justify-content: space-between;
 		gap: 20rpx;
 		padding-bottom: 22rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
 	}
 
 	.drawer-brand {
@@ -712,10 +732,10 @@
 		height: 52rpx;
 		padding: 0;
 		margin: 0;
-		border: 0;
+		border: 1rpx solid rgba(212, 175, 55, 0.32);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
-		color: rgba(var(--th-ink-rgb), 0.86);
+		background: rgba(255, 255, 255, 0.06);
+		color: #f6d98a;
 		font-size: 36rpx;
 		line-height: 1;
 	}
@@ -741,7 +761,7 @@
 
 	.drawer-section {
 		padding: 24rpx 0;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
 	}
 
 	.drawer-section:last-child {
@@ -751,7 +771,7 @@
 	.drawer-section-title {
 		display: block;
 		margin-bottom: 16rpx;
-		color: var(--th-accent);
+		color: #e8c96a;
 		font-size: 22rpx;
 		font-weight: 900;
 		text-transform: uppercase;
@@ -762,21 +782,13 @@
 		z-index: 1;
 		box-sizing: border-box;
 		margin: 24rpx 0 8rpx;
-		padding: 28rpx 22rpx 22rpx;
-		overflow: visible;
-		border-style: solid;
-		border-width: 24rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/tanchuang.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: rgba(10, 10, 10, 0.82);
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
+		padding: 28rpx 24rpx 24rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.05);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35);
 	}
 
 	.drawer-user-main {
@@ -792,15 +804,15 @@
 		flex-shrink: 0;
 		width: 112rpx;
 		height: 112rpx;
-		border: 3rpx solid rgba(var(--th-ink-rgb), 0.14);
+		border: 2rpx solid rgba(212, 175, 55, 0.45);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(212, 175, 55, 0.1);
 		overflow: hidden;
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, var(--th-accent), #5de4ff);
-		color: #04110b;
+		background: linear-gradient(135deg, #f0d78c, #D4AF37);
+		color: #4a3305;
 		font-size: 38rpx;
 		font-weight: 900;
 	}
@@ -1023,24 +1035,23 @@
 		margin-top: 18rpx;
 	}
 
-	.drawer-wallet-btn.is-login,
+	.drawer-wallet-btn.is-login {
+		height: 64rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: #f3d78a;
+		box-shadow: none;
+	}
+
 	.drawer-wallet-btn.is-register {
-		box-sizing: border-box;
-		overflow: visible !important;
-		border-style: solid !important;
-		border-width: 12rpx 14rpx !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/youxi.webp') !important;
-		border-image-slice: 8 fill !important;
-		border-image-width: 12rpx 14rpx !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: transparent !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		box-shadow: none !important;
-		color: #f6d98a !important;
+		height: 64rpx;
+		border: 1rpx solid rgba(255, 244, 214, 0.6);
+		border-radius: 999rpx;
+		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		color: #4a3305;
+		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
 	}
 
 	.wallet-icon {
@@ -1076,10 +1087,10 @@
 	.drawer-menu-row {
 		display: flex;
 		align-items: center;
-		gap: 16rpx;
+		gap: 12rpx;
 		min-height: 58rpx;
-		border-radius: 10rpx;
-		color: rgba(var(--th-ink-rgb), 0.86);
+		border-radius: 12rpx;
+		color: #f2ead8;
 	}
 
 	.drawer-menu-icon {
@@ -1089,7 +1100,7 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
-		color: rgba(var(--th-tx-rgb), 0.72);
+		color: #e8c96a;
 		font-size: 23rpx;
 		font-weight: 900;
 	}
@@ -1097,20 +1108,20 @@
 	.drawer-menu-label {
 		flex: 1;
 		min-width: 0;
-		font-size: 24rpx;
+		font-size: 22rpx;
 		font-weight: 800;
 		line-height: 1.25;
 	}
 
 	.drawer-menu-meta {
-		color: rgba(var(--th-tx-rgb), 0.54);
+		color: rgba(246, 217, 138, 0.55);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
 
 	.drawer-menu-arrow {
 		flex-shrink: 0;
-		color: rgba(var(--th-ink-rgb), 0.72);
+		color: rgba(246, 217, 138, 0.5);
 		font-size: 34rpx;
 		line-height: 1;
 	}
@@ -1118,17 +1129,17 @@
 	.drawer-panel {
 		width: 70%;
 		max-width: 550rpx;
-		padding: 40rpx 32rpx 28rpx;
+		padding: 40rpx 30rpx 28rpx;
 		overflow: hidden;
-		background-color: #070707;
-		background-image: none;
-		color: #f6d98a;
-		box-shadow: none;
+		border-right: 1rpx solid rgba(212, 175, 55, 0.26);
+		background: linear-gradient(180deg, rgba(20, 18, 13, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		color: #f2ead8;
+		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
 	}
 
 	.drawer-head {
 		padding-bottom: 24rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
 	}
 
 	.drawer-brand-text {
@@ -1137,8 +1148,9 @@
 	}
 
 	.drawer-close {
-		background: rgba(var(--th-ink-rgb), 0.08);
-		color: rgba(var(--th-ink-rgb), 0.86);
+		border: 1rpx solid rgba(212, 175, 55, 0.32);
+		background: rgba(255, 255, 255, 0.06);
+		color: #f6d98a;
 		font-size: 40rpx;
 	}
 
@@ -1146,34 +1158,24 @@
 		position: relative;
 		z-index: 1;
 		box-sizing: border-box;
-		margin: 12rpx 0 28rpx;
-		padding: 28rpx 22rpx 22rpx;
-		overflow: visible;
-		border-style: solid;
-		border-width: 24rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/tanchuang.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: rgba(10, 10, 10, 0.82);
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
+		margin: 20rpx 0 28rpx;
+		padding: 28rpx 24rpx 24rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.05);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35);
 	}
 
 	.drawer-avatar {
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(var(--th-ink-rgb), 0.14);
-		background: rgba(var(--th-ink-rgb), 0.08);
+		border: 2rpx solid rgba(212, 175, 55, 0.45);
+		background: rgba(212, 175, 55, 0.1);
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, var(--th-accent), #5de4ff);
-		color: #04110b;
+		background: linear-gradient(135deg, #f0d78c, #D4AF37);
+		color: #4a3305;
 		font-size: 38rpx;
 	}
 
@@ -1266,90 +1268,89 @@
 
 	.drawer-wallet-btn {
 		height: 64rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		border-radius: 10rpx;
-		background: rgba(var(--th-ink-rgb), 0.08);
-		color: var(--th-tx-strong);
+		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: #f3d78a;
 		font-size: 23rpx;
 		font-weight: 850;
 	}
 
 	.drawer-wallet-btn.is-deposit {
-		border-color: rgba(var(--th-accent-rgb), 0.5);
-		background: linear-gradient(135deg, var(--th-accent), #32f27e);
-		color: #031008;
+		border-color: rgba(255, 244, 214, 0.6);
+		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		color: #4a3305;
+		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
 	}
 
 	.drawer-wallet-btn.is-withdraw {
-		background: rgba(var(--th-ink-rgb), 0.08);
-		color: rgba(var(--th-ink-rgb), 0.9);
+		background: rgba(255, 255, 255, 0.05);
+		color: #f3d78a;
 	}
 
-	.drawer-wallet-btn.is-login,
+	.drawer-wallet-btn.is-login {
+		height: 64rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: #f3d78a;
+		box-shadow: none;
+	}
+
 	.drawer-wallet-btn.is-register {
-		box-sizing: border-box;
-		overflow: visible !important;
-		border-style: solid !important;
-		border-width: 12rpx 14rpx !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/youxi.webp') !important;
-		border-image-slice: 8 fill !important;
-		border-image-width: 12rpx 14rpx !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: transparent !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		box-shadow: none !important;
-		color: #f6d98a !important;
+		height: 64rpx;
+		border: 1rpx solid rgba(255, 244, 214, 0.6);
+		border-radius: 999rpx;
+		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		color: #4a3305;
+		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
 	}
 
 	.drawer-section {
 		padding: 18rpx 0;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
 	}
 
 	.drawer-section-title {
 		margin-bottom: 14rpx;
-		color: #e3c56a;
+		color: #e8c96a;
 		font-size: 21rpx;
-		font-weight: 750;
+		font-weight: 800;
 		text-transform: none;
 	}
 
 	.drawer-menu-row {
 		min-height: 70rpx;
-		border-radius: 0;
-		color: var(--th-tx-strong);
+		border-radius: 12rpx;
+		color: #f2ead8;
 	}
 
 	.drawer-menu-icon {
 		width: 36rpx;
 		height: 36rpx;
-		color: #f6d98a;
+		color: #e8c96a;
 		font-size: 21rpx;
 	}
 
 	.drawer-menu-label {
-		color: var(--th-tx-strong);
-		font-size: 24rpx;
+		color: #f2ead8;
+		font-size: 22rpx;
 		font-weight: 800;
 	}
 
 	.drawer-menu-arrow {
-		color: rgba(var(--th-ink-rgb), 0.62);
+		color: rgba(246, 217, 138, 0.5);
 		font-size: 34rpx;
 	}
 
 	.drawer-tool-row {
 		display: grid;
-		/* 只剩「语言 + 关于」两项，两等分铺满整行（原来按 3 项设计，删玩法说明后右边会空一格） */
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 2rpx;
 		margin: 0 -8rpx;
 		padding-top: 22rpx;
-		color: rgba(var(--th-tx-rgb), 0.72);
+		color: rgba(246, 217, 138, 0.78);
 		font-size: 21rpx;
 		font-weight: 500;
 	}
@@ -1648,15 +1649,11 @@
 		flex-shrink: 0;
 		margin: 0;
 		padding-bottom: 22rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.35);
+		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
 		border-radius: 0;
 		background: transparent;
 	}
-
-	/* 左下角"燕尾"：椭圆内凹弧线（椭圆尺寸与盒子一致，弧线上端与头部底边水平相切、
-	   左端与面板左缘垂直相切），金线由 drop-shadow 沿透明边缘描出。
-	   对齐关键：bottom = -(height - 金边厚度) = -31rpx，燕尾顶边与头部金边上沿是同一坐标，
-	   取整后必然同一物理像素；弧线切点处的金线与横向金边(border, 画在盒内 [-5,0] 区间)严格接续 */
+	/* 旧版左下角燕尾装饰已弃用；玻璃态只用细金线分隔 */
 	html[data-theme='light'] .drawer-head::after {
 		content: none;
 		display: none;
