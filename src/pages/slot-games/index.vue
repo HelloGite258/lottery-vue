@@ -803,10 +803,8 @@
 		overflow: hidden;
 	}
 
-	.game-thumb ::v-deep .game-fav {
-		top: -22rpx;
-		right: -22rpx;
-	}
+	/* 收藏按钮位置由 game-fav-btn.vue 统一管理；.game-thumb 带 overflow:hidden，
+	   负偏移会把星星裁到边框外，这里不再覆盖。 */
 
 	.game-thumb ::v-deep .game-cover,
 	.game-thumb ::v-deep .game-cover img,

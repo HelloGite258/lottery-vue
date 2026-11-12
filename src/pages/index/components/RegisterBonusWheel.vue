@@ -288,10 +288,16 @@
 		50% { transform: scale(1.08); }
 	}
 
-	/* 中奖领取栏：金琥珀渐变胶囊，与首页注册胶囊同风格 */
+	/* 中奖领取栏：金琥珀渐变胶囊，与首页注册胶囊同风格。
+	   宽度跟机架对齐（620rpx）而不是由内容撑开；两段文字都允许在空格处换行，
+	   否则西语长文案会把整条顶到满屏宽、按钮被挤成单行。 */
 	.rbw-claim-bar {
 		display: flex;
 		align-items: center;
+		box-sizing: border-box;
+		width: 660rpx;
+		max-width: 100%;
+		gap: 12rpx;
 		margin-top: 18rpx;
 		padding: 14rpx 18rpx 14rpx 28rpx;
 		border-radius: 999rpx;
@@ -309,19 +315,26 @@
 	}
 
 	.rbw-claim-win {
-		flex: 1;
+		/* min-width:0 让 flex 子项能收缩，否则 nowrap 时代的内容最小宽度会顶开整条 */
+		flex: 1 1 auto;
+		min-width: 0;
 		font-size: 28rpx;
 		font-weight: 900;
 		color: #4a2a05;
-		white-space: nowrap;
+		line-height: 1.25;
+		white-space: normal;
+		/* 极窄屏仍要折行时，让两行长度均衡，别把金额单独甩到第二行 */
+		text-wrap: balance;
 	}
 
 	.rbw-claim-btn {
+		flex: 0 0 auto;
+		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin-left: 16rpx;
-		padding: 12rpx 30rpx;
+		max-width: 220rpx;
+		padding: 12rpx 18rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(180deg, #c3281c 0%, #a01b12 100%);
 		box-shadow: 0 4rpx 10rpx rgba(120, 12, 6, 0.5);
@@ -331,6 +344,9 @@
 		font-size: 26rpx;
 		font-weight: 900;
 		color: #ffe9c9;
-		white-space: nowrap;
+		/* 关键：去掉 nowrap，"Registrarse y reclamar" 在窄按钮里按空格折成两行 */
+		white-space: normal;
+		text-align: center;
+		line-height: 1.15;
 	}
 </style>

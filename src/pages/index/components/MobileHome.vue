@@ -136,9 +136,6 @@
 										</view>
 									</view>
 								</scroll-view>
-								<view class="lobby-brand-arrow" @tap="openAllSlotGames()">
-									<text class="lobby-brand-arrow-ico">›</text>
-								</view>
 							</view>
 						</view>
 
@@ -2136,7 +2133,7 @@
 					this.lobbyCategories = brandWithCats
 						? { title: brandWithCats.title, items: brandWithCats.gameCategoryList.slice(0, 5) }
 						: null
-					})
+				})
 					.catch(() => {
 						this.lobbyBrandCards = []
 						this.lobbyCategories = null
@@ -7294,11 +7291,8 @@
 		flex: 1 1 auto;
 		height: auto !important;
 		min-height: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/mxg3.webp');
-		background-repeat: no-repeat;
-		background-position: center top;
-		background-size: 100% auto;
+		/* 背景图挂在 .lobby-page 整页（见 theme.css），内容区透明透出 */
+		background: transparent;
 	}
 
 	.lobby-topbar {
@@ -7466,12 +7460,13 @@
 		height: 60rpx;
 		padding: 0 22rpx 0 16rpx;
 		border-radius: 999rpx;
+		/* 主 CTA：实心金渐变胶囊（参考版式的主按钮），深字 */
 		background:
-			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
 			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
 		box-shadow:
-			0 6rpx 16rpx rgba(212, 175, 55, 0.4),
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+			0 6rpx 16rpx rgba(212, 175, 55, 0.35),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
 	}
 
 	.lobby-plus-sign {
@@ -7531,25 +7526,28 @@
 		overflow: visible;
 		height: 60rpx;
 		padding: 0 26rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.85);
+		/* 次按钮：实心深棕胶囊 + 金边金字（参考版式的暗色 tab） */
+		border: 1rpx solid rgba(212, 175, 55, 0.5);
 		border-radius: 999rpx;
-		background: rgba(212, 175, 55, 0.1);
+		background: linear-gradient(180deg, #2a2113 0%, #1a1409 100%);
 		color: #f3d78a;
+		box-shadow: inset 0 1rpx 0 rgba(255, 232, 168, 0.12);
 	}
 
 	.lobby-auth-btn.solid {
 		overflow: visible;
 		height: 60rpx;
 		padding: 0 26rpx;
-		border: 1rpx solid rgba(255, 244, 214, 0.75);
+		/* 主按钮：实心金渐变胶囊 */
+		border: 1rpx solid rgba(255, 244, 214, 0.6);
 		border-radius: 999rpx;
 		background:
-			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+			radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
 			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
 		color: #4a3305;
 		box-shadow:
-			0 6rpx 16rpx rgba(212, 175, 55, 0.4),
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+			0 6rpx 16rpx rgba(212, 175, 55, 0.35),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
 	}
 
 	.lobby-main {
@@ -7800,14 +7798,15 @@
 		gap: 6rpx;
 		margin-top: 10rpx;
 		padding: 6rpx 20rpx;
-		border: 1rpx solid rgba(255, 244, 214, 0.75);
+		/* 参考「JUGAR」主按钮：实心金渐变小胶囊 */
+		border: 1rpx solid rgba(255, 244, 214, 0.6);
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
 		color: #3a2405;
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1.4;
-		box-shadow: 0 4rpx 10rpx rgba(212, 175, 55, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+		box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
 	}
 
 	.lobby-action-cta-arrow {
@@ -7815,18 +7814,17 @@
 		line-height: 1;
 	}
 
-	/* ── 快捷入口卡：签到/宝箱/转盘/优惠券（参考新版首页） ── */
+	/* ── 快捷入口：4 张独立深色卡（参考版式），金色图标点缀 ── */
 	.lobby-quick-card {
 		display: flex;
 		align-items: stretch;
+		gap: 12rpx;
 		margin-bottom: 24rpx;
-		padding: 22rpx 6rpx;
-		border-radius: 20rpx;
-		background: linear-gradient(180deg, rgba(64, 46, 15, 0.85) 0%, rgba(32, 23, 9, 0.92) 100%);
-		border: 1rpx solid rgba(212, 175, 55, 0.42);
-		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 168, 0.16),
-			0 10rpx 26rpx rgba(0, 0, 0, 0.35);
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
 	}
 
 	.lobby-quick-item {
@@ -7834,31 +7832,36 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 12rpx;
+		gap: 14rpx;
 		min-width: 0;
-	}
-
-	.lobby-quick-item + .lobby-quick-item {
-		border-left: 1rpx solid rgba(212, 175, 55, 0.2);
+		padding: 24rpx 8rpx 20rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.16);
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 232, 168, 0.1),
+			0 8rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
 	.lobby-quick-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 88rpx;
-		height: 88rpx;
+		width: 84rpx;
+		height: 84rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle at 50% 28%, #ffe9ad 0%, #e9c765 42%, #d4af37 68%, #8a6a1f 100%);
-		border: 1rpx solid rgba(255, 244, 214, 0.65);
+		background:
+			radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.4), transparent 48%),
+			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
+		border: 0;
 		box-shadow:
-			0 6rpx 14rpx rgba(212, 175, 55, 0.35),
-			inset 0 2rpx 4rpx rgba(255, 255, 255, 0.45);
+			0 6rpx 14rpx rgba(212, 175, 55, 0.3),
+			inset 0 2rpx 4rpx rgba(255, 255, 255, 0.4);
 	}
 
 	.lobby-quick-ico-svg {
-		width: 46rpx;
-		height: 46rpx;
+		width: 44rpx;
+		height: 44rpx;
 		color: #4a2a05;
 	}
 
@@ -7902,10 +7905,12 @@
 		justify-content: center;
 		width: 100%;
 		height: 112rpx;
-		border-radius: 16rpx;
-		background: linear-gradient(180deg, rgba(64, 46, 15, 0.85) 0%, rgba(32, 23, 9, 0.92) 100%);
-		border: 1rpx solid rgba(212, 175, 55, 0.42);
-		box-shadow: inset 0 1rpx 0 rgba(255, 232, 168, 0.16);
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		border: 1rpx solid rgba(212, 175, 55, 0.16);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 232, 168, 0.1),
+			0 8rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
 	.lobby-category-ico {
@@ -8068,12 +8073,12 @@
 		flex-shrink: 0;
 		width: 152rpx;
 		height: 96rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.9);
-		border-radius: 18rpx;
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border-radius: 20rpx;
 		box-shadow:
-			inset 0 0 12rpx rgba(212, 175, 55, 0.12),
-			0 4rpx 10rpx rgba(0, 0, 0, 0.45);
-		background: linear-gradient(180deg, #23201a 0%, #12100c 100%);
+			inset 0 1rpx 0 rgba(255, 232, 168, 0.08),
+			0 6rpx 16rpx rgba(0, 0, 0, 0.45);
+		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
 		box-sizing: border-box;
 		overflow: hidden;
 	}
@@ -8081,42 +8086,6 @@
 	.lobby-brand-wrap {
 		position: relative;
 		width: 100%;
-	}
-
-	.lobby-brand-arrow {
-		position: absolute;
-		right: 0;
-		top: 20rpx;
-		z-index: 3;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 56rpx;
-		height: 56rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.9);
-		border-radius: 50%;
-		background: linear-gradient(180deg, #2a251c 0%, #14110c 100%);
-		box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.5);
-	}
-
-	.lobby-brand-arrow::after {
-		content: '';
-		position: absolute;
-		top: -12rpx;
-		bottom: -12rpx;
-		left: -40rpx;
-		z-index: -1;
-		width: 60rpx;
-		background: linear-gradient(to right, transparent, rgba(10, 8, 5, 0.9));
-		pointer-events: none;
-	}
-
-	.lobby-brand-arrow-ico {
-		color: #D4AF37;
-		font-size: 34rpx;
-		font-weight: 800;
-		line-height: 1;
-		margin-top: -4rpx;
 	}
 
 	.lobby-brand-logo {
@@ -8189,10 +8158,10 @@
 		width: 148rpx;
 		height: 148rpx;
 		overflow: hidden;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
 		border-radius: 16rpx;
-		background: #0a0a0a;
-		box-shadow: none;
+		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.4);
 	}
 
 	.lobby-pager {
@@ -8211,9 +8180,9 @@
 		width: 48rpx;
 		height: 48rpx;
 		padding: 0;
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
+		border: 1rpx solid rgba(212, 175, 55, 0.18);
 		border-radius: 12rpx;
-		background: rgba(212, 175, 55, 0.1);
+		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
 		color: #D4AF37;
 		line-height: 0;
 	}
@@ -8261,16 +8230,18 @@
 		padding-top: 100%;
 	}
 
-	/* 左上角在线人数：对齐 lottery-uniapp */
+	/* 左上角在线人数：.lobby-tile-thumb 有 overflow:hidden + 圆角，
+	   角标必须用正偏移留在卡片内部，负偏移会被裁掉（曾只剩 63% 可见） */
 	.lobby-online {
 		position: absolute;
 		z-index: 2;
-		left: -10rpx;
-		top: -10rpx;
+		left: 8rpx;
+		top: 8rpx;
+		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 		gap: 6rpx;
-		max-width: calc(100% - 40rpx);
+		max-width: calc(100% - 72rpx);
 		padding: 4rpx 10rpx 4rpx 8rpx;
 		border: 1rpx solid rgba(246, 217, 138, 0.35);
 		border-radius: 999rpx;
@@ -8291,7 +8262,7 @@
 
 	.lobby-online-num {
 		color: #f6d98a;
-		font-size: 18rpx;
+		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1;
 		letter-spacing: 0.5rpx;
@@ -8310,10 +8281,8 @@
 		}
 	}
 
-	.lobby-tile-thumb ::v-deep .game-fav {
-		top: -22rpx;
-		right: -22rpx;
-	}
+	/* 收藏按钮的位置/底色统一由 game-fav-btn.vue 自身管理。
+	   这里不要再写负偏移：.lobby-tile-thumb 的 overflow:hidden + 圆角会把星星整颗裁掉。 */
 
 	.lobby-tile-cover {
 		position: absolute;

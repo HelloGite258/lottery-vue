@@ -56,22 +56,35 @@
 </script>
 
 <style scoped>
+	/* 位置统一放在卡片内部（正偏移）。外层缩略图普遍带 overflow:hidden，
+	   负偏移会把星星裁掉；深色圆底保证在亮色游戏封面上也能看清。 */
 	.game-fav {
 		position: absolute;
 		top: 8rpx;
 		right: 8rpx;
 		z-index: 3;
+		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 44rpx;
-		height: 44rpx;
-		background: transparent;
+		width: 52rpx;
+		height: 52rpx;
+		border: 1rpx solid rgba(246, 217, 138, 0.42);
+		border-radius: 50%;
+		background: rgba(4, 14, 8, 0.78);
+		box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.55);
+		transition: transform 150ms ease, background 150ms ease;
+	}
+
+	.game-fav:active {
+		transform: scale(0.9);
+		background: rgba(4, 14, 8, 0.94);
 	}
 
 	.game-fav-icon {
-		width: 28rpx;
-		height: 28rpx;
+		width: 30rpx;
+		height: 30rpx;
 		display: block;
+		filter: drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.7));
 	}
 </style>

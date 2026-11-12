@@ -4,6 +4,9 @@
 			v-for="item in items"
 			:key="item.key"
 			:class="['nav-item', { active: item.key === activeKey, featured: item.featured }]"
+			role="button"
+			:aria-label="item.labelKey ? $t(item.labelKey) : item.label"
+			:aria-current="item.key === activeKey ? 'page' : undefined"
 			@click="handleTap(item)"
 		>
 			<view v-if="item.featured" class="featured-icon-wrap">
@@ -106,7 +109,7 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 1180px;
-		height: calc(143rpx + env(safe-area-inset-bottom));
+		height: calc(140rpx + env(safe-area-inset-bottom));
 		margin: 0 auto;
 		padding: 0;
 		/* 参考新版首页：简洁黑底 + 细金顶线（替代繁复金框贴图） */
@@ -116,23 +119,38 @@
 		overflow: visible;
 	}
 
+	/* 顶线缺口：金币骑线处把金线断开一截，避免金线压在金币上 */
+	.bottom-nav::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: -2rpx;
+		width: 120rpx;
+		height: 6rpx;
+		transform: translateX(-50%);
+		background: #100c06;
+		pointer-events: none;
+	}
+
 	.nav-item {
 		position: absolute;
-		top: 28rpx;
+		top: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		width: 16%;
-		height: 100rpx;
+		justify-content: flex-start;
+		width: 20%;
+		height: 100%;
+		box-sizing: border-box;
+		padding-top: 26rpx;
 		transform: translateX(-50%);
 	}
 
-	.nav-item:nth-child(1) { left: 13.6%; }
-	.nav-item:nth-child(2) { left: 31.6%; }
+	.nav-item:nth-child(1) { left: 10%; }
+	.nav-item:nth-child(2) { left: 30%; }
 	.nav-item:nth-child(3) { left: 50%; }
-	.nav-item:nth-child(4) { left: 68.3%; }
-	.nav-item:nth-child(5) { left: 86.3%; }
+	.nav-item:nth-child(4) { left: 70%; }
+	.nav-item:nth-child(5) { left: 90%; }
 
 	/* 弹层打开时淡出（不卸载，避免重建导致的抖动/动画重启），与遮罩淡入同步 */
 	.bottom-nav.tab-nav-faded {
@@ -141,13 +159,13 @@
 	}
 
 	.nav-item:not(.featured) {
-		gap: 6rpx;
+		gap: 8rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
-		color: #D4AF37;
+		color: #A88B46;
 		font-size: 20rpx;
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1;
 		text-shadow: none;
 	}
@@ -157,7 +175,8 @@
 	}
 
 	.nav-item:not(.featured).active {
-		color: #f3e2a0;
+		color: #FFE8B2;
+		font-weight: 700;
 		background: transparent;
 		box-shadow: none;
 	}
@@ -174,16 +193,16 @@
 
 	.nav-item.featured {
 		z-index: 2;
-		justify-content: center;
-		gap: 6rpx;
+		justify-content: flex-start;
+		gap: 8rpx;
 		padding-bottom: 0;
 		color: #D4AF37;
 		overflow: visible;
 	}
 
 	.featured-label-spacer {
-		width: 40rpx;
-		height: 40rpx;
+		width: 44rpx;
+		height: 44rpx;
 		flex-shrink: 0;
 	}
 
@@ -196,13 +215,13 @@
 	}
 
 	.nav-item:not(.featured) .nav-icon {
-		width: 40rpx;
-		height: 40rpx;
+		width: 44rpx;
+		height: 44rpx;
 		flex-shrink: 0;
 	}
 
 	.nav-item:not(.featured) .nav-icon-mask {
-		background-color: #d4af37;
+		background-color: #8F7638;
 		-webkit-mask-size: contain;
 		mask-size: contain;
 		-webkit-mask-repeat: no-repeat;
@@ -211,19 +230,37 @@
 		mask-position: center;
 	}
 
-	.nav-item:not(.featured).active .nav-icon-mask {
-		background-color: #d4af37;
+	/* 选中：提亮 + 单层柔光晕（filter 只在这一处，别处不再覆盖） */
+	.nav-item.active .nav-icon-mask {
+		background-color: #FFE8B2;
+		filter: drop-shadow(0 0 8rpx rgba(255, 232, 178, 0.45));
+	}
+
+	/* 骑线光条：选中项顶部压在金线上的一小段亮光 */
+	.nav-item.active:not(.featured)::before {
+		content: '';
+		position: absolute;
+		top: -3rpx;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 34rpx;
+		height: 6rpx;
+		border-radius: 3rpx;
+		background: linear-gradient(90deg, rgba(212, 175, 55, 0), #FFE8B2, rgba(212, 175, 55, 0));
+		box-shadow: 0 0 12rpx rgba(255, 232, 178, 0.55);
+		transition: opacity 180ms ease, transform 240ms ease;
+		pointer-events: none;
 	}
 
 	.featured-icon-wrap {
 		position: absolute;
 		left: 50%;
-		top: -60rpx;
+		top: -48rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 104rpx;
-		height: 104rpx;
+		width: 112rpx;
+		height: 112rpx;
 		border-radius: 50%;
 		border: 1rpx solid rgba(212, 175, 55, 0.72);
 		/* 还原金属金币质感；中心略压暗让 logo 浮起 */
@@ -232,9 +269,11 @@
 			radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.28), transparent 32%),
 			linear-gradient(145deg, #f0d78c, #D4AF37 46%, #8a6e22);
 		box-shadow:
-			0 18rpx 42rpx rgba(var(--th-accent-rgb), 0.32),
-			0 0 0 12rpx rgba(var(--th-accent-rgb), 0.06),
-			inset 0 2rpx 0 rgba(var(--th-ink-rgb), 0.20);
+			0 18rpx 42rpx rgba(212, 175, 55, 0.32),
+			0 0 0 12rpx rgba(212, 175, 55, 0.06),
+			0 0 24rpx rgba(255, 196, 79, 0.18),
+			inset 0 2rpx 0 rgba(255, 255, 255, 0.28),
+			inset 0 -3rpx 6rpx rgba(90, 60, 10, 0.35);
 		transform: translateX(-50%);
 		transition: transform 160ms ease, box-shadow 180ms ease;
 	}
@@ -261,15 +300,21 @@
 		filter: drop-shadow(0 2rpx 3rpx rgba(0, 0, 0, 0.45));
 	}
 
-	.nav-item.featured.active .featured-icon-wrap {
-		box-shadow:
-			0 20rpx 52rpx rgba(var(--th-accent-rgb), 0.40),
-			0 0 0 14rpx rgba(var(--th-accent-rgb), 0.08),
-			inset 0 2rpx 0 rgba(var(--th-ink-rgb), 0.22);
+	/* logo 兜底：金币自带的深色底渐变在 logo 之下，lighten 让
+	   不透明深底融进金币、亮金 logo 保留（不支持该属性的浏览器回退原样） */
+	@supports (mix-blend-mode: lighten) {
+		.featured-icon {
+			mix-blend-mode: lighten;
+		}
 	}
 
-	.nav-item.featured.active .featured-icon-wrap::before {
-		opacity: 1;
+	.nav-item.featured.active .featured-icon-wrap {
+		box-shadow:
+			0 20rpx 52rpx rgba(212, 175, 55, 0.44),
+			0 0 0 14rpx rgba(212, 175, 55, 0.09),
+			0 0 30rpx rgba(255, 196, 79, 0.26),
+			inset 0 2rpx 0 rgba(255, 255, 255, 0.32),
+			inset 0 -3rpx 6rpx rgba(90, 60, 10, 0.38);
 	}
 
 	.nav-item.featured .nav-label {
@@ -289,9 +334,37 @@
 		white-space: nowrap;
 	}
 
-	@keyframes featuredOrbit {
+	/* 呼吸光晕：挂在金币之下、栏体之上（nav-item.featured 自成 stacking context，
+	   z-index:-1 落在其内容之下；只动 opacity，不改 box-shadow/transform） */
+	.nav-item.featured::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: -48rpx;
+		width: 150rpx;
+		height: 150rpx;
+		transform: translateX(-50%);
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 209, 106, 0.28) 0%, transparent 65%);
+		pointer-events: none;
+		z-index: -1;
+		animation: coinBreath 3.6s ease-in-out infinite alternate;
+	}
+
+	@keyframes coinBreath {
+		from {
+			opacity: 0.35;
+		}
+
 		to {
-			transform: rotate(360deg);
+			opacity: 0.7;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nav-item.featured::after {
+			animation: none;
+			opacity: 0.5;
 		}
 	}
 

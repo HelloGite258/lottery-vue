@@ -753,29 +753,23 @@ html[data-theme='light'] .messages-page .page-bg {
 		radial-gradient(circle at 92% 1%, rgba(var(--th-blue-rgb), 0.1), transparent 28%) !important;
 }
 
+/* 首页背景图直接挂在 .lobby-page 容器上（CSS background，不额外加 DOM 背景层）。
+   .app-shell / .content-scroll 必须保持透明：浅色主题会给它们铺实心深色渐变，
+   不清掉就会把 .lobby-page 的底图整张盖住。 */
 html .lobby-page,
 html[data-theme='light'] .lobby-page {
 	background-color: #0a0a0a !important;
-	background-image: none !important;
+	background-image: url('/static/beijn/mxg.webp') !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
+html .lobby-page .app-shell,
+html[data-theme='light'] .lobby-page .app-shell,
 html .lobby-page .content-scroll,
 html[data-theme='light'] .lobby-page .content-scroll {
-	background-color: #0a0a0a !important;
-	/* 背景图整体轻压一层黑（18%→42%），图像仍清晰可见，只是降低金色亮度让文字更好读。
-	   注意：多层 background-image 的 !important 只能写在整条声明末尾，写进每一层是非法语法，
-	   浏览器会丢弃整条声明导致背景图消失（页面变纯黑） */
-	background-image:
-		linear-gradient(
-			180deg,
-			rgba(5, 5, 4, 0.18) 0%,
-			rgba(5, 5, 4, 0.3) 50%,
-			rgba(5, 5, 4, 0.42) 100%
-		),
-		url('/static/beijn/mxg.webp') !important;
-	background-repeat: no-repeat !important;
-	background-position: center top !important;
-	background-size: 100% auto !important;
+	background: transparent !important;
 }
 
 /* 全部游戏列表透出 page-bg，不套首页 .content-scroll 的实心黑底 */
@@ -1302,12 +1296,27 @@ html[data-theme='light'] .bottom-nav::after {
 	pointer-events: none;
 }
 
-html[data-theme='light'] .bottom-nav .nav-item:not(.featured),
-html[data-theme='light'] .bottom-nav .nav-item:not(.featured).active {
-	color: #D4AF37;
+html[data-theme='light'] .bottom-nav::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: -2rpx;
+	width: 120rpx;
+	height: 6rpx;
+	transform: translateX(-50%);
+	background: #100c06;
+	pointer-events: none;
+}
+
+html[data-theme='light'] .bottom-nav .nav-item:not(.featured) {
+	color: #A88B46;
 	background: transparent;
 	box-shadow: none;
 	text-shadow: none;
+}
+
+html[data-theme='light'] .bottom-nav .nav-item:not(.featured).active {
+	color: #FFE8B2;
 }
 
 html[data-theme='light'] .bottom-nav .nav-item.featured,
@@ -1320,17 +1329,17 @@ html[data-theme='light'] .bottom-nav .nav-item.featured.active uni-text {
 	text-shadow: none;
 }
 
-html[data-theme='light'] .bottom-nav .nav-icon:not(.featured-icon),
-html[data-theme='light'] .bottom-nav .nav-item.active .nav-icon:not(.featured-icon) {
+/* 只收窄到未选中项：避免 filter:none 杀掉选中图标的柔光晕（drop-shadow） */
+html[data-theme='light'] .bottom-nav .nav-item:not(.active) .nav-icon:not(.featured-icon) {
 	filter: none;
 }
 
 html[data-theme='light'] .bottom-nav .nav-icon-mask {
-	background-color: #d4af37 !important;
+	background-color: #8F7638;
 }
 
 html[data-theme='light'] .bottom-nav .nav-item.active .nav-icon-mask {
-	background-color: #d4af37 !important;
+	background-color: #FFE8B2;
 }
 
 /* ── 首页底部信任 logo 区：白色 logo 需要深色底才可见 ── */
@@ -1547,17 +1556,17 @@ html[data-theme='light'] .drawer-user-card .drawer-wallet-btn.is-register {
 	color: #f6d98a !important;
 }
 
-/* 首页顶栏的登录/注册：参考新版头部金胶囊 */
+/* 首页顶栏的登录/注册：登录=实心深棕胶囊，注册=实心金渐变胶囊 */
 html .lobby-auth-btn.ghost {
 	box-sizing: border-box !important;
 	overflow: visible !important;
 	height: 60rpx !important;
 	padding: 0 26rpx !important;
-	border: 1rpx solid rgba(212, 175, 55, 0.85) !important;
+	border: 1rpx solid rgba(212, 175, 55, 0.5) !important;
 	border-radius: 999rpx !important;
-	background: rgba(212, 175, 55, 0.1) !important;
+	background: linear-gradient(180deg, #2a2113 0%, #1a1409 100%) !important;
 	color: #f3d78a !important;
-	box-shadow: none !important;
+	box-shadow: inset 0 1rpx 0 rgba(255, 232, 168, 0.12) !important;
 }
 
 html .lobby-auth-btn.solid {
@@ -1565,15 +1574,15 @@ html .lobby-auth-btn.solid {
 	overflow: visible !important;
 	height: 60rpx !important;
 	padding: 0 26rpx !important;
-	border: 1rpx solid rgba(255, 244, 214, 0.75) !important;
+	border: 1rpx solid rgba(255, 244, 214, 0.6) !important;
 	border-radius: 999rpx !important;
 	background:
-		radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.45), transparent 46%),
+		radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
 		linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%) !important;
 	color: #4a3305 !important;
 	box-shadow:
-		0 6rpx 16rpx rgba(212, 175, 55, 0.4),
-		inset 0 1rpx 0 rgba(255, 255, 255, 0.5) !important;
+		0 6rpx 16rpx rgba(212, 175, 55, 0.35),
+		inset 0 1rpx 0 rgba(255, 255, 255, 0.45) !important;
 }
 
 /* 余额面板背景由账户页 biankuang2.webp 绘制 */
