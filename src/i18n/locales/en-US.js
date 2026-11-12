@@ -499,10 +499,15 @@ export default {
     chatTitle: 'Live chat',
     chatEmpty: 'Live chat is not available yet',
     chatChannels: 'Other ways to reach us',
-    chatOnline: 'Online',
-    chatWelcome: 'Hi, this is live support. Send a message about deposits, withdrawals, or your account.',
-    chatPlaceholder: 'Type a message',
-    chatSend: 'Send'
+    chatVip: '24/7 VIP',
+    chatOnline: 'Your host is online',
+    chatToday: 'Today',
+    chatWelcome: 'Hi, I am your dedicated support host. Ask about deposits, withdrawals, or your account, or tap a question below:',
+    chatPlaceholder: 'Type your question...',
+    chatSend: 'Send',
+    chatFaqDeposit: 'How do I deposit quickly?',
+    chatFaqWithdraw: 'How long do withdrawals take?',
+    chatFaqBonus: 'Claim the new-user bonus'
   },
   welcome: {
     drawsHeadline: 'Five\nDraws',

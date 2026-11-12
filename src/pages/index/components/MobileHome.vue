@@ -16,19 +16,29 @@
 				</view>
 
 				<view v-if="isUserLoggedIn" class="lobby-header-right">
-					<view class="lobby-balance" @tap="handleTopWalletNavigate('deposit')">
-						<text class="lobby-balance-value">{{ userBalanceText }}</text>
-					</view>
-					<view class="lobby-plus" @tap="handleTopWalletNavigate('deposit')">
-						<text class="lobby-plus-sign">+</text>
-						<text class="lobby-plus-text">{{ $t('nav.recharge') }}</text>
+					<view class="lobby-wallet">
+						<view class="lobby-balance" @tap="handleTopWalletNavigate('deposit')">
+							<text class="lobby-balance-currency">MX$</text>
+							<text class="lobby-balance-int">{{ userBalanceParts.int }}</text>
+							<text class="lobby-balance-dec">{{ userBalanceParts.dec }}</text>
+						</view>
+						<view class="lobby-plus" @tap="handleTopWalletNavigate('deposit')">
+							<text class="lobby-plus-sign">+</text>
+							<text class="lobby-plus-text">{{ $t('nav.recharge') }}</text>
+						</view>
 					</view>
 					<view class="lobby-bell" @tap="goMessages">
-						<uni-icons type="notification" size="22" color="#f6d98a"></uni-icons>
+						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+							<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+						</svg>
 						<view v-if="unreadMessageCount > 0" class="lobby-bell-dot"></view>
 					</view>
 					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
-						<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+							<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+						</svg>
 						<view v-if="customerChatUnread" class="lobby-bell-dot"></view>
 					</view>
 				</view>
@@ -104,19 +114,20 @@
 						<view class="lobby-brand-wrap">
 							<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
 								<view class="lobby-brand-row">
-									<view class="lobby-brand-item" @tap="scrollToHotGames">
-										<view class="lobby-brand-badge">
+									<view id="lobby-brand-btn-hot" class="lobby-brand-item" @tap="scrollToHotGames">
+										<view :class="['lobby-brand-badge', { 'is-active': activeLobbyBrand === 'hot' }]">
 											<svg-icon class="lobby-brand-hot-ico" name="flame" :size="34" color="#ff4b1a" />
 											<text class="lobby-brand-name">Hot</text>
 										</view>
 									</view>
 									<view
 										v-for="brand in lobbyBrandCards"
+										:id="`lobby-brand-btn-${lobbyBrandActiveKey(brand)}`"
 										:key="`lobby-recent-brand-${brand.key}`"
 										class="lobby-brand-item"
 										@tap="scrollToBrandSection(brand)"
 									>
-										<view class="lobby-brand-badge">
+										<view :class="['lobby-brand-badge', { 'is-active': activeLobbyBrand === lobbyBrandActiveKey(brand) }]">
 											<image
 												v-if="brand.imageUrl"
 												class="lobby-brand-logo"
@@ -159,6 +170,7 @@
 						<view v-if="lobbyPopularCards.length" id="lobby-hot-games" class="lobby-section">
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
+									<view class="lobby-section-bar"></view>
 									<svg-icon class="lobby-section-ico is-flame-red" name="flame" :size="34" color="#ff2a2a" />
 									<text>{{ $t('home.lobby.popular') }}</text>
 								</view>
@@ -209,6 +221,7 @@
 									<text class="lobby-tile-name">{{ card.title }}</text>
 								</view>
 							</view>
+							<view v-if="lobbyBrandSections.length" class="lobby-divider" aria-hidden="true"><view class="lobby-divider-gem"></view></view>
 						</view>
 
 						<!-- 游戏分类先隐藏，代码保留。优先用品牌接口的 gameCategoryList，无数据时退回固定五项
@@ -244,14 +257,14 @@
 						</view>
 						-->
 
+						<template v-for="(section, sectionIndex) in lobbyBrandSections" :key="`lobby-brand-${section.key}`">
 						<view
-							v-for="section in lobbyBrandSections"
 							:id="lobbyBrandAnchorId(section)"
-							:key="`lobby-brand-${section.key}`"
 							class="lobby-section"
 						>
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
+									<view class="lobby-section-bar"></view>
 									<image
 										v-if="lobbyBrandImage(section.title)"
 										class="lobby-brand-mark"
@@ -306,7 +319,30 @@
 									<text class="lobby-tile-name">{{ card.title }}</text>
 								</view>
 							</view>
+							<view v-if="sectionIndex < lobbyBrandSections.length - 1" class="lobby-divider" aria-hidden="true"><view class="lobby-divider-gem"></view></view>
 						</view>
+						</template>
+
+						<view class="lobby-brand-board">
+							<view class="lobby-divider" aria-hidden="true"></view>
+							<view class="lobby-brand-board-grid">
+								<view
+									v-for="brand in lobbyBrandPosters"
+									:key="`lobby-board-${brand.key}`"
+									class="lobby-brand-board-item"
+									@tap="scrollToBrandSection(brand)"
+								>
+									<image
+										class="lobby-brand-board-logo"
+										:src="brand.src"
+										mode="aspectFit"
+									></image>
+								</view>
+							</view>
+							<view class="lobby-divider" aria-hidden="true"></view>
+						</view>
+						<home-community :base="gameBaseSet && gameBaseSet.base" />
+						<view v-if="homeSocialFloats.length" class="lobby-divider" aria-hidden="true"></view>
 					</view>
 
 					<view class="lobby-legacy">
@@ -555,7 +591,20 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
+	import HomeCommunity from '@/components/home-community/home-community.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
+	const LOBBY_BRAND_POSTERS = [
+		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
+		{ key: 'fc', title: 'FC', src: '/static/pipai/fc.avif' },
+		{ key: 'spribe', title: 'SPRIBE', src: '/static/pipai/spribe.png' },
+		{ key: 'inout', title: 'INOUT', src: '/static/pipai/inout.png' },
+		{ key: 'jdb', title: 'JDB', src: '/static/pipai/jdb.avif' },
+		{ key: 'tada', title: 'TADA', src: '/static/pipai/tada.avif' },
+		{ key: 'pg', title: 'PG', src: '/static/pipai/pg.png' },
+		{ key: 'pp', title: 'PP', src: '/static/pipai/pp.avif' },
+		{ key: 'hacksaw', title: 'HACKSAW', src: '/static/pipai/hacksaw.png' },
+		{ key: 'wg', title: 'WG', src: '/static/pipai/wg.png' }
+	]
 	import {
 		createInitialLiveBets,
 		createRandomLiveBet,
@@ -589,6 +638,7 @@
 			PwaInstallGuide,
 			GameFavBtn,
 			HomeNoticeBar,
+			HomeCommunity,
 			RegisterBonusWheel
 		},
 		props: {
@@ -621,7 +671,9 @@
 				brandGameSections: [],
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
+				lobbyBrandPosters: LOBBY_BRAND_POSTERS,
 				lobbyBrandsLoading: false,
+				activeLobbyBrand: 'hot',
 				// 游戏分类行数据：取自品牌接口 blist 的 gameCategoryList（首个非空品牌）
 				lobbyCategories: [],
 				popularPage: 1,
@@ -809,10 +861,23 @@
 			},
 			userBalanceText() {
 				if (this.isUserLoggedIn) {
-					// 参考图：MX$ 前缀单行显示
 					return 'MX' + formatUserBalance(this.authSession.userInfo)
 				}
 				return this.homeData.user.balance
+			},
+			userBalanceParts() {
+				const raw = this.authSession && this.authSession.userInfo ? this.authSession.userInfo.money : 0
+				const amount = Number(raw)
+				const safeAmount = Number.isFinite(amount) ? amount : 0
+				const formatted = safeAmount.toLocaleString('en-US', {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2
+				})
+				const dot = formatted.lastIndexOf('.')
+				return {
+					int: dot === -1 ? formatted : formatted.slice(0, dot),
+					dec: dot === -1 ? '.00' : formatted.slice(dot)
+				}
 			},
 			lobbyHeroSlides() {
 				return (this.heroBanners || []).map((banner) => ({
@@ -1230,6 +1295,7 @@
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.startPopularOnlineTicker()
+			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.loadRedMoneyTime()
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
 			// keep-alive 组件首次挂载后 activated 会紧跟着触发一次，数据在上面已经拉过，
@@ -1237,6 +1303,7 @@
 			this._skipFirstActivate = true
 		},
 		activated() {
+			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
 			this.tryOpenFirstDepositPopupAfterAuth()
 			if (this._skipFirstActivate) {
@@ -1255,6 +1322,7 @@
 			this.stopRedMoneyClock()
 		},
 		beforeDestroy() {
+			this.unbindLobbyBrandSpy()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1275,6 +1343,7 @@
 			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		beforeUnmount() {
+			this.unbindLobbyBrandSpy()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1964,6 +2033,7 @@
 					})
 					.finally(() => {
 						this.popularGamesLoading = false
+						this.$nextTick(() => this.bindLobbyBrandSpy())
 					})
 			},
 			extractPopularGameList(data) {
@@ -2081,6 +2151,7 @@
 			},
 			// 顶部 Hot：滚到本页火热游戏（热门游戏），不进全部游戏页。
 			scrollToHotGames() {
+				this.lockLobbyBrandSpy('hot')
 				this.$nextTick(() => {
 					this.scrollHomeToAnchor('lobby-hot-games')
 				})
@@ -2094,6 +2165,7 @@
 				})
 				if (!section) return
 				const id = this.lobbyBrandAnchorId(section)
+				this.lockLobbyBrandSpy(this.lobbyBrandActiveKey(section))
 				this.$nextTick(() => {
 					if (this.scrollHomeToAnchor(id)) return
 					this.lobbyScrollInto = ''
@@ -2105,6 +2177,121 @@
 			lobbyBrandAnchorId(section) {
 				const raw = section && section.brandId != null ? section.brandId : (section && section.key)
 				return `lobby-brand-sec-${String(raw == null ? '' : raw).replace(/[^A-Za-z0-9_-]/g, '')}`
+			},
+			lobbyBrandActiveKey(brand) {
+				if (!brand) return ''
+				if (brand.brandId != null && brand.brandId !== '') return `id-${brand.brandId}`
+				return `title-${String(brand.title || '').trim().toLowerCase()}`
+			},
+			bindLobbyBrandSpy() {
+				if (typeof document === 'undefined') return
+				this.unbindLobbyBrandSpy()
+				const root = this.$el
+				const start = (root && root.querySelector && (root.querySelector('#lobby-hot-games') || root.querySelector('.lobby-section'))) || root
+				const scroller = this.findHomeScroller(start)
+				if (!scroller) return
+				this._lobbyBrandScroller = scroller
+				this._onLobbyBrandScroll = () => {
+					if (this._lobbyBrandSpyLock) {
+						this.armLobbyBrandSpyUnlock()
+						return
+					}
+					if (this._lobbyBrandSpyRaf) return
+					this._lobbyBrandSpyRaf = requestAnimationFrame(() => {
+						this._lobbyBrandSpyRaf = 0
+						this.syncActiveLobbyBrand()
+					})
+				}
+				scroller.addEventListener('scroll', this._onLobbyBrandScroll, { passive: true })
+				this.syncActiveLobbyBrand()
+			},
+			unbindLobbyBrandSpy() {
+				if (this._lobbyBrandSpyUnlockTimer) {
+					clearTimeout(this._lobbyBrandSpyUnlockTimer)
+					this._lobbyBrandSpyUnlockTimer = 0
+				}
+				this._lobbyBrandSpyLock = false
+				if (this._lobbyBrandSpyRaf) {
+					cancelAnimationFrame(this._lobbyBrandSpyRaf)
+					this._lobbyBrandSpyRaf = 0
+				}
+				if (this._lobbyBrandScroller && this._onLobbyBrandScroll) {
+					this._lobbyBrandScroller.removeEventListener('scroll', this._onLobbyBrandScroll)
+				}
+				this._lobbyBrandScroller = null
+				this._onLobbyBrandScroll = null
+			},
+			findHomeScroller(start) {
+				let scroller = start && start.parentElement
+				while (scroller) {
+					const style = window.getComputedStyle(scroller)
+					const canScroll = /(auto|scroll)/.test(style.overflowY) && scroller.scrollHeight > scroller.clientHeight + 1
+					if (canScroll) return scroller
+					scroller = scroller.parentElement
+				}
+				return null
+			},
+			lockLobbyBrandSpy(key) {
+				this._lobbyBrandSpyLock = true
+				if (key && key !== this.activeLobbyBrand) this.activeLobbyBrand = key
+				this.armLobbyBrandSpyUnlock()
+			},
+			armLobbyBrandSpyUnlock() {
+				if (this._lobbyBrandSpyUnlockTimer) clearTimeout(this._lobbyBrandSpyUnlockTimer)
+				this._lobbyBrandSpyUnlockTimer = setTimeout(() => {
+					this._lobbyBrandSpyUnlockTimer = 0
+					this._lobbyBrandSpyLock = false
+					this.syncActiveLobbyBrand()
+				}, 160)
+			},
+			syncActiveLobbyBrand() {
+				const scroller = this._lobbyBrandScroller
+				if (!scroller || typeof document === 'undefined') return
+				const bar = scroller.querySelector('.lobby-brand-wrap')
+				const anchor = bar ? bar.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top
+				// 标题贴到品牌条下方就该切过去。只加 8px 时，PG 已经在眼前仍会停在上一个品牌。
+				const line = anchor + Math.min(140, Math.max(64, scroller.clientHeight * 0.2))
+				const marks = []
+				const hot = document.getElementById('lobby-hot-games')
+				if (hot) marks.push({ key: 'hot', top: hot.getBoundingClientRect().top })
+				;(this.lobbyBrandSections || []).forEach((section) => {
+					const el = document.getElementById(this.lobbyBrandAnchorId(section))
+					if (!el) return
+					marks.push({ key: this.lobbyBrandActiveKey(section), top: el.getBoundingClientRect().top })
+				})
+				const firstKey = marks.length ? marks[0].key : 'hot'
+				const lastKey = marks.length ? marks[marks.length - 1].key : firstKey
+				let current = firstKey
+				marks.forEach((mark) => {
+					if (mark.top <= line) current = mark.key
+				})
+				const atBottom = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2
+				if (atBottom) current = lastKey
+				if (current === this.activeLobbyBrand) return
+				this.activeLobbyBrand = current
+				this.$nextTick(() => this.revealActiveBrandButton())
+			},
+			revealActiveBrandButton() {
+				if (!this.activeLobbyBrand || typeof document === 'undefined') return
+				const btn = document.getElementById(`lobby-brand-btn-${this.activeLobbyBrand}`)
+				if (!btn) return
+				const host = btn.closest && btn.closest('.lobby-brand-scroll')
+				if (!host) return
+				const nodes = [host].concat(Array.from(host.querySelectorAll('.uni-scroll-view')))
+				let scroller = host
+				let best = 0
+				nodes.forEach((node) => {
+					const overflow = node.scrollWidth - node.clientWidth
+					if (overflow > best + 1) {
+						best = overflow
+						scroller = node
+					}
+				})
+				const btnRect = btn.getBoundingClientRect()
+				const box = scroller.getBoundingClientRect()
+				const delta = btnRect.left - box.left - (box.width - btnRect.width) / 2
+				if (Math.abs(delta) < 8) return
+				scroller.scrollTo({ left: scroller.scrollLeft + delta, behavior: 'smooth' })
 			},
 			scrollHomeToAnchor(id) {
 				if (typeof document === 'undefined') return false
@@ -2271,6 +2458,7 @@
 					.finally(() => {
 						this.brandGamesLoading = false
 						this.startPopularOnlineTicker()
+						this.$nextTick(() => this.bindLobbyBrandSpy())
 					})
 			},
 			normalizeBrandGame(item, index, brand) {
@@ -7419,14 +7607,28 @@
 
 	.lobby-header-right,
 	.lobby-auth {
-		gap: 10px;
+		gap: 8px;
+	}
+
+	.lobby-wallet {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		height: 34px;
+		padding: 3px 3px 3px 10px;
+		gap: 8px;
+		border-radius: 10px;
+		background: radial-gradient(120% 120% at 20% 15%, #242428 0%, #141416 100%);
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+		box-sizing: border-box;
 	}
 
 	.lobby-auth {
 		position: relative;
 	}
 
-	/* 注册就送：悬在注册按钮下方，绿底金边，文案和图标不变 */
+	/* 注册就送：悬在注册按钮下方，暗底细金边，上沿尖角指向注册按钮 */
 	.lobby-register-bonus {
 		position: absolute;
 		right: 0;
@@ -7434,41 +7636,42 @@
 		z-index: 30;
 		display: flex;
 		align-items: center;
-		gap: 3px;
-		margin-top: 5px;
-		padding: 3px 9px 3px 6px;
-		border-radius: 7px;
-		background: linear-gradient(180deg, #3aaa52 0%, #157a36 58%, #0c5e28 100%);
-		border: 1.5px solid #e7ff6a;
-		box-shadow:
-			inset 0 1px 0 rgba(255, 255, 255, 0.42),
-			inset 0 -2px 0 rgba(0, 40, 10, 0.28);
+		margin-top: 9px;
+		padding: 5px 12px 5px 8px;
+		gap: 4px;
+		border-radius: 10px;
+		background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
+		border: 1px solid rgba(212, 175, 115, 0.28);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 		white-space: nowrap;
-		transform: none;
-		animation: registerBonusGlow 2.8s ease-in-out infinite;
+		transform-origin: calc(100% - 29px) 0;
+		animation: registerBonusSway 5.2s ease-in-out infinite;
 	}
 
 	.lobby-register-bonus::before,
 	.lobby-register-bonus::after {
 		content: '';
 		position: absolute;
-		background: #fff4a8;
-		clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+		width: 0;
+		height: 0;
+		background: transparent;
 		pointer-events: none;
 	}
 
 	.lobby-register-bonus::before {
-		top: -3px;
-		left: 10px;
-		width: 6px;
-		height: 6px;
+		top: -7px;
+		right: 22px;
+		border-left: 7px solid transparent;
+		border-right: 7px solid transparent;
+		border-bottom: 7px solid rgba(212, 175, 115, 0.45);
 	}
 
 	.lobby-register-bonus::after {
-		right: 7px;
-		bottom: -2px;
-		width: 4px;
-		height: 4px;
+		top: -5px;
+		right: 23px;
+		border-left: 6px solid transparent;
+		border-right: 6px solid transparent;
+		border-bottom: 6px solid #1a1a1c;
 	}
 
 	.lobby-register-bonus-flame {
@@ -7480,65 +7683,74 @@
 		height: auto;
 		border-radius: 0;
 		background: transparent;
-		font-size: 11px;
+		font-size: 14px;
 		line-height: 1;
-		animation: registerBonusFlame 2.8s ease-in-out infinite;
+		transform-origin: center bottom;
+		animation: registerBonusFlame 5.2s ease-in-out infinite;
 	}
 
 	.lobby-register-bonus-text {
-		color: #ffe45a;
-		font-size: 11px;
-		font-weight: 800;
-		font-style: italic;
-		line-height: 1.15;
-		letter-spacing: 0.2px;
-		text-shadow: 0 1px 0 #4a6210, 0 0 1px rgba(20, 70, 12, 0.85);
+		color: #C8B08A;
+		font-size: 13px;
+		font-weight: 600;
+		font-style: normal;
+		line-height: 1.2;
+		text-shadow: none;
 		animation: none;
 		transform: none;
 	}
 
-	@keyframes registerBonusGlow {
-		0%, 100% {
-			box-shadow:
-				inset 0 1px 0 rgba(255, 255, 255, 0.42),
-				inset 0 -2px 0 rgba(0, 40, 10, 0.28),
-				0 0 0 rgba(231, 255, 106, 0);
-		}
-		50% {
-			box-shadow:
-				inset 0 1px 0 rgba(255, 255, 255, 0.42),
-				inset 0 -2px 0 rgba(0, 40, 10, 0.28),
-				0 0 8px rgba(231, 255, 106, 0.45);
-		}
+	@keyframes registerBonusSway {
+		0%, 62%, 100% { transform: rotate(0deg); }
+		70% { transform: rotate(-8deg); }
+		78% { transform: rotate(7deg); }
+		86% { transform: rotate(-3deg); }
+		94% { transform: rotate(0deg); }
 	}
 
 	@keyframes registerBonusFlame {
-		0%, 100% { opacity: 0.45; }
-		50% { opacity: 1; }
+		0%, 58%, 100% { transform: scale(1) rotate(0deg); }
+		66% { transform: scale(1.25) rotate(-12deg); }
+		72% { transform: scale(1.45) rotate(10deg); }
+		78% { transform: scale(1.28) rotate(-8deg); }
+		84% { transform: scale(1.08) rotate(4deg); }
+		90% { transform: scale(1) rotate(0deg); }
 	}
 
 	.lobby-balance {
+		display: flex;
 		flex-direction: row;
-		align-items: center;
-		margin-right: 4rpx;
+		align-items: baseline;
+		margin-right: 0;
+		height: auto;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.2px;
 	}
 
-	.lobby-balance-label {
-		color: #f6d98a;
-		font-size: 18rpx;
-		font-weight: 800;
-		letter-spacing: 1.5rpx;
-		line-height: 1.1;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
+	.lobby-balance-currency {
+		margin-right: 3px;
+		color: #9E8E76;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1;
 	}
 
-	.lobby-balance-value {
-		color: #ffffff;
-		font-size: 30rpx;
-		font-weight: 800;
-		line-height: 1.15;
-		white-space: nowrap;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
+	.lobby-balance-int {
+		color: #F3E5D0;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.lobby-balance-dec {
+		color: #C8B08A;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1;
 	}
 
 	.lobby-plus,
@@ -7546,6 +7758,25 @@
 	.lobby-menu {
 		width: 32px;
 		height: 32px;
+	}
+
+	.lobby-wallet .lobby-plus {
+		width: auto;
+		height: 26px;
+		padding: 0 10px;
+		gap: 2px;
+		border-radius: 7px;
+		border: 1px solid rgba(255, 240, 210, 0.35);
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+	}
+
+	.lobby-wallet .lobby-plus-sign,
+	.lobby-wallet .lobby-plus-text {
+		color: #141311;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1;
 	}
 
 	.lobby-menu {
@@ -7595,22 +7826,38 @@
 		white-space: nowrap;
 	}
 
-	.lobby-bell {
+	.lobby-header-right .lobby-bell {
 		position: relative;
-		border: 0;
-		background: none;
+		width: 32px;
+		height: 32px;
+		border-radius: 9px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		background: rgba(255, 255, 255, 0.03);
 		box-shadow: none;
+		color: #C8B08A;
 	}
 
-	.lobby-bell-dot {
+	.lobby-header-svg {
+		display: block;
+		width: 17px;
+		height: 17px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.lobby-header-right .lobby-bell-dot {
 		position: absolute;
-		top: 10rpx;
-		right: 12rpx;
-		width: 14rpx;
-		height: 14rpx;
-		border: 3rpx solid #fff;
+		top: 6px;
+		right: 7px;
+		width: 6px;
+		height: 6px;
+		border: 0;
 		border-radius: 50%;
-		background: #ff284f;
+		background: #E05A47;
+		box-shadow: 0 0 0 1.5px #141416;
 	}
 
 	.lobby-auth-btn {
@@ -7658,6 +7905,82 @@
 
 	.lobby-main {
 		gap: 28rpx;
+	}
+
+	.lobby-divider {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		margin: 0;
+		padding: 28rpx 0 0;
+		overflow: visible;
+	}
+
+	.lobby-divider::before,
+	.lobby-divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+	}
+
+	.lobby-divider::before {
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06) 18%, rgba(255, 255, 255, 0.28));
+	}
+
+	.lobby-divider::after {
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06) 82%, transparent);
+	}
+
+	.lobby-divider-gem {
+		flex-shrink: 0;
+		width: 7px;
+		height: 7px;
+		margin: 0 8px;
+		background: rgba(255, 255, 255, 0.55);
+		transform: rotate(45deg);
+		box-shadow: 0 0 6px rgba(255, 255, 255, 0.16);
+	}
+
+	.lobby-brand-board {
+		display: flex;
+		flex-direction: column;
+		gap: 28rpx;
+		width: 100%;
+		margin-top: 20rpx;
+	}
+
+	.lobby-brand-board .lobby-divider,
+	.lobby-main > .lobby-divider {
+		padding: 0;
+	}
+
+	.lobby-brand-board-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 28rpx 16rpx;
+		width: 100%;
+	}
+
+	.lobby-brand-board-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		min-height: 56rpx;
+		background: none;
+	}
+
+	.lobby-brand-board-logo {
+		width: 100%;
+		height: 52rpx;
+		background: none;
+		filter: brightness(0.78);
+		transition: filter 0.2s ease;
+	}
+
+	.lobby-brand-board-item:hover .lobby-brand-board-logo {
+		filter: none;
 	}
 
 	.lobby-hero-wrap {
@@ -8095,6 +8418,15 @@
 		font-weight: 800;
 		letter-spacing: 1rpx;
 		text-shadow: 0 0 12rpx rgba(212, 175, 55, 0.28);
+	}
+
+	.lobby-section-bar {
+		flex-shrink: 0;
+		width: 3px;
+		height: 14px;
+		border-radius: 2px;
+		background-color: #E1C8A3;
+		background-image: none;
 	}
 
 	.lobby-section-ico.is-pink {
@@ -8552,6 +8884,21 @@
 		background: transparent;
 		color: #ffffff;
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+	}
+
+	/* 品牌墙下分隔线到版权的距离，对齐线到标志的 28rpx，去掉网格间距和空栏撑出的空白。 */
+	.layout-grid > .lobby-main + .lobby-legacy {
+		margin-top: -28rpx;
+		padding-top: 28rpx;
+		gap: 0;
+	}
+
+	.layout-grid > .lobby-main + .lobby-legacy > .main-column {
+		display: none;
+	}
+
+	.layout-grid > .lobby-main + .lobby-legacy .copyright {
+		margin-top: 0;
 	}
 
 	.lobby-page .draw-hub-card {

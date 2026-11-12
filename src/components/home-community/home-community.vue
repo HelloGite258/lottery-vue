@@ -102,13 +102,13 @@
 
 	/* 图标 SVG 自带品牌底色，不再垫白底 */
 	.hcm-icon {
-		width: 84rpx;
-		height: 84rpx;
+		width: 68rpx;
+		height: 68rpx;
 		border-radius: 50%;
 	}
 
 	/* Instagram 图标本身是圆角方形，不做圆形裁切（同右侧浮标与 invite 页） */
 	.hcm-icon.is-square {
-		border-radius: 20rpx;
+		border-radius: 16rpx;
 	}
 </style>

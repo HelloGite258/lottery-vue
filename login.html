@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        /* ================= 登录后头部核心样式 ================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 58px;
+            padding: 0 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(14, 14, 16, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+        }
+
+        /* 左侧：菜单 + Logo */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: #C8B08A;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            font-family: Georgia, serif;
+            font-size: 23px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #F3E5D0 0%, #C8B08A 50%, #9E835C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 右侧总容器：一体化钱包 + 功能图标 */
+        .header-logged-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 1. 一体化复合钱包容器（10px 微圆角，与全站卡片统一） */
+        .wallet-pill-group {
+            display: flex;
+            align-items: center;
+            height: 34px;
+            padding: 3px 3px 3px 10px;
+            border-radius: 10px;
+            background: radial-gradient(120% 120% at 20% 15%, #242428 0%, #141416 100%);
+            border: 1px solid rgba(212, 175, 115, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            gap: 8px;
+        }
+
+        /* 余额文字排版（主次分明） */
+        .balance-display {
+            display: flex;
+            align-items: baseline;
+            font-variant-numeric: tabular-nums; /* 等宽数字，金额跳动不抖动 */
+            letter-spacing: 0.2px;
+        }
+
+        .balance-currency {
+            font-size: 11px;
+            font-weight: 600;
+            color: #9E8E76;
+            margin-right: 3px;
+        }
+
+        .balance-int {
+            font-size: 14px;
+            font-weight: 700;
+            color: #F3E5D0;
+        }
+
+        .balance-dec {
+            font-size: 11px;
+            font-weight: 600;
+            color: #C8B08A;
+        }
+
+        /* 内嵌香槟金“+ 充值”按钮 */
+        .btn-deposit-mini {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 240, 210, 0.35);
+            background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+            color: #141311;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-deposit-mini:active {
+            transform: scale(0.95);
+        }
+
+        /* 2. 右侧通知与客服图标按钮 */
+        .header-icon-btn {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #C8B08A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .header-icon-btn:active {
+            background: rgba(212, 175, 115, 0.1);
+        }
+
+        /* 铃铛未读微光角标 */
+        .unread-dot {
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #E05A47;
+            box-shadow: 0 0 0 1.5px #141416;
+        }
+    </style>
+    <style>
+        /* ================= 在线客服底部弹窗样式 ================= */
+        .cs-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .cs-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 客服抽屉主面板 */
+        .cs-sheet {
+            width: 100%;
+            max-width: 480px;
+            height: 82vh;
+            margin: 0 auto;
+            border-radius: 22px 22px 0 0;
+            background: linear-gradient(180deg, #161619 0%, #0B0B0D 100%);
+            border-top: 1px solid rgba(223, 199, 158, 0.28);
+            box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cs-backdrop.open .cs-sheet {
+            transform: translateY(0);
+        }
+
+        /* 顶部拖拽条 + 头部栏 */
+        .cs-header {
+            padding: 10px 16px 14px;
+            background: rgba(20, 20, 23, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+        }
+
+        .cs-drag-bar {
+            width: 36px;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #A88B5B 0%, #DFC79E 100%);
+            opacity: 0.7;
+            margin: 0 auto 12px;
+        }
+
+        .cs-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cs-agent-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* 客服专属头像框 */
+        .cs-avatar {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: radial-gradient(120% 120% at 20% 15%, #2C2A26 0%, #141416 100%);
+            border: 1px solid rgba(223, 199, 158, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #DFC79E;
+        }
+
+        .cs-title-box h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #F3E5D0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .vip-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: rgba(212, 175, 115, 0.15);
+            border: 1px solid rgba(212, 175, 115, 0.35);
+            color: #DFC79E;
+        }
+
+        .cs-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #9E9281;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34D399;
+            box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+        }
+
+        .cs-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #C8B08A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 中间聊天消息滚动区 */
+        .cs-messages {
+            flex: 1;
+            padding: 18px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .msg-time-divider {
+            text-align: center;
+            font-size: 11px;
+            color: #6E6559;
+        }
+
+        /* 客服消息行（左侧） */
+        .msg-row-agent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            max-width: 86%;
+        }
+
+        .msg-mini-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #1E1D1B;
+            border: 1px solid rgba(212, 175, 115, 0.28);
+            color: #DFC79E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 客服磨砂气泡（左上微尖角） */
+        .bubble-agent {
+            padding: 12px 14px;
+            border-radius: 4px 14px 14px 14px;
+            background: radial-gradient(130% 130% at 15% 10%, #28282C 0%, #151518 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.35);
+            color: #EFE6D8;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        /* 快捷问题引导芯片组 */
+        .quick-faq-wrap {
+            padding-left: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .faq-chip {
+            padding: 6px 12px;
+            border-radius: 9px;
+            background: rgba(212, 175, 115, 0.06);
+            border: 1px solid rgba(212, 175, 115, 0.24);
+            color: #DFC79E;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .faq-chip:active {
+            background: rgba(212, 175, 115, 0.18);
+            transform: scale(0.97);
+        }
+
+        /* 用户消息行（右侧） */
+        .msg-row-user {
+            align-self: flex-end;
+            max-width: 80%;
+        }
+
+        .bubble-user {
+            padding: 11px 14px;
+            border-radius: 14px 4px 14px 14px;
+            background: linear-gradient(135deg, #DFC79E 0%, #B0915E 100%);
+            color: #141311;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(176, 145, 94, 0.2);
+        }
+
+        /* 底部输入栏（统一 12px 微圆角矩形） */
+        .cs-footer {
+            padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+            background: rgba(16, 16, 19, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .cs-input-box {
+            flex: 1;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 11px;
+            background: #0D0D0F;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #F3E5D0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .cs-input-box::placeholder {
+            color: #6E6559;
+        }
+
+        .cs-input-box:focus {
+            border-color: rgba(223, 199, 158, 0.45);
+        }
+
+        .cs-send-btn {
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 11px;
+            border: 1px solid rgba(212, 175, 115, 0.25);
+            background: rgba(212, 175, 115, 0.12);
+            color: #C8B08A;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* 输入文字后发送按钮点亮为香槟金 */
+        .cs-send-btn.ready {
+            background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+            border-color: rgba(255, 240, 210, 0.35);
+            color: #141311;
+        }
+    </style>
+</head>
+<body>
+<!-- 登录后头部 HTML 结构 -->
+<header class="app-header">
+    <!-- 左侧：汉堡菜单 + 品牌 Logo -->
+    <div class="header-left">
+        <button class="menu-btn" aria-label="菜单">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="14" y2="18"></line>
+            </svg>
+        </button>
+        <a href="javascript:void(0)" class="brand-logo">F78</a>
+    </div>
+
+    <!-- 右侧：一体化钱包胶囊 + 通知 + 客服 -->
+    <div class="header-logged-right">
+        <!-- 余额 + 内嵌充值按钮 -->
+        <div class="wallet-pill-group">
+            <div class="balance-display">
+                <span class="balance-currency">MX$</span>
+                <span class="balance-int">1,546</span>
+                <span class="balance-dec">.20</span>
+            </div>
+            <button class="btn-deposit-mini">
+                <span>+</span>
+                <span>充值</span>
+            </button>
+        </div>
+
+        <!-- 通知铃铛 -->
+        <button class="header-icon-btn" aria-label="消息通知">
+            <span class="unread-dot"></span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+        </button>
+
+        <!-- 在线客服 -->
+        <button class="header-icon-btn" aria-label="在线客服">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+        </button>
+    </div>
+</header>
+
+<!-- 在线客服弹窗 HTML 结构 -->
+<div class="cs-backdrop" id="csBackdrop">
+    <div class="cs-sheet">
+        <!-- 顶部栏 -->
+        <div class="cs-header">
+            <div class="cs-drag-bar"></div>
+            <div class="cs-header-row">
+                <div class="cs-agent-info">
+                    <div class="cs-avatar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                        </svg>
+                    </div>
+                    <div class="cs-title-box">
+                        <h4>在线客服 <span class="vip-tag">24/7 VIP</span></h4>
+                        <div class="cs-status">
+                            <span class="status-dot"></span>
+                            <span>专属管家在线</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="cs-close-btn" id="closeCsBtn" aria-label="关闭客服">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 消息对话区 -->
+        <div class="cs-messages" id="csMessages">
+            <div class="msg-time-divider">今天</div>
+
+            <!-- 客服欢迎气泡 -->
+            <div class="msg-row-agent">
+                <div class="msg-mini-avatar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                    </svg>
+                </div>
+                <div class="bubble-agent">
+                    你好，我是您的专属客服管家。关于充值、提现或账户问题，可以直接发消息或点击下方常见问题：
+                </div>
+            </div>
+
+            <!-- 高频快捷提问胶囊 -->
+            <div class="quick-faq-wrap">
+                <button class="faq-chip" onclick="sendQuickMsg('如何快速充值？')">如何快速充值？</button>
+                <button class="faq-chip" onclick="sendQuickMsg('提现一般多久到账？')">提现多久到账？</button>
+                <button class="faq-chip" onclick="sendQuickMsg('如何领取新人 $10 彩金？')">领取新人彩金</button>
+            </div>
+        </div>
+
+        <!-- 底部输入栏 -->
+        <div class="cs-footer">
+            <input type="text" class="cs-input-box" id="csInput" placeholder="输入您想咨询的问题...">
+            <button class="cs-send-btn" id="csSendBtn">发送</button>
+        </div>
+    </div>
+</div>
+</body>
+
+<script>
+    const csBackdrop = document.getElementById('csBackdrop');
+    const closeCsBtn = document.getElementById('closeCsBtn');
+    const csInput = document.getElementById('csInput');
+    const csSendBtn = document.getElementById('csSendBtn');
+    const csMessages = document.getElementById('csMessages');
+
+    document.querySelectorAll('[aria-label="在线客服"]').forEach(btn => {
+        btn.addEventListener('click', () => csBackdrop.classList.add('open'));
+    });
+
+    closeCsBtn.addEventListener('click', () => csBackdrop.classList.remove('open'));
+    csBackdrop.addEventListener('click', (e) => {
+        if (e.target === csBackdrop) csBackdrop.classList.remove('open');
+    });
+
+    csInput.addEventListener('input', () => {
+        if (csInput.value.trim().length > 0) {
+            csSendBtn.classList.add('ready');
+        } else {
+            csSendBtn.classList.remove('ready');
+        }
+    });
+
+    function appendUserMessage(text) {
+        if (!text.trim()) return;
+        const row = document.createElement('div');
+        row.className = 'msg-row-user';
+        row.innerHTML = `<div class="bubble-user">${text}</div>`;
+        csMessages.appendChild(row);
+        csMessages.scrollTop = csMessages.scrollHeight;
+    }
+
+    function sendQuickMsg(text) {
+        appendUserMessage(text);
+    }
+
+    csSendBtn.addEventListener('click', () => {
+        appendUserMessage(csInput.value);
+        csInput.value = '';
+        csSendBtn.classList.remove('ready');
+    });
+
+    csInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            csSendBtn.click();
+        }
+    });
+</script>
+</html>

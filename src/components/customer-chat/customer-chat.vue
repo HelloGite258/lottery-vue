@@ -1,31 +1,60 @@
 <template>
 	<view v-show="visible" class="chat-mask" @tap="close">
 		<view class="chat-sheet" :style="sheetStyle" @tap.stop>
-			<view class="chat-grab"></view>
 			<view class="chat-head">
-				<view class="chat-head-avatar">
-					<uni-icons type="headphones" size="18" color="#f6d98a"></uni-icons>
-				</view>
-				<view class="chat-head-copy">
-					<text class="chat-title">{{ $t('customerService.chatTitle') }}</text>
-					<view class="chat-status">
-						<view class="chat-status-dot"></view>
-						<text class="chat-status-text">{{ $t('customerService.chatOnline') }}</text>
+				<view class="chat-grab"></view>
+				<view class="chat-head-row">
+					<view class="chat-agent">
+						<view class="chat-head-avatar">
+							<svg class="chat-headset" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+								<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+							</svg>
+						</view>
+						<view class="chat-head-copy">
+							<view class="chat-title-row">
+								<text class="chat-title">{{ $t('customerService.chatTitle') }}</text>
+								<text class="chat-vip">{{ $t('customerService.chatVip') }}</text>
+							</view>
+							<view class="chat-status">
+								<view class="chat-status-dot"></view>
+								<text class="chat-status-text">{{ $t('customerService.chatOnline') }}</text>
+							</view>
+						</view>
 					</view>
-				</view>
-				<view class="chat-close" @tap.stop="close">
-					<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.8)"></uni-icons>
+					<view class="chat-close" @tap.stop="close">
+						<svg class="chat-close-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</view>
 				</view>
 			</view>
 
 			<scroll-view scroll-y class="chat-log" :scroll-into-view="scrollInto" scroll-with-animation :show-scrollbar="false">
 				<view class="chat-log-inner">
+					<text class="chat-time-divider">{{ $t('customerService.chatToday') }}</text>
+
 					<view class="msg msg-agent">
 						<view class="msg-avatar">
-							<uni-icons type="headphones" size="16" color="#f6d98a"></uni-icons>
+							<svg class="chat-headset is-mini" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+								<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+							</svg>
 						</view>
 						<view class="msg-bubble">
 							<text class="msg-text">{{ $t('customerService.chatWelcome') }}</text>
+						</view>
+					</view>
+
+					<view class="chat-faq">
+						<view
+							v-for="item in quickFaqs"
+							:key="item"
+							class="chat-faq-chip"
+							@tap.stop="sendQuick(item)"
+						>
+							<text class="chat-faq-text">{{ item }}</text>
 						</view>
 					</view>
 
@@ -35,11 +64,13 @@
 						:class="['msg', item.from === 'agent' ? 'msg-agent' : 'msg-user']"
 					>
 						<view v-if="item.from === 'agent'" class="msg-avatar">
-							<uni-icons type="headphones" size="16" color="#f6d98a"></uni-icons>
+							<svg class="chat-headset is-mini" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+								<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+							</svg>
 						</view>
 						<view class="msg-bubble">
 							<text class="msg-text">{{ item.text }}</text>
-							<text class="msg-time">{{ item.time }}</text>
 						</view>
 					</view>
 					<view id="chat-bottom" class="chat-bottom"></view>
@@ -125,6 +156,13 @@
 			canSend() {
 				return this.draft.trim().length > 0
 			},
+			quickFaqs() {
+				return [
+					this.$t('customerService.chatFaqDeposit'),
+					this.$t('customerService.chatFaqWithdraw'),
+					this.$t('customerService.chatFaqBonus')
+				]
+			},
 			sheetStyle() {
 				const inset = this.keyboardInset
 				if (!inset) return {}
@@ -205,6 +243,10 @@
 				writeCachedMessages(this.messages)
 				this.scrollToEnd()
 			},
+			sendQuick(text) {
+				this.draft = String(text || '')
+				this.send()
+			},
 			flushPending() {
 				if (!isLoggedIn(getAuthSession())) return
 				this.messages.forEach((item) => this.flushOne(item))
@@ -281,47 +323,63 @@
 	.chat-mask {
 		position: fixed;
 		inset: 0;
-		z-index: 240;
+		z-index: 1200;
 		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		background: rgba(0, 0, 0, 0.62);
-		animation: chatMaskIn 200ms ease both;
+		flex-direction: column;
+		justify-content: flex-end;
+		align-items: center;
+		background: rgba(0, 0, 0, 0.78);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+		animation: chatMaskIn 250ms ease both;
 	}
 
 	.chat-sheet {
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		height: 78%;
-		max-height: calc(var(--real-vh, 100lvh) - 80px);
+		max-width: 480px;
+		height: 82vh;
 		box-sizing: border-box;
-		padding-bottom: env(safe-area-inset-bottom);
-		border-radius: 28rpx 28rpx 0 0;
-		background: #141414;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-bottom: 0;
+		border-radius: 22px 22px 0 0;
+		background: linear-gradient(180deg, #161619 0%, #0B0B0D 100%);
+		border-top: 1px solid rgba(223, 199, 158, 0.28);
+		box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85);
 		overflow: hidden;
-		animation: chatSheetUp 240ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
-	}
-
-	.chat-grab {
-		width: 72rpx;
-		height: 8rpx;
-		margin: 16rpx auto 0;
-		border-radius: 999rpx;
-		background: rgba(246, 217, 138, 0.72);
-		flex-shrink: 0;
+		animation: chatSheetUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
 	.chat-head {
+		flex-shrink: 0;
+		padding: 10px 16px 14px;
+		background: rgba(20, 20, 23, 0.9);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.chat-grab {
+		width: 36px;
+		height: 4px;
+		margin: 0 auto 12px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #A88B5B 0%, #DFC79E 100%);
+		opacity: 0.7;
+	}
+
+	.chat-head-row,
+	.chat-agent,
+	.chat-title-row,
+	.chat-status {
 		display: flex;
 		align-items: center;
-		gap: 16rpx;
-		flex-shrink: 0;
-		height: 108rpx;
-		padding: 0 8rpx 0 28rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.22);
+	}
+
+	.chat-head-row {
+		justify-content: space-between;
+	}
+
+	.chat-agent {
+		gap: 12px;
+		min-width: 0;
 	}
 
 	.chat-head-avatar,
@@ -330,48 +388,76 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		border-radius: 50%;
-		background: rgba(212, 175, 55, 0.14);
-		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		color: #DFC79E;
 	}
 
 	.chat-head-avatar {
-		width: 68rpx;
-		height: 68rpx;
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
+		background: radial-gradient(120% 120% at 20% 15%, #2C2A26 0%, #141416 100%);
+		border: 1px solid rgba(223, 199, 158, 0.35);
+	}
+
+	.chat-headset {
+		display: block;
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.chat-headset.is-mini {
+		width: 15px;
+		height: 15px;
 	}
 
 	.chat-head-copy {
-		flex: 1;
 		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 4rpx;
+	}
+
+	.chat-title-row {
+		gap: 6px;
+		margin-bottom: 3px;
 	}
 
 	.chat-title {
-		color: #f6d98a;
-		font-size: 32rpx;
-		font-weight: 900;
+		color: #F3E5D0;
+		font-size: 15px;
+		font-weight: 700;
 		line-height: 1.2;
 	}
 
+	.chat-vip {
+		padding: 1px 6px;
+		border-radius: 5px;
+		background: rgba(212, 175, 115, 0.15);
+		border: 1px solid rgba(212, 175, 115, 0.35);
+		color: #DFC79E;
+		font-size: 10px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
 	.chat-status {
-		display: flex;
-		align-items: center;
-		gap: 8rpx;
+		gap: 5px;
 	}
 
 	.chat-status-dot {
-		width: 12rpx;
-		height: 12rpx;
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
-		background: #3dd68c;
+		background: #34D399;
+		box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
 	}
 
 	.chat-status-text {
-		color: rgba(235, 243, 251, 0.72);
-		font-size: 22rpx;
-		font-weight: 700;
+		color: #9E9281;
+		font-size: 12px;
+		line-height: 1.2;
 	}
 
 	.chat-close {
@@ -379,8 +465,22 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
+		width: 32px;
+		height: 32px;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		color: #C8B08A;
+	}
+
+	.chat-close-svg {
+		display: block;
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
 	}
 
 	.chat-log {
@@ -390,101 +490,128 @@
 	}
 
 	.chat-log-inner {
-		padding: 28rpx 24rpx 12rpx;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 18px 16px;
+	}
+
+	.chat-time-divider {
+		display: block;
+		text-align: center;
+		color: #6E6559;
+		font-size: 11px;
+		line-height: 1.2;
 	}
 
 	.msg {
 		display: flex;
-		align-items: flex-end;
-		gap: 14rpx;
-		margin-bottom: 24rpx;
+		align-items: flex-start;
+		gap: 10px;
+		max-width: 86%;
 	}
 
 	.msg-user {
+		align-self: flex-end;
 		justify-content: flex-end;
+		max-width: 80%;
 	}
 
 	.msg-avatar {
-		width: 56rpx;
-		height: 56rpx;
+		width: 30px;
+		height: 30px;
+		border-radius: 9px;
+		background: #1E1D1B;
+		border: 1px solid rgba(212, 175, 115, 0.28);
 	}
 
 	.msg-bubble {
-		max-width: 74%;
-		padding: 18rpx 22rpx;
-		border-radius: 8rpx 22rpx 22rpx 22rpx;
-		background: rgba(255, 255, 255, 0.06);
+		padding: 12px 14px;
+		border-radius: 4px 14px 14px 14px;
+		background: radial-gradient(130% 130% at 15% 10%, #28282C 0%, #151518 100%);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.35);
 	}
 
 	.msg-user .msg-bubble {
-		border-radius: 22rpx 8rpx 22rpx 22rpx;
-		background: #f6d98a;
+		padding: 11px 14px;
+		border-radius: 14px 4px 14px 14px;
+		background: linear-gradient(135deg, #DFC79E 0%, #B0915E 100%);
+		border: 0;
+		box-shadow: 0 4px 12px rgba(176, 145, 94, 0.2);
 	}
 
 	.msg-text {
 		display: block;
-		color: #ebf3fb;
-		font-size: 28rpx;
-		font-weight: 600;
-		line-height: 1.45;
+		color: #EFE6D8;
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 1.55;
 		word-break: break-word;
 	}
 
 	.msg-user .msg-text {
-		color: #1a1408;
-		font-weight: 700;
+		color: #141311;
+		font-weight: 500;
+		line-height: 1.5;
 	}
 
-	.msg-time {
-		display: block;
-		margin-top: 8rpx;
-		color: rgba(26, 20, 8, 0.55);
-		font-size: 20rpx;
-		font-weight: 700;
-		text-align: right;
+	.chat-faq {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding-left: 40px;
 	}
 
-	.msg-agent .msg-time {
-		color: rgba(235, 243, 251, 0.45);
-		text-align: left;
+	.chat-faq-chip {
+		padding: 6px 12px;
+		border-radius: 9px;
+		background: rgba(212, 175, 115, 0.06);
+		border: 1px solid rgba(212, 175, 115, 0.24);
+	}
+
+	.chat-faq-text {
+		color: #DFC79E;
+		font-size: 12px;
+		line-height: 1.3;
 	}
 
 	.chat-bottom {
-		height: 2rpx;
+		height: 1px;
 	}
 
 	.chat-composer {
 		display: flex;
 		align-items: center;
-		gap: 16rpx;
+		gap: 10px;
 		flex-shrink: 0;
-		padding: 16rpx 20rpx 20rpx;
-		border-top: 1rpx solid rgba(212, 175, 55, 0.18);
-		background: #101010;
+		padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+		background: rgba(16, 16, 19, 0.95);
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
 	.chat-input {
 		flex: 1;
 		min-width: 0;
-		height: 76rpx;
+		height: 40px;
 		margin: 0;
-		padding: 0 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 999rpx;
+		padding: 0 14px;
+		border: 1px solid rgba(255, 255, 255, 0.09);
+		border-radius: 11px;
 		outline: none;
-		background: rgba(255, 255, 255, 0.04);
+		background: #0D0D0F;
 		box-shadow: none;
-		color: #ebf3fb;
-		font-size: 28rpx;
-		font-weight: 600;
-		line-height: 76rpx;
+		color: #F3E5D0;
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 40px;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
 	.chat-input-placeholder,
 	.chat-input::placeholder {
-		color: rgba(235, 243, 251, 0.38);
+		color: #6E6559;
 		opacity: 1;
 	}
 
@@ -493,24 +620,27 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		height: 76rpx;
-		padding: 0 28rpx;
-		border-radius: 999rpx;
-		background: rgba(246, 217, 138, 0.28);
+		height: 40px;
+		padding: 0 18px;
+		border-radius: 11px;
+		border: 1px solid rgba(212, 175, 115, 0.25);
+		background: rgba(212, 175, 115, 0.12);
 	}
 
 	.chat-send.is-ready {
-		background: #f6d98a;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		border-color: rgba(255, 240, 210, 0.35);
 	}
 
 	.chat-send-text {
-		color: rgba(26, 20, 8, 0.45);
-		font-size: 26rpx;
-		font-weight: 900;
+		color: #C8B08A;
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1;
 	}
 
 	.chat-send.is-ready .chat-send-text {
-		color: #1a1408;
+		color: #141311;
 	}
 
 	@keyframes chatMaskIn {

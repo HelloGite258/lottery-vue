@@ -499,10 +499,15 @@ export default {
     chatTitle: '在线客服',
     chatEmpty: '在线客服暂未开启',
     chatChannels: '查看其他联系方式',
-    chatOnline: '在线',
-    chatWelcome: '你好，我是在线客服。充值、提现、账户问题可以直接发消息。',
-    chatPlaceholder: '输入消息',
-    chatSend: '发送'
+    chatVip: '24/7 VIP',
+    chatOnline: '专属管家在线',
+    chatToday: '今天',
+    chatWelcome: '你好，我是您的专属客服管家。关于充值、提现或账户问题，可以直接发消息或点击下方常见问题：',
+    chatPlaceholder: '输入您想咨询的问题...',
+    chatSend: '发送',
+    chatFaqDeposit: '如何快速充值？',
+    chatFaqWithdraw: '提现多久到账？',
+    chatFaqBonus: '领取新人彩金'
   },
   welcome: {
     drawsHeadline: '每日\n五场',

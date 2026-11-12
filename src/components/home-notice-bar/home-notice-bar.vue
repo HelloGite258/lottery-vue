@@ -9,12 +9,12 @@
 				<path class="sv-w sv-w2" d="M1050 242A310 310 0 0 1 1050 822" stroke="currentColor" stroke-width="60" stroke-linecap="round"/>
 			</svg>
 		</view>
-		<uni-notice-bar
-			class="home-notice"
-			scrollable
-			single
-			:text="noticeText"
-		></uni-notice-bar>
+		<view class="home-notice">
+			<view class="home-notice-track">
+				<text class="home-notice-line">{{ noticeText }}</text>
+				<text class="home-notice-line">{{ noticeText }}</text>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -145,38 +145,36 @@
 	.home-notice {
 		flex: 1;
 		min-width: 0;
-		margin: 0;
-		background: transparent !important;
-		padding-left: 0 !important;
-	}
-
-	.home-notice ::v-deep .uni-noticebar,
-	.home-notice ::v-deep .uni-noticebar__content {
+		overflow: hidden;
 		background: transparent !important;
 	}
 
-	.home-notice ::v-deep .uni-noticebar {
-		margin: 0 !important;
-		padding: 0 !important;
-		height: 64rpx;
-		border-radius: 12rpx;
+	.home-notice-track {
+		display: inline-flex;
+		align-items: center;
+		width: max-content;
+		animation: homeNoticeMarquee 36s linear infinite;
 	}
 
-	.home-notice-wrap.is-pc .home-notice ::v-deep .uni-noticebar {
-		height: 38px;
-		border-radius: 8px;
+	.home-notice-line {
+		flex-shrink: 0;
+		padding-right: 48px;
+		color: #E1C8A3;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 64rpx;
+		white-space: nowrap;
+		background: transparent;
 	}
 
-	.home-notice ::v-deep .uni-noticebar__content-text,
-	.home-notice ::v-deep .uni-noticebar__content-wrapper {
-		color: rgba(var(--th-tx-rgb), 0.92) !important;
-		font-size: 22rpx;
-		font-weight: 700;
-	}
-
-	.home-notice-wrap.is-pc .home-notice ::v-deep .uni-noticebar__content-text,
-	.home-notice-wrap.is-pc .home-notice ::v-deep .uni-noticebar__content-wrapper {
+	.home-notice-wrap.is-pc .home-notice-line {
+		line-height: 38px;
 		font-size: 13px;
+	}
+
+	@keyframes homeNoticeMarquee {
+		from { transform: translateX(0); }
+		to { transform: translateX(-50%); }
 	}
 </style>
 

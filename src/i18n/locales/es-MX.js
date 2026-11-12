@@ -499,10 +499,15 @@ export default {
     chatTitle: 'Chat en vivo',
     chatEmpty: 'El chat en vivo aún no está disponible',
     chatChannels: 'Otras formas de contacto',
-    chatOnline: 'En línea',
-    chatWelcome: 'Hola, soy el soporte en vivo. Escribe sobre depósitos, retiros o tu cuenta.',
-    chatPlaceholder: 'Escribe un mensaje',
-    chatSend: 'Enviar'
+    chatVip: '24/7 VIP',
+    chatOnline: 'Tu anfitrión está en línea',
+    chatToday: 'Hoy',
+    chatWelcome: 'Hola, soy tu anfitrión de soporte. Pregunta sobre depósitos, retiros o tu cuenta, o toca una pregunta:',
+    chatPlaceholder: 'Escribe tu consulta...',
+    chatSend: 'Enviar',
+    chatFaqDeposit: '¿Cómo recargo rápido?',
+    chatFaqWithdraw: '¿Cuánto tarda el retiro?',
+    chatFaqBonus: 'Reclamar bono de bienvenida'
   },
   welcome: {
     drawsHeadline: 'Cinco\nSorteos',
