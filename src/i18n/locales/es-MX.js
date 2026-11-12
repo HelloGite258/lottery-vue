@@ -1950,7 +1950,6 @@ export default {
       slide4Cta: 'Ver promos',
       catTris: 'TRIS',
       catSlots: 'Slots',
-      catLive: 'En vivo',
       catMore: 'Más',
       lottery: 'LOTERÍA',
       playTris: 'Juega TRIS',

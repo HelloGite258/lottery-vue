@@ -1951,7 +1951,6 @@ export default {
       slide4Cta: 'See promos',
       catTris: 'TRIS',
       catSlots: 'Slots',
-      catLive: 'Live',
       catMore: 'More',
       lottery: 'LOTTERY',
       playTris: 'Play TRIS',
