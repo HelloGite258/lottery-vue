@@ -101,14 +101,20 @@
 
 						<home-notice-bar />
 
-						<view v-if="lobbyBrandCards.length" class="lobby-brand-wrap">
+						<view class="lobby-brand-wrap">
 							<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
 								<view class="lobby-brand-row">
+									<view class="lobby-brand-item" @tap="scrollToHotGames">
+										<view class="lobby-brand-badge">
+											<svg-icon class="lobby-brand-hot-ico" name="flame" :size="34" color="#ff4b1a" />
+											<text class="lobby-brand-name">Hot</text>
+										</view>
+									</view>
 									<view
 										v-for="brand in lobbyBrandCards"
 										:key="`lobby-recent-brand-${brand.key}`"
 										class="lobby-brand-item"
-										@tap="openAllSlotGames(brand.title)"
+										@tap="scrollToBrandSection(brand)"
 									>
 										<view class="lobby-brand-badge">
 											<image
@@ -150,7 +156,7 @@
 							</view>
 						</view>
 
-						<view v-if="lobbyPopularCards.length" class="lobby-section">
+						<view v-if="lobbyPopularCards.length" id="lobby-hot-games" class="lobby-section">
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
 									<svg-icon class="lobby-section-ico is-flame-red" name="flame" :size="34" color="#ff2a2a" />
@@ -205,13 +211,11 @@
 							</view>
 						</view>
 
-						<!-- 游戏分类：优先用品牌接口的 gameCategoryList，无数据时退回固定五项 -->
+						<!-- 游戏分类先隐藏，代码保留。优先用品牌接口的 gameCategoryList，无数据时退回固定五项
 						<view class="lobby-section">
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
-									<svg viewBox="0 0 24 24" class="lobby-section-ico is-gold">
-										<path fill="currentColor" d="M4.6 3h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6H4.6a1.6 1.6 0 0 1-1.6-1.6V4.6c0-.9.7-1.6 1.6-1.6Zm9.2 0h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6h-5.6a1.6 1.6 0 0 1-1.6-1.6V4.6c0-.9.7-1.6 1.6-1.6ZM4.6 12.2h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6H4.6a1.6 1.6 0 0 1-1.6-1.6v-5.6c0-.9.7-1.6 1.6-1.6Zm9.2 0h5.6c.9 0 1.6.7 1.6 1.6v5.6c0 .9-.7 1.6-1.6 1.6h-5.6a1.6 1.6 0 0 1-1.6-1.6v-5.6c0-.9.7-1.6 1.6-1.6Z"/>
-									</svg>
+									<svg-icon class="lobby-section-ico is-gold" name="game-mode" :size="34" color="#D4AF37" />
 									<text>{{ $t('home.lobby.gameCategories') }}</text>
 								</view>
 								<text class="lobby-more is-link" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
@@ -238,9 +242,11 @@
 								</view>
 							</view>
 						</view>
+						-->
 
 						<view
 							v-for="section in lobbyBrandSections"
+							:id="lobbyBrandAnchorId(section)"
 							:key="`lobby-brand-${section.key}`"
 							class="lobby-section"
 						>
@@ -2072,6 +2078,51 @@
 				const name = String(brand || '').trim()
 				const query = name ? `?brand=${encodeURIComponent(name)}` : ''
 				navigateToWithProgress(`/slot-games${query}`)
+			},
+			// 顶部 Hot：滚到本页火热游戏（热门游戏），不进全部游戏页。
+			scrollToHotGames() {
+				this.$nextTick(() => {
+					this.scrollHomeToAnchor('lobby-hot-games')
+				})
+			},
+			scrollToBrandSection(brand) {
+				const title = String((brand && brand.title) || '').trim().toLowerCase()
+				const brandId = brand && brand.brandId
+				const section = (this.lobbyBrandSections || []).find((item) => {
+					if (brandId != null && item.brandId != null && String(item.brandId) === String(brandId)) return true
+					return title && String(item.title || '').trim().toLowerCase() === title
+				})
+				if (!section) return
+				const id = this.lobbyBrandAnchorId(section)
+				this.$nextTick(() => {
+					if (this.scrollHomeToAnchor(id)) return
+					this.lobbyScrollInto = ''
+					this.$nextTick(() => {
+						this.lobbyScrollInto = id
+					})
+				})
+			},
+			lobbyBrandAnchorId(section) {
+				const raw = section && section.brandId != null ? section.brandId : (section && section.key)
+				return `lobby-brand-sec-${String(raw == null ? '' : raw).replace(/[^A-Za-z0-9_-]/g, '')}`
+			},
+			scrollHomeToAnchor(id) {
+				if (typeof document === 'undefined') return false
+				const target = document.getElementById(id)
+				if (!target) return false
+				let scroller = target.parentElement
+				while (scroller) {
+					const style = window.getComputedStyle(scroller)
+					const canScroll = /(auto|scroll)/.test(style.overflowY) && scroller.scrollHeight > scroller.clientHeight + 1
+					if (canScroll) break
+					scroller = scroller.parentElement
+				}
+				if (!scroller || scroller === document.body || scroller === document.documentElement) return false
+				const bar = scroller.querySelector('.lobby-brand-wrap')
+				const barHeight = bar ? bar.getBoundingClientRect().height : 0
+				const top = scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - barHeight - 8
+				scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+				return true
 			},
 			// 快捷入口：签到有礼 / 邀请有礼 / 幸运转盘 / 救济金
 			openQuickPage(url) {
@@ -7302,10 +7353,16 @@
 		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
 		border-radius: 0;
 		border-image: none;
-		background: rgba(14, 14, 16, 0.85);
-		background-image: none;
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
+		background-color: #0B0B0D;
+		background-image:
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+		background-attachment: fixed;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 		box-shadow: none;
 	}
 
@@ -7369,28 +7426,49 @@
 		position: relative;
 	}
 
-	/* 注册就送悬浮胶囊：压在「Crear cuenta」按钮下方，点它同样进注册（金琥珀渐变，贴全站黑金主题） */
+	/* 注册就送：悬在注册按钮下方，绿底金边，文案和图标不变 */
 	.lobby-register-bonus {
 		position: absolute;
-		top: -8px;
-		right: -4px;
+		right: 0;
+		top: 100%;
 		z-index: 30;
 		display: flex;
 		align-items: center;
-		gap: 2px;
-		margin: 0;
-		padding: 1px 5px;
-		border-radius: 6px;
-		background: #1A1815;
-		border: 1px solid #C8B08A;
-		box-shadow: none;
+		gap: 3px;
+		margin-top: 5px;
+		padding: 3px 9px 3px 6px;
+		border-radius: 7px;
+		background: linear-gradient(180deg, #3aaa52 0%, #157a36 58%, #0c5e28 100%);
+		border: 1.5px solid #e7ff6a;
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.42),
+			inset 0 -2px 0 rgba(0, 40, 10, 0.28);
 		white-space: nowrap;
-		line-height: 1.2;
+		transform: none;
+		animation: registerBonusGlow 2.8s ease-in-out infinite;
 	}
 
-	@keyframes registerBonusBob {
-		0%, 100% { transform: translateY(0); }
-		50% { transform: translateY(-6rpx); }
+	.lobby-register-bonus::before,
+	.lobby-register-bonus::after {
+		content: '';
+		position: absolute;
+		background: #fff4a8;
+		clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+		pointer-events: none;
+	}
+
+	.lobby-register-bonus::before {
+		top: -3px;
+		left: 10px;
+		width: 6px;
+		height: 6px;
+	}
+
+	.lobby-register-bonus::after {
+		right: 7px;
+		bottom: -2px;
+		width: 4px;
+		height: 4px;
 	}
 
 	.lobby-register-bonus-flame {
@@ -7402,16 +7480,41 @@
 		height: auto;
 		border-radius: 0;
 		background: transparent;
-		font-size: 10px;
+		font-size: 11px;
 		line-height: 1;
+		animation: registerBonusFlame 2.8s ease-in-out infinite;
 	}
 
 	.lobby-register-bonus-text {
-		color: #DFC79E;
-		font-size: 10px;
-		font-weight: 700;
-		line-height: 1.2;
-		text-shadow: none;
+		color: #ffe45a;
+		font-size: 11px;
+		font-weight: 800;
+		font-style: italic;
+		line-height: 1.15;
+		letter-spacing: 0.2px;
+		text-shadow: 0 1px 0 #4a6210, 0 0 1px rgba(20, 70, 12, 0.85);
+		animation: none;
+		transform: none;
+	}
+
+	@keyframes registerBonusGlow {
+		0%, 100% {
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, 0.42),
+				inset 0 -2px 0 rgba(0, 40, 10, 0.28),
+				0 0 0 rgba(231, 255, 106, 0);
+		}
+		50% {
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, 0.42),
+				inset 0 -2px 0 rgba(0, 40, 10, 0.28),
+				0 0 8px rgba(231, 255, 106, 0.45);
+		}
+	}
+
+	@keyframes registerBonusFlame {
+		0%, 100% { opacity: 0.45; }
+		50% { opacity: 1; }
 	}
 
 	.lobby-balance {
@@ -7854,7 +7957,7 @@
 		display: flex;
 		align-items: stretch;
 		gap: 12rpx;
-		margin-bottom: 24rpx;
+		margin-bottom: 0;
 		padding: 0;
 		border: 0;
 		border-radius: 0;
@@ -8151,14 +8254,36 @@
 	}
 
 	.lobby-brand-wrap {
-		position: relative;
-		width: 100%;
+		position: sticky;
+		top: 0;
+		z-index: 6;
+		width: auto;
+		margin-left: -28rpx;
+		margin-right: -28rpx;
+		padding: 12rpx 28rpx;
+		background-color: #0B0B0D;
+		background-image:
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+		background-attachment: fixed;
+		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
 	}
 
 	.lobby-brand-logo {
 		width: 56rpx;
 		height: 40rpx;
 		flex-shrink: 0;
+	}
+
+	.lobby-brand-hot-ico {
+		width: 34rpx;
+		height: 34rpx;
+		flex-shrink: 0;
+		background: none;
+		color: #ff4b1a;
 	}
 
 	.lobby-brand-fallback {
@@ -8829,8 +8954,9 @@
 	html[data-theme='light'] .lobby-page .home-notice-wrap {
 		border-color: transparent !important;
 		border-radius: 20rpx;
-		background: rgba(4, 22, 12, 0.5) !important;
-		box-shadow: 0 10rpx 24rpx rgba(80, 40, 60, 0.06);
+		background-color: #131315 !important;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.5);
 	}
 
 	.lobby-page .notice-svg {

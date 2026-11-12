@@ -1966,6 +1966,7 @@ export default {
       quickInvite: 'Invite rewards',
       quickWheel: 'Lucky wheel',
       quickRelief: 'Relief fund',
+      noticeBroadcast: 'Deposit and win more! Get extra rewards with every deposit.　•　Invite your friends and earn! Bonuses for every invite, plus commission on their bets.　•　Bet more and unlock more rewards! Keep playing and discover new prizes.　•　Come back every day, finish missions, and win prizes! New challenges are waiting.　•　Join our official Telegram channel for exclusive rewards!',
       gameCategories: 'Categories',
       catSlot: 'Slots',
       catLive: 'Live casino',

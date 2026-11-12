@@ -1965,6 +1965,7 @@ export default {
       quickInvite: 'Invita y gana',
       quickWheel: 'Ruleta de la suerte',
       quickRelief: 'Fondo de alivio',
+      noticeBroadcast: '¡Deposita y gana más! Recibe recompensas extra con cada depósito.　•　¡Invita a tus amigos y gana! Recibe bonos por cada invitación y comisiones por sus apuestas.　•　¡Apuesta más y desbloquea más recompensas! ¡Sigue jugando y descubre nuevos premios!　•　¡Entra todos los días, completa misiones y gana premios! ¡Hay nuevos retos esperándote!　•　¡Únete a nuestro canal oficial de Telegram y disfruta de recompensas exclusivas!',
       gameCategories: 'Categorías',
       catSlot: 'Tragamonedas',
       catLive: 'Casino en vivo',

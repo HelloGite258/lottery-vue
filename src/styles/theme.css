@@ -833,15 +833,6 @@ html .page.lobby-page .lobby-brand-badge,
 html .page.lobby-page .lobby-tile-thumb,
 html .page.lobby-page .lobby-online,
 html .page.lobby-page .game-fav,
-html .page.lobby-page .lobby-main > .home-notice-wrap {
-	margin: 0 !important;
-}
-
-html .page.lobby-page .home-notice-wrap .notice-sound,
-html .page.lobby-page .home-notice-wrap .notice-svg {
-	color: #DFC79E !important;
-}
-
 html .page.lobby-page .home-notice-wrap {
 	background-color: #131315 !important;
 	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
@@ -854,6 +845,21 @@ html .page.lobby-page .home-notice-wrap {
 	color: var(--lobby-text) !important;
 	box-shadow: var(--lobby-card-shadow) !important;
 	text-shadow: none !important;
+}
+
+html .page.lobby-page .lobby-main > .home-notice-wrap,
+html[data-theme='light'] .page.lobby-page .lobby-main > .home-notice-wrap {
+	margin: 0 !important;
+	background-color: #131315 !important;
+	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
+	background-repeat: repeat, no-repeat !important;
+	background-size: 200px 200px, 100% 100% !important;
+	box-shadow: var(--lobby-card-shadow) !important;
+}
+
+html .page.lobby-page .home-notice-wrap .notice-sound,
+html .page.lobby-page .home-notice-wrap .notice-svg {
+	color: #DFC79E !important;
 }
 
 /* 1px 渐变高光边框（test.html ::after）：左上亮灰 → 右下暗黑，mask 镂空只留 1px 边缘。
@@ -917,6 +923,32 @@ html .page.lobby-page .lobby-quick-name,
 html .page.lobby-page .lobby-tile-name {
 	background: transparent !important;
 	background-image: none !important;
+}
+
+/* 品牌条滚过轮播和快捷入口后贴在顶栏下沿，不再被卷走。
+   底色与 .lobby-page 同一张渐变，fixed 让它取屏幕上同一位置的颜色，挡住滑上来的内容。 */
+html .page.lobby-page .lobby-main > .lobby-brand-wrap,
+html[data-theme='light'] .page.lobby-page .lobby-main > .lobby-brand-wrap {
+	position: sticky !important;
+	top: 0 !important;
+	z-index: 6 !important;
+	width: auto !important;
+	margin-left: -28rpx !important;
+	margin-right: -28rpx !important;
+	padding: 12rpx 28rpx !important;
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
+	background-attachment: fixed !important;
+	border: 0 !important;
+	border-bottom: 1px solid rgba(212, 175, 115, 0.12) !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 }
 
 /* 顶栏旧版 .top-auth-btn（youxi.webp 金框）特异性更高，单独压制：
@@ -1024,6 +1056,19 @@ html .page.lobby-page .lobby-section-ico.is-flame {
 }
 
 html .page.lobby-page .lobby-section-ico.is-flame path {
+	fill: #ff4b1a !important;
+}
+
+html .page.lobby-page .lobby-brand-hot-ico {
+	width: 34rpx !important;
+	height: 34rpx !important;
+	flex-shrink: 0 !important;
+	background: none !important;
+	background-image: none !important;
+	color: #ff4b1a !important;
+}
+
+html .page.lobby-page .lobby-brand-hot-ico path {
 	fill: #ff4b1a !important;
 }
 
@@ -1597,9 +1642,9 @@ html .pwa-sheet {
 	border-radius: 0 !important;
 }
 
-/* ── 顶部毛玻璃导航栏（对齐 test.html .app-header）──
+/* ── 顶部导航栏 ──
    58px 固定高度，禁止在纵向 flex 里被内容区挤没。
-   rgba(14,14,16,.85) + blur(14px) + 底部 1px 克金线。 */
+   底色与首页同一张渐变，底部保留 1px 克金线。 */
 html .page.lobby-page .content-scroll,
 html[data-theme='light'] .page.lobby-page .content-scroll {
 	flex: 1 1 0% !important;
@@ -1618,11 +1663,16 @@ html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar {
 	min-height: 58px !important;
 	max-height: 58px !important;
 	padding: 0 16px !important;
-	background-color: rgba(14, 14, 16, 0.85) !important;
-	background-image: none !important;
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	backdrop-filter: blur(14px) !important;
-	-webkit-backdrop-filter: blur(14px) !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
+	background-attachment: fixed !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 	border: 0 !important;
 	border-bottom: 1px solid rgba(212, 175, 115, 0.12) !important;
 	border-image: none !important;
@@ -1715,27 +1765,102 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-text {
 	text-shadow: none !important;
 }
 
-/* 注册奖励角标（.promo-tag）：深底 + 克金细边 */
+/* 注册奖励：悬在注册按钮下方。绿底金边，文案和图标不动，只改外形。 */
 html .page.lobby-page .topbar .lobby-register-bonus,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus {
-	top: -8px !important;
-	right: -4px !important;
-	margin: 0 !important;
-	padding: 1px 5px !important;
-	background: #1A1815 !important;
-	border: 1px solid #C8B08A !important;
-	border-radius: 6px !important;
-	box-shadow: none !important;
+	top: 100% !important;
+	right: 0 !important;
+	z-index: 30 !important;
+	display: flex !important;
+	align-items: center !important;
+	margin-top: 5px !important;
+	padding: 3px 9px 3px 6px !important;
+	gap: 3px !important;
+	border-radius: 7px !important;
+	background: linear-gradient(180deg, #3aaa52 0%, #157a36 58%, #0c5e28 100%) !important;
+	background-image: linear-gradient(180deg, #3aaa52 0%, #157a36 58%, #0c5e28 100%) !important;
+	border: 1.5px solid #e7ff6a !important;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.42),
+		inset 0 -2px 0 rgba(0, 40, 10, 0.28) !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
-	animation: none !important;
-	gap: 2px !important;
+	transform: none !important;
+	animation: registerBonusGlow 2.8s ease-in-out infinite !important;
+}
+
+html .page.lobby-page .topbar .lobby-register-bonus::before,
+html .page.lobby-page .topbar .lobby-register-bonus::after,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus::before,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus::after {
+	content: "" !important;
+	position: absolute !important;
+	background: #fff4a8 !important;
+	clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%) !important;
+	pointer-events: none !important;
+}
+
+html .page.lobby-page .topbar .lobby-register-bonus::before,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus::before {
+	top: -3px !important;
+	left: 10px !important;
+	width: 6px !important;
+	height: 6px !important;
+}
+
+html .page.lobby-page .topbar .lobby-register-bonus::after,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus::after {
+	right: 7px !important;
+	bottom: -2px !important;
+	width: 4px !important;
+	height: 4px !important;
 }
 
 html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-text,
-html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-flame,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-text {
-	color: #DFC79E !important;
+	color: #ffe45a !important;
+	font-size: 11px !important;
+	font-weight: 800 !important;
+	font-style: italic !important;
+	line-height: 1.15 !important;
+	letter-spacing: 0.2px !important;
+	text-shadow: 0 1px 0 #4a6210, 0 0 1px rgba(20, 70, 12, 0.85) !important;
+	background: transparent !important;
+	border: 0 !important;
+	animation: none !important;
+	transform: none !important;
+}
+
+html .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-flame,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-register-bonus .lobby-register-bonus-flame {
+	width: auto !important;
+	height: auto !important;
+	font-size: 11px !important;
+	color: inherit !important;
+	background: transparent !important;
+	border-radius: 0 !important;
+	animation: registerBonusFlame 2.8s ease-in-out infinite !important;
+}
+
+/* 只呼吸光晕和火焰亮度，不位移，避免小字每帧重绘发颤 */
+@keyframes registerBonusGlow {
+	0%, 100% {
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.42),
+			inset 0 -2px 0 rgba(0, 40, 10, 0.28),
+			0 0 0 rgba(231, 255, 106, 0);
+	}
+	50% {
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.42),
+			inset 0 -2px 0 rgba(0, 40, 10, 0.28),
+			0 0 8px rgba(231, 255, 106, 0.45);
+	}
+}
+
+@keyframes registerBonusFlame {
+	0%, 100% { opacity: 0.45; }
+	50% { opacity: 1; }
 }
 
 html[data-theme='light'] .page-header {
@@ -7936,6 +8061,7 @@ html[data-theme='light'] .customer-page .support-btn path {
 html .page.lobby-page .lobby-quick-card,
 html[data-theme='light'] .page.lobby-page .lobby-quick-card {
 	gap: 12rpx !important;
+	margin-bottom: 0 !important;
 }
 
 html .page.lobby-page .lobby-quick-item,

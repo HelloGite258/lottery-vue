@@ -43,6 +43,7 @@
 			},
 			noticeText() {
 				void this.__localeVersion
+				if (this.variant !== 'pc') return this.$t('home.lobby.noticeBroadcast')
 				const baseText = this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.scroll_text
 				return buildPcHomeNoticeText({
 					winNoticeMessages: this.winNoticeMessages,
