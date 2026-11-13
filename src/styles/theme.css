@@ -8244,8 +8244,8 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-wheel {
 html .page.lobby-page .ribbon-badge,
 html[data-theme='light'] .page.lobby-page .ribbon-badge {
 	position: absolute !important;
-	top: -5px !important;
-	right: -5px !important;
+	top: 0 !important;
+	right: 0 !important;
 	width: 62px !important;
 	height: 62px !important;
 	overflow: hidden !important;

@@ -8344,11 +8344,11 @@
 		overflow: visible;
 	}
 
-	/* 丝带几何同 jiaobiao.html。只探出 5px：折边压在卡片边上，角尖露出圆角，再往外就会和卡片脱开。 */
+	/* 上一版缩小比例。只把角标往卡片里收 3px，大小不动。 */
 	.ribbon-badge {
 		position: absolute;
-		top: -5px;
-		right: -5px;
+		top: 0;
+		right: 0;
 		width: 62px;
 		height: 62px;
 		overflow: hidden;
