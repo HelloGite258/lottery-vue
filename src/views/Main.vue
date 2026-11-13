@@ -109,6 +109,18 @@ export default {
       }
       const toIndex = TAB_ORDER.indexOf(toTab)
       const fromIndex = TAB_ORDER.indexOf(fromTab)
+
+      // ⚠️ 首页参与的切换不做抽屉滑屏，直接瞬切。
+      // startTabDrawer 是把新旧页各 cloneNode 一份去滑（真实页 visibility:hidden），
+      // 克隆页要重新 paint 整屏；首页有上百个图块 + 哑光渐变 + 阴影，
+      // 0.32s 动画窗口内画不完，滑入的那一页就是空白 → 表现为「切过去闪一下」。
+      // 我的↔代理 这类轻页面克隆瞬间就有内容，所以不闪（2026-11-13 用户反馈）。
+      if (toTab === 'home' || fromTab === 'home') {
+        this.cancelTabDrawer()
+        this.tabTransition = 'none'
+        return
+      }
+
       // 底栏切换不走 CSS 淡入/单页位移，那会在两页之间露出黑底。
       // 旧页克隆一份收走，新页贴着它一起滑出来。
       this.tabTransition = 'none'
