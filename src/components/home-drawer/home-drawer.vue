@@ -160,6 +160,24 @@
 				</view>
 			</scroll-view>
 
+			<!-- 加入群组：渠道与首页社群入口/PC 页脚同源（social-channels.js），后台没配渠道时整块不渲染 -->
+			<view v-if="socialChannels.length" class="drawer-social">
+				<view class="drawer-social-head">
+					<svg-icon name="handshake" :size="26" color="#D4AF37" />
+					<text class="drawer-social-title">{{ $t('drawer.items.joinGroup') }}</text>
+				</view>
+				<view class="drawer-social-list">
+					<view
+						v-for="item in socialChannels"
+						:key="item.key"
+						class="drawer-social-item"
+						@tap="openSocialChannel(item)"
+					>
+						<image :class="['drawer-social-ico', { 'is-square': item.square }]" :src="item.icon" mode="aspectFit"></image>
+					</view>
+				</view>
+			</view>
+
 			<view class="drawer-tool-row">
 				<view class="drawer-tool-item" @tap="openLanguageModal">
 					<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
@@ -244,6 +262,8 @@
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
+	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
+	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
 	import { getInstallGuideMode, getInstallGuideImage, isStandalone, hasNativePrompt, showNativePrompt } from '@/utils/pwa-install.js'
 
 	export default {
@@ -283,7 +303,10 @@
 				installModalVisible: false,
 				installMode: 'iosSafari',
 				installImageFailed: false,
-				authEventOffs: []
+				authEventOffs: [],
+				// 社群渠道数据源（gameBaseSet.base），挂载后订阅 store 更新
+				socialBase: (appStore.gameBaseSet && appStore.gameBaseSet.base) || {},
+				unsubscribeSocial: null
 			}
 		},
 		watch: {
@@ -318,14 +341,17 @@
 			this.clearCloseTimer()
 			this.clearEnterTimer()
 			this.clearAuthEventListeners()
+			this.unbindSocialChannels()
 		},
 		beforeUnmount() {
 			this.clearCloseTimer()
 			this.clearEnterTimer()
 			this.clearAuthEventListeners()
+			this.unbindSocialChannels()
 		},
 		mounted() {
 			this.bindAuthEventListeners()
+			this.bindSocialChannels()
 			// 初次挂载时抽屉就处于打开态（父级 visible 初始 true）也要正常播一次入场动画
 			if (this.visible) this.openDrawer()
 		},
@@ -347,6 +373,10 @@
 			}
 		},
 		computed: {
+			// 与首页社群入口 / PC 页脚共用同一份渠道定义，只渲染后台已配置的
+			socialChannels() {
+				return buildSocialChannels(this.socialBase)
+			},
 			//Safari 与 Chrome 的操作路径不同，各配一张指引图
 			installImage() {
 				return getInstallGuideImage(this.installMode)
@@ -532,6 +562,38 @@
 			},
 			closeLanguageModal() {
 				this.langModalVisible = false
+			},
+			// 加入群组：跳转逻辑与首页社群入口一致（H5 新窗口 / App 内开 URL / 兜底复制）
+			openSocialChannel(item) {
+				if (!item) return
+				const url = normalizeSocialUrl(item.key, item.url)
+				if (!url) return
+				// #ifdef H5
+				if (typeof window !== 'undefined' && typeof window.open === 'function') {
+					window.open(url, '_blank', 'noopener,noreferrer')
+					return
+				}
+				// #endif
+				// #ifdef APP-PLUS
+				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
+					plus.runtime.openURL(url)
+					return
+				}
+				// #endif
+				uni.setClipboardData({ data: url })
+			},
+			// 订阅渠道配置更新（后台改了 telegram_server 等字段后抽屉实时跟着变）
+			bindSocialChannels() {
+				if (this.unsubscribeSocial) return
+				this.unsubscribeSocial = subscribeGameBaseSet((data) => {
+					this.socialBase = (data && data.base) || {}
+				})
+			},
+			unbindSocialChannels() {
+				if (typeof this.unsubscribeSocial === 'function') {
+					this.unsubscribeSocial()
+				}
+				this.unsubscribeSocial = null
 			},
 			selectLanguage(code) {
 				if (code === this.activeLocale) {
@@ -1389,6 +1451,56 @@
 	.drawer-menu-arrow {
 		color: #6E6559;
 		font-size: 14px;
+	}
+
+	/* 加入群组：位于语言/关于工具行上方，与工具行同一条分隔线体系 */
+	.drawer-social {
+		flex-shrink: 0;
+		padding: 14px 0 13px;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.drawer-social-head {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		margin-bottom: 14rpx;
+	}
+
+	.drawer-social-title {
+		color: #D4AF37;
+		font-size: 22rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 1rpx;
+	}
+
+	/* 居中聚拢 + 固定间距，渠道数量由后台 *_server 决定，任意个数都成立 */
+	.drawer-social-list {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 36rpx;
+	}
+
+	.drawer-social-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+	}
+
+	/* 渠道图标自带品牌底色，不垫底色只做圆形裁切（同首页社群入口） */
+	.drawer-social-ico {
+		width: 62rpx;
+		height: 62rpx;
+		border-radius: 50%;
+	}
+
+	/* Instagram 是圆角方形，不裁圆（与首页/邀请页保持一致） */
+	.drawer-social-ico.is-square {
+		border-radius: 14rpx;
 	}
 
 	.drawer-tool-row {

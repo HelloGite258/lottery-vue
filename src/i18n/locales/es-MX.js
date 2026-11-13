@@ -1842,7 +1842,8 @@ export default {
       addToHome: 'Agregar a la pantalla de inicio',
       language: 'Idioma',
       theme: 'Tema',
-      about: 'Acerca de nosotros'
+      about: 'Acerca de nosotros',
+      joinGroup: 'Únete al grupo'
     },
     meta: {
       spanish: 'Espanol',

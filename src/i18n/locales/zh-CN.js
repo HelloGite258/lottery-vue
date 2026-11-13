@@ -1843,7 +1843,8 @@ export default {
       addToHome: '添加到主屏幕',
       language: '语言',
       theme: '主题',
-      about: '关于我们'
+      about: '关于我们',
+      joinGroup: '加入群组'
     },
     meta: {
       spanish: '西班牙语',

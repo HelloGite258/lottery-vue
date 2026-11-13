@@ -1843,7 +1843,8 @@ export default {
       addToHome: 'Add to Home Screen',
       language: 'Language',
       theme: 'Theme',
-      about: 'About Us'
+      about: 'About Us',
+      joinGroup: 'Join Group'
     },
     meta: {
       spanish: 'Spanish',
