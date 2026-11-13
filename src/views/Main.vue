@@ -110,17 +110,6 @@ export default {
       const toIndex = TAB_ORDER.indexOf(toTab)
       const fromIndex = TAB_ORDER.indexOf(fromTab)
 
-      // ⚠️ 首页参与的切换不做抽屉滑屏，直接瞬切。
-      // startTabDrawer 是把新旧页各 cloneNode 一份去滑（真实页 visibility:hidden），
-      // 克隆页要重新 paint 整屏；首页有上百个图块 + 哑光渐变 + 阴影，
-      // 0.32s 动画窗口内画不完，滑入的那一页就是空白 → 表现为「切过去闪一下」。
-      // 我的↔代理 这类轻页面克隆瞬间就有内容，所以不闪（2026-11-13 用户反馈）。
-      if (toTab === 'home' || fromTab === 'home') {
-        this.cancelTabDrawer()
-        this.tabTransition = 'none'
-        return
-      }
-
       // 底栏切换不走 CSS 淡入/单页位移，那会在两页之间露出黑底。
       // 旧页克隆一份收走，新页贴着它一起滑出来。
       this.tabTransition = 'none'
@@ -153,9 +142,29 @@ export default {
         pointerEvents: 'none',
         overflow: 'hidden',
         transition: 'none',
-        transform: 'translate3d(0,0,0)'
+        transform: 'translate3d(0,0,0)',
+        // 提前提升为合成层：动画阶段只做合成位移，不再整屏重绘。
+        willChange: 'transform',
+        backfaceVisibility: 'hidden',
+        webkitBackfaceVisibility: 'hidden'
       })
       return node
+    },
+    // cloneNode 不复制滚动位置。首页滚在中间时，克隆页会跳回顶部，
+    // 滑入瞬间就是「内容跳一下」——按原节点把 scrollTop/scrollLeft 搬过去。
+    syncCloneScroll(source, clone) {
+      const fromList = source.querySelectorAll('*')
+      const toList = clone.querySelectorAll('*')
+      const len = Math.min(fromList.length, toList.length)
+      for (let i = 0; i < len; i++) {
+        const s = fromList[i]
+        const d = toList[i]
+        if (!s || !d) continue
+        if (s.scrollTop || s.scrollLeft) {
+          d.scrollTop = s.scrollTop
+          d.scrollLeft = s.scrollLeft
+        }
+      }
     },
     cancelTabDrawer() {
       this._drawerToken = null
@@ -167,7 +176,7 @@ export default {
       if (!wrapper) return
       wrapper.querySelectorAll('.page-drawer-ghost').forEach((node) => node.remove())
       const page = wrapper.querySelector('.page-view')
-      if (page) page.style.visibility = ''
+      this.clearPageMotion(page)
       this._drawerWrapper = null
     },
     finishTabDrawer(token, page) {
@@ -179,46 +188,73 @@ export default {
       }
       const wrapper = this._drawerWrapper
       if (wrapper) wrapper.querySelectorAll('.page-drawer-ghost').forEach((node) => node.remove())
-      if (page) page.style.visibility = ''
+      this.clearPageMotion(page)
       this._drawerWrapper = null
+    },
+    // 动画期间给真实页加过 transform（会改变 fixed 子元素的包含块），
+    // 结束时必须全部清掉，否则悬浮广告/弹窗的 fixed 定位永久失效。
+    clearPageMotion(page) {
+      if (!page) return
+      page.style.transform = ''
+      page.style.transition = ''
+      page.style.willChange = ''
+      page.style.pointerEvents = ''
+      page.style.visibility = ''
     },
     startTabDrawer(direction) {
       const wrapper = this.$el && this.$el.querySelector('.page-wrapper')
       const current = wrapper && wrapper.querySelector('.page-view')
       if (!wrapper || !current) return
       this.cancelTabDrawer()
-      const ghost = this.placeDrawerGhost(current.cloneNode(true), 4)
+      const ghost = this.placeDrawerGhost(current.cloneNode(true), 10)
+      this.syncCloneScroll(current, ghost)
       wrapper.appendChild(ghost)
       this._drawerWrapper = wrapper
       const token = {}
       this._drawerToken = token
-      // 往右切：新页从右边贴着旧页进来，旧页向左收。往回切相反。
-      // 只移动克隆出来的画面。真实页面不做位移，底部弹窗和侧边抽屉仍相对整屏固定。
+      // reveal 式抽屉：不再克隆新页。真实新页此刻已在底层可见，
+      // 浏览器必然优先把它画完整——旧页快照从上面滑走揭开它。
+      // 之前克隆新页预热 2 帧只够画完头部，滑动中就是「头部先到、
+      // 内容还透着旧页」的撕裂帧（2026-11-13 帧流捕获实锤）。
       const sign = direction === 'back' ? -1 : 1
-      this.$nextTick(() => {
-        if (this._drawerToken !== token) return
+      const timing = 'transform 0.32s cubic-bezier(0.22, 0.72, 0.22, 1)'
+      const alive = () => this._drawerToken === token
+      const nextFrame = (fn) =>
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (this._drawerToken !== token || !ghost.isConnected) return
-            const page = wrapper.querySelector('.page-view')
-            if (!page) {
-              this.finishTabDrawer(token, null)
+          if (!alive()) return
+          fn()
+        })
+
+      this.$nextTick(() => {
+        if (!alive()) return
+        const page = wrapper.querySelector('.page-view')
+        if (!page || !ghost.isConnected) {
+          this.finishTabDrawer(token, null)
+          return
+        }
+        // 新页只带 12% 起始位移给一点跟进感，全程 88% 以上在视口内，
+        // 绘制不受位移影响；期间禁点，防止动画中点到新页。
+        page.style.transition = 'none'
+        page.style.transform = `translate3d(${sign * 12}%,0,0)`
+        page.style.willChange = 'transform'
+        page.style.pointerEvents = 'none'
+        void page.offsetWidth
+        // 预热旧页快照：静止可见 2 帧，画完再动。
+        void ghost.offsetHeight
+        nextFrame(() =>
+          nextFrame(() => {
+            if (!alive() || !ghost.isConnected) {
+              this.finishTabDrawer(token, page)
               return
             }
-            const incoming = this.placeDrawerGhost(page.cloneNode(true), 3)
-            wrapper.appendChild(incoming)
-            page.style.visibility = 'hidden'
-            const timing = 'transform 0.32s cubic-bezier(0.22, 0.72, 0.22, 1)'
-            incoming.style.transition = 'none'
-            incoming.style.transform = `translate3d(${sign * 100}%,0,0)`
-            void incoming.offsetWidth
-            incoming.style.transition = timing
+            // 旧页滑走揭开新页，新页同步归位。
+            page.style.transition = timing
             ghost.style.transition = timing
-            incoming.style.transform = 'translate3d(0,0,0)'
+            page.style.transform = 'translate3d(0,0,0)'
             ghost.style.transform = `translate3d(${-sign * 100}%,0,0)`
-            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page), 360)
+            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page), 380)
           })
-        })
+        )
       })
     },
     bindAuthEvents() {
