@@ -838,8 +838,10 @@ html .page.lobby-page .home-notice-wrap {
 	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
 	background-repeat: repeat, no-repeat !important;
 	background-size: 200px 200px, 100% 100% !important;
-	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
+	/* ⚠️ 不加 backdrop-filter：面是实心不透明（#131315+渐变），blur 无视觉效果，
+	   但 iOS Safari 会给每个元素建合成层——首页几十上百个图块各背一层，
+	   快速滚动/锚点跳转时 GPU 瓦片被驱逐，整块区域（含文字）黑屏后重绘。
+	   见 2026-11-13 视频诊断：15.5s/17.5s/19.5s 三次大面积黑块。 */
 	border-image: none !important;
 	border-color: rgba(255, 255, 255, 0.10) !important;
 	color: var(--lobby-text) !important;
