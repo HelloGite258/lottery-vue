@@ -196,7 +196,71 @@
 											<view class="lobby-trend-copy">
 												<text class="lobby-trend-name">{{ card.title }}</text>
 												<view class="lobby-trend-meta">
-													<image class="lobby-trend-agent" src="/static/home/beAgent.png" mode="aspectFit"></image>
+													<!-- 自绘「代理/人群」图标：内联 svg，零请求、任意分辨率不糊 -->
+													<svg
+														class="lobby-trend-agent"
+														viewBox="0 0 168 160"
+														xmlns="http://www.w3.org/2000/svg"
+														aria-hidden="true"
+													>
+														<defs>
+															<linearGradient id="beAgentBody" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#96F887" />
+																<stop offset="1" stop-color="#18843A" />
+															</linearGradient>
+															<linearGradient id="beAgentHead" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#96F887" />
+																<stop offset="1" stop-color="#48CD5C" />
+															</linearGradient>
+															<linearGradient id="beAgentBodyBack" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#4D914E" />
+																<stop offset="1" stop-color="#0F5829" />
+															</linearGradient>
+															<linearGradient id="beAgentHeadBack" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#4D914E" />
+																<stop offset="1" stop-color="#267B39" />
+															</linearGradient>
+															<linearGradient id="beAgentBase" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#78EB6E" />
+																<stop offset="1" stop-color="#0E5A28" />
+															</linearGradient>
+															<linearGradient id="beAgentBaseTop" x1="0" y1="0" x2="0" y2="1">
+																<stop offset="0" stop-color="#AFFA9B" stop-opacity="0.92" />
+																<stop offset="1" stop-color="#3CB455" stop-opacity="0.92" />
+															</linearGradient>
+															<radialGradient id="beAgentShadow">
+																<stop offset="0" stop-color="#00280F" stop-opacity="0.45" />
+																<stop offset="1" stop-color="#00280F" stop-opacity="0" />
+															</radialGradient>
+															<radialGradient id="beAgentGloss">
+																<stop offset="0" stop-color="#E1FFD2" stop-opacity="0.85" />
+																<stop offset="1" stop-color="#E1FFD2" stop-opacity="0" />
+															</radialGradient>
+														</defs>
+														<!-- 落影 -->
+														<ellipse cx="84" cy="148" rx="64" ry="16" fill="url(#beAgentShadow)" />
+														<!-- 椭圆底座 -->
+														<ellipse cx="84" cy="138" rx="64" ry="17" fill="#0A4220" />
+														<ellipse cx="84" cy="138" rx="62" ry="15" fill="url(#beAgentBase)" />
+														<ellipse cx="84" cy="135" rx="48" ry="8" fill="url(#beAgentBaseTop)" />
+														<!-- 左右两人（后层，压暗） -->
+														<ellipse cx="46" cy="95" rx="26" ry="21" fill="#0A4220" />
+														<ellipse cx="46" cy="95" rx="24" ry="19" fill="url(#beAgentBodyBack)" />
+														<circle cx="46" cy="58" r="17" fill="#0A4220" />
+														<circle cx="46" cy="58" r="15" fill="url(#beAgentHeadBack)" />
+														<ellipse cx="40" cy="53" rx="6" ry="4.5" fill="url(#beAgentGloss)" opacity="0.4" />
+														<ellipse cx="122" cy="95" rx="26" ry="21" fill="#0A4220" />
+														<ellipse cx="122" cy="95" rx="24" ry="19" fill="url(#beAgentBodyBack)" />
+														<circle cx="122" cy="58" r="17" fill="#0A4220" />
+														<circle cx="122" cy="58" r="15" fill="url(#beAgentHeadBack)" />
+														<ellipse cx="116" cy="53" rx="6" ry="4.5" fill="url(#beAgentGloss)" opacity="0.4" />
+														<!-- 中间一人（前层） -->
+														<ellipse cx="84" cy="90" rx="35" ry="32" fill="#0A4220" />
+														<ellipse cx="84" cy="90" rx="33" ry="30" fill="url(#beAgentBody)" />
+														<circle cx="84" cy="40" r="22" fill="#0A4220" />
+														<circle cx="84" cy="40" r="20" fill="url(#beAgentHead)" />
+														<ellipse cx="76" cy="33" rx="8" ry="6" fill="url(#beAgentGloss)" />
+													</svg>
 													<text class="lobby-trend-play">{{ formatTrendPlayers(card.onlineCount) }} {{ $t('home.lobby.trendingPlaying') }}</text>
 												</view>
 												<text class="lobby-trend-amount">{{ trendAmountText(card) }}</text>
@@ -8929,6 +8993,7 @@
 	}
 
 	.lobby-trend-agent {
+		display: block;
 		width: 28rpx;
 		height: 28rpx;
 		flex: 0 0 auto;
