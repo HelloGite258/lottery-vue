@@ -8234,6 +8234,79 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-card {
 	overflow: visible !important;
 }
 
+html .page.lobby-page .lobby-quick-item.is-checkin,
+html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-checkin {
+	position: relative !important;
+	z-index: 1 !important;
+	overflow: visible !important;
+}
+
+html .page.lobby-page .checkin-tag,
+html[data-theme='light'] .page.lobby-page .checkin-tag {
+	position: absolute !important;
+	top: -4px !important;
+	right: 2px !important;
+	left: auto !important;
+	z-index: 3 !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	height: 16px !important;
+	padding: 0 6px !important;
+	box-sizing: border-box !important;
+	border-radius: 8px !important;
+	background-color: #d01212 !important;
+	background-image: linear-gradient(180deg, #ff5a5a 0%, #d01212 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	border: 0 !important;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+	pointer-events: none !important;
+	transform-origin: 8px calc(100% + 4px) !important;
+	animation: checkin-tag-wobble 4.8s ease-in-out infinite !important;
+}
+
+html .page.lobby-page .checkin-tag-tail,
+html[data-theme='light'] .page.lobby-page .checkin-tag-tail {
+	position: absolute !important;
+	left: 5px !important;
+	bottom: -4px !important;
+	width: 0 !important;
+	height: 0 !important;
+	border-style: solid !important;
+	border-width: 4px 3px 0 !important;
+	border-color: #d01212 transparent transparent !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+}
+
+html .page.lobby-page .checkin-tag-text,
+html .page.lobby-page .checkin-tag text,
+html .page.lobby-page .checkin-tag uni-text,
+html[data-theme='light'] .page.lobby-page .checkin-tag-text,
+html[data-theme='light'] .page.lobby-page .checkin-tag text,
+html[data-theme='light'] .page.lobby-page .checkin-tag uni-text {
+	display: block !important;
+	color: #fff8e8 !important;
+	font-size: 9px !important;
+	font-weight: 800 !important;
+	line-height: 1 !important;
+	letter-spacing: 0 !important;
+	text-shadow: none !important;
+	background: transparent !important;
+	background-image: none !important;
+	border: 0 !important;
+}
+
+@keyframes checkin-tag-wobble {
+	0%, 78%, 100% { transform: rotate(0deg); }
+	82% { transform: rotate(-10deg); }
+	86% { transform: rotate(8deg); }
+	90% { transform: rotate(-5deg); }
+	94% { transform: rotate(0deg); }
+}
+
 html .page.lobby-page .lobby-quick-item.is-wheel,
 html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-wheel {
 	position: relative !important;

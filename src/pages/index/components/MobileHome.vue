@@ -83,7 +83,12 @@
 					<view class="main-column lobby-main">
 						<!-- 快捷入口：签到有礼 / 邀请有礼 / 幸运转盘 / 救济金 -->
 						<view class="lobby-quick-card">
-							<view class="lobby-quick-item" @tap="openQuickPage('/activity/sign-in')">
+							<view class="lobby-quick-item is-checkin" @tap="openQuickPage('/activity/sign-in')">
+								<view class="checkin-tag" aria-hidden="true">
+									<text class="checkin-tag-plus">+</text>
+									<text class="checkin-tag-amount">MX$50</text>
+									<view class="checkin-tag-tail"></view>
+								</view>
 								<view class="lobby-quick-ico">
 									<image class="lobby-quick-ico-img" src="/static/home/qiandao.png" mode="aspectFit"></image>
 								</view>
@@ -8336,6 +8341,53 @@
 		background: transparent;
 		box-shadow: none;
 		overflow: visible;
+	}
+
+	.lobby-quick-item.is-checkin {
+		position: relative;
+		z-index: 1;
+		overflow: visible;
+	}
+
+	.checkin-tag {
+		position: absolute;
+		top: -4px;
+		right: 2px;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 16px;
+		padding: 0 6px;
+		box-sizing: border-box;
+		border-radius: 8px;
+		background: linear-gradient(180deg, #ff5a5a 0%, #d01212 100%);
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+		pointer-events: none;
+		transform-origin: 8px calc(100% + 4px);
+		animation: checkin-tag-wobble 4.8s ease-in-out infinite;
+	}
+
+	.checkin-tag-tail {
+		position: absolute;
+		left: 5px;
+		bottom: -4px;
+		width: 0;
+		height: 0;
+		border-left: 3px solid transparent;
+		border-right: 3px solid transparent;
+		border-top: 4px solid #d01212;
+	}
+
+	.checkin-tag-text {
+		display: block;
+		color: #fff8e8;
+		font-size: 9px;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: 0;
+		background: transparent;
+		border: 0;
 	}
 
 	.lobby-quick-item.is-wheel {
