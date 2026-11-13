@@ -8356,7 +8356,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 16px;
+		height: 18px;
 		padding: 0 6px;
 		box-sizing: border-box;
 		border-radius: 8px;
@@ -8379,11 +8379,10 @@
 	}
 
 	.checkin-tag-text {
-		display: block;
 		color: #fff8e8;
-		font-size: 9px;
-		font-weight: 800;
-		line-height: 1;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 18px;
 		letter-spacing: 0;
 		background: transparent;
 		border: 0;

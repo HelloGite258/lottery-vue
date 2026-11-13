@@ -8251,7 +8251,7 @@ html[data-theme='light'] .page.lobby-page .checkin-tag {
 	display: flex !important;
 	align-items: center !important;
 	justify-content: center !important;
-	height: 16px !important;
+	height: 18px !important;
 	padding: 0 6px !important;
 	box-sizing: border-box !important;
 	border-radius: 8px !important;
@@ -8287,11 +8287,10 @@ html .page.lobby-page .checkin-tag uni-text,
 html[data-theme='light'] .page.lobby-page .checkin-tag-text,
 html[data-theme='light'] .page.lobby-page .checkin-tag text,
 html[data-theme='light'] .page.lobby-page .checkin-tag uni-text {
-	display: block !important;
 	color: #fff8e8 !important;
-	font-size: 9px !important;
-	font-weight: 800 !important;
-	line-height: 1 !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	line-height: 18px !important;
 	letter-spacing: 0 !important;
 	text-shadow: none !important;
 	background: transparent !important;
