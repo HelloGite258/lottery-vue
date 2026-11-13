@@ -35,8 +35,7 @@ export default {
       return {
         overflowY: this.scrollY ? 'auto' : 'hidden',
         overflowX: this.scrollX ? 'auto' : 'hidden',
-        height: this.scrollX && !this.scrollY ? 'auto' : '100%',
-        WebkitOverflowScrolling: 'touch'
+        height: this.scrollX && !this.scrollY ? 'auto' : '100%'
       }
     },
     thresholdPx() {

@@ -95,7 +95,12 @@
 								</view>
 								<text class="lobby-quick-name">{{ $t('home.lobby.quickInvite') }}</text>
 							</view>
-							<view class="lobby-quick-item" @tap="openQuickPage('/activity/betting-wheel')">
+							<view class="lobby-quick-item is-wheel" @tap="openQuickPage('/activity/betting-wheel')">
+								<view class="ribbon-badge" aria-hidden="true">
+									<view class="ribbon-badge-band">
+										<text class="ribbon-badge-text">FREE</text>
+									</view>
+								</view>
 								<view class="lobby-quick-ico">
 									<image class="lobby-quick-ico-img" src="/static/home/zhuanpan.png" mode="aspectFit"></image>
 								</view>
@@ -3780,7 +3785,6 @@
 		box-sizing: border-box;
 		height: calc(var(--real-vh, 100lvh) - 94rpx);
 		overflow-y: auto;
-		-webkit-overflow-scrolling: touch;
 		overscroll-behavior: none;
 	}
 
@@ -7550,7 +7554,7 @@
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
-		background-attachment: fixed;
+		background-attachment: scroll;
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		box-shadow: none;
@@ -8331,6 +8335,76 @@
 		border-radius: 0;
 		background: transparent;
 		box-shadow: none;
+		overflow: visible;
+	}
+
+	.lobby-quick-item.is-wheel {
+		position: relative;
+		z-index: 2;
+		overflow: visible;
+	}
+
+	/* 丝带几何同 jiaobiao.html。只探出 5px：折边压在卡片边上，角尖露出圆角，再往外就会和卡片脱开。 */
+	.ribbon-badge {
+		position: absolute;
+		top: -5px;
+		right: -5px;
+		width: 62px;
+		height: 62px;
+		overflow: hidden;
+		pointer-events: none;
+		z-index: 10;
+		transform: scale(0.58);
+		transform-origin: top right;
+	}
+
+	.ribbon-badge::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 6px;
+		width: 6px;
+		height: 5px;
+		background: #6e1212;
+		border-radius: 2px 0 0 0;
+	}
+
+	.ribbon-badge::after {
+		content: '';
+		position: absolute;
+		bottom: 6px;
+		right: 0;
+		width: 5px;
+		height: 6px;
+		background: #6e1212;
+		border-radius: 0 0 2px 0;
+	}
+
+	.ribbon-badge-band {
+		position: absolute;
+		top: 11px;
+		right: -19px;
+		width: 82px;
+		padding: 2px 0;
+		transform: rotate(45deg);
+		background: linear-gradient(90deg, #8b1515 0%, #d92626 50%, #7a1010 100%);
+		border-top: 1px solid #ffd57e;
+		border-bottom: 1px solid #ffd57e;
+		box-shadow: 0 2px 8px rgba(255, 180, 60, 0.45), 0 3px 6px rgba(0, 0, 0, 0.6);
+		line-height: 1;
+		text-align: center;
+	}
+
+	.ribbon-badge-text {
+		color: #fff3d1;
+		font-size: 10px;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: 0.8px;
+		white-space: nowrap;
+		text-shadow: 0 1px 2px rgba(90, 10, 10, 0.9);
+		background: transparent;
+		border: 0;
 	}
 
 	.lobby-quick-item {

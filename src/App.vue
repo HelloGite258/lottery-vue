@@ -146,7 +146,6 @@ textarea,
   height: var(--real-vh, 100%);
   width: 100%;
   overflow: hidden;
-  -webkit-overflow-scrolling: touch;
 }
 
 .route > * {
@@ -158,7 +157,6 @@ textarea,
 .scroll-y {
   overflow-y: auto;
   min-height: 0;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* 全站隐藏滚动条，保留滚动能力 */
