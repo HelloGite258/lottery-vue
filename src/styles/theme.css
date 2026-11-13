@@ -8245,7 +8245,7 @@ html .page.lobby-page .checkin-tag,
 html[data-theme='light'] .page.lobby-page .checkin-tag {
 	position: absolute !important;
 	top: -8rpx !important;
-	right: 0 !important;
+	right: -12rpx !important;
 	left: auto !important;
 	z-index: 3 !important;
 	display: flex !important;

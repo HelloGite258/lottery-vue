@@ -8351,7 +8351,7 @@
 	.checkin-tag {
 		position: absolute;
 		top: -8rpx;
-		right: 0;
+		right: -12rpx;
 		z-index: 3;
 		display: flex;
 		align-items: center;
