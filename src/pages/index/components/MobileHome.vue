@@ -8350,40 +8350,41 @@
 
 	.checkin-tag {
 		position: absolute;
-		top: -4px;
-		right: 2px;
+		top: -8rpx;
+		right: 0;
 		z-index: 3;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 18px;
-		padding: 0 6px;
+		height: 28rpx;
+		padding: 0 10rpx;
 		box-sizing: border-box;
-		border-radius: 8px;
+		border-radius: 14rpx;
 		background: linear-gradient(180deg, #ff5a5a 0%, #d01212 100%);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 		pointer-events: none;
-		transform-origin: 8px calc(100% + 4px);
+		transform-origin: 16rpx calc(100% + 8rpx);
 		animation: checkin-tag-wobble 4.8s ease-in-out infinite;
 	}
 
 	.checkin-tag-tail {
 		position: absolute;
-		left: 5px;
-		bottom: -4px;
+		left: 8rpx;
+		bottom: -8rpx;
 		width: 0;
 		height: 0;
-		border-left: 3px solid transparent;
-		border-right: 3px solid transparent;
-		border-top: 4px solid #d01212;
+		border-left: 6rpx solid transparent;
+		border-right: 6rpx solid transparent;
+		border-top: 8rpx solid #d01212;
 	}
 
 	.checkin-tag-text {
 		color: #fff8e8;
-		font-size: 11px;
+		font-size: 18rpx;
 		font-weight: 600;
-		line-height: 18px;
+		line-height: 28rpx;
 		letter-spacing: 0;
+		white-space: nowrap;
 		background: transparent;
 		border: 0;
 	}
@@ -8394,13 +8395,13 @@
 		overflow: visible;
 	}
 
-	/* 上一版缩小比例。只把角标往卡片里收 3px，大小不动。 */
+	/* 几何仍是 62px 稿的 0.58 倍，单位改成 rpx，跟卡片一起随屏宽缩放。 */
 	.ribbon-badge {
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: 62px;
-		height: 62px;
+		width: 124rpx;
+		height: 124rpx;
 		overflow: hidden;
 		pointer-events: none;
 		z-index: 10;
@@ -8412,47 +8413,47 @@
 		content: '';
 		position: absolute;
 		top: 0;
-		left: 6px;
-		width: 6px;
-		height: 5px;
+		left: 12rpx;
+		width: 12rpx;
+		height: 10rpx;
 		background: #6e1212;
-		border-radius: 2px 0 0 0;
+		border-radius: 4rpx 0 0 0;
 	}
 
 	.ribbon-badge::after {
 		content: '';
 		position: absolute;
-		bottom: 6px;
+		bottom: 12rpx;
 		right: 0;
-		width: 5px;
-		height: 6px;
+		width: 10rpx;
+		height: 12rpx;
 		background: #6e1212;
-		border-radius: 0 0 2px 0;
+		border-radius: 0 0 4rpx 0;
 	}
 
 	.ribbon-badge-band {
 		position: absolute;
-		top: 11px;
-		right: -19px;
-		width: 82px;
-		padding: 2px 0;
+		top: 22rpx;
+		right: -38rpx;
+		width: 164rpx;
+		padding: 4rpx 0;
 		transform: rotate(45deg);
 		background: linear-gradient(90deg, #8b1515 0%, #d92626 50%, #7a1010 100%);
-		border-top: 1px solid #ffd57e;
-		border-bottom: 1px solid #ffd57e;
-		box-shadow: 0 2px 8px rgba(255, 180, 60, 0.45), 0 3px 6px rgba(0, 0, 0, 0.6);
+		border-top: 2rpx solid #ffd57e;
+		border-bottom: 2rpx solid #ffd57e;
+		box-shadow: 0 4rpx 16rpx rgba(255, 180, 60, 0.45), 0 6rpx 12rpx rgba(0, 0, 0, 0.6);
 		line-height: 1;
 		text-align: center;
 	}
 
 	.ribbon-badge-text {
 		color: #fff3d1;
-		font-size: 10px;
+		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1;
-		letter-spacing: 0.8px;
+		letter-spacing: 1.6rpx;
 		white-space: nowrap;
-		text-shadow: 0 1px 2px rgba(90, 10, 10, 0.9);
+		text-shadow: 0 2rpx 4rpx rgba(90, 10, 10, 0.9);
 		background: transparent;
 		border: 0;
 	}
