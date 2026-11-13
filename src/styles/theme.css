@@ -949,7 +949,8 @@ html .page.lobby-page .lobby-tile-name {
 }
 
 /* 品牌条滚过轮播和快捷入口后贴在顶栏下沿，不再被卷走。
-   底色与 .lobby-page 同一张渐变，fixed 让它取屏幕上同一位置的颜色，挡住滑上来的内容。 */
+   底色与首页同一张渐变，铺满这条本身即可挡住滑上来的内容。
+   附着方式必须是 scroll：fixed 在滚动容器里会在吸顶松开时丢掉整段图层。 */
 html .page.lobby-page .lobby-main > .lobby-brand-wrap,
 html[data-theme='light'] .page.lobby-page .lobby-main > .lobby-brand-wrap {
 	position: sticky !important;
@@ -966,7 +967,7 @@ html[data-theme='light'] .page.lobby-page .lobby-main > .lobby-brand-wrap {
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
-	background-attachment: fixed !important;
+	background-attachment: scroll !important;
 	border: 0 !important;
 	border-bottom: 1px solid rgba(212, 175, 115, 0.12) !important;
 	box-shadow: none !important;

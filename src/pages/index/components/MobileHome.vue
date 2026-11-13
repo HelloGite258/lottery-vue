@@ -8645,7 +8645,7 @@
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
-		background-attachment: fixed;
+		background-attachment: scroll;
 		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
 	}
 
