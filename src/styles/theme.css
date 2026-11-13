@@ -8281,10 +8281,12 @@ html[data-theme='light'] .page.lobby-page .checkin-tag-tail {
 	box-shadow: none !important;
 }
 
-html .page.lobby-page .checkin-tag-text,
+html .page.lobby-page .checkin-tag-plus,
+html .page.lobby-page .checkin-tag-amount,
 html .page.lobby-page .checkin-tag text,
 html .page.lobby-page .checkin-tag uni-text,
-html[data-theme='light'] .page.lobby-page .checkin-tag-text,
+html[data-theme='light'] .page.lobby-page .checkin-tag-plus,
+html[data-theme='light'] .page.lobby-page .checkin-tag-amount,
 html[data-theme='light'] .page.lobby-page .checkin-tag text,
 html[data-theme='light'] .page.lobby-page .checkin-tag uni-text {
 	display: block !important;
@@ -8297,6 +8299,12 @@ html[data-theme='light'] .page.lobby-page .checkin-tag uni-text {
 	background: transparent !important;
 	background-image: none !important;
 	border: 0 !important;
+}
+
+html .page.lobby-page .checkin-tag-plus,
+html[data-theme='light'] .page.lobby-page .checkin-tag-plus {
+	margin-right: 1px !important;
+	transform: translateY(-1px) !important;
 }
 
 @keyframes checkin-tag-wobble {

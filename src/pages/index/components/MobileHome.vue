@@ -8379,7 +8379,8 @@
 		border-top: 4px solid #d01212;
 	}
 
-	.checkin-tag-text {
+	.checkin-tag-plus,
+	.checkin-tag-amount {
 		display: block;
 		color: #fff8e8;
 		font-size: 9px;
@@ -8388,6 +8389,11 @@
 		letter-spacing: 0;
 		background: transparent;
 		border: 0;
+	}
+
+	.checkin-tag-plus {
+		margin-right: 1px;
+		transform: translateY(-1px);
 	}
 
 	.lobby-quick-item.is-wheel {
