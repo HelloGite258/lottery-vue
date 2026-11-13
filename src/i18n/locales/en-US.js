@@ -1964,6 +1964,8 @@ export default {
       playHispazooCta: 'Start game',
       recent: 'Recently played',
       popular: 'Popular slots',
+      trending: 'Trending games',
+      trendingPlaying: 'playing',
       viewAll: 'View all',
       hotProviders: 'Hot providers',
       quickCheckin: 'Check-in rewards',

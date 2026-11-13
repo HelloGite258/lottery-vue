@@ -177,6 +177,36 @@
 							</view>
 						</view>
 
+						<view v-if="lobbyPopularCards.length" class="lobby-trend">
+							<view class="lobby-trend-head">
+								<svg-icon class="lobby-trend-ico" name="coins" :size="28" color="#f0c14b" />
+								<text class="lobby-trend-title">{{ $t('home.lobby.trending') }}</text>
+							</view>
+							<view class="lobby-trend-viewport">
+								<view class="lobby-trend-track" :style="{ animationDuration: trendScrollDuration }">
+									<view v-for="copy in [0, 1]" :key="'trend-copy-' + copy" class="lobby-trend-group">
+										<view
+											v-for="card in lobbyPopularCards"
+											:key="`trend-${copy}-${card.key}`"
+											class="lobby-trend-card"
+											@tap="openPopularGame(card)"
+										>
+											<image v-if="card.imageUrl" class="lobby-trend-thumb" :src="card.imageUrl" mode="aspectFill"></image>
+											<view v-else class="lobby-trend-thumb is-empty"></view>
+											<view class="lobby-trend-copy">
+												<text class="lobby-trend-name">{{ card.title }}</text>
+												<view class="lobby-trend-meta">
+													<image class="lobby-trend-agent" src="/static/home/beAgent.png" mode="aspectFit"></image>
+													<text class="lobby-trend-play">{{ formatTrendPlayers(card.onlineCount) }} {{ $t('home.lobby.trendingPlaying') }}</text>
+												</view>
+												<text class="lobby-trend-amount">{{ trendAmountText(card) }}</text>
+											</view>
+										</view>
+									</view>
+								</view>
+							</view>
+						</view>
+
 						<view v-if="lobbyPopularCards.length" id="lobby-hot-games" class="lobby-section">
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
@@ -914,6 +944,10 @@
 			},
 			lobbyPopularCards() {
 				return this.popularGameList
+			},
+			trendScrollDuration() {
+				const count = Math.max((this.popularGameList || []).length, 1)
+				return `${count * 3.2}s`
 			},
 			visiblePopularCards() {
 				const cards = this.popularGameList || []
@@ -2096,6 +2130,23 @@
 					return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + 'k'
 				}
 				return String(n)
+			},
+			formatTrendPlayers(count) {
+				const n = Math.max(0, Math.round(Number(count) || 0))
+				return n.toLocaleString('en-US')
+			},
+			trendAmountText(card) {
+				let hash = 2166136261
+				const text = String((card && card.key) || '')
+				for (let i = 0; i < text.length; i += 1) {
+					hash ^= text.charCodeAt(i)
+					hash = Math.imul(hash, 16777619)
+				}
+				const cents = 80000 + (Math.abs(hash) % 420000)
+				return '$' + (cents / 100).toLocaleString('en-US', {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2
+				})
 			},
 			startPopularOnlineTicker() {
 				this.stopPopularOnlineTicker()
@@ -8801,6 +8852,102 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		text-shadow: none;
+	}
+
+	.lobby-trend {
+		width: 100%;
+		margin: 8rpx 0 20rpx;
+	}
+
+	.lobby-trend-head {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		margin-bottom: 12rpx;
+	}
+
+	.lobby-trend-title {
+		color: #f3d78a;
+		font-size: 28rpx;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.lobby-trend-viewport {
+		overflow: hidden;
+	}
+
+	.lobby-trend-track {
+		display: flex;
+		width: max-content;
+		animation: lobby-trend-marquee linear infinite;
+	}
+
+	.lobby-trend-group {
+		display: flex;
+		gap: 16rpx;
+		padding-right: 16rpx;
+	}
+
+	.lobby-trend-card {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		flex: 0 0 auto;
+		padding: 10rpx 18rpx 10rpx 10rpx;
+		border-radius: 16rpx;
+		background: #17181c;
+	}
+
+	.lobby-trend-thumb {
+		width: 72rpx;
+		height: 72rpx;
+		border-radius: 12rpx;
+		flex: 0 0 auto;
+		background: #111114;
+	}
+
+	.lobby-trend-copy {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.lobby-trend-name {
+		color: #ffffff;
+		font-size: 24rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.lobby-trend-meta {
+		display: flex;
+		align-items: center;
+		gap: 6rpx;
+		margin-top: 4rpx;
+	}
+
+	.lobby-trend-agent {
+		width: 28rpx;
+		height: 28rpx;
+		flex: 0 0 auto;
+	}
+
+	.lobby-trend-play,
+	.lobby-trend-amount {
+		color: #E1C8A3;
+		font-size: 20rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+		background: transparent;
+		border: 0;
+	}
+
+	@keyframes lobby-trend-marquee {
+		from { transform: translateX(0); }
+		to { transform: translateX(-50%); }
 	}
 
 	.lobby-section {

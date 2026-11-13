@@ -1964,6 +1964,8 @@ export default {
       playHispazooCta: '开始游戏',
       recent: '最近在玩',
       popular: '热门游戏',
+      trending: '趋势游戏',
+      trendingPlaying: '人在玩',
       viewAll: '查看全部',
       hotProviders: '热门厂商',
       quickCheckin: '签到有礼',

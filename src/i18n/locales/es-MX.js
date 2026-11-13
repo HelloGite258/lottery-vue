@@ -1963,6 +1963,8 @@ export default {
       playHispazooCta: 'Comenzar juego',
       recent: 'Jugados recientemente',
       popular: 'Slots populares',
+      trending: 'Juegos en tendencia',
+      trendingPlaying: 'jugando',
       viewAll: 'Ver todos',
       hotProviders: 'Proveedores populares',
       quickCheckin: 'Regalo de asistencia',
