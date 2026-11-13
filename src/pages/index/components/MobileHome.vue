@@ -85,8 +85,7 @@
 						<view class="lobby-quick-card">
 							<view class="lobby-quick-item is-checkin" @tap="openQuickPage('/activity/sign-in')">
 								<view class="checkin-tag" aria-hidden="true">
-									<text class="checkin-tag-plus">+</text>
-									<text class="checkin-tag-amount">MX$50</text>
+									<text class="checkin-tag-text">+MX$50</text>
 									<view class="checkin-tag-tail"></view>
 								</view>
 								<view class="lobby-quick-ico">
@@ -8379,8 +8378,7 @@
 		border-top: 4px solid #d01212;
 	}
 
-	.checkin-tag-plus,
-	.checkin-tag-amount {
+	.checkin-tag-text {
 		display: block;
 		color: #fff8e8;
 		font-size: 9px;
@@ -8389,11 +8387,6 @@
 		letter-spacing: 0;
 		background: transparent;
 		border: 0;
-	}
-
-	.checkin-tag-plus {
-		margin-right: 1px;
-		transform: translateY(-1px);
 	}
 
 	.lobby-quick-item.is-wheel {
