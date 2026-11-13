@@ -117,6 +117,8 @@
 		background: linear-gradient(180deg, #100c06 0%, #1a140a 100%);
 		border-top: 1rpx solid rgba(212, 175, 55, 0.55);
 		box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.45);
+		border-top-left-radius: 18px;
+		border-top-right-radius: 18px;
 		overflow: visible;
 	}
 

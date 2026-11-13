@@ -144,6 +144,7 @@
 
 						<view class="lobby-actions">
 							<view class="lobby-action lobby-action-tris" @tap="navigateToBet()">
+								<image class="lobby-action-art" src="/static/home/tris.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
 									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
 									<text class="lobby-action-title">{{ $t('home.lobby.playTris') }}</text>
@@ -155,6 +156,7 @@
 								</view>
 							</view>
 							<view class="lobby-action lobby-action-results" @tap="openHispazoo">
+								<image class="lobby-action-art is-chip" src="/static/home/chispazo.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
 									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
 									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
@@ -8198,7 +8200,7 @@
 		min-height: 240rpx;
 		aspect-ratio: auto;
 		padding: 20rpx 18rpx;
-		overflow: hidden;
+		overflow: visible;
 		border: 1rpx solid transparent;
 		border-radius: 20rpx;
 		background-color: transparent;
@@ -8208,12 +8210,55 @@
 		box-shadow: none;
 	}
 
-	.lobby-action-tris {
-		background-image: url('/static/beijn/tris.webp');
-	}
-
 	.lobby-action-results {
 		background-image: url('/static/beijn/HisPAzO.webp');
+	}
+
+	.lobby-action-art {
+		position: absolute;
+		z-index: 2;
+		pointer-events: none;
+	}
+
+	.lobby-action-tris .lobby-action-art {
+		top: -20rpx;
+		right: -18rpx;
+		width: 136rpx;
+		height: 136rpx;
+	}
+
+	.lobby-action-art :deep(.uni-image-img) {
+		object-fit: contain;
+		object-position: right top;
+	}
+
+	.lobby-action-results .lobby-action-art {
+		top: -20rpx;
+		right: -26rpx;
+		width: 168rpx;
+		height: 156rpx;
+	}
+
+	.lobby-action-tris,
+	.lobby-action-results {
+		align-items: stretch;
+	}
+
+	.lobby-action-tris .lobby-action-copy,
+	.lobby-action-results .lobby-action-copy {
+		position: relative;
+		z-index: 1;
+		align-self: stretch;
+		justify-content: flex-end;
+		align-items: flex-start;
+	}
+
+	.lobby-action-tris .lobby-action-copy {
+		padding-right: 48rpx;
+	}
+
+	.lobby-action-results .lobby-action-copy {
+		padding-right: 52rpx;
 	}
 
 	.lobby-action-copy {
