@@ -179,7 +179,7 @@ export default {
           drawStatus: Number(item.status),
           issueNo: item.periodNo || '',
           lastDrawTime,
-          nextDrawTime: this.resolveNextDrawTime(lastDrawTime),
+          nextDrawTime: this.resolveNextDrawTime(lastDrawTime, item.periodNo || item.matchesName),
           resultNumbers,
           resultMp: hasCurrentResult ? Boolean(item.resultMp) : null,
           hasCurrentResult,
@@ -214,7 +214,7 @@ export default {
     mapHomeDrawScheduleNextDraw(draw, fallback) {
       const lastDrawTime = Number(draw.lastDrawTime)
       const nextDrawTime = Number.isFinite(lastDrawTime)
-        ? this.resolveNextDrawTime(lastDrawTime)
+        ? this.resolveNextDrawTime(lastDrawTime, draw.periodNo || draw.matchesName)
         : (fallback && fallback.nextDrawTime) || 0
       return {
         ...(fallback || {}),
@@ -233,11 +233,17 @@ export default {
       if (parts.length > 1) return parts
       return text.split('')
     },
-    resolveNextDrawTime(lastDrawTime) {
+    resolveNextDrawTime(lastDrawTime, key) {
       const seconds = Number(lastDrawTime)
       if (!Number.isFinite(seconds)) return 0
       if (seconds <= 0) return Date.now() - 2000
-      return Date.now() + seconds * 1000
+      const id = String(key || seconds)
+      if (!this._deadlines) this._deadlines = {}
+      const prev = this._deadlines[id]
+      if (prev && prev.seconds === seconds) return prev.deadline
+      const deadline = Date.now() + seconds * 1000
+      this._deadlines[id] = { seconds, deadline }
+      return deadline
     },
     formatDrawTime(value) {
       const text = String(value || '').trim()

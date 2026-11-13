@@ -5481,7 +5481,7 @@ html[data-theme='light'] .security-page .status-tag.is-unbound .status-tag-text 
 	color: rgba(246, 217, 138, 0.72) !important;
 }
 
-/* 首页开奖卡：内容收进 tris.webp 金边，三场名称均分，倒计时不再顶到边框 */
+/* 首页开奖卡：内容收进金边，三场名称均分，倒计时不再顶到边框 */
 html .lobby-page .draw-hub-card.draw-board {
 	border-style: solid !important;
 	border-width: 28rpx !important;

@@ -155,8 +155,8 @@
 							<view class="lobby-action lobby-action-tris" @tap="navigateToBet()">
 								<image class="lobby-action-art" src="/static/home/tris.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
-									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
 									<text class="lobby-action-title">{{ $t('home.lobby.playTris') }}</text>
+									<text v-if="trisCountdownText" class="lobby-action-count">{{ trisCountdownText }}</text>
 									<text class="lobby-action-sub">{{ $t('home.lobby.playTrisSub') }}</text>
 									<view class="lobby-action-cta">
 										<text>{{ $t('home.lobby.playTrisCta') }}</text>
@@ -167,7 +167,6 @@
 							<view class="lobby-action lobby-action-results" @tap="openHispazoo">
 								<image class="lobby-action-art is-chip" src="/static/home/chispazo.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
-									<text class="lobby-action-kicker">{{ $t('home.lobby.lottery') }}</text>
 									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
 									<text class="lobby-action-sub">{{ $t('home.lobby.playHispazooSub') }}</text>
 									<view class="lobby-action-cta">
@@ -900,21 +899,18 @@
 				}))
 			},
 			heroBanners() {
-				const configs = this.gameBaseSet && Array.isArray(this.gameBaseSet.bannerChartConfigs)
-					? this.gameBaseSet.bannerChartConfigs
-					: []
-				const banners = configs
-					.map((item, index) => {
-						const imageUrl = this.normalizeBannerImageUrl(item && item.bannerImg)
-						if (!imageUrl) return null
-						return {
-							id: `base-banner-${index}-${item.bannerImg || ''}`,
-							imageUrl,
-							linkUrl: String((item && item.bannerLink) || '').trim()
-						}
-					})
-					.filter(Boolean)
-				return banners.length ? banners : (this.homeData.heroBanners || [])
+				return [
+					{
+						id: 'static-banner-1',
+						imageUrl: '/static/banner/common_f5cc72a9138b4d75afcfa99a52af6d16.webp',
+						linkUrl: ''
+					},
+					{
+						id: 'static-banner-2',
+						imageUrl: '/static/banner/common_07f20da2915e41989cb4023f0aa3b86b.webp',
+						linkUrl: ''
+					}
+				]
 			},
 			lobbyPopularCards() {
 				return this.popularGameList
@@ -1188,6 +1184,14 @@
 					{ label: this.$t('home.minutes') || 'MIN', value: minutes.toString().padStart(2, '0') },
 					{ label: this.$t('home.seconds') || 'SEG', value: seconds.toString().padStart(2, '0') }
 				]
+			},
+			trisCountdownText() {
+				const parts = this.countdownDisplay || []
+				if (!parts.length) return ''
+				if (this.activeDrawIsDrawing || parts.every((item) => item.value === '00')) {
+					return this.$t('home.drawingNow')
+				}
+				return parts.map((item) => item.value).join(':')
 			},
 			drawStatusText() {
 				const status = Number(this.activeDrawSchedule.drawStatus)
@@ -8006,24 +8010,11 @@
 		overflow: hidden;
 		border: 0;
 		border-radius: 16px;
-		box-shadow:
-			inset 0 1px 1px rgba(255, 255, 255, 0.12),
-			0 8px 20px rgba(0, 0, 0, 0.5);
+		box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 	}
 
 	.lobby-hero-swiper::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-		border-radius: inherit;
-		padding: 1px;
-		background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.5) 100%);
-		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-		-webkit-mask-composite: xor;
-		mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-		mask-composite: exclude;
-		pointer-events: none;
+		content: none;
 	}
 
 	.lobby-hero-swiper :deep(.uni-swiper),
@@ -8048,12 +8039,11 @@
 
 	.lobby-dots {
 		position: absolute;
-		right: 0;
-		bottom: 14rpx;
-		left: 0;
+		top: 16rpx;
+		left: 16rpx;
 		z-index: 2;
 		display: flex;
-		justify-content: center;
+		justify-content: flex-start;
 		gap: 8rpx;
 		pointer-events: none;
 	}
@@ -8156,12 +8146,11 @@
 
 	.lobby-dots {
 		position: absolute;
-		right: 0;
-		bottom: 14rpx;
-		left: 0;
+		top: 16rpx;
+		left: 16rpx;
 		z-index: 2;
 		display: flex;
-		justify-content: center;
+		justify-content: flex-start;
 		gap: 8rpx;
 		pointer-events: none;
 	}
@@ -8211,15 +8200,6 @@
 		overflow: visible;
 		border: 1rpx solid transparent;
 		border-radius: 20rpx;
-		background-color: transparent;
-		background-repeat: no-repeat;
-		background-position: center;
-		background-size: 100% 100%;
-		box-shadow: none;
-	}
-
-	.lobby-action-results {
-		background-image: url('/static/beijn/HisPAzO.webp');
 	}
 
 	.lobby-action-art {
@@ -8295,6 +8275,16 @@
 		font-style: italic;
 		line-height: 1.12;
 		overflow-wrap: anywhere;
+	}
+
+	.lobby-action-count {
+		margin-top: 6rpx;
+		color: #fff8e8;
+		font-size: 24rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 1rpx;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.lobby-action-sub {
