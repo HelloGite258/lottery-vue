@@ -17,35 +17,39 @@ function ensureConfirmStyle() {
 			align-items: center;
 			justify-content: center;
 			padding: 24px;
-			background: rgba(0, 0, 0, 0.54);
+			background: rgba(0, 0, 0, 0.66);
 			backdrop-filter: blur(10px);
 			-webkit-backdrop-filter: blur(10px);
 			transform: translateZ(0);
 		}
+		/* 与首页/抽屉同材质：实心磨砂面 + 香槟金描边 + inset 顶部高光，不用图片花边 */
 		.app-confirm-card {
-			width: min(82vw, 330px);
+			position: relative;
+			width: min(84vw, 336px);
 			box-sizing: border-box;
-			overflow: visible;
-			border-style: solid;
-			border-width: 12px;
-			border-color: transparent;
-			border-radius: 0;
-			border-image-source: url('/static/beijn/tanchuang.webp');
-			border-image-slice: 12 fill;
-			border-image-width: 12px;
-			border-image-outset: 0;
-			border-image-repeat: stretch;
-			background-color: transparent;
-			background-image: none;
-			background-clip: padding-box;
-			box-shadow: none;
+			overflow: hidden;
+			border: 1px solid rgba(212, 175, 115, 0.22);
+			border-radius: 20px;
+			background-color: #131315;
+			background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+			box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.55);
 			animation: appConfirmIn 220ms cubic-bezier(0.2, 0.92, 0.32, 1.12) both;
+		}
+		/* 顶部金色高光线，和首页卡片同一种收边方式 */
+		.app-confirm-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 14%;
+			right: 14%;
+			height: 1px;
+			background: linear-gradient(90deg, transparent, rgba(243, 229, 208, 0.35), transparent);
 		}
 		.app-confirm-card.is-leaving {
 			animation: appConfirmOut 170ms ease-in both;
 		}
 		.app-confirm-body {
-			padding: 24px 22px 20px;
+			padding: 28px 22px 22px;
 			text-align: center;
 		}
 		.app-confirm-title-row {
@@ -63,34 +67,35 @@ function ensureConfirmStyle() {
 			height: 22px;
 			border-radius: 50%;
 			font-size: 12px;
-			font-weight: 900;
+			font-weight: 800;
 			line-height: 1;
 		}
 		.app-confirm-icon.is-error {
-			border: 1px solid rgba(var(--th-red-2-rgb), 0.45);
-			background: rgba(var(--th-red-2-rgb), 0.16);
-			color: var(--th-danger);
+			border: 1px solid rgba(232, 106, 106, 0.42);
+			background: rgba(232, 106, 106, 0.14);
+			color: #E88A8A;
 		}
 		.app-confirm-title {
-			color: rgba(var(--th-tx-bright-2-rgb), 0.96);
-			font-size: 18px;
-			font-weight: 900;
-			line-height: 1.25;
+			color: #F3E5D0;
+			font-size: 17px;
+			font-weight: 800;
+			line-height: 1.3;
+			letter-spacing: 0.2px;
 			word-break: break-word;
 		}
 		.app-confirm-content {
-			margin-top: 12px;
-			color: rgba(var(--th-tx-rgb), 0.88);
-			font-size: 14px;
-			font-weight: 700;
-			line-height: 1.55;
+			margin-top: 10px;
+			color: rgba(232, 232, 235, 0.68);
+			font-size: 13.5px;
+			font-weight: 500;
+			line-height: 1.6;
 			word-break: break-word;
 		}
 		.app-confirm-actions {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			gap: 10px;
-			padding: 0 16px 16px;
+			padding: 0 18px 18px;
 		}
 		.app-confirm-actions.is-single {
 			grid-template-columns: 1fr;
@@ -103,25 +108,15 @@ function ensureConfirmStyle() {
 			line-height: 1.2;
 			box-sizing: border-box;
 			min-height: 44px;
-			padding-left: 2px;
-			padding-right: 2px;
+			padding: 0 6px;
 			overflow: visible;
-			border-style: solid;
-			border-width: 8px 11px;
-			border-color: transparent;
-			border-radius: 0;
-			border-image-source: url('/static/beijn/biankuang2.webp');
-			border-image-slice: 8 fill;
-			border-image-width: 8px 11px;
-			border-image-outset: 0;
-			border-image-repeat: stretch;
-			background-color: #0a0a0a;
-			background-image: none;
+			border: 1px solid rgba(255, 255, 255, 0.12);
+			border-radius: 10px;
+			background: rgba(255, 255, 255, 0.04);
 			background-clip: padding-box;
-			box-shadow: none;
-			color: #f6d98a;
-			font-size: 15px;
-			font-weight: 900;
+			color: #D6C5A9;
+			font-size: 14px;
+			font-weight: 600;
 			cursor: pointer;
 			user-select: none;
 			transition: transform 140ms ease, opacity 140ms ease;
@@ -134,13 +129,15 @@ function ensureConfirmStyle() {
 		}
 		.app-confirm-btn:active {
 			transform: scale(0.98);
+			opacity: 0.9;
 		}
-		.app-confirm-cancel,
+		/* 主按钮 = 首页登录/注册那颗金渐变；次按钮 = 玻璃底香槟字 */
 		.app-confirm-confirm {
-			color: #f6d98a;
-			background: transparent;
-			border-color: transparent;
-			box-shadow: none;
+			border-color: rgba(243, 229, 208, 0.35);
+			background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+			color: #141311;
+			font-weight: 700;
+			box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
 		}
 		@keyframes appConfirmIn {
 			0% { opacity: 0; transform: translateY(18px) scale(0.94); }

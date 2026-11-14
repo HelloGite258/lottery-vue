@@ -626,16 +626,18 @@
 		-webkit-overflow-scrolling: touch;
 		border-style: solid !important;
 		border-width: 1px 0 0 0 !important;
-		border-color: rgba(255, 255, 255, 0.22) !important;
+		/* 对齐首页：香槟金描边 + 实心磨砂面（#131315 + 径向渐变），不再用半透明玻璃 */
+		border-color: rgba(212, 175, 115, 0.22) !important;
 		border-radius: calc(52 * var(--u-rpx)) calc(52 * var(--u-rpx)) 0 0 !important;
 		border-image: none !important;
-		background-color: rgba(36, 37, 42, 0.74) !important;
-		background-image: none !important;
-		backdrop-filter: blur(28px) saturate(140%);
-		-webkit-backdrop-filter: blur(28px) saturate(140%);
+		background-color: #131315 !important;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+		/* 面已不透明，去掉 backdrop-filter：iOS 多合成层会黑屏 */
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 		box-shadow:
 			0 -20px 50px rgba(0, 0, 0, 0.55),
-			inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+			inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
 		animation: authSheetUp 280ms cubic-bezier(0.2, 0.82, 0.25, 1) both;
 	}
 
@@ -1252,18 +1254,15 @@
 		width: 100%;
 		height: 88vh;
 		overflow: hidden;
-		border-style: solid;
-		border-width: calc(24 * var(--u-rpx));
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: calc(24 * var(--u-rpx));
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
+		/* 对齐首页：实心磨砂面 + 香槟金描边，去掉 chouti.webp 图片花边。
+		   原来 24rpx 的 border 兼作内缩，改用等量 padding 保持内容位置不变 */
+		padding: calc(24 * var(--u-rpx));
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-top-left-radius: 20px;
+		border-top-right-radius: 20px;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5);
 	}
 
 	.doc-header {

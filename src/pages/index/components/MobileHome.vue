@@ -698,6 +698,7 @@
 	import { loadHomeActivities as loadSharedHomeActivities } from '@/utils/home-activities.js'
 	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
+	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
@@ -1751,6 +1752,8 @@
 					return
 				}
 				if (key === 'people') {
+					// 未登录点「邀请/代理」：不切页，直接弹登录/注册
+					if (!requireLoginForTab('agent')) return
 					if (this.embedded) {
 						this.$emit('switch-tab', 'agent')
 						return
@@ -7484,20 +7487,12 @@
 		width: 100%;
 		max-width: 620rpx;
 		max-height: calc(var(--real-vh, 100lvh) - 210rpx);
-		padding: 16px 12px 12px;
-		border-style: solid !important;
-		border-width: 12px !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/chouti.webp') !important;
-		border-image-slice: 12 fill !important;
-		border-image-width: 12px !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: transparent !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		box-shadow: none !important;
+		padding: calc(16px + 12px) calc(12px + 12px) calc(12px + 12px);
+		border: 1px solid rgba(212, 175, 115, 0.22) !important;
+		border-radius: 20px !important;
+		background-color: #131315 !important;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55) !important;
 	}
 
 	.first-deposit-popup-wrap {

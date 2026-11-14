@@ -162,7 +162,8 @@
 				requestSerial: 0,
 				brandRequestSerial: 0,
 				initialBrand: '',
-				initialCategoryId: null
+				initialCategoryId: null,
+				playersTimer: null
 			}
 		},
 		computed: {
@@ -209,12 +210,15 @@
 		mounted() {
 			this._unbindPillsHScroll = attachPcHScroll(this, '.sg-pills')
 			this._unbindCatsHScroll = attachPcHScroll(this, '.sg-cats')
+			this.startPlayersTicker()
 		},
 		beforeDestroy() {
 			this.unbindHScroll()
+			this.stopPlayersTicker()
 		},
 		beforeUnmount() {
 			this.unbindHScroll()
+			this.stopPlayersTicker()
 		},
 		methods: {
 			unbindHScroll() {
@@ -222,6 +226,31 @@
 				if (this._unbindCatsHScroll) this._unbindCatsHScroll()
 				this._unbindPillsHScroll = null
 				this._unbindCatsHScroll = null
+			},
+			// 在玩人数要"活":与首页热门游戏同一节奏(2.6s),小幅上下浮动
+			startPlayersTicker() {
+				this.stopPlayersTicker()
+				this.playersTimer = setInterval(() => this.tickPlayers(), 2600)
+			},
+			stopPlayersTicker() {
+				if (!this.playersTimer) return
+				clearInterval(this.playersTimer)
+				this.playersTimer = null
+			},
+			tickPlayers() {
+				const bump = (card) => {
+					if (!card) return
+					const base = Number(card.playersBase || card.players) || 0
+					if (!base) return
+					// 记一次基准,之后围绕基准 ±6% 抖动,不会越漂越远
+					card.playersBase = base
+					const swing = Math.max(3, Math.round(base * 0.012))
+					const delta = Math.round((Math.random() * 2 - 1) * swing)
+					const next = Math.max(Math.round(base * 0.94), Math.min(Math.round(base * 1.06), (Number(card.players) || base) + delta))
+					card.players = Math.max(300, next)
+				}
+				;(this.games || []).forEach(bump)
+				;(this.hotGames || []).forEach(bump)
 			},
 			applyRouteQuery(query) {
 				this.initialBrand = decodeURIComponent(String((query && query.brand) || ''))
@@ -985,18 +1014,8 @@
 		object-fit: cover !important;
 	}
 
-	/* 星标:参考稿是半透明圆底、无描边,不抢封面主体 */
-	.sg-thumb :deep(.game-fav) {
-		top: 10rpx;
-		right: 10rpx;
-		width: 46rpx;
-		height: 46rpx;
-		border-color: transparent;
-		background: rgba(0, 0, 0, 0.52);
-		box-shadow: none;
-		backdrop-filter: blur(4px);
-		-webkit-backdrop-filter: blur(4px);
-	}
+	/* 星标的几何/底色/动效全在 components/game-fav-btn 里，和首页共用同一份，
+	   这里不要再覆盖（原来写过 top/right/46rpx/透明描边，一改就和首页不一致）。 */
 
 	.sg-cover-fallback {		position: absolute;
 		inset: 0;

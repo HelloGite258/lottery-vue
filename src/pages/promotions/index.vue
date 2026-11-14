@@ -127,6 +127,7 @@
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
+	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { campaignDetailUrl } from '@/utils/campaign-activity.js'
 
@@ -411,6 +412,8 @@
 				return /invite|agent|socio|partner|referral|代理|邀请/.test(blob)
 			},
 			openAgentTab() {
+				// 未登录不切页：直接弹登录/注册
+				if (!requireLoginForTab('agent')) return
 				startDualPageSlide('forward')
 				navigateAppTab('agent')
 			},

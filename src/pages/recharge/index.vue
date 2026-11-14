@@ -179,12 +179,17 @@
 				</view>
 			</view>
 		</view>
+
+		<!-- 未登录时就地底部弹出登录/注册 sheet（不再用 showModal 提示框，也不跳 /auth 整页） -->
+		<AuthSheetHost />
 	</view>
 </template>
 
 <script>
 	import { getAuthSession, formatUserBalance, isLoggedIn } from '@/utils/auth-storage.js'
-	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
+	import { requirePageLogin } from '@/utils/auth-gate.js'
+	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
+	import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 	import { consumeRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { getGameBaseSet, setGameBaseSet } from '@/store/app-store.js'
 	import { getGameBaseSet as fetchGameBaseSet } from '@/api/game-config.js'
@@ -197,6 +202,7 @@
 
 	export default {
 		name: 'RechargePage',
+		components: { AuthSheetHost },
 		data() {
 			return {
 				authSession: { token: '', userInfo: null },
@@ -301,10 +307,22 @@
 		},
 		mounted() {
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+			// 就地登录成功后刷新余额与渠道（本页是独立路由，不依赖整页跳转回来重挂载）
+			this.offAuthChanged = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
+				this.authSession = getAuthSession()
+				if (isLoggedIn(this.authSession)) {
+					this.loadChannels()
+				}
+			})
+			// 未登录进充值页：直接底部弹出登录/注册，而不是等提交时再弹一个「需要登录」提示框
+			this.$nextTick(() => {
+				requirePageLogin()
+			})
 		},
 		beforeUnmount() {
 			setMoneyRainPaymentBlocked(false)
 			if (this.offCustomerUnread) this.offCustomerUnread()
+			if (this.offAuthChanged) this.offAuthChanged()
 		},
 		created() {
 			this.bootRecharge()
@@ -428,10 +446,7 @@
 			},
 			submitRecharge() {
 				// GET /user/addOrder 有 @PassToken，页面可以看渠道。PUT 提交没有，必须先登录。
-				if (!isLoggedIn(getAuthSession())) {
-					requireLoginOrLeave({ onCancel: function () {} })
-					return
-				}
+				if (!requirePageLogin()) return
 				if (this.selectedAmount <= 0) {
 					uni.showToast({ title: this.$t('recharge.selectAmount'), icon: 'none' })
 					return

@@ -18,6 +18,7 @@ import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 import MobileHome from '@/pages/index/components/MobileHome.vue'
 import { navigateAppTab } from '@/utils/tab-navigation.js'
+import { requireLoginForTab } from '@/utils/auth-gate.js'
 import { refreshBalanceNow } from '@/utils/balance-refresher.js'
 
 export default {
@@ -68,6 +69,8 @@ export default {
   },
   methods: {
     onSwitchTab(key) {
+      // 页内入口（如底部「邀请好友/代理」）与底栏走同一道登录闸门
+      if (!requireLoginForTab(key)) return
       navigateAppTab(key, 'home')
     },
     bootHome() {

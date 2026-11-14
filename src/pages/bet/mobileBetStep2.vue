@@ -7384,7 +7384,7 @@ page,
 }
 .mode-select-action { flex: 0 0 auto; display: flex; align-items: center; gap: 4rpx; height: 60rpx; padding: 0 20rpx; border: 1rpx solid rgba(var(--th-accent-rgb), 0.6); border-radius: 999rpx; color: var(--th-accent); font-size: 26rpx; font-weight: 700; }
 
-.mode-sheet { position: relative; box-sizing: border-box; width: 100%; max-height: 86vh; overflow: visible; border-style: solid; border-width: 12px; border-color: transparent; border-radius: 0; border-image-source: url('/static/beijn/chouti.webp'); border-image-slice: 12 fill; border-image-width: 12px; border-image-outset: 0; border-image-repeat: stretch; background-color: transparent; background-image: none; background-clip: padding-box; animation: sheetUp 220ms ease both; }
+.mode-sheet { position: relative; box-sizing: border-box; width: 100%; max-height: 86vh; overflow: visible; padding: 12px; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .mode-sheet .sheet-handle { margin-bottom: 62rpx; }
 .mode-sheet-close { position: absolute; top: 8rpx; right: 24rpx; z-index: 3; padding: 8rpx; }
 .sheet-title-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10rpx; padding: 0 20rpx; margin-bottom: 28rpx; }
@@ -7422,7 +7422,7 @@ page,
 .info-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 29rpx; font-weight: 800; }
 .info-sheet-text { display: block; margin-top: 22rpx; color: rgba(var(--th-tx-rgb), 0.82); font-size: 23rpx; line-height: 1.65; }
 
-.position-help-sheet { width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 0 28rpx calc(env(safe-area-inset-bottom) + 28rpx); overflow: visible; border-style: solid; border-width: 12px; border-color: transparent; border-radius: 0; border-image-source: url('/static/beijn/chouti.webp'); border-image-slice: 12 fill; border-image-width: 12px; border-image-outset: 0; border-image-repeat: stretch; background-color: transparent; background-image: none; background-clip: padding-box; animation: sheetUp 220ms ease both; }
+.position-help-sheet { width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px calc(28rpx + 12px) calc(env(safe-area-inset-bottom) + 28rpx + 12px); overflow: visible; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .position-help-sheet .sheet-handle { margin: 20rpx auto 0; flex-shrink: 0; }
 .position-help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx; padding: 22rpx 0 18rpx; flex-shrink: 0; }
 .position-help-title, .position-help-desc { display: block; }
@@ -7447,7 +7447,7 @@ page,
 .position-help-eg-digit { display: flex; align-items: center; justify-content: center; width: 40rpx; height: 44rpx; border-radius: 8rpx; background: rgba(var(--th-ink-rgb), 0.04); border: 1rpx solid rgba(var(--th-ink-rgb), 0.08); color: rgba(var(--th-tx-rgb), 0.4); font-size: 26rpx; font-weight: 800; }
 .position-help-eg-digit.hi { background: rgba(var(--th-accent-rgb), 0.16); border-color: rgba(var(--th-accent-rgb), 0.55); color: var(--th-accent); }
 
-.mp-info-sheet { position: relative; box-sizing: border-box; width: 100%; height: 86vh; display: flex; flex-direction: column; overflow: visible; border-style: solid; border-width: 12px; border-color: transparent; border-radius: 0; border-image-source: url('/static/beijn/chouti.webp'); border-image-slice: 12 fill; border-image-width: 12px; border-image-outset: 0; border-image-repeat: stretch; background-color: transparent; background-image: none; background-clip: padding-box; animation: sheetUp 220ms ease both; }
+.mp-info-sheet { position: relative; box-sizing: border-box; width: 100%; height: 86vh; display: flex; flex-direction: column; overflow: visible; padding: 12px; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .mp-info-handle { margin: 20rpx auto 0; flex-shrink: 0; }
 .mp-info-close { position: absolute; top: 20rpx; right: 24rpx; padding: 8rpx; z-index: 2; }
 .mp-info-header { display: flex; flex-direction: column; align-items: center; gap: 18rpx; padding: 24rpx 32rpx 20rpx; flex-shrink: 0; }

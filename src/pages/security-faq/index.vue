@@ -103,10 +103,10 @@
 	html .security-faq-page.security-faq-page .page-bg,
 	html[data-theme='light'] .security-faq-page.security-faq-page,
 	html[data-theme='light'] .security-faq-page.security-faq-page .page-bg {
-		background-color: #0a0a0a !important;
+		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;

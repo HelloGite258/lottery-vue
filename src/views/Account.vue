@@ -10,12 +10,14 @@
 <script>
 import AccountPage from '@/pages/account/index.vue'
 import { navigateAppTab } from '@/utils/tab-navigation.js'
+import { requireLoginForTab } from '@/utils/auth-gate.js'
 
 export default {
   name: 'Account',
   components: { AccountPage },
   methods: {
     onSwitchTab(key) {
+      if (!requireLoginForTab(key)) return
       navigateAppTab(key, 'account')
     }
   }

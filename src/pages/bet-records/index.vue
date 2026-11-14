@@ -131,7 +131,7 @@
 										:class="['record-expand-icon', { 'is-open': isOrderExpanded(item.id) }]"
 										type="bottom"
 										size="12"
-										color="#f6d98a"
+										color="#C8B08A"
 									></uni-icons>
 								</view>
 							</view>
@@ -1418,7 +1418,7 @@
 	}
 
 	.record-kind-tab.is-active .record-kind-text {
-		color: #f6d98a;
+		color: #DFC79E;
 		font-weight: 850;
 	}
 
@@ -1488,7 +1488,7 @@
 		border: 1px solid rgba(212, 175, 55, 0.45);
 		border-radius: 999rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
@@ -1535,7 +1535,7 @@
 	}
 
 	.summary-label {
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -1558,7 +1558,7 @@
 
 	.summary-sub.is-income,
 	.summary-value.is-income {
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.summary-value.is-expense {
@@ -1747,7 +1747,7 @@
 	.detail-status.is-pending,
 	.number-hit-badge.is-pending {
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #DFC79E;
 		border-color: rgba(212, 175, 55, 0.55);
 	}
 
@@ -1841,7 +1841,7 @@
 		border: 1rpx solid rgba(212, 175, 55, 0.55);
 		border-radius: 10rpx;
 		background: transparent;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1866,13 +1866,13 @@
 	}
 
 	.record-profit.is-income {
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.record-profit.is-stake,
 	.detail-profit.is-stake,
 	.number-win.is-stake {
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.record-profit.is-expense,
@@ -1890,7 +1890,7 @@
 		align-items: center;
 		gap: 10rpx;
 		min-width: 0;
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(223, 199, 158, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 		line-height: 1.35;
@@ -2009,7 +2009,7 @@
 	.draw-result-ball {
 		border: 1px solid rgba(212, 175, 55, 0.72);
 		background: rgba(212, 175, 55, 0.16);
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.draw-mp-ball.is-hit {
@@ -2153,7 +2153,7 @@
 
 	.detail-status.is-pending {
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.detail-status.is-cancelled {
@@ -2384,7 +2384,7 @@
 		border-radius: 0;
 		background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat;
 		box-shadow: none;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 20rpx;
 		font-weight: 950;
 	}
@@ -2429,7 +2429,7 @@
 	}
 
 	.number-modal-title {
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 34rpx;
 		font-weight: 900;
 		line-height: 1.2;
@@ -2454,7 +2454,7 @@
 		border: 1rpx solid rgba(212, 175, 55, 0.45);
 		border-radius: 16rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 28rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -2546,7 +2546,7 @@
 
 	.number-hit-badge.is-pending {
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.number-value {
@@ -2632,13 +2632,13 @@
 
 	.empty-svg-icon {
 		font-size: 56px;
-		color: #f6d98a;
+		color: #DFC79E;
 		line-height: 1;
 	}
 
 	.empty-title {
 		margin-top: 24rpx;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 30rpx;
 		font-weight: 900;
 	}

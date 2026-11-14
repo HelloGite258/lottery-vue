@@ -72,6 +72,7 @@
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
+	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { campaignDetailUrl } from '@/utils/campaign-activity.js'
 
@@ -239,6 +240,8 @@
 				this.openAgentTab()
 			},
 			openAgentTab() {
+				// 未登录不切页：直接弹登录/注册，连横向滑页动画都不播
+				if (!requireLoginForTab('agent')) return
 				this.$nextTick(() => {
 					startDualPageSlide('forward')
 					navigateAppTab('agent')

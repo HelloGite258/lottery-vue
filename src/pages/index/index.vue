@@ -91,6 +91,7 @@
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 	import { queuePcAuthModal, clearPcAuthPendingMode, stripPcAuthQueryFromUrl, navigateToLogin } from '@/utils/auth-navigation.js'
 	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
+	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { SHELL_TAB_PATHS, tabFromRoute } from '@/utils/route-map.js'
 
@@ -449,6 +450,8 @@
 			},
 			switchMobileTab(key, previousKey = this.activeMobileTab) {
 				if (!key || key === this.activeMobileTab) return
+				// 未登录点「代理」：不切 surface、不动路由，直接弹登录/注册
+				if (!requireLoginForTab(key)) return
 				this.quickSheetOpen = false
 				const fromLeft = this.getMobileTabDirection(previousKey, key) === 'left'
 				saveAppActiveTab(key)

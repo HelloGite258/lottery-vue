@@ -615,20 +615,13 @@
 		box-sizing: border-box;
 		width: fit-content;
 		max-width: calc(100vw - 56rpx);
-		padding: 22rpx 20rpx 20rpx;
-		border-style: solid;
-		border-width: 12px;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
+		/* 原 12px border 兼作内缩，改用等量 padding 补偿 */
+		padding: calc(22rpx + 12px) calc(20rpx + 12px) calc(20rpx + 12px);
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-radius: 20px;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 		animation: poster-panel-in 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 	}
 

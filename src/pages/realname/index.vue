@@ -273,14 +273,13 @@
 	html .realname-page.realname-page .page-bg,
 	html[data-theme='light'] .realname-page.realname-page,
 	html[data-theme='light'] .realname-page.realname-page .page-bg {
-		background-color: #0A0A0A !important;
+		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
-			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
-			linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
-		background-size: cover !important;
+		background-size: 100% 100% !important;
 	}
 </style>
 

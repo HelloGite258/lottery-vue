@@ -10,7 +10,7 @@
 		<view class="rh-top">
 			<view class="rh-header">
 				<view class="rh-back" @tap="goBack">
-					<uni-icons type="left" size="18" color="#f6d98a"></uni-icons>
+					<uni-icons type="left" size="18" color="#C8B08A"></uni-icons>
 				</view>
 				<view class="rh-copy">
 					<text class="rh-title">{{ $t('drawer.items.drawHistory') }}</text>
@@ -58,14 +58,14 @@
 				<template v-for="(row, index) in rows">
 					<view v-if="row.dateLabel" :key="'d' + row.dateLabel + index" class="rh-date-sep">
 						<view class="rh-date-icon">
-							<uni-icons type="calendar" size="16" color="#f6d98a"></uni-icons>
+							<uni-icons type="calendar" size="16" color="#C8B08A"></uni-icons>
 						</view>
 						<text class="rh-date-text">{{ row.dateLabel }}</text>
 						<view class="rh-date-line"></view>
 					</view>
 					<view v-else :key="'r' + row.periodNo" class="rh-row">
 						<view class="rh-row-icon">
-							<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#f6d98a"></uni-icons>
+							<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#C8B08A"></uni-icons>
 						</view>
 						<view class="rh-row-main">
 							<text class="rh-row-name">{{ row.name }}</text>
@@ -108,14 +108,14 @@
 				<template v-for="(row, index) in chispazoRows">
 					<view v-if="row.dateLabel" :key="'cd' + row.dateLabel + index" class="rh-date-sep">
 						<view class="rh-date-icon">
-							<uni-icons type="calendar" size="16" color="#f6d98a"></uni-icons>
+							<uni-icons type="calendar" size="16" color="#C8B08A"></uni-icons>
 						</view>
 						<text class="rh-date-text">{{ row.dateLabel }}</text>
 						<view class="rh-date-line"></view>
 					</view>
 					<view v-else :key="'cr' + row.batchNo" class="rh-row">
 						<view class="rh-row-icon">
-							<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#f6d98a"></uni-icons>
+							<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#C8B08A"></uni-icons>
 						</view>
 						<view class="rh-row-main">
 							<text class="rh-row-name">#{{ row.batchNo }}</text>
@@ -506,7 +506,26 @@
 </script>
 
 <style scoped>
+	/* ═══════════════════════════════════════════════════════════════════
+	   开奖历史：形状语言取自 history.html 参考稿（圆角卡 + 3D 哑光球 +
+	   日期分组 + 状态圆标），配色换成全站已落地的抽屉 / 首页实测色板：
+	   卡面 #131315（左上 15% 径向提亮）· 细白 6% 描边 · 金边 212,175,115
+	   香槟金 #DFC79E → #A88B5B · 米白字 #F3E5D0 · 副标 #8C8275 · 图标 #C8B08A
+	   ═══════════════════════════════════════════════════════════════════ */
 	.rh-page {
+		--rh-card: #131315;
+		--rh-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+		--rh-line: rgba(212, 175, 115, 0.22);
+		--rh-line-soft: rgba(255, 255, 255, 0.06);
+		--rh-tx: #F3E5D0;
+		--rh-tx-sub: #8C8275;
+		--rh-gold: #DFC79E;
+		--rh-gold-deep: #A88B5B;
+		--rh-ico: #C8B08A;
+		--rh-dim: #6E6559;
+		--rh-shadow-card: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35);
+		--rh-shadow-row: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 6px 16px rgba(0, 0, 0, 0.28);
+
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -531,49 +550,75 @@
 		inset: 0;
 		z-index: 0;
 		pointer-events: none;
-		background-color: #0a0a0a;
+		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
 	}
 
-	/* 顶部固定块(横幅 + tab 行):与玩法页头部同配色令牌 */
+	/* ── 顶部固定块：去掉旧 tanchuang.webp 弹窗金框，改首页同款毛玻璃横条 ── */
 	.rh-top {
 		position: fixed;
 		z-index: 20;
 		top: 0;
 		left: 0;
 		right: 0;
-		background: transparent;
+		background: rgba(11, 11, 13, 0.86);
+		background-image: linear-gradient(180deg, rgba(22, 21, 20, 0.94) 0%, rgba(11, 11, 13, 0.74) 100%);
+		backdrop-filter: blur(18px) saturate(1.15);
+		-webkit-backdrop-filter: blur(18px) saturate(1.15);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
 	.rh-header {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
-		padding: calc(20rpx + env(safe-area-inset-top)) 26rpx 18rpx;
-		border-style: solid;
-		border-width: 12px;
-		border-color: transparent;
-		border-image-source: url('/static/beijn/tanchuang.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
+		gap: 10px;
+		padding: calc(env(safe-area-inset-top) + 14px) 16px 10px;
 	}
 
+	.rh-back {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid var(--rh-line);
+	}
+
+	.rh-back:active {
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.rh-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.rh-title {
+		color: var(--rh-tx);
+		font-size: 17px;
+		font-weight: 800;
+		letter-spacing: 0.2px;
+		line-height: 1.2;
+	}
+
+	/* ── 彩种切换：独立胶囊，选中态走全站金色实心按钮 ── */
 	.rh-kind-tabs {
 		display: flex;
 		width: 100%;
 		box-sizing: border-box;
-		padding: 0 26rpx;
-		background: #0a0a0a;
+		gap: 10px;
+		padding: 0 16px 12px;
+		background: transparent;
 	}
 
 	.rh-kind-tab {
@@ -581,125 +626,157 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 72rpx;
+		height: 40px;
 		min-width: 0;
-		border-bottom: 3rpx solid transparent;
+		border-radius: 999px;
+		border: 1px solid var(--rh-line-soft);
+		background: rgba(255, 255, 255, 0.03);
+		transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.rh-kind-tab:active {
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.rh-kind-tab.is-active {
-		border-bottom-color: #d4af37;
+		border-color: rgba(243, 229, 208, 0.35);
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
 	}
 
 	.rh-kind-text {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 24rpx;
+		color: var(--rh-tx-sub);
+		font-size: 13px;
 		font-weight: 700;
+		letter-spacing: 0.4px;
 	}
 
 	.rh-kind-tab.is-active .rh-kind-text {
-		color: #f6d98a;
+		color: #141311;
+		font-weight: 800;
 	}
 
-	.rh-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 4rpx;
-		min-width: 0;
-	}
-
-	.rh-back {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		align-self: center;
-		width: 52rpx;
-		height: 52rpx;
-		margin-right: 4rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-home-header-ink-rgb), 0.1);
-	}
-
-	.rh-title {
-		color: #f6d98a;
-		font-size: 33rpx;
-		font-weight: 900;
-	}
-
-	.rh-subtitle {
-		color: rgba(246, 217, 138, 0.78);
-		font-size: 23rpx;
-		font-weight: 700;
-	}
-
+	/* 固定块高度 = safe + 60(页头) + 52(胶囊行)，正文让位 118px */
 	.rh-body {
 		position: relative;
 		z-index: 1;
-		padding: calc(220rpx + env(safe-area-inset-top)) 18rpx calc(30rpx + env(safe-area-inset-bottom));
+		padding: calc(env(safe-area-inset-top) + 118px) 14px calc(28px + env(safe-area-inset-bottom));
 		box-sizing: border-box;
 	}
 
 	.rh-body :deep(.draw-hub-card) {
-		margin-bottom: 22rpx;
+		margin-bottom: 14px;
 	}
 
+	/* 顶部「下期开奖」卡：组件 is-single 走的是「方角 + #0a0a0a + 金边」的旧语言，
+	   本页统一拉回圆角细白边 + 香槟金计时盒（参考稿的 10px 圆角数字块） */
+	.rh-body :deep(.draw-hub-card.is-single) {
+		overflow: hidden;
+		border: 1px solid var(--rh-line) !important;
+		border-radius: 16px !important;
+		background: var(--rh-card-grad) !important;
+		box-shadow: var(--rh-shadow-card) !important;
+	}
+
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-count-title) {
+		color: var(--rh-tx) !important;
+	}
+
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-time-label),
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-time) {
+		color: var(--rh-tx-sub) !important;
+		font-weight: 500 !important;
+	}
+
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-colon) {
+		color: var(--rh-gold) !important;
+	}
+
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-issue) {
+		border-radius: 6px !important;
+		background: rgba(223, 199, 158, 0.14) !important;
+		color: var(--rh-gold) !important;
+	}
+
+	.rh-body :deep(.draw-hub-card.is-single .draw-hub-time-num),
+	.rh-body :deep(.draw-hub-card.is-single.is-mobile .draw-hub-time-num) {
+		border: 1px solid rgba(212, 175, 115, 0.26) !important;
+		border-radius: 10px !important;
+		background: rgba(0, 0, 0, 0.40) !important;
+		color: #E5D2AE !important;
+	}
+
+	/* ── 官方核对入口 ── */
 	.rh-official {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16rpx;
-		margin-bottom: 22rpx;
-		padding: 18rpx 20rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		background: #0a0a0a;
+		gap: 12px;
+		margin-bottom: 14px;
+		padding: 14px 16px;
+		border-radius: 16px;
+		border: 1px solid var(--rh-line);
+		background: var(--rh-card-grad);
+		box-shadow: var(--rh-shadow-card);
 	}
 
 	.rh-official-copy {
 		display: flex;
 		flex-direction: column;
-		gap: 6rpx;
+		gap: 5px;
 		min-width: 0;
 	}
 
 	.rh-official-title {
-		color: #f6d98a;
-		font-size: 26rpx;
-		font-weight: 800;
+		color: var(--rh-tx);
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.35;
 	}
 
 	.rh-official-desc {
-		color: #c4a45a;
-		font-size: 22rpx;
-		font-weight: 700;
+		color: var(--rh-tx-sub);
+		font-size: 12px;
+		font-weight: 500;
 	}
 
-	.rh-official-btn,
-	.rh-official-btn text {
+	.rh-official-btn {
 		flex-shrink: 0;
-		padding: 12rpx 22rpx;
-		border: 1px solid #ffe7a3;
-		background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%);
-		color: #1a1408;
-		font-size: 24rpx;
-		font-weight: 900;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 8px 16px;
+		border-radius: 10px;
+		border: 1px solid rgba(243, 229, 208, 0.35);
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+		/* uni-app 把 <text> 编译成 <uni-text>，选择器打不中，深色字靠父级继承 */
+		color: #141311;
 	}
 
-	.rh-official-btn text {
-		padding: 0;
-		border: 0;
-		background: transparent;
+	.rh-official-btn:active {
+		opacity: 0.88;
 	}
 
+	/* uni-app H5 把 <text> 编译成带 data-v 的 <span>，text/uni-text 选择器都打不中 */
+	.rh-official-btn span,
+	.rh-official-btn text,
+	.rh-official-btn :deep(uni-text) {
+		color: #141311 !important;
+		font-size: 12.5px;
+		font-weight: 800;
+		letter-spacing: 0.2px;
+	}
+
+	/* ── 日期分组标题 ── */
 	.rh-date-sep {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
+		gap: 8px;
 		box-sizing: border-box;
 		width: 100%;
-		margin: 28rpx 0 16rpx;
-		padding: 0 4rpx;
-		border: none;
-		border-radius: 0;
-		background: transparent;
+		margin: 20px 0 10px;
+		padding: 0 2px;
 	}
 
 	.rh-date-icon {
@@ -707,36 +784,36 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: #f6d98a;
+		color: var(--rh-ico);
 	}
 
 	.rh-date-text {
 		flex-shrink: 0;
-		color: #f6d98a;
-		font-size: 26rpx;
-		font-weight: 800;
+		color: var(--rh-tx-sub);
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: 0.6px;
 		line-height: 1;
 	}
 
 	.rh-date-line {
 		flex: 1;
-		height: 4rpx;
-		min-width: 40rpx;
-		border-radius: 999rpx;
-		background: linear-gradient(90deg, #d4af37 0%, rgba(212, 175, 55, 0.45) 42%, transparent 100%);
-		clip-path: polygon(0 0, 100% 42%, 100% 58%, 0 100%);
+		height: 1px;
+		min-width: 40px;
+		background: linear-gradient(90deg, rgba(212, 175, 115, 0.30) 0%, rgba(212, 175, 115, 0.10) 46%, transparent 100%);
 	}
 
+	/* ── 单条开奖记录 ── */
 	.rh-row {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 14rpx;
-		margin-bottom: 12rpx;
-		padding: 18rpx 20rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		border-radius: 0;
-		background: #0a0a0a;
+		gap: 8px;
+		margin-bottom: 10px;
+		padding: 13px 14px;
+		border-radius: 14px;
+		border: 1px solid var(--rh-line-soft);
+		background: var(--rh-card-grad);
+		box-shadow: var(--rh-shadow-row);
 	}
 
 	.rh-row-icon {
@@ -744,12 +821,7 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 52rpx;
-		height: 52rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.9);
-		border-radius: 50%;
-		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88));
-		color: #f6d98a;
+		color: var(--rh-ico);
 	}
 
 	.rh-row-main {
@@ -758,7 +830,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 6rpx;
+		gap: 4px;
 		text-align: left;
 	}
 
@@ -768,9 +840,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: #e3c56a;
-		font-size: 26rpx;
-		font-weight: 800;
+		color: var(--rh-tx);
+		font-size: 14.5px;
+		font-weight: 700;
 		text-align: left;
 	}
 
@@ -778,37 +850,34 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-start;
-		gap: 12rpx;
+		gap: 8px;
 		width: 100%;
+		overflow: hidden;
 	}
 
 	.rh-row-time,
 	.rh-row-period {
 		text-align: left;
+		color: var(--rh-tx-sub);
+		font-weight: 500;
+		white-space: nowrap;
 	}
 
 	.rh-row-time {
-		color: #c4a45a;
-		font-size: 24rpx;
-		font-weight: 700;
+		font-size: 12px;
 	}
 
 	.rh-row-period {
-		color: #c4a45a;
-		font-size: 22rpx;
-		font-weight: 700;
+		font-size: 11.5px;
+		font-variant-numeric: tabular-nums;
 	}
 
+	/* ── 号码球：沿用参考稿的哑光 3D 球（纯球面漫反射 + 落影，无描边高光） ── */
 	.rh-row-balls {
 		display: flex;
 		align-items: center;
-		gap: 8rpx;
+		gap: 5px;
 		flex-shrink: 0;
-	}
-
-	.rh-ball.is-wide {
-		width: 56rpx;
-		font-size: 22rpx;
 	}
 
 	.rh-ball,
@@ -817,200 +886,79 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		width: 52rpx;
-		height: 52rpx;
-		border: 2rpx solid #d4af37;
 		border-radius: 50%;
-		background: #111111;
-		color: #f6d98a;
-		font-size: 26rpx;
-		font-weight: 900;
 		line-height: 1;
+		font-variant-numeric: tabular-nums;
 	}
 
+	.rh-ball {
+		width: 28px;
+		height: 28px;
+		font-size: 13px;
+		font-weight: 800;
+		color: #E5D2AE;
+		background: radial-gradient(circle at 35% 32%, #3E3A33 0%, #242019 55%, #121110 100%);
+		box-shadow: 0 3px 5px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+	}
+
+	.rh-ball.is-wide {
+		width: 32px;
+		font-size: 11.5px;
+	}
+
+	/* 右侧 MP 核对圆标 */
 	.rh-mp {
-		margin-left: 4rpx;
-		border-color: rgba(212, 175, 55, 0.45);
-		color: rgba(246, 217, 138, 0.45);
+		width: 22px;
+		height: 22px;
+		margin-left: 2px;
+		font-size: 11px;
+		font-weight: 800;
+		background: rgba(255, 255, 255, 0.06);
+		color: var(--rh-dim);
 	}
 
 	.rh-mp.on {
-		border-color: #d4af37;
-		background: #d4af37;
-		color: #1a1408;
+		background: rgba(223, 199, 158, 0.16);
+		color: var(--rh-gold);
 	}
 
 	.rh-state {
-		padding: 26rpx 0 10rpx;
+		padding: 20px 0 10px;
 		text-align: center;
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 23rpx;
+		color: var(--rh-dim);
+		font-size: 12px;
 	}
 </style>
 
 <style>
-	html .rh-page.rh-page,
-	html[data-theme='light'] .rh-page.rh-page {
-		background-color: transparent !important;
+	/* theme.css 用 `html .rh-header`（0,1,1）!important 把子页头强铺成 tanchuang.webp
+	   弹窗金框并收缩内边距；这里类名双写抬到 (0,2,1) 拉回纯净毛玻璃横条 */
+	html .rh-header.rh-header,
+	html[data-theme='light'] .rh-header.rh-header {
+		border: 0 !important;
+		border-width: 0 !important;
+		border-image-source: none !important;
+		border-radius: 0 !important;
+		padding: calc(env(safe-area-inset-top) + 14px) 16px 10px !important;
+		background: transparent !important;
 		background-image: none !important;
+		box-shadow: none !important;
+		overflow: visible !important;
 	}
 
+	/* 标题回到米白（theme.css 把它写死成 #f6d98a） */
+	html .rh-page.rh-page .rh-title,
+	html .rh-header.rh-header .rh-title,
+	html[data-theme='light'] .rh-page.rh-page .rh-title,
+	html[data-theme='light'] .rh-header.rh-header .rh-title {
+		color: #F3E5D0 !important;
+		font-size: 17px !important;
+		font-weight: 800 !important;
+	}
+
+	/* 页面底色由 theme.css 全站双径向统一提供，这里只补回 .rh-bg 的兜底不透明底 */
 	html .rh-page.rh-page .rh-bg,
 	html[data-theme='light'] .rh-page.rh-page .rh-bg {
-		background-color: #0a0a0a !important;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
-		background-repeat: no-repeat !important;
-		background-position: center center !important;
-		background-size: 100% 100% !important;
-	}
-
-	html .rh-page.rh-page .rh-row,
-	html[data-theme='light'] .rh-page.rh-page .rh-row {
-		background: #0a0a0a !important;
-		background-image: none !important;
-		border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	}
-
-	html .rh-page.rh-page .rh-date-sep,
-	html[data-theme='light'] .rh-page.rh-page .rh-date-sep {
-		background: transparent !important;
-		border: none !important;
-		box-shadow: none !important;
-	}
-
-	html .rh-page.rh-page .rh-title,
-	html .rh-page.rh-page .rh-date-text,
-	html[data-theme='light'] .rh-page.rh-page .rh-title,
-	html[data-theme='light'] .rh-page.rh-page .rh-date-text {
-		color: #f6d98a !important;
-	}
-
-	html .rh-page.rh-page .rh-subtitle,
-	html[data-theme='light'] .rh-page.rh-page .rh-subtitle {
-		color: rgba(246, 217, 138, 0.78) !important;
-		opacity: 1 !important;
-	}
-
-	html .rh-page.rh-page .rh-row-name,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-name {
-		color: #e3c56a !important;
-	}
-
-	html .rh-page.rh-page .rh-row-time,
-	html .rh-page.rh-page .rh-row-period,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-time,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-period {
-		color: #c4a45a !important;
-	}
-
-	html .rh-page.rh-page .rh-ball,
-	html[data-theme='light'] .rh-page.rh-page .rh-ball {
-		background: #111111 !important;
-		border-color: #d4af37 !important;
-		color: #f6d98a !important;
-	}
-
-	html .rh-page.rh-page .rh-mp,
-	html[data-theme='light'] .rh-page.rh-page .rh-mp {
-		background: #111111 !important;
-		border-color: rgba(212, 175, 55, 0.45) !important;
-		color: rgba(246, 217, 138, 0.45) !important;
-	}
-
-	html .rh-page.rh-page .rh-mp.on,
-	html[data-theme='light'] .rh-page.rh-page .rh-mp.on {
-		background: #d4af37 !important;
-		border-color: #d4af37 !important;
-		color: #1a1408 !important;
-	}
-
-	html .rh-page.rh-page .rh-official,
-	html[data-theme='light'] .rh-page.rh-page .rh-official {
-		background: #0a0a0a !important;
-		background-image: none !important;
-		border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	}
-
-	html .rh-page.rh-page .rh-official-title,
-	html[data-theme='light'] .rh-page.rh-page .rh-official-title {
-		color: #f6d98a !important;
-	}
-
-	html .rh-page.rh-page .rh-official-desc,
-	html[data-theme='light'] .rh-page.rh-page .rh-official-desc {
-		color: #c4a45a !important;
-	}
-
-	html .rh-page.rh-page .rh-official-btn,
-	html .rh-page.rh-page .rh-official-btn text,
-	html[data-theme='light'] .rh-page.rh-page .rh-official-btn,
-	html[data-theme='light'] .rh-page.rh-page .rh-official-btn text {
-		background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%) !important;
-		color: #1a1408 !important;
-		border: 1px solid #ffe7a3 !important;
-	}
-
-	html .rh-page.rh-page .rh-official-btn text,
-	html[data-theme='light'] .rh-page.rh-page .rh-official-btn text {
-		background: transparent !important;
-		border: 0 !important;
-	}
-
-	html .rh-page.rh-page .rh-row-main,
-	html .rh-page.rh-page .rh-row-name,
-	html .rh-page.rh-page .rh-row-time,
-	html .rh-page.rh-page .rh-row-period,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-main,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-name,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-time,
-	html[data-theme='light'] .rh-page.rh-page .rh-row-period {
-		text-align: left !important;
-	}
-
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single) {
-		border: 1px solid rgba(212, 175, 55, 0.45) !important;
-		border-radius: 0 !important;
-		background: #0a0a0a !important;
-		background-image: none !important;
-		box-shadow: none !important;
-	}
-
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown),
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown.is-drawing),
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown.is-result),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown.is-drawing),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-countdown.is-result) {
-		background: transparent !important;
-		background-image: none !important;
-		box-shadow: none !important;
-		border: 0 !important;
-	}
-
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time-num),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time-num) {
-		border-color: rgba(212, 175, 55, 0.7) !important;
-		background: #141210 !important;
-		color: #ffe7a3 !important;
-	}
-
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-count-title),
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time),
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-colon),
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time-label),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-count-title),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-colon),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-time-label) {
-		color: #c4a45a !important;
-	}
-
-	html .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-issue),
-	html[data-theme='light'] .rh-page.rh-page :deep(.draw-hub-card.is-single .draw-hub-issue) {
-		background: rgba(212, 175, 55, 0.16) !important;
-		color: #ffe7a3 !important;
+		background-color: #0B0B0D !important;
 	}
 </style>

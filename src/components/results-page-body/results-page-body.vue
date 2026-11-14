@@ -2584,18 +2584,13 @@
 		width: 100%;
 		max-width: 760rpx;
 		overflow: visible;
-		border-style: solid;
-		border-width: 12px;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/tanchuang.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
+		/* 对齐首页：去掉 tanchuang.webp 图片花边，原 12px border 的内缩改用 padding */
+		padding: 12px;
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-radius: 20px;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 	}
 
 	.date-panel-head {
@@ -2714,25 +2709,17 @@
 		width: 100%;
 		max-height: 70vh;
 		box-sizing: border-box;
-		border-style: solid;
-		border-width: 24rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
+		/* 底部上滑面板：实心磨砂面 + 顶部圆角，原 24rpx border 改等量 padding */
+		padding: 24rpx;
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-bottom: 0;
+		border-top-left-radius: 20px;
+		border-top-right-radius: 20px;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5);
 		animation: resultSheetUp 220ms ease;
 		overflow: visible;
-	}
-
-	.result-select-sheet.is-period {
-		border-image-source: url('/static/beijn/tanchuang.webp');
 	}
 
 	@keyframes resultSheetUp {

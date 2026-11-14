@@ -174,20 +174,13 @@
 		width: 100%;
 		max-width: 420px;
 		box-sizing: border-box;
-		padding: 12px 8px 8px;
-		border-style: solid !important;
-		border-width: 12px !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/chouti.webp') !important;
-		border-image-slice: 12 fill !important;
-		border-image-width: 12px !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: #0a0a0a !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		box-shadow: none !important;
+		/* 原 12px border 兼作内缩，改用等量 padding 补偿 */
+		padding: calc(12px + 12px) calc(8px + 12px) calc(8px + 12px);
+		border: 1px solid rgba(212, 175, 115, 0.22) !important;
+		border-radius: 20px !important;
+		background-color: #131315 !important;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5) !important;
 		overflow: visible !important;
 		animation: pwaSheetUp 240ms ease both;
 	}

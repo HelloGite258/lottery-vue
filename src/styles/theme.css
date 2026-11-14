@@ -724,29 +724,38 @@ html[data-theme='light'] uni-page-body {
    位图已全部移除；各页自己的渐变光影保留 */
 html[data-theme='light'] .page-bg,
 html[data-theme='light'] .page {
-	background-color: #0A0A0A !important;
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 /* 活动详情（签到/转盘/救济金）：与活动中心同底——深黑 + 顶部香槟光晕，
    不再铺 wede.jpg 金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭） */
 html[data-theme='light'] .campaign-page > .page-bg,
 html .campaign-page > .page-bg {
-	background-color: #09090B !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
-		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center top !important;
+	background-position: center center !important;
 	background-size: 100% 100% !important;
 }
 
 /* 消息中心例外：列表/空状态页文字可读性优先，不铺全屏金箔底图，
    只保留极轻的品牌光晕（与大厅页豁免同一套路，选择器优先级更高） */
 html[data-theme='light'] .messages-page .page-bg {
-	background-color: #0A0A0A !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 14% 7%, rgba(var(--th-accent-rgb), 0.14), transparent 30%),
-		radial-gradient(circle at 92% 1%, rgba(var(--th-blue-rgb), 0.1), transparent 28%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 /* ── 首页设计 token：mobile-wrapper 底 / matte-box 哑光磨砂面 / 米金字 ──
@@ -832,7 +841,6 @@ html .page.lobby-page .lobby-category-badge,
 html .page.lobby-page .lobby-brand-badge,
 html .page.lobby-page .lobby-tile-thumb,
 html .page.lobby-page .lobby-online,
-html .page.lobby-page .game-fav,
 html .page.lobby-page .home-notice-wrap {
 	background-color: #131315 !important;
 	background-image: var(--lobby-noise-card), var(--lobby-card-image) !important;
@@ -1056,10 +1064,9 @@ html .page.lobby-page .lobby-quick-ico-svg {
 	text-shadow: none !important;
 }
 
-/* currentColor / 硬编码描边图标跟随米金 */
-html .page.lobby-page .game-fav-icon path {
-	stroke: var(--lobby-text) !important;
-}
+/* 收藏星标(.game-fav)的底色/描边/图标色全部由 components/game-fav-btn 自己管，
+   这里不要再统一成 lobby 卡片皮肤 —— 否则首页的星标会变成实心 #131315 圆片，
+   和「全部游戏」页的半透明圆底对不上。 */
 
 /* 图标与页脚：清掉剩余硬编码金色（uni-icons 字体图标、分类菱形、法律信息）。
    注意 uni-icons 实际渲染为 span.uni-icons，且 color 来自 inline style，必须用类选择器 + !important。 */
@@ -1421,12 +1428,12 @@ html[data-theme='light'] .vip-activity-page,
 html[data-theme='light'] .vip-activity-page .page-bg,
 html[data-theme='light'] .register-gift-page,
 html[data-theme='light'] .register-gift-page .page-bg {
-	background-color: #09090B !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
-		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center top !important;
+	background-position: center center !important;
 	background-size: 100% 100% !important;
 }
 
@@ -1435,14 +1442,13 @@ html .account-page,
 html .account-page .page-bg,
 html[data-theme='light'] .account-page,
 html[data-theme='light'] .account-page .page-bg {
-	background-color: #111214 !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.09) 0%, transparent 45%),
-		radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.10) 0%, transparent 50%),
-		linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center top !important;
-	background-size: cover !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 /* 活动 tab 页：huodong.html 的顶部香槟光晕 + 纵向深黑渐变（活动 / VIP 两个页签共用）
@@ -1455,12 +1461,12 @@ html[data-theme='light'] .activity-page,
 html[data-theme='light'] .activity-page .page-bg,
 html[data-theme='light'] .activity-page.is-vip-active,
 html[data-theme='light'] .activity-page.is-vip-active .page-bg {
-	background-color: #09090B !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
-		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center top !important;
+	background-position: center center !important;
 	background-size: 100% 100% !important;
 }
 
@@ -1511,10 +1517,10 @@ html[data-theme='light'] .about-page,
 html[data-theme='light'] .about-page .page-bg,
 html[data-theme='light'] .rh-page,
 html[data-theme='light'] .rh-page .rh-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -1522,10 +1528,13 @@ html[data-theme='light'] .rh-page .rh-bg {
 
 html[data-theme='light'] .pc-page .page-bg,
 html[data-theme='light'] .pc-page .page {
-	background:
-		radial-gradient(circle at 18% 0%, rgba(38, 122, 61, 0.06), transparent 30%),
-		radial-gradient(circle at 92% 10%, rgba(38, 122, 61, 0.03), transparent 26%),
-		linear-gradient(180deg, #eef3e7 0%, #f6f6f6 40%, #f6f6f6 100%);
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 /* =====================================================================
@@ -4164,10 +4173,13 @@ html[data-theme='light'] .messages-page {
 }
 
 html[data-theme='light'] .messages-page .page-bg {
-	background:
-		radial-gradient(circle at 14% 7%, rgba(var(--th-accent-rgb), 0.09), transparent 30%),
-		radial-gradient(circle at 92% 1%, rgba(var(--th-gold-rgb), 0.045), transparent 28%),
-		var(--th-bg);
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 html[data-theme='light'] .messages-page .read-all-btn {
@@ -4602,12 +4614,12 @@ html .vip-page,
 html .vip-page .page-bg,
 html[data-theme='light'] .vip-page,
 html[data-theme='light'] .vip-page .page-bg {
-	background-color: #09090B !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
-		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center top !important;
+	background-position: center center !important;
 	background-size: 100% 100% !important;
 }
 
@@ -4623,8 +4635,13 @@ html[data-theme='light'] .activity-page .vip-page,
 html[data-theme='light'] .activity-page .promo-page,
 html[data-theme='light'] .activity-page .vip-page .page-bg,
 html[data-theme='light'] .activity-page .promo-page .page-bg {
-	background: transparent !important;
-	background-image: none !important;
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 /* Home first-deposit popup: warm light surface with green actions and gold rewards. */
@@ -4777,15 +4794,14 @@ html .invite-page,
 html[data-theme='light'] .invite-page,
 html .invite-page .page-bg,
 html[data-theme='light'] .invite-page .page-bg {
-	background-color: #111214 !important;
-	background-image:
-		radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
-		radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
-		linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
-	background-repeat: no-repeat !important;
-	background-position: center top !important;
-	background-size: cover !important;
 	color: var(--th-tx-strong);
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 html[data-theme='light'] .invite-page .page-header {
@@ -6961,10 +6977,10 @@ html .invite-page,
 html .invite-page .page-bg,
 html[data-theme='light'] .invite-page,
 html[data-theme='light'] .invite-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7080,10 +7096,10 @@ html .redeem-page,
 html .redeem-page .page-bg,
 html[data-theme='light'] .redeem-page,
 html[data-theme='light'] .redeem-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7138,10 +7154,10 @@ html .balance-records-page,
 html .balance-records-page .page-bg,
 html[data-theme='light'] .balance-records-page,
 html[data-theme='light'] .balance-records-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7204,10 +7220,10 @@ html .order-history-page,
 html .order-history-page .page-bg,
 html[data-theme='light'] .order-history-page,
 html[data-theme='light'] .order-history-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7293,10 +7309,10 @@ html .payment-page,
 html .payment-page .page-bg,
 html[data-theme='light'] .payment-page,
 html[data-theme='light'] .payment-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7391,10 +7407,10 @@ html .bet-records-page,
 html .bet-records-page .page-bg,
 html[data-theme='light'] .bet-records-page,
 html[data-theme='light'] .bet-records-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
@@ -7700,10 +7716,13 @@ html .faq-page,
 html .faq-page .page-bg,
 html[data-theme='light'] .faq-page,
 html[data-theme='light'] .faq-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #0B0B0D !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
 html .faq-page .faq-card,
@@ -8561,4 +8580,1523 @@ html .invite-chest-page .condition-value,
 html[data-theme='light'] .invite-chest-page .condition-value {
 	color: #E5CFA4 !important;
 	font-weight: 600 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   全站页面底色统一 = 首页 .page.lobby-page
+   首页实测（CDP computed）：
+     background-color: #0B0B0D
+     background-image:
+       radial-gradient(85% 35% at 50% 0%,   rgba(212,175,115,.06) 0%, transparent 100%),
+       radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%)
+   各页原本各写一套（#111214、#09090B、#0a0a0a、#131316→#0A0A0B …），
+   这里用 .page-bg.page-bg 类名双写 + 枚举各页根类来压过 scoped 规则。
+   ═══════════════════════════════════════════════════════════════════ */
+html body,
+html #app,
+html uni-app,
+html uni-page-body {
+	background-color: #0A0A0A !important;
+}
+
+html .page-bg.page-bg,
+html .messages-page .page-bg.page-bg,
+html .campaign-page > .page-bg.page-bg,
+html .account-page,
+html .activity-page,
+html .auth-page,
+html .avatar-page,
+html .records-page,
+html .bet-page,
+html .clp-page,
+html .cpp-page,
+html .faq-page,
+html .index-page,
+html .invite-page,
+html .rules-page,
+html .profile-page,
+html .promo-page,
+html .realname-page,
+html .redeem-page,
+html .results-page,
+html .security-page,
+html .settings-page,
+html .vip-page,
+html .about-page,
+html .customer-page,
+html .payment-page,
+html .rc-page,
+html .withdraw-page,
+html .games-page,
+html .racing-page,
+html .rh-page,
+html .sg-page,
+html .go-game-page,
+html .hz-page {
+	background-color: #0B0B0D !important;
+	background-image:
+		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+		radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   全站按钮皮肤统一 = 首页两套（CDP 实测 .lobby-auth-btn）
+   主按钮 .solid ：香槟渐变 #DFC79E→#A88B5B + 深字 #141311 + 淡金边 + 暖金光晕
+   次按钮 .ghost ：4% 白面 + 12% 白边 + #D6C5A9 字
+   选择器用「类名双写」把特异性抬到 (0,2,1) 以上，才能压过各页 scoped 的
+   .xxx-btn[data-v-xxx] (0,2,0)；圆角/尺寸/字重沿用各页原值，只统一配色。
+   ═══════════════════════════════════════════════════════════════════ */
+html .auth-submit.auth-submit,
+html .doc-agree-btn.doc-agree-btn,
+html .pwa-cta.pwa-cta,
+html .dnw-btn--primary.dnw-btn--primary,
+html .dnl-btn--gold.dnl-btn--gold,
+html .wc-btn--primary.wc-btn--primary,
+html .poster-action-btn.primary.primary,
+html .draw-hub-cta.draw-hub-cta,
+html .primary-btn.primary-btn,
+html .secondary-btn.secondary-btn,
+html .lucky-bet-btn.lucky-bet-btn,
+html .wide-btn.wide-btn,
+html .lobby-hero-cta.lobby-hero-cta,
+html .lobby-action-cta.lobby-action-cta,
+html .fixed-btn.fixed-btn,
+html .cta-button.cta-button,
+html .retry-btn.retry-btn,
+html .add-slip-btn.add-slip-btn,
+html .confirm-btn.confirm-btn,
+html .play-btn.play-btn,
+html .guide-next-btn.guide-next-btn,
+html .claim-btn.claim-btn,
+html .start-btn.start-btn,
+html .quick-play-btn.quick-play-btn,
+html .rbw-claim-btn.rbw-claim-btn,
+html .rbw-claim-bar.rbw-claim-bar,
+html .submit-btn.submit-btn,
+html .save-btn.save-btn,
+html .join-btn.join-btn,
+html .hero-cta.hero-cta,
+html .hero-upgrade-btn.hero-upgrade-btn,
+html .hero-claim-btn.hero-claim-btn,
+html .rc-submit.rc-submit,
+html .rc-pay-btn.primary.primary,
+html .processing-btn.processing-btn,
+html .bind-safe-password-btn.bind-safe-password-btn,
+html .results-btn.results-btn,
+html .rf-btn.rf-btn,
+html .analysis-sort-btn.active.active,
+html .official-stream-action.official-stream-action,
+html .first-deposit-popup-action.first-deposit-popup-action,
+html .mr-action.mr-action,
+html .drawer-wallet-btn.is-deposit.is-deposit,
+html .drawer-wallet-btn.is-register.is-register {
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .modal-btn.is-cancel.is-cancel,
+html .dnl-btn--ghost.dnl-btn--ghost,
+html .drawer-wallet-btn.is-login.is-login,
+html .drawer-wallet-btn.is-withdraw.is-withdraw,
+html .draw-hub-small-btn.draw-hub-small-btn,
+html .quick-btn.quick-btn,
+html .dt-side-btn.dt-side-btn,
+html .slip-del-btn.slip-del-btn,
+html .header-record-btn.header-record-btn,
+html .header-history-btn.header-history-btn,
+html .qp-refresh-btn.qp-refresh-btn,
+html .lucky-refresh-btn.lucky-refresh-btn,
+html .adv-quick-btn.adv-quick-btn,
+html .next-ticket-btn.next-ticket-btn,
+html .previous-ticket-btn.previous-ticket-btn,
+html .combo-info-btn.combo-info-btn,
+html .top-auth-btn.ghost.ghost,
+html .read-all-btn.read-all-btn,
+html .manage-account-btn.manage-account-btn,
+html .contact-btn.contact-btn,
+html .delete-btn.delete-btn,
+html .clabe-clear-btn.clabe-clear-btn,
+html .ag-tm-toggle-btn.ag-tm-toggle-btn,
+html .ag-tm-status-btn.ag-tm-status-btn,
+html .ag-cta.ag-cta,
+html .sg-page-btn.sg-page-btn,
+html .poster-retry-btn.poster-retry-btn,
+html .poster-action-btn.secondary.secondary,
+html .pwa-cta--ghost.pwa-cta--ghost {
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: #D6C5A9 !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	box-shadow: none !important;
+}
+
+/* 统一按钮皮肤后，禁用态要压暗，否则金色实心看起来仍可点 */
+html button[disabled],
+html button.disabled,
+html [class*='btn'].disabled,
+html [class*='submit'].disabled,
+html [class*='btn'].is-disabled {
+	opacity: 0.42 !important;
+	filter: saturate(0.35) !important;
+}
+
+/* 漏网主按钮（类名不含 btn/submit 关键词）补齐 */
+html .quick-select-generate.quick-select-generate,
+html .hz-play.hz-play,
+html .hz-official-go.hz-official-go,
+html .rc-fast.rc-fast,
+html .rc-gift.rc-gift {
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .quick-select-generate .quick-select-generate-text,
+html .hz-play text,
+html .hz-official-go text {
+	color: #141311 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   全站底部弹层 / 提示弹窗皮肤 = 首页材质
+   背景：theme.css 中多处 `html .xxx { border-image-source: tanchuang.webp
+   !important }` 把弹层套成图片花边，scoped 样式压不过。这里用类名双写
+   把特异性抬到 (0,3,1) 并统一改回首页材质：
+     面 #131315 + radial-gradient(130% 130% at 15% 10%, #2B2B2F, #131315)
+     边 rgba(212,175,115,.22)  阴影 inset 白高光 + 深投影
+   底部上滑面板保留「顶部圆角、底部贴边」的造型。
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 底部上滑面板 */
+html .result-select-sheet.result-select-sheet,
+html .mode-sheet.mode-sheet,
+html .position-help-sheet.position-help-sheet,
+html .mp-info-sheet.mp-info-sheet {
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-bottom: 0 !important;
+	border-image: none !important;
+	border-radius: 20px 20px 0 0 !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 居中 / 浮起弹窗（四角圆角） */
+html .results-page .date-panel.date-panel,
+html .poster-modal-panel.poster-modal-panel,
+html .pwa-sheet.pwa-sheet,
+html .modal-sheet.modal-sheet,
+html .first-deposit-popup.first-deposit-popup {
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-image: none !important;
+	border-radius: 20px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 通用弹窗类名（modal-box / modal-card / info-sheet 等）同样去掉图片花边 */
+html .modal-box.modal-box,
+html .modal-card.modal-card,
+html .info-sheet.info-sheet,
+html .quick-select-sheet.quick-select-sheet,
+html .install-modal-box.install-modal-box,
+html .bet-records-page .number-modal.number-modal {
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-image: none !important;
+	border-radius: 20px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 底部上滑类通用弹层：顶部圆角、底部贴边 */
+html .doc-sheet.doc-sheet,
+html .bottom-sheet-panel.bottom-sheet-panel,
+html .pin-sheet.pin-sheet {
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-bottom: 0 !important;
+	border-image: none !important;
+	border-radius: 20px 20px 0 0 !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   记录页统一皮肤：余额明细 / 充值提现记录 / 投注记录
+   形状取自 balance-details.html 参考稿（圆角卡 · 日期分组 · 柔和圆标 · 三列汇总），
+   配色统一到首页/抽屉：卡面 #131315 径向提亮、细白 6% 描边、香槟金 #DFC79E、
+   米白字 #F3E5D0、副标 #8C8275、图标 #C8B08A、支出红 #F25555。
+   三页共用 .records-page / .filter-chip / .summary-* / .record-* 类名，
+   这里类名双写 (0,3,1) 一次覆盖，避免三份 scoped 各改一遍还容易漂移。
+   ═══════════════════════════════════════════════════════════════════ */
+html .records-page.records-page {
+	--rec-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+	--rec-line-soft: rgba(255, 255, 255, 0.06);
+	--rec-line-gold: rgba(212, 175, 115, 0.22);
+	--rec-tx: #F3E5D0;
+	--rec-tx-sub: #8C8275;
+	--rec-tx-dim: #6E6559;
+	--rec-gold: #DFC79E;
+	--rec-gold-deep: #A88B5B;
+	--rec-ico: #C8B08A;
+	--rec-red: #F25555;
+	--rec-shadow-card: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35);
+	--rec-shadow-row: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+/* ── 页头：去掉 tanchuang.webp 弹窗金框，回到纯净横条 ── */
+html .records-page.records-page .page-header {
+	box-sizing: border-box !important;
+	border: 0 !important;
+	border-width: 0 !important;
+	border-image-source: none !important;
+	border-radius: 0 !important;
+	height: auto !important;
+	padding: calc(env(safe-area-inset-top) + 12px) 16px 8px !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .records-page.records-page .page-header .back-btn {
+	width: 36px !important;
+	height: 36px !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	border: 1px solid var(--rec-line-gold) !important;
+	border-radius: 50% !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html .records-page.records-page .page-header .back-btn .uni-icons,
+html .records-page.records-page .page-header .back-btn [class*='uniui-'] {
+	color: var(--rec-ico) !important;
+}
+
+html .records-page.records-page .header-title {
+	color: var(--rec-tx) !important;
+	font-size: 17px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.2px !important;
+	line-height: 1.25 !important;
+}
+
+html .records-page.records-page .page-header .header-desc {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.3 !important;
+}
+
+/* ── 时间 / 类型筛选：独立胶囊，选中态走全站金色实心按钮 ── */
+html .records-page.records-page .filter-chip,
+html .records-page.records-page .type-chip {
+	height: 34px !important;
+	padding: 0 15px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-radius: 999px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 12.5px !important;
+	font-weight: 600 !important;
+}
+
+html .records-page.records-page .filter-chip.is-active,
+html .records-page.records-page .type-chip.is-active {
+	border-color: rgba(243, 229, 208, 0.35) !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	font-weight: 800 !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+/* ── 彩种切换（投注记录）：下划线 tab 改胶囊，与开奖历史页同款 ── */
+html .records-page.records-page .record-kind-tabs {
+	gap: 10px !important;
+	padding: 0 16px 10px !important;
+	border-bottom: 0 !important;
+}
+
+html .records-page.records-page .record-kind-tab {
+	height: 36px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-bottom: 1px solid var(--rec-line-soft) !important;
+	border-radius: 999px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+}
+
+html .records-page.records-page .record-kind-tab.is-active {
+	border-color: rgba(243, 229, 208, 0.35) !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .records-page.records-page .record-kind-text {
+	color: var(--rec-tx-sub) !important;
+	font-size: 12.5px !important;
+	font-weight: 700 !important;
+}
+
+html .records-page.records-page .record-kind-tab.is-active .record-kind-text {
+	color: #141311 !important;
+	font-weight: 800 !important;
+}
+
+/* ── 汇总：参考稿的「一张卡三列 + 竖分隔线」（余额明细 / 充值提现） ── */
+html .records-page.records-page .summary-grid {
+	display: grid !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	gap: 0 !important;
+	margin-bottom: 16px !important;
+	padding: 14px 4px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-radius: 16px !important;
+	background: var(--rec-card-grad) !important;
+	box-shadow: var(--rec-shadow-card) !important;
+}
+
+html .records-page.records-page .summary-card {
+	position: relative !important;
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	padding: 0 4px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	text-align: center !important;
+}
+
+html .records-page.records-page .summary-card.is-wide {
+	grid-column: auto !important;
+}
+
+html .records-page.records-page .summary-card:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	top: 14%;
+	right: 0;
+	width: 1px;
+	height: 72%;
+	background: rgba(255, 255, 255, 0.06);
+}
+
+html .records-page.records-page .summary-label {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+}
+
+html .records-page.records-page .summary-value {
+	color: var(--rec-tx) !important;
+	font-size: 16px !important;
+	font-weight: 800 !important;
+	line-height: 1.2 !important;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+html .records-page.records-page .summary-value.is-income {
+	color: var(--rec-gold) !important;
+}
+
+html .records-page.records-page .summary-value.is-expense {
+	color: var(--rec-red) !important;
+}
+
+html .records-page.records-page .summary-value.is-neutral {
+	color: var(--rec-tx) !important;
+}
+
+html .records-page.records-page .summary-sub {
+	color: var(--rec-tx-dim) !important;
+	font-size: 10.5px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+}
+
+html .records-page.records-page .summary-sub.is-income {
+	color: rgba(223, 199, 158, 0.72) !important;
+}
+
+/* ── 投注记录：汇总卡内部是「盈亏 + 胜率」两栏，保持 2+1 但统一成圆角卡 ── */
+html .records-page.bet-records-page .summary-grid {
+	gap: 10px !important;
+	margin-bottom: 16px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html .records-page.bet-records-page .summary-card {
+	align-items: flex-start !important;
+	justify-content: flex-start !important;
+	gap: 6px !important;
+	padding: 14px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-radius: 16px !important;
+	background: var(--rec-card-grad) !important;
+	background-image: var(--rec-card-grad) !important;
+	box-shadow: var(--rec-shadow-card) !important;
+	text-align: left !important;
+}
+
+html .records-page.bet-records-page .summary-card.is-wide {
+	grid-column: 1 / -1 !important;
+	/* 这张卡内部是「盈亏 | 胜率」左右两栏，基础规则把 flex 方向压成 column 会拆行 */
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+}
+
+html .records-page.bet-records-page .summary-card::after {
+	display: none !important;
+}
+
+html .records-page.bet-records-page .summary-value {
+	font-size: 17px !important;
+}
+
+/* ── 日期分组标题 ── */
+html .records-page.records-page .record-date-divider {
+	gap: 8px !important;
+	margin: 18px 2px 10px !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.6px !important;
+	line-height: 1 !important;
+}
+
+html .records-page.records-page .record-date-line {
+	height: 1px !important;
+	background: linear-gradient(90deg, rgba(212, 175, 115, 0.30) 0%, rgba(212, 175, 115, 0.10) 46%, transparent 100%) !important;
+}
+
+/* ── 记录卡：圆角 + 左上径向提亮 + 细白描边 ── */
+html .records-page.records-page .record-card,
+html .records-page.records-page .skeleton-card {
+	gap: 12px !important;
+	padding: 13px 14px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-radius: 14px !important;
+	background: var(--rec-card-grad) !important;
+	background-image: var(--rec-card-grad) !important;
+	box-shadow: var(--rec-shadow-row) !important;
+}
+
+html .records-page.records-page .record-card.is-win,
+html .records-page.records-page .record-card.is-lost,
+html .records-page.records-page .record-card.is-partial,
+html .records-page.records-page .record-card.is-pending,
+html .records-page.records-page .record-card.is-cancelled {
+	border-color: var(--rec-line-soft) !important;
+	background: var(--rec-card-grad) !important;
+	background-image: var(--rec-card-grad) !important;
+}
+
+html .records-page.records-page .record-list {
+	gap: 10px !important;
+}
+
+/* 类型圆标：34px 正圆 + 柔和半透明底（参考稿） */
+html .records-page.records-page .record-icon {
+	width: 34px !important;
+	height: 34px !important;
+	border-radius: 50% !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: var(--rec-tx-sub) !important;
+}
+
+html .records-page.records-page .record-icon.is-income {
+	border: 0 !important;
+	background: rgba(223, 199, 158, 0.14) !important;
+	color: var(--rec-gold) !important;
+}
+
+html .records-page.records-page .record-icon.is-expense {
+	border: 0 !important;
+	background: rgba(242, 85, 85, 0.14) !important;
+	color: var(--rec-red) !important;
+}
+
+html .records-page.records-page .record-icon.is-neutral {
+	border: 0 !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: var(--rec-tx-sub) !important;
+}
+
+/* 投注记录的状态圆标：底色跟着输赢走，别被上面的灰底抹平 */
+html .records-page.records-page .record-icon.is-win {
+	border: 0 !important;
+	background: rgba(223, 199, 158, 0.16) !important;
+	color: var(--rec-gold) !important;
+}
+
+html .records-page.records-page .record-icon.is-lost {
+	border: 0 !important;
+	background: rgba(242, 85, 85, 0.14) !important;
+	color: var(--rec-red) !important;
+}
+
+html .records-page.records-page .record-icon.is-pending,
+html .records-page.records-page .record-icon.is-partial {
+	border: 0 !important;
+	background: rgba(212, 175, 115, 0.14) !important;
+	color: var(--rec-gold) !important;
+}
+
+html .records-page.records-page .record-icon.is-cancelled {
+	border: 0 !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: var(--rec-tx-dim) !important;
+}
+
+html .records-page.records-page .record-title {
+	color: var(--rec-tx) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	line-height: 1.25 !important;
+}
+
+html .records-page.records-page .record-amount,
+html .records-page.records-page .record-profit {
+	font-size: 15px !important;
+	font-weight: 800 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .records-page.records-page .record-amount.is-income,
+html .records-page.records-page .record-profit.is-income {
+	color: var(--rec-gold) !important;
+}
+
+html .records-page.records-page .record-amount.is-expense,
+html .records-page.records-page .record-profit.is-expense {
+	color: var(--rec-red) !important;
+}
+
+html .records-page.records-page .record-amount.is-neutral,
+html .records-page.records-page .record-profit.is-neutral {
+	color: var(--rec-tx) !important;
+}
+
+html .records-page.records-page .record-meta {
+	gap: 8px !important;
+	margin-top: 0 !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.3 !important;
+}
+
+html .records-page.records-page .record-txid,
+html .records-page.records-page .record-order {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+	letter-spacing: 0 !important;
+}
+
+html .records-page.records-page .record-copy-icon {
+	color: var(--rec-tx-sub) !important;
+	opacity: 0.75;
+}
+
+html .records-page.records-page .record-time {
+	color: var(--rec-tx-dim) !important;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 充值提现第三行（卡号 / 实际到账）：降为副标灰，卡号走等宽 */
+html .records-page.records-page .record-extra {
+	gap: 8px !important;
+	margin-top: 3px !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.3 !important;
+}
+
+html .records-page.records-page .record-card-text,
+html .records-page.records-page .record-actual {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* ── 空态 / 加载态 / 重试 ── */
+html .records-page.records-page .empty-icon-wrap {
+	width: 72px !important;
+	height: 72px !important;
+	border: 1px solid var(--rec-line-gold) !important;
+	border-radius: 18px !important;
+	background: var(--rec-card-grad) !important;
+	background-image: var(--rec-card-grad) !important;
+}
+
+html .records-page.records-page .empty-svg-icon {
+	color: var(--rec-ico) !important;
+	font-size: 30px !important;
+}
+
+html .records-page.records-page .empty-title {
+	margin-top: 14px !important;
+	color: var(--rec-tx) !important;
+	font-size: 15px !important;
+	font-weight: 800 !important;
+}
+
+html .records-page.records-page .empty-desc {
+	margin-top: 6px !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+html .records-page.records-page .retry-btn {
+	margin-top: 16px !important;
+	padding: 9px 20px !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 10px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	font-size: 12.5px !important;
+	font-weight: 800 !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .records-page.records-page .load-state {
+	padding: 18px 0 6px !important;
+	color: var(--rec-tx-dim) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+}
+
+html .records-page.records-page .skeleton-line {
+	background: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* ── 状态徽章：保留输赢语义色，只统一形状与字号 ── */
+html .records-page.records-page .status-badge {
+	border-radius: 6px !important;
+	font-weight: 700 !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   子页面统一皮肤：客服 / 个人资料 / 收款账户 / 常见问题
+   对齐首页：黑金 wash 底 + #131315 径向卡面 + 白 6% 描边 + 香槟金强调
+   沿用 var(--sub-*) 一套令牌，四页共用
+   ═══════════════════════════════════════════════════════════════ */
+
+html .faq-page,
+html .customer-page,
+html .payment-page,
+html .profile-page {
+	--sub-card-bg: #131315;
+	--sub-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+	--sub-card-line: rgba(255, 255, 255, 0.06);
+	--sub-card-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 6px 18px rgba(0, 0, 0, 0.35);
+	--sub-gold-soft: rgba(212, 175, 115, 0.14);
+	--sub-gold-line: rgba(212, 175, 115, 0.22);
+	--sub-gold: #DFC79E;
+	--sub-gold-deep: #A88B5B;
+	--sub-ink: #141311;
+	--sub-tx: #F3E5D0;
+	--sub-tx-menu: #E2D4BC;
+	--sub-tx-sub: #8C8275;
+	--sub-tx-label: #8C7E6A;
+	--sub-tx-dim: #6E6559;
+	--sub-ico: #C8B08A;
+}
+
+/* ── 页头：去弹窗图片花边，标题米白、副标暖灰 ─────────────── */
+
+html .faq-page.faq-page .page-header,
+html .customer-page.customer-page .page-header,
+html .payment-page.payment-page .page-header,
+html .profile-page.profile-page .page-header {
+	border: 0 !important;
+	border-width: 0 !important;
+	border-image: none !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+	background: rgba(11, 11, 13, 0.86) !important;
+	backdrop-filter: blur(18px) saturate(1.15) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+	padding: calc(env(safe-area-inset-top) + 10px) 16px 10px !important;
+}
+
+html .faq-page.faq-page .back-btn,
+html .customer-page.customer-page .back-btn,
+html .payment-page.payment-page .back-btn,
+html .profile-page.profile-page .back-btn {
+	width: 36px !important;
+	height: 36px !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 50% !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html .faq-page.faq-page .page-header .header-title,
+html .customer-page.customer-page .page-header .header-title,
+html .payment-page.payment-page .page-header .header-title,
+html .profile-page.profile-page .page-header .header-title {
+	color: var(--sub-tx) !important;
+	font-size: 17px !important;
+	font-weight: 800 !important;
+	line-height: 1.15 !important;
+	letter-spacing: 0.2px !important;
+}
+
+html .faq-page.faq-page .page-header .header-desc,
+html .customer-page.customer-page .page-header .header-desc,
+html .payment-page.payment-page .page-header .header-desc,
+html .profile-page.profile-page .page-header .header-desc {
+	overflow: hidden !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.3 !important;
+	white-space: nowrap !important;
+	text-overflow: ellipsis !important;
+}
+
+/* ── 常见问题 ─────────────────────────────────────────── */
+
+html .faq-page.faq-page .faq-card {
+	padding: 4px 16px !important;
+	border: 1px solid var(--sub-card-line) !important;
+	border-radius: 16px !important;
+	background-color: var(--sub-card-bg) !important;
+	background-image: var(--sub-card-grad) !important;
+	box-shadow: var(--sub-card-shadow) !important;
+}
+
+html .faq-page.faq-page .faq-row {
+	padding: 15px 0 !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+html .faq-page.faq-page .faq-icon {
+	width: 22px !important;
+	height: 22px !important;
+	border: 1px solid var(--sub-gold-line) !important;
+	background: var(--sub-gold-soft) !important;
+	color: var(--sub-ico) !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+}
+
+html .faq-page.faq-page .faq-question {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	line-height: 1.45 !important;
+}
+
+html .faq-page.faq-page .faq-toggle {
+	width: 22px !important;
+	height: 22px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: var(--sub-ico) !important;
+}
+
+html .faq-page.faq-page .faq-row.is-open .faq-toggle {
+	background: var(--sub-gold-soft) !important;
+	color: var(--sub-gold) !important;
+}
+
+html .faq-page.faq-page .faq-answer {
+	margin: 10px 0 0 34px !important;
+	color: rgba(232, 232, 235, 0.62) !important;
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.7 !important;
+}
+
+html .faq-page.faq-page .faq-answer b,
+html .faq-page.faq-page .faq-answer strong {
+	color: var(--sub-tx-menu) !important;
+	font-weight: 700 !important;
+}
+
+/* ── 客服与帮助 ───────────────────────────────────────── */
+
+html .customer-page.customer-page .faq-entry,
+html .customer-page.customer-page .service-card,
+html .customer-page.customer-page .empty-wrap {
+	border: 1px solid var(--sub-card-line) !important;
+	border-radius: 14px !important;
+	background-color: var(--sub-card-bg) !important;
+	background-image: var(--sub-card-grad) !important;
+	box-shadow: var(--sub-card-shadow) !important;
+}
+
+html .customer-page.customer-page .faq-entry {
+	min-height: 58px !important;
+	padding: 12px 14px !important;
+	gap: 12px !important;
+	border-color: var(--sub-gold-line) !important;
+	background-image:
+		radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.10), transparent 48%),
+		radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+}
+
+html .customer-page.customer-page .faq-icon {
+	width: 30px !important;
+	height: 30px !important;
+}
+
+html .customer-page.customer-page .faq-title {
+	color: var(--sub-tx) !important;
+	font-size: 13.5px !important;
+	font-weight: 700 !important;
+}
+
+html .customer-page.customer-page .faq-desc {
+	margin-top: 3px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .customer-page.customer-page .service-card.is-open {
+	border-color: rgba(212, 175, 115, 0.26) !important;
+	background-image:
+		radial-gradient(130% 130% at 15% 0%, rgba(212, 175, 115, 0.08), transparent 52%),
+		radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+}
+
+html .customer-page.customer-page .service-icon {
+	width: 28px !important;
+	height: 28px !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	color: var(--sub-ico) !important;
+}
+
+html .customer-page.customer-page .service-icon-img {
+	width: 28px !important;
+	height: 28px !important;
+	border-radius: 8px !important;
+}
+
+html .customer-page.customer-page .service-title {
+	color: var(--sub-tx) !important;
+	font-size: 13.5px !important;
+	font-weight: 700 !important;
+}
+
+html .customer-page.customer-page .service-subtitle {
+	margin-top: 3px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .customer-page.customer-page .service-count {
+	color: var(--sub-tx-label) !important;
+	font-size: 10.5px !important;
+	font-weight: 600 !important;
+}
+
+html .customer-page.customer-page .contact-list {
+	border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+html .customer-page.customer-page .contact-row + .contact-row {
+	border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+html .customer-page.customer-page .contact-name {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+}
+
+html .customer-page.customer-page .contact-link {
+	margin-top: 2px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+html .customer-page.customer-page .contact-btn {
+	height: 28px !important;
+	padding: 0 14px !important;
+	border-radius: 9px !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+}
+
+html .customer-page.customer-page .support-btn {
+	width: 36px !important;
+	height: 36px !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	box-shadow: none !important;
+	color: var(--sub-ico) !important;
+}
+
+html .customer-page.customer-page .support-dot {
+	top: 3px !important;
+	right: 3px !important;
+	width: 7px !important;
+	height: 7px !important;
+	border: 2px solid #131315 !important;
+}
+
+html .customer-page.customer-page .support-btn svg,
+html .customer-page.customer-page .support-btn path {
+	fill: var(--sub-ico) !important;
+	color: var(--sub-ico) !important;
+}
+
+html .customer-page.customer-page .empty-icon {
+	width: 46px !important;
+	height: 46px !important;
+	border-radius: 14px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html .customer-page.customer-page .empty-title {
+	margin-top: 12px !important;
+	color: var(--sub-tx) !important;
+	font-size: 15px !important;
+	font-weight: 700 !important;
+}
+
+html .customer-page.customer-page .empty-desc {
+	margin-top: 6px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+html .customer-page.customer-page .skeleton-card {
+	border-radius: 14px !important;
+	background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03)) !important;
+	background-size: 220% 100% !important;
+}
+
+/* ── 收款账户 ─────────────────────────────────────────── */
+
+html .payment-page.payment-page .bank-card,
+html .payment-page.payment-page .empty-card {
+	border: 1px solid var(--sub-card-line) !important;
+	border-radius: 16px !important;
+	background-color: var(--sub-card-bg) !important;
+	background-image: var(--sub-card-grad) !important;
+	box-shadow: var(--sub-card-shadow) !important;
+}
+
+html .payment-page.payment-page .bank-card {
+	padding: 16px !important;
+}
+
+html .payment-page.payment-page .bank-card.is-default {
+	border-color: rgba(212, 175, 115, 0.30) !important;
+	background-image:
+		radial-gradient(120% 120% at 88% 0%, rgba(212, 175, 115, 0.11), transparent 46%),
+		radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+}
+
+html .payment-page.payment-page .bank-icon,
+html .payment-page.payment-page .empty-icon {
+	border-radius: 12px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: var(--sub-ico) !important;
+}
+
+html .payment-page.payment-page .bank-name {
+	color: var(--sub-tx) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .bank-type {
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .clabe-text {
+	margin-top: 14px !important;
+	color: var(--sub-tx-menu) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+	letter-spacing: 1px !important;
+}
+
+html .payment-page.payment-page .card-bottom {
+	margin-top: 10px !important;
+}
+
+html .payment-page.payment-page .holder-name {
+	color: var(--sub-tx-dim) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.5px !important;
+}
+
+html .payment-page.payment-page .default-radio {
+	border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	box-shadow: none !important;
+}
+
+html .payment-page.payment-page .default-radio.is-checked {
+	border-color: var(--sub-gold) !important;
+	background: rgba(223, 199, 158, 0.16) !important;
+	box-shadow: 0 0 0 3px rgba(223, 199, 158, 0.08) !important;
+}
+
+html .payment-page.payment-page .default-radio.is-checked .default-radio-dot {
+	background: var(--sub-gold) !important;
+}
+
+html .payment-page.payment-page .default-priority-text {
+	color: var(--sub-gold) !important;
+	font-size: 10.5px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .add-card-btn {
+	height: 50px !important;
+	border: 1.5px dashed rgba(212, 175, 115, 0.34) !important;
+	border-radius: 14px !important;
+	background: rgba(255, 255, 255, 0.02) !important;
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .add-plus {
+	color: var(--sub-gold) !important;
+	font-size: 18px !important;
+	font-weight: 400 !important;
+}
+
+html .payment-page.payment-page .card-count-chip {
+	background: rgba(212, 175, 115, 0.14) !important;
+	color: var(--sub-gold) !important;
+	font-size: 10.5px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .notice-card {
+	padding: 14px !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 14px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+	color: rgba(232, 232, 235, 0.58) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.6 !important;
+}
+
+html .payment-page.payment-page .empty-title {
+	margin-top: 12px !important;
+	color: var(--sub-tx) !important;
+	font-size: 15px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .empty-desc {
+	margin-top: 6px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+/* 添加账户弹窗内部 */
+
+html .payment-page.payment-page .modal-title {
+	color: var(--sub-tx) !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .field-label {
+	margin-bottom: 7px !important;
+	color: var(--sub-tx-label) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.2px !important;
+}
+
+html .payment-page.payment-page .account-type-tabs {
+	padding: 3px !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 12px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+}
+
+html .payment-page.payment-page .account-type-tab {
+	height: 34px !important;
+	border-radius: 9px !important;
+	color: var(--sub-tx-sub) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+}
+
+html .payment-page.payment-page .account-type-tab.active {
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: var(--sub-ink) !important;
+	font-weight: 800 !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .payment-page.payment-page .dark-switch.is-on {
+	border-color: rgba(223, 199, 158, 0.45) !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	box-shadow: none !important;
+}
+
+html .payment-page.payment-page .dark-switch.is-on .dark-switch-dot {
+	background: var(--sub-ink) !important;
+}
+
+html .payment-page.payment-page .bank-select,
+html .payment-page.payment-page .bank-preview,
+html .payment-page.payment-page .safe-password-input,
+html .payment-page.payment-page .default-switch-row {
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html .payment-page.payment-page .bank-select.has-value,
+html .payment-page.payment-page .bank-preview.is-known {
+	border-color: rgba(212, 175, 115, 0.24) !important;
+	background: rgba(212, 175, 115, 0.07) !important;
+}
+
+html .payment-page.payment-page .bank-select-title {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+}
+
+html .payment-page.payment-page .bank-select.has-value .bank-select-title {
+	color: var(--sub-gold) !important;
+}
+
+html .payment-page.payment-page .bank-select-desc {
+	color: var(--sub-tx-sub) !important;
+	font-size: 10.5px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .bank-dropdown {
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 12px !important;
+	background: #17171A !important;
+	box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6) !important;
+}
+
+html .payment-page.payment-page .bank-option {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+	color: var(--sub-tx-menu) !important;
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .bank-option.active {
+	background: rgba(212, 175, 115, 0.10) !important;
+	color: var(--sub-gold) !important;
+}
+
+html .payment-page.payment-page .default-switch-title {
+	color: var(--sub-tx-menu) !important;
+	font-size: 12.5px !important;
+	font-weight: 600 !important;
+}
+
+html .payment-page.payment-page .default-switch-desc {
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .safe-password-hint-card {
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-left: 3px solid rgba(212, 175, 115, 0.55) !important;
+	border-radius: 12px !important;
+	background: rgba(212, 175, 115, 0.06) !important;
+}
+
+html .payment-page.payment-page .safe-password-hint-title {
+	color: var(--sub-tx) !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .safe-password-hint-desc {
+	color: var(--sub-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .safe-password-value {
+	color: var(--sub-tx-menu) !important;
+	font-size: 14px !important;
+}
+
+html .payment-page.payment-page .field-tip {
+	margin-top: 6px !important;
+	color: var(--sub-gold) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .payment-page.payment-page .field-tip.is-error {
+	color: #E8705F !important;
+}
+
+html .payment-page.payment-page .clabe-part {
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: var(--sub-tx-menu) !important;
+}
+
+html .payment-page.payment-page .clabe-part:focus {
+	border-color: rgba(223, 199, 158, 0.50) !important;
+	background: rgba(212, 175, 115, 0.07) !important;
+}
+
+html .payment-page.payment-page .ci-wrap {
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html .payment-page.payment-page .ci-native {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+}
+
+/* ── 个人资料 ─────────────────────────────────────────── */
+
+html .profile-page.profile-page .avatar-card {
+	padding: 16px !important;
+	border: 1px solid var(--sub-card-line) !important;
+	border-radius: 16px !important;
+	background-color: var(--sub-card-bg) !important;
+	background-image:
+		radial-gradient(120% 120% at 10% 0%, rgba(212, 175, 115, 0.11), transparent 48%),
+		radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: var(--sub-card-shadow) !important;
+}
+
+html .profile-page.profile-page .avatar-ring {
+	padding: 2px !important;
+	background: linear-gradient(135deg, #F3E5D0 0%, #9E835C 100%) !important;
+}
+
+html .profile-page.profile-page .avatar-fallback {
+	background: linear-gradient(135deg, #F3E5D0 0%, #9E835C 100%) !important;
+}
+
+html .profile-page.profile-page .avatar-letter {
+	color: #4A3305 !important;
+	font-weight: 800 !important;
+}
+
+html .profile-page.profile-page .avatar-img {
+	background: #131315 !important;
+}
+
+html .profile-page.profile-page .avatar-name {
+	color: var(--sub-tx) !important;
+	font-size: 18px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.2px !important;
+}
+
+html .profile-page.profile-page .locked-hint {
+	color: var(--sub-tx-sub) !important;
+	font-size: 10.5px !important;
+	font-weight: 500 !important;
+}
+
+html .profile-page.profile-page .section-label {
+	margin-bottom: 8px !important;
+	padding-left: 2px !important;
+	color: var(--sub-tx-label) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.6px !important;
+	text-transform: uppercase !important;
+}
+
+html .profile-page.profile-page .form-card {
+	border: 1px solid var(--sub-card-line) !important;
+	border-radius: 14px !important;
+	background-color: var(--sub-card-bg) !important;
+	background-image: var(--sub-card-grad) !important;
+	box-shadow: var(--sub-card-shadow) !important;
+}
+
+html .profile-page.profile-page .form-field {
+	padding: 14px 14px 12px !important;
+}
+
+html .profile-page.profile-page .field-sep {
+	background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html .profile-page.profile-page .field-head {
+	margin-bottom: 8px !important;
+	gap: 8px !important;
+}
+
+html .profile-page.profile-page .field-icon,
+html .profile-page.profile-page .field-icon.is-blue,
+html .profile-page.profile-page .field-icon.is-gold {
+	width: 26px !important;
+	height: 26px !important;
+	border-radius: 8px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html .profile-page.profile-page .field-icon svg {
+	width: 17px !important;
+	height: 17px !important;
+}
+
+html .profile-page.profile-page .field-name {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+}
+
+html .profile-page.profile-page .required-mark {
+	color: #E8705F !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+}
+
+html .profile-page.profile-page .field-error {
+	margin-top: 6px !important;
+	color: #E8705F !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+}
+
+html .profile-page.profile-page .ci-wrap {
+	min-height: 42px !important;
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html .profile-page.profile-page .ci-wrap.ci--disabled {
+	border-color: rgba(212, 175, 115, 0.20) !important;
+	background: rgba(212, 175, 115, 0.06) !important;
+}
+
+html .profile-page.profile-page .ci-wrap.ci--error {
+	border-color: rgba(232, 112, 95, 0.55) !important;
+	background: rgba(232, 112, 95, 0.05) !important;
+}
+
+html .profile-page.profile-page .ci-native {
+	color: var(--sub-tx-menu) !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+}
+
+html .profile-page.profile-page .ci-native::placeholder {
+	color: rgba(232, 232, 235, 0.30) !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+}
+
+html .profile-page.profile-page .ci-native:disabled {
+	color: var(--sub-tx-sub) !important;
+}
+
+html .profile-page.profile-page .save-btn {
+	height: 48px !important;
+	margin-top: 6px !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 12px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: var(--sub-ink) !important;
+	font-size: 14px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.4px !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+/* 子页面细节微调 */
+html .payment-page.payment-page .default-selection {
+	gap: 8px !important;
+}
+
+html .payment-page.payment-page .default-radio {
+	width: 18px !important;
+	height: 18px !important;
+}
+
+html .payment-page.payment-page .default-radio-dot {
+	width: 8px !important;
+	height: 8px !important;
+}
+
+html .profile-page.profile-page .locked-row {
+	align-items: flex-start !important;
+	gap: 6px !important;
+	margin-top: 6px !important;
+}
+
+html .profile-page.profile-page .avatar-info {
+	padding-top: 2px !important;
+}
+html .payment-page.payment-page .save-btn {
+	height: 46px !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 10px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: var(--sub-ink) !important;
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.3px !important;
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
+}
+
+html .payment-page.payment-page .pin-title {
+	color: var(--sub-tx) !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+}
+
+html .payment-page.payment-page .pin-desc {
+	color: var(--sub-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
 }

@@ -57,6 +57,8 @@
 			},
 			close() {
 				this.visible = false
+				// 供「必须登录才能用」的整页（充值/提现）决定：用户放弃登录后要不要退出该页
+				this.$emit('dismiss')
 			},
 			handleLogin(payload) {
 				submitAuthLogin(payload).then(() => {

@@ -314,8 +314,10 @@
 			this.enterVip()
 		},
 		mounted() {
+			// 登录/退出都要重跑：loadVip 对未登录会清空 vipData 并切到登录引导。
+			// 早先只判 isLoggedIn 才刷新，导致退出登录后等级、进度、权益额继续留在页面上。
 			this._offAuth = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
-				if (isLoggedIn(getAuthSession())) this.loadVip()
+				this.loadVip()
 			})
 		},
 		beforeUnmount() {
@@ -331,7 +333,10 @@
 				immediate: true,
 				handler(value) {
 					if (!value || !this.embedded) return
-					if (!this.loaded) {
+					// 组件在 tab 内是常驻的，mounted 只跑一次。若挂载后登录态变了
+					// （在别的 tab 退出登录），再切回来必须重新取数，否则还是旧账号的数据。
+					const logged = isLoggedIn(getAuthSession())
+					if (!this.loaded || logged !== this._loadedLoggedIn) {
 						this.loaded = true
 						this.loadVip()
 						return
@@ -348,10 +353,13 @@
 			},
 			loadVip() {
 				// /user/vipLever 没有 @PassToken。/user/vipList 才对游客开放，但这页用的是玩家进度。
-				if (!isLoggedIn(getAuthSession())) {
+				const logged = isLoggedIn(getAuthSession())
+				this._loadedLoggedIn = logged
+				if (!logged) {
 					this.loading = false
 					this.needLogin = true
 					this.vipData = {}
+					this.openLevels = []
 					return Promise.resolve(null)
 				}
 				this.needLogin = false

@@ -127,7 +127,7 @@
 		height: 100%;
 		min-height: 100%;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #E2D4BC;
 		overflow: hidden;
 	}
 
@@ -184,14 +184,14 @@
 	}
 
 	.header-title {
-		color: #f6d98a;
+		color: #E2D4BC;
 		font-size: 34rpx;
 		font-weight: 900;
 		line-height: 1.1;
 	}
 
 	.header-desc {
-		color: rgba(246, 217, 138, 0.72);
+		color: #8C8275;
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -252,7 +252,7 @@
 		border: 1rpx solid rgba(212, 175, 55, 0.7);
 		border-radius: 50%;
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #E2D4BC;
 		font-size: 24rpx;
 		font-weight: 900;
 	}
@@ -260,7 +260,7 @@
 	.faq-question {
 		flex: 1;
 		min-width: 0;
-		color: #f6d98a;
+		color: #E2D4BC;
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1.4;
@@ -276,7 +276,7 @@
 		height: 42rpx;
 		border-radius: 50%;
 		background: rgba(212, 175, 55, 0.1);
-		color: #f6d98a;
+		color: #E2D4BC;
 		transition: background-color 220ms ease;
 	}
 

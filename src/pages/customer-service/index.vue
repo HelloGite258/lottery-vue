@@ -11,7 +11,7 @@
 				<text class="header-desc">{{ $t('customerService.desc') }}</text>
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
+				<uni-icons type="headphones" size="22" color="#C8B08A"></uni-icons>
 				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
@@ -20,7 +20,7 @@
 			<view class="page-content">
 				<view class="faq-entry" @tap="goFaq">
 					<view class="faq-icon">
-						<uni-icons type="help" size="32" color="#f6d98a"></uni-icons>
+						<uni-icons type="help" size="20" color="#C8B08A"></uni-icons>
 					</view>
 					<view class="faq-copy">
 						<text class="faq-title">{{ $t('customerService.faqTitle') }}</text>
@@ -364,8 +364,8 @@
 		border-radius: 50%;
 		background: rgba(212, 175, 55, 0.12);
 		border: 1rpx solid rgba(212, 175, 55, 0.55);
-		box-shadow: inset 0 0 0 1rpx rgba(246, 217, 138, 0.12);
-		color: #f6d98a;
+		box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.10);
+		color: #C8B08A;
 	}
 
 	.support-dot {
@@ -383,13 +383,13 @@
 	.support-btn :deep(.uni-icons),
 	.support-btn :deep([class*='uniui-']),
 	.support-btn :deep(text) {
-		color: #f6d98a !important;
+		color: #C8B08A !important;
 	}
 
 	.support-btn :deep(svg),
 	.support-btn :deep(path) {
-		fill: #f6d98a !important;
-		color: #f6d98a !important;
+		fill: #C8B08A !important;
+		color: #C8B08A !important;
 	}
 
 	.header-copy {
@@ -652,7 +652,7 @@
 
 	.retry-btn {
 		margin-top: 28rpx;
-		color: #f6d98a;
+		color: #C8B08A;
 		border: 1rpx solid rgba(212, 175, 55, 0.55);
 		background: rgba(212, 175, 55, 0.12);
 	}

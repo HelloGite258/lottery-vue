@@ -278,12 +278,17 @@
 				</view>
 			</view>
 		</view>
+
+		<!-- 未登录时就地底部弹出登录/注册 sheet（不再用 showModal 提示框，也不跳 /auth 整页） -->
+		<AuthSheetHost />
 	</view>
 </template>
 
 <script>
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
-	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
+	import { requirePageLogin } from '@/utils/auth-gate.js'
+	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
+	import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
 	import { getPlayerState, getTakeCardList, getWithdrawConfig, queryProcessingWithdrawOrder, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
@@ -316,6 +321,7 @@
 
 	export default {
 		name: 'WithdrawPage',
+		components: { AuthSheetHost },
 		data() {
 			return {
 				authSession: { token: '', userInfo: null },
@@ -427,9 +433,19 @@
 		},
 		mounted() {
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+			// 就地登录成功后重新拉提现卡/配置/余额（本页是独立路由，不会因整页跳转回来重挂载）
+			this.offAuthChanged = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
+				this.authSession = getAuthSession()
+				if (isLoggedIn(this.authSession)) {
+					this._withdrawBooted = false
+					this._loginGateShown = false
+					this.bootWithdraw(true)
+				}
+			})
 		},
 		beforeUnmount() {
 			if (this.offCustomerUnread) this.offCustomerUnread()
+			if (this.offAuthChanged) this.offAuthChanged()
 		},
 		methods: {
 			openLiveChat() {
@@ -441,7 +457,8 @@
 				if (!isLoggedIn(this.authSession)) {
 					if (!this._loginGateShown) {
 						this._loginGateShown = true
-						requireLoginOrLeave()
+						// 直接底部弹登录/注册 sheet，不再弹「需要登录，是否前往」提示框
+						this.$nextTick(() => { requirePageLogin() })
 					}
 					return
 				}
@@ -720,7 +737,7 @@
 			},
 			async submitWithdraw(payPassword = '') {
 				if (!isLoggedIn(getAuthSession())) {
-					requireLoginOrLeave()
+					requirePageLogin()
 					return
 				}
 				const password = String(payPassword || '')

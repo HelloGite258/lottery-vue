@@ -30,6 +30,7 @@
 
 <script>
 	import { getAppActiveTab, navigateAppTab, saveAppActiveTab } from '@/utils/tab-navigation.js'
+	import { requireLoginForTab } from '@/utils/auth-gate.js'
 
 	export default {
 		name: 'AppTabbar',
@@ -79,6 +80,8 @@
 				if (!item || !item.key) return
 				const currentKey = this.activeKey
 				if (item.key === currentKey) return
+				// 未登录点「代理」：不切页、底栏高亮也不动，直接在当前页弹登录/注册
+				if (!requireLoginForTab(item.key)) return
 				// 充值不是壳内 tab，不高亮成当前项，避免返回后底栏还停在充值上。
 				if (item.key === 'recharge') {
 					const result = this.routeEnabled

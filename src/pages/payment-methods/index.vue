@@ -51,7 +51,7 @@
 
 				<view v-else class="empty-card">
 					<view class="empty-icon">
-						<uni-icons type="home" size="28" color="#f6d98a"></uni-icons>
+						<uni-icons type="home" size="28" color="#C8B08A"></uni-icons>
 					</view>
 					<text class="empty-title">{{ $t('paymentMethods.emptyTitle') }}</text>
 					<text class="empty-desc">{{ $t('paymentMethods.emptyDesc') }}</text>
@@ -66,7 +66,7 @@
 				</view>
 
 				<view class="notice-card">
-					<uni-icons type="info" size="22" color="#f6d98a"></uni-icons>
+					<uni-icons type="info" size="22" color="#C8B08A"></uni-icons>
 					<text>{{ $t('paymentMethods.tip') }}</text>
 				</view>
 			</view>
@@ -103,7 +103,7 @@
 							<view v-if="bankDropdownVisible" class="bank-dropdown">
 								<view v-for="item in bankList" :key="item.id" :class="['bank-option', { active: selectedBankId === item.id }]" @tap="selectBank(item)">
 									<text>{{ item.bankName }}</text>
-									<uni-icons v-if="selectedBankId === item.id" type="checkmarkempty" size="16" color="var(--th-accent)"></uni-icons>
+									<uni-icons v-if="selectedBankId === item.id" type="checkmarkempty" size="16" color="#DFC79E"></uni-icons>
 								</view>
 								<view v-if="!bankList.length" class="bank-option is-empty"><text>{{ $t('paymentMethods.bankEmpty') }}</text></view>
 							</view>
@@ -166,7 +166,7 @@
 					</view>
 					<view v-if="hasBoundSafePassword === false" class="safe-password-hint-card">
 						<view class="safe-password-hint-copy">
-							<view class="safe-password-hint-title"><uni-icons type="locked" size="16" color="var(--th-gold)"></uni-icons><text>{{ $t('paymentMethods.safePwdHintTitle') }}</text></view>
+							<view class="safe-password-hint-title"><uni-icons type="locked" size="16" color="#DFC79E"></uni-icons><text>{{ $t('paymentMethods.safePwdHintTitle') }}</text></view>
 							<text class="safe-password-hint-desc">{{ $t('paymentMethods.safePwdHintDesc') }}</text>
 						</view>
 						<button class="bind-safe-password-btn" @tap="goBindSafePassword">{{ $t('paymentMethods.safePwdActivate') }}</button>
@@ -185,7 +185,7 @@
 				<view class="pin-handle"></view>
 				<view class="pin-head">
 					<view class="pin-icon">
-						<uni-icons type="locked" size="26" color="var(--th-accent)"></uni-icons>
+						<uni-icons type="locked" size="26" color="#DFC79E"></uni-icons>
 					</view>
 					<button class="pin-close" @tap="closeSafePasswordModal">
 						<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.72)"></uni-icons>
@@ -885,7 +885,7 @@
 		justify-content: center;
 		border-radius: 16rpx;
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #C8B08A;
 	}
 
 	.bank-icon {
@@ -1006,14 +1006,14 @@
 		margin-top: 18rpx;
 		font-size: 30rpx;
 		font-weight: 900;
-		color: #f6d98a;
+		color: #C8B08A;
 	}
 
 	.empty-desc {
 		margin-top: 8rpx;
 		font-size: 24rpx;
 		font-weight: 700;
-		color: rgba(246, 217, 138, 0.72);
+		color: #8C8275;
 	}
 
 	.add-card-wrap {
@@ -1091,19 +1091,13 @@
 		width: 100%;
 		max-width: 660rpx;
 		box-sizing: border-box;
-		border-style: solid;
-		border-width: 24rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
+		/* 对齐首页：去掉 chouti.webp 图片花边，原 24rpx border 的内缩改用 padding */
+		padding: 24rpx;
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-radius: 20px;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 		overflow: visible;
 		animation: safeModalIn 200ms ease-out;
 	}
