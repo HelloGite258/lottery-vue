@@ -11,6 +11,22 @@ export const PC_AUTH_OPEN_EVENT = 'pc-auth-open'
 export const PC_WALLET_OPEN_EVENT = 'pc-wallet-open'
 export const PC_NAV_TAB_EVENT = 'pc-nav-tab'
 
+// 就地底部弹出：壳层里挂了 auth-sheet-host 时，点登录不再跳 /auth 整页
+export const APP_AUTH_SHEET_EVENT = 'app-auth-sheet-open'
+let authSheetHostCount = 0
+
+export function registerAuthSheetHost() {
+	authSheetHostCount += 1
+}
+
+export function unregisterAuthSheetHost() {
+	authSheetHostCount = Math.max(0, authSheetHostCount - 1)
+}
+
+export function isAuthSheetHostReady() {
+	return authSheetHostCount > 0
+}
+
 export const MOBILE_LOGIN_PAGE = '/auth'
 export const PC_HOME_PAGE = '/home'
 const AUTH_RETURN_KEY = 'authReturnUrl'
@@ -147,6 +163,12 @@ export function clearAuthReturnUrl() {
 export function openLoginPage(options = {}) {
 	const mode = resolveAuthMode(options.mode)
 	const complete = typeof options.complete === 'function' ? options.complete : undefined
+	// 当前页面壳层内已有弹层宿主：就地底部弹出，页面不跳转
+	if (!options.replace && isAuthSheetHostReady()) {
+		uni.$emit(APP_AUTH_SHEET_EVENT, { mode })
+		if (complete) complete()
+		return
+	}
 	rememberAuthReturnFromCurrentPage()
 	const url = `${MOBILE_LOGIN_PAGE}?mode=${encodeURIComponent(mode)}&resume=1`
 	if (options.replace) {

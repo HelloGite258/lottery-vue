@@ -720,15 +720,11 @@ html[data-theme='light'] uni-page-body {
 	background: var(--th-bg);
 }
 
-/* 浅色主题：统一页面背景。替换各页深色设计的彩色光斑（浅色底上会显脏），
-   保留极轻的品牌氛围光。选择器优先级高于页面 scoped 样式，无需 !important */
+/* 浅色主题：统一底色。不再强铺 mxg.webp 金箔位图（宽屏/PC 壳上纹理很脏），
+   位图已全部移除；各页自己的渐变光影保留 */
 html[data-theme='light'] .page-bg,
 html[data-theme='light'] .page {
 	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.webp') !important;
-	background-repeat: no-repeat !important;
-	background-position: center center !important;
-	background-size: 100% 100% !important;
 }
 
 /* 活动详情（签到/转盘/救济金）：page-bg 用 campaign-detail 的 wede+渐变，不被 mxg 盖掉 */
@@ -1416,26 +1412,10 @@ html[data-theme='light'] .register-gift-page .uni-scroll-view-content {
 	background-image: none !important;
 }
 
-html .account-page,
-html .account-page .page-bg,
-html .invite-page,
-html .invite-page .page-bg,
-html .recharge-page,
-html .recharge-page .page-bg,
-html .withdraw-page,
-html .withdraw-page .page-bg,
 html .vip-activity-page,
 html .vip-activity-page .page-bg,
 html .register-gift-page,
 html .register-gift-page .page-bg,
-html[data-theme='light'] .account-page,
-html[data-theme='light'] .account-page .page-bg,
-html[data-theme='light'] .invite-page,
-html[data-theme='light'] .invite-page .page-bg,
-html[data-theme='light'] .recharge-page,
-html[data-theme='light'] .recharge-page .page-bg,
-html[data-theme='light'] .withdraw-page,
-html[data-theme='light'] .withdraw-page .page-bg,
 html[data-theme='light'] .vip-activity-page,
 html[data-theme='light'] .vip-activity-page .page-bg,
 html[data-theme='light'] .register-gift-page,
@@ -1447,9 +1427,23 @@ html[data-theme='light'] .register-gift-page .page-bg {
 	background-size: cover !important;
 }
 
-/* 活动 tab 页：与首页同款金箔纹理 + 压黑渐变，tabbar 后面透出的是纹理而不是死黑
-   （原先用 wede.jpg，底部除中央奖杯外近乎纯黑，导航栏下方一片死黑与首页/我的不一致）。
-   注意：多层 background-image 的 !important 只能写在整条声明末尾 */
+/* 「我的」页：wode.html 的深色光影底（金/蓝光斑 + 纵向渐变），不再用 wede.jpg */
+html .account-page,
+html .account-page .page-bg,
+html[data-theme='light'] .account-page,
+html[data-theme='light'] .account-page .page-bg {
+	background-color: #111214 !important;
+	background-image:
+		radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.16) 0%, transparent 45%),
+		radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.12) 0%, transparent 50%),
+		linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center top !important;
+	background-size: cover !important;
+}
+
+/* 活动 tab 页：huodong.html 的顶部香槟光晕 + 纵向深黑渐变（活动 / VIP 两个页签共用）
+   注意：这条选择器带 !important，优先级高于页面 scoped 样式，页面内改背景必须同步改这里 */
 html .activity-page,
 html .activity-page .page-bg,
 html .activity-page.is-vip-active,
@@ -1458,18 +1452,13 @@ html[data-theme='light'] .activity-page,
 html[data-theme='light'] .activity-page .page-bg,
 html[data-theme='light'] .activity-page.is-vip-active,
 html[data-theme='light'] .activity-page.is-vip-active .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #09090B !important;
 	background-image:
-		linear-gradient(
-			180deg,
-			rgba(5, 5, 4, 0.18) 0%,
-			rgba(5, 5, 4, 0.3) 50%,
-			rgba(5, 5, 4, 0.42) 100%
-		),
-		url('/static/beijn/mxg.webp') !important;
+		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
-	background-size: 100% auto !important;
+	background-size: 100% 100% !important;
 }
 
 /* 签到/转盘/救济金详情：page-bg 多层渐变由 campaign-detail.css 负责，勿用单层 wede 盖掉 */
@@ -1641,13 +1630,15 @@ html .auth-page .auth-layer,
 html[data-theme='light'] .auth-page .auth-layer {
 	position: relative !important;
 	display: flex !important;
-	align-items: center !important;
+	/* login.html：sheet 贴底居中，不再整页居中 */
+	align-items: flex-end !important;
 	justify-content: center !important;
 	height: auto !important;
 	min-height: 100vh !important;
 	min-height: var(--real-vh, 100lvh) !important;
 	max-height: none !important;
-	overflow: visible !important;
+	padding: 0 !important;
+	overflow: hidden !important;
 }
 
 html .auth-page .auth-layer.is-doc-open,
@@ -1658,9 +1649,12 @@ html[data-theme='light'] .auth-page .auth-layer.is-doc-open {
 html .auth-page .auth-dialog,
 html[data-theme='light'] .auth-page .auth-dialog {
 	height: auto !important;
-	max-height: none !important;
 	flex: 0 0 auto !important;
-	overflow: visible !important;
+	/* 小屏时 sheet 内部滚动，顶部圆角与贴底形态保持不变 */
+	max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+	-webkit-overflow-scrolling: touch !important;
 }
 
 html .activity-page .page-header {
@@ -3081,79 +3075,7 @@ html[data-theme='light'] .home-announcement-close {
 	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* ── 登录/注册表单：背景用 loginbeijin2.jpg，卡片本身不再加边框 ── */
-html[data-theme='light'] .auth-dialog,
-.auth-dialog {
-	box-sizing: border-box;
-	padding: 4px 0 8px !important;
-	overflow: visible !important;
-	border-style: none !important;
-	border-width: 0 !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image: none !important;
-	background-color: transparent !important;
-	background-image: none !important;
-	background-clip: padding-box !important;
-	backdrop-filter: none;
-	box-shadow: none !important;
-}
-
-.auth-tabs {
-	padding: 0 !important;
-	border: 0 !important;
-	border-radius: 0 !important;
-	background: transparent !important;
-	gap: 0 !important;
-}
-
-.auth-tab-indicator {
-	display: block !important;
-}
-
-.auth-tab,
-.auth-submit,
-.phone-field,
-.secret-field,
-.auth-input-shell,
-.auth-dialog .ci-wrap {
-	overflow: visible !important;
-	border-image: none !important;
-	box-shadow: none !important;
-}
-
-.auth-tab {
-	color: #f6d98a !important;
-}
-
-.auth-submit {
-	color: #1a1408 !important;
-	background: linear-gradient(180deg, #f8e7b0 0%, #e2c36a 40%, #c9962e 100%) !important;
-	border-style: none !important;
-	border-width: 0 !important;
-}
-
-html .auth-submit {
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	box-sizing: border-box !important;
-	height: 80rpx !important;
-	padding: 0 !important;
-	line-height: 1 !important;
-}
-
-.phone-field .ci-wrap,
-.phone-field .ci-wrap.ci--focused,
-.phone-field .ci-wrap.ci--error {
-	background-color: transparent !important;
-	background-image: none !important;
-	border-style: none !important;
-	border-width: 0 !important;
-	border-image: none !important;
-	box-shadow: none !important;
-}
-
+/* ── 登录/注册卡片视觉已迁移到 components/auth-modal/auth-modal.vue（F78 磨砂玻璃底部弹层），此处旧金色覆盖已移除 ── */
 html[data-theme='light'] .auth-subtitle,
 html[data-theme='light'] .agree-label,
 html[data-theme='light'] .auth-dialog .field-label,
@@ -3179,26 +3101,14 @@ html[data-theme='light'] .footer-trust-logo {
 	opacity: 0.45;
 }
 
-html[data-theme='light'] .auth-tab {
-	color: rgba(246, 217, 138, 0.72);
-}
-
-html[data-theme='light'] .auth-tab.active {
-	color: #f6d98a;
-}
-
-html[data-theme='light'] .auth-submit {
-	color: #1a1408;
-}
-
-/* 登录/注册页背景 */
+/* 登录/注册页背景：login.html body 同款深色光影（loginbeijin2.jpg 已弃用） */
 html .auth-page::before,
 html[data-theme='light'] .auth-page::before {
-	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/loginbeijin2.jpg') !important;
-	background-position: center center !important;
-	background-size: 100% 100% !important;
-	background-repeat: no-repeat !important;
+	background-color: #18191C !important;
+	background-image:
+		radial-gradient(circle at 20% 35%, rgba(214, 185, 130, 0.22) 0%, transparent 45%),
+		radial-gradient(circle at 80% 45%, rgba(110, 125, 155, 0.20) 0%, transparent 50%),
+		radial-gradient(circle at 50% 75%, rgba(45, 47, 54, 0.8) 0%, #121316 100%) !important;
 }
 
 html .auth-page .auth-backdrop,
@@ -4351,24 +4261,6 @@ html[data-theme='light'] .messages-page .detail-content {
 	color: rgba(var(--th-tx-rgb), 0.88);
 }
 
-/* 充值页：清理深色页残留，统一为首页的暖米白、米绿和深绿体系。 */
-html[data-theme='light'] .recharge-page {
-	color: var(--th-tx-strong);
-	background-color: #0a0a0a;
-	background-image: url('/static/beijn/wede.jpg');
-	background-repeat: no-repeat;
-	background-position: center bottom;
-	background-size: cover;
-}
-
-html[data-theme='light'] .recharge-page .page-bg {
-	background-color: #0a0a0a;
-	background-image: url('/static/beijn/wede.jpg');
-	background-repeat: no-repeat;
-	background-position: center bottom;
-	background-size: cover;
-}
-
 html[data-theme='light'] .recharge-page .balance-row,
 html[data-theme='light'] .recharge-page .section-label,
 html[data-theme='light'] .recharge-page .limit-tip,
@@ -4642,76 +4534,58 @@ html[data-theme='light'] .activity-page .deco-line-r {
 	opacity: 0.72;
 }
 
+/* 顶部 tab：huodong.html .main-segment（#0D0D0F 分段 + 金色渐变滑块），不再铺 hengfu.webp */
 html[data-theme='light'] .activity-page .tabs-inner {
-	border: 0;
-	border-radius: 0;
-	background-color: transparent;
-	background-image: url('/static/beijn/hengfu.webp');
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: 100% 100%;
+	border: 1px solid rgba(255, 255, 255, 0.07);
+	border-radius: 12px;
+	background-color: #0D0D0F;
+	background-image: none;
 }
 
-/* 香槟金：两侧深、中间亮的 5 色阶渐变 + 顶部金属高光（原来是左深右亮的两段渐变） */
 html[data-theme='light'] .activity-page .tab-indicator {
-	background:
-		linear-gradient(
-			180deg,
-			rgba(255, 255, 255, 0.2) 0%,
-			rgba(255, 255, 255, 0.05) 45%,
-			rgba(255, 255, 255, 0) 55%
-		),
-		linear-gradient(
-			105deg,
-			var(--th-vip-tab-gold-deep) 0%,
-			var(--th-vip-tab-gold) 32%,
-			var(--th-vip-tab-gold-soft) 50%,
-			var(--th-vip-tab-gold) 68%,
-			var(--th-vip-tab-gold-deep) 100%
-		);
+	background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
 	box-shadow:
-		inset 0 1rpx 0 rgba(255, 255, 255, 0.45),
-		0 3rpx 8rpx rgba(151, 105, 25, 0.18);
+		inset 0 1px 0 rgba(255, 255, 255, 0.55),
+		0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
 html[data-theme='light'] .activity-page .tab-text-on {
-	color: #24180a;
+	color: #16130D;
 }
 
+/* 活动卡：huodong.html 磨砂玻璃材质（白边 + 顶部高光），不再是金描边黑底 */
 html .promo-page .promo-card,
 html[data-theme='light'] .promo-page .promo-card {
-	border: 1px solid rgba(212, 175, 55, 0.72) !important;
-	background-color: #0a0a0a !important;
-	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
-	box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35) !important;
+	border: 1px solid rgba(255, 255, 255, 0.07) !important;
+	background-color: #19191C !important;
+	background-image: linear-gradient(180deg, #26262A 0%, #19191C 100%) !important;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		0 8px 20px rgba(0, 0, 0, 0.52) !important;
 }
 
 html .promo-page .card-img-wrap,
 html[data-theme='light'] .promo-page .card-img-wrap {
-	background-color: #0a0a0a !important;
-	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+	background-color: #131316 !important;
+	background-image: none !important;
 }
 
 html .promo-page .card-title,
 html[data-theme='light'] .promo-page .card-title {
-	color: #f6d98a !important;
+	color: #F5F5F7 !important;
 }
 
-/* VIP 独立页：黑金 wash。活动页内嵌 VIP 不铺底，露出活动页的 wede.jpg */
+/* VIP 独立页：与活动页同一套顶部香槟光晕 + 纵向深黑渐变，两处页签切换时底色不跳 */
 html .vip-page,
 html .vip-page .page-bg,
 html[data-theme='light'] .vip-page,
 html[data-theme='light'] .vip-page .page-bg {
-	background-color: #0a0a0a !important;
+	background-color: #09090B !important;
 	background-image:
-		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%) !important;
+		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center center !important;
+	background-position: center top !important;
 	background-size: 100% 100% !important;
 }
 
@@ -4729,225 +4603,6 @@ html[data-theme='light'] .activity-page .vip-page .page-bg,
 html[data-theme='light'] .activity-page .promo-page .page-bg {
 	background: transparent !important;
 	background-image: none !important;
-}
-
-html .vip-page .vip-hero,
-html[data-theme='light'] .vip-page .vip-hero {
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	background: #0a0a0a !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-current-label,
-html[data-theme='light'] .vip-page .vip-current-label {
-	background: rgba(212, 175, 55, 0.12) !important;
-	color: #f6d98a !important;
-}
-
-html .vip-page .vip-current-level,
-html .vip-page .level-name,
-html .vip-page .condition-value,
-html .vip-page .privilege-value,
-html[data-theme='light'] .vip-page .vip-current-level,
-html[data-theme='light'] .vip-page .level-name,
-html[data-theme='light'] .vip-page .condition-value,
-html[data-theme='light'] .vip-page .privilege-value {
-	color: #ffffff !important;
-}
-
-html .vip-page .vip-hero-desc,
-html .vip-page .hero-progress-percent,
-html .vip-page .hero-progress-note,
-html .vip-page .hero-next-level,
-html .vip-page .hero-upgrade-title,
-html .vip-page .hero-claim-amount,
-html .vip-page .level-bonus-value,
-html .vip-page .level-expand,
-html .vip-page .detail-block.is-bonus .detail-title,
-html .vip-page .detail-block.is-condition .detail-title,
-html .vip-page .detail-block.is-privilege .detail-title,
-html .vip-page .section-title,
-html .vip-page .vip-rules-head,
-html .vip-page .vip-rule-index,
-html .vip-page .condition-label,
-html[data-theme='light'] .vip-page .vip-hero-desc,
-html[data-theme='light'] .vip-page .hero-progress-percent,
-html[data-theme='light'] .vip-page .hero-progress-note,
-html[data-theme='light'] .vip-page .hero-next-level,
-html[data-theme='light'] .vip-page .hero-upgrade-title,
-html[data-theme='light'] .vip-page .hero-claim-amount,
-html[data-theme='light'] .vip-page .level-bonus-value,
-html[data-theme='light'] .vip-page .level-expand,
-html[data-theme='light'] .vip-page .detail-block.is-bonus .detail-title,
-html[data-theme='light'] .vip-page .detail-block.is-condition .detail-title,
-html[data-theme='light'] .vip-page .detail-block.is-privilege .detail-title,
-html[data-theme='light'] .vip-page .section-title,
-html[data-theme='light'] .vip-page .vip-rules-head,
-html[data-theme='light'] .vip-page .vip-rule-index,
-html[data-theme='light'] .vip-page .condition-label {
-	background: none !important;
-	-webkit-text-fill-color: #f6d98a !important;
-	color: #f6d98a !important;
-	text-shadow: none !important;
-}
-
-html .vip-page .hero-progress-track,
-html[data-theme='light'] .vip-page .hero-progress-track {
-	background: rgba(212, 175, 55, 0.22) !important;
-}
-
-html .vip-page .hero-progress-fill,
-html .vip-page .hero-progress-fill.gold,
-html[data-theme='light'] .vip-page .hero-progress-fill,
-html[data-theme='light'] .vip-page .hero-progress-fill.gold {
-	background: linear-gradient(90deg, #f8e3a6, #c9962e) !important;
-}
-
-html .vip-page .hero-upgrade-ready,
-html .vip-page .hero-claim-card,
-html[data-theme='light'] .vip-page .hero-upgrade-ready,
-html[data-theme='light'] .vip-page .hero-claim-card {
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	background: #0a0a0a !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .hero-upgrade-desc,
-html .vip-page .hero-claim-label,
-html .vip-page .level-bonus-label,
-html .vip-page .privilege-label,
-html .vip-page .vip-rule-text,
-html[data-theme='light'] .vip-page .hero-upgrade-desc,
-html[data-theme='light'] .vip-page .hero-claim-label,
-html[data-theme='light'] .vip-page .level-bonus-label,
-html[data-theme='light'] .vip-page .privilege-label,
-html[data-theme='light'] .vip-page .vip-rule-text {
-	color: rgba(255, 255, 255, 0.72) !important;
-}
-
-html .vip-page .hero-upgrade-btn,
-html .vip-page .hero-claim-btn,
-html .vip-page .condition-action,
-html .vip-page .condition-action.play,
-html[data-theme='light'] .vip-page .hero-upgrade-btn,
-html[data-theme='light'] .vip-page .hero-claim-btn,
-html[data-theme='light'] .vip-page .condition-action,
-html[data-theme='light'] .vip-page .condition-action.play {
-	background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%) !important;
-	color: #1a1408 !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-benefit-shell,
-html[data-theme='light'] .vip-page .vip-benefit-shell {
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	background: #0a0a0a !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-benefit-shell::before,
-html .vip-page .section-wing::before,
-html .vip-page .section-wing::after,
-html[data-theme='light'] .vip-page .vip-benefit-shell::before,
-html[data-theme='light'] .vip-page .section-wing::before,
-html[data-theme='light'] .vip-page .section-wing::after {
-	background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.72)) !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-panel-tabs,
-html .vip-page .vip-level-list,
-html .vip-page .vip-rules-card,
-html[data-theme='light'] .vip-page .vip-panel-tabs,
-html[data-theme='light'] .vip-page .vip-level-list,
-html[data-theme='light'] .vip-page .vip-rules-card {
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	background: #0a0a0a !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-panel-tab,
-html[data-theme='light'] .vip-page .vip-panel-tab {
-	color: #f6d98a !important;
-	background: transparent !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-panel-tab.active,
-html[data-theme='light'] .vip-page .vip-panel-tab.active {
-	background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%) !important;
-	color: #1a1408 !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .vip-panel-tab.active text,
-html[data-theme='light'] .vip-page .vip-panel-tab.active text {
-	color: #1a1408 !important;
-}
-
-html .vip-page .vip-level-item,
-html[data-theme='light'] .vip-page .vip-level-item {
-	border-color: rgba(212, 175, 55, 0.28) !important;
-}
-
-html .vip-page .level-summary:active,
-html[data-theme='light'] .vip-page .level-summary:active {
-	background: rgba(212, 175, 55, 0.08) !important;
-}
-
-html .vip-page .detail-block.is-bonus,
-html[data-theme='light'] .vip-page .detail-block.is-bonus {
-	border-left-color: #f6d98a !important;
-	background: rgba(212, 175, 55, 0.12) !important;
-}
-
-html .vip-page .detail-highlight,
-html[data-theme='light'] .vip-page .detail-highlight {
-	background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%) !important;
-	color: #1a1408 !important;
-}
-
-html .vip-page .condition-card,
-html .vip-page .privilege-card,
-html .vip-page .vip-rule-item,
-html[data-theme='light'] .vip-page .condition-card,
-html[data-theme='light'] .vip-page .privilege-card,
-html[data-theme='light'] .vip-page .vip-rule-item {
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	background: #0a0a0a !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .vip-page .condition-met-card,
-html[data-theme='light'] .vip-page .condition-met-card {
-	border-color: rgba(212, 175, 55, 0.72) !important;
-	background: rgba(212, 175, 55, 0.12) !important;
-}
-
-html .vip-page .vip-rule-index,
-html[data-theme='light'] .vip-page .vip-rule-index {
-	background: rgba(212, 175, 55, 0.16) !important;
-	color: #f6d98a !important;
-}
-
-html .vip-page .detail-block.is-bonus .uni-icons,
-html .vip-page .detail-block.is-privilege .detail-block-head .uni-icons,
-html .vip-page .detail-block.is-condition .detail-block-head .uni-icons,
-html .vip-page .privilege-card .uni-icons,
-html .vip-page .vip-rules-head .uni-icons,
-html .vip-page .level-expand .uni-icons,
-html[data-theme='light'] .vip-page .detail-block.is-bonus .uni-icons,
-html[data-theme='light'] .vip-page .detail-block.is-privilege .detail-block-head .uni-icons,
-html[data-theme='light'] .vip-page .detail-block.is-condition .detail-block-head .uni-icons,
-html[data-theme='light'] .vip-page .privilege-card .uni-icons,
-html[data-theme='light'] .vip-page .vip-rules-head .uni-icons,
-html[data-theme='light'] .vip-page .level-expand .uni-icons {
-	color: #f6d98a !important;
 }
 
 /* Home first-deposit popup: warm light surface with green actions and gold rewards. */
@@ -5093,15 +4748,20 @@ html[data-theme='light'] .quick-pick-card .mode-radio.active .uni-icons {
 	color: var(--th-on-accent) !important;
 }
 
-/* Invite center: overview / team / commission / benefits */
+/* Invite center: overview / team / commission / benefits
+   agent.html 的暗金光影底（右下沉金斑 + 左上蓝灰斑 + 纵向渐变），不再用 wede.jpg。
+   多层 background-image 的 !important 只能写在整条声明末尾。 */
 html .invite-page,
 html[data-theme='light'] .invite-page,
 html .invite-page .page-bg,
 html[data-theme='light'] .invite-page .page-bg {
-	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/wede.jpg') !important;
+	background-color: #111214 !important;
+	background-image:
+		radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
+		radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
+		linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center bottom !important;
+	background-position: center top !important;
 	background-size: cover !important;
 	color: var(--th-tx-strong);
 }
@@ -5225,15 +4885,13 @@ html[data-theme='light'] .invite-page .growth-value {
 }
 
 html[data-theme='light'] .invite-page .copy-btn,
-html[data-theme='light'] .invite-page .agent-chip,
-html[data-theme='light'] .invite-page .time-picker-trigger {
+html[data-theme='light'] .invite-page .agent-chip {
 	border-color: rgba(var(--th-accent-rgb), 0.32);
 	background: rgba(var(--th-accent-rgb), 0.08);
 }
 
 html[data-theme='light'] .invite-page .copy-btn-text,
 html[data-theme='light'] .invite-page .copy-icon,
-html[data-theme='light'] .invite-page .time-picker-label,
 html[data-theme='light'] .invite-page .agent-chip-text,
 html[data-theme='light'] .invite-page .agent-overline,
 html[data-theme='light'] .invite-page .agent-active-check,
@@ -7937,105 +7595,6 @@ html[data-theme='light'] .bet-records-page .record-cancel-btn {
 	border-radius: 10rpx !important;
 	background: transparent !important;
 	color: #f6d98a !important;
-}
-
-/* 理性游戏：去掉米色卡片，整页改成不透底的黑金 */
-html .rg-page,
-html .rg-page .page-bg,
-html[data-theme='light'] .rg-page,
-html[data-theme='light'] .rg-page .page-bg {
-	background-color: #0A0A0A !important;
-	background-image: url('/static/beijn/mxg.webp') !important;
-	background-repeat: no-repeat !important;
-	background-position: center center !important;
-	background-size: 100% 100% !important;
-	color: #ffffff !important;
-}
-
-html .rg-page .alert-banner,
-html .rg-page .section-card,
-html .rg-page .commitment-card,
-html .rg-page .qa-list,
-html .rg-page .qa-row,
-html .rg-page .alert-hotline,
-html .rg-page .intro-body,
-html .rg-page .qa-result,
-html .rg-page .pill,
-html[data-theme='light'] .rg-page .alert-banner,
-html[data-theme='light'] .rg-page .section-card,
-html[data-theme='light'] .rg-page .commitment-card,
-html[data-theme='light'] .rg-page .qa-list,
-html[data-theme='light'] .rg-page .qa-row,
-html[data-theme='light'] .rg-page .alert-hotline,
-html[data-theme='light'] .rg-page .intro-body,
-html[data-theme='light'] .rg-page .qa-result,
-html[data-theme='light'] .rg-page .pill {
-	background: #0a0a0a !important;
-	background-image: none !important;
-	border-color: rgba(212, 175, 55, 0.45) !important;
-	box-shadow: none !important;
-}
-
-html .rg-page .qa-row:nth-child(odd),
-html .rg-page .alert-hotline,
-html .rg-page .intro-body,
-html .rg-page .qa-result,
-html .rg-page .pill,
-html[data-theme='light'] .rg-page .qa-row:nth-child(odd),
-html[data-theme='light'] .rg-page .alert-hotline,
-html[data-theme='light'] .rg-page .intro-body,
-html[data-theme='light'] .rg-page .qa-result,
-html[data-theme='light'] .rg-page .pill {
-	background: #111111 !important;
-}
-
-html .rg-page .alert-title,
-html .rg-page .section-title,
-html .rg-page .hotline-label,
-html .rg-page .hotline-number,
-html .rg-page .qa-num-text,
-html .rg-page .tip-check,
-html[data-theme='light'] .rg-page .alert-title,
-html[data-theme='light'] .rg-page .section-title,
-html[data-theme='light'] .rg-page .hotline-label,
-html[data-theme='light'] .rg-page .hotline-number,
-html[data-theme='light'] .rg-page .qa-num-text,
-html[data-theme='light'] .rg-page .tip-check {
-	color: #f6d98a !important;
-}
-
-html .rg-page .alert-body,
-html .rg-page .section-body,
-html .rg-page .pill-text,
-html .rg-page .qa-text,
-html .rg-page .tip-text,
-html .rg-page .commitment-text,
-html .rg-page .qa-result-text,
-html[data-theme='light'] .rg-page .alert-body,
-html[data-theme='light'] .rg-page .section-body,
-html[data-theme='light'] .rg-page .pill-text,
-html[data-theme='light'] .rg-page .qa-text,
-html[data-theme='light'] .rg-page .tip-text,
-html[data-theme='light'] .rg-page .commitment-text,
-html[data-theme='light'] .rg-page .qa-result-text {
-	color: rgba(255, 255, 255, 0.82) !important;
-}
-
-html .rg-page .qa-num,
-html[data-theme='light'] .rg-page .qa-num {
-	background: #0a0a0a !important;
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-}
-
-html .rg-page .qa-link,
-html[data-theme='light'] .rg-page .qa-link {
-	background: #d4af37 !important;
-	border-radius: 999px !important;
-}
-
-html .rg-page .qa-link-text,
-html[data-theme='light'] .rg-page .qa-link-text {
-	color: #1a1408 !important;
 }
 
 /* 彩票玩法规则：卡片不透底，分类色统一成黑金 */

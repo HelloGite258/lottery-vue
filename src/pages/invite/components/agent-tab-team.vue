@@ -95,6 +95,7 @@
 					</view>
 				</template>
 				<view v-else-if="!statsLoading" class="ag-tm-empty">
+					<view class="ag-empty-ico" v-html="EMPTY_ICONS.team"></view>
 					<text>{{ c.recordsEmpty }}</text>
 				</view>
 			</view>
@@ -167,6 +168,7 @@
 			</view>
 
 			<view v-if="!filteredRecords.length && !recordsLoading" class="ag-tm-empty">
+				<view class="ag-empty-ico" v-html="EMPTY_ICONS.member"></view>
 				<text>{{ c.recordsEmpty }}</text>
 			</view>
 			<view v-if="records.length > 0 && !recordsNoMore" class="ag-tm-more" @tap="loadRecords(false)">
@@ -252,6 +254,12 @@
 	import { getSonDetail, getAgentTeamStats } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
+	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
+	const EMPTY_ICONS = {
+		member: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+		team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+	}
+
 	export default {
 		name: 'AgentTabTeam',
 		components: {
@@ -265,6 +273,7 @@
 		},
 		data() {
 			return {
+				EMPTY_ICONS,
 				levelIndex: 0,
 				statusFilter: 'all',
 				statsView: 'summary',
@@ -475,128 +484,135 @@
 	.ag-tm {
 		display: flex;
 		flex-direction: column;
-		gap: 22rpx;
-		color: #fff;
+		gap: 14px;
+		color: #F4F5F7;
 	}
 
+	/* 通用磨砂卡（agent.html .glass-card） */
 	.ag-tm-panel {
-		padding: 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 14rpx;
-		background: rgba(10, 10, 10, 0.88);
+		box-sizing: border-box;
+		padding: 16px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background: rgba(30, 31, 35, 0.72);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(24px) saturate(130%);
+		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-tm-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16rpx;
-		margin-bottom: 20rpx;
+		gap: 10px;
+		margin-bottom: 12px;
 	}
 
 	.ag-tm-kicker {
-		color: rgba(246, 217, 138, 0.75);
-		font-size: 20rpx;
-		font-weight: 750;
-		letter-spacing: 2rpx;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.8px;
+		line-height: 1.2;
 		text-transform: uppercase;
+		white-space: nowrap;
 	}
 
+	/* 分段控件（agent.html .pill-switch） */
 	.ag-tm-toggle {
 		display: flex;
-		gap: 8rpx;
+		flex-shrink: 0;
+		padding: 3px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 9px;
+		background: rgba(0, 0, 0, 0.28);
 	}
 
 	.ag-tm-toggle-btn {
-		height: 52rpx;
-		padding: 0 18rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 8rpx;
-		background: #12100c;
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 750;
+		height: 26px;
+		padding: 0 10px;
+		border-radius: 6px;
+		color: #8E929B;
+		font-size: 11.5px;
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
 	}
 
 	.ag-tm-toggle-btn.is-active {
-		border-color: #d4af37;
-		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		background: rgba(255, 255, 255, 0.12);
+		color: #F4F5F7;
 	}
 
 	.ag-tm-metrics {
 		display: flex;
-		border: 1rpx solid rgba(212, 175, 55, 0.22);
-		border-radius: 10rpx;
-		background: #12100c;
-		overflow: hidden;
+		gap: 8px;
 	}
 
 	.ag-tm-metric {
 		position: relative;
-		flex: 1;
+		flex: 1 1 0;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 8rpx;
-		padding: 24rpx 8rpx;
-		min-width: 0;
+		gap: 4px;
+		padding: 12px 6px;
+		border-radius: 11px;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.ag-tm-metric-value {
-		color: #fff;
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1;
+		color: #F4F5F7;
+		font-size: 19px;
+		font-weight: 800;
+		line-height: 1.1;
 	}
 
 	.ag-tm-metric-value.is-gold {
-		color: #f6d98a;
+		color: #DFC48C;
 	}
 
 	.ag-tm-metric-label {
-		color: rgba(255, 255, 255, 0.72);
-		font-size: 20rpx;
-		font-weight: 750;
+		color: #F4F5F7;
+		font-size: 11.5px;
+		font-weight: 600;
+		line-height: 1.3;
 		text-align: center;
 	}
 
 	.ag-tm-metric-sub {
-		color: rgba(255, 255, 255, 0.4);
-		font-size: 18rpx;
-		font-weight: 600;
+		color: #5E626B;
+		font-size: 10.5px;
+		font-weight: 500;
+		line-height: 1.3;
 		text-align: center;
 	}
 
 	.ag-tm-metric-split {
-		position: absolute;
-		top: 18rpx;
-		bottom: 18rpx;
-		right: 0;
-		width: 1rpx;
-		background: rgba(212, 175, 55, 0.22);
+		display: none;
 	}
 
 	.ag-tm-level-filter {
 		display: flex;
 		justify-content: flex-end;
-		margin-bottom: 16rpx;
+		margin-bottom: 10px;
 	}
 
 	.ag-tm-lvl {
-		padding: 18rpx;
-		margin-bottom: 12rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.08);
-		border-radius: 10rpx;
-		background: #12100c;
+		padding: 12px 14px;
+		margin-bottom: 8px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.22);
 	}
 
 	.ag-tm-lvl.is-total {
-		border-color: rgba(212, 175, 55, 0.35);
-		background: rgba(212, 175, 55, 0.08);
+		border-color: rgba(223, 196, 140, 0.24);
+		background: rgba(223, 196, 140, 0.08);
 	}
 
 	.ag-tm-lvl:last-child {
@@ -607,23 +623,24 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
-		margin-bottom: 16rpx;
+		gap: 8px;
+		margin-bottom: 10px;
 	}
 
 	.ag-tm-lvl-tag {
-		padding: 4rpx 14rpx;
-		border-radius: 6rpx;
-		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
-		font-size: 20rpx;
-		font-weight: 800;
+		padding: 3px 8px;
+		border-radius: 6px;
+		background: rgba(223, 196, 140, 0.14);
+		color: #DFC48C;
+		font-size: 11px;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
 	.ag-tm-lvl-meta {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 20rpx;
-		font-weight: 650;
+		color: #8E929B;
+		font-size: 11px;
+		line-height: 1.3;
 	}
 
 	.ag-tm-lvl-grid {
@@ -635,89 +652,89 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 6rpx;
+		gap: 3px;
 		min-width: 0;
 	}
 
 	.ag-tm-lvl-grid .ag-tm-lvl-cell + .ag-tm-lvl-cell {
-		border-left: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-left: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
 	.ag-tm-lvl-value {
-		color: #fff;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1.1;
 		max-width: 100%;
+		color: #F4F5F7;
+		font-size: 14px;
+		font-weight: 800;
+		line-height: 1.1;
+		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.ag-tm-lvl-value.is-gold {
-		color: #f6d98a;
+		color: #DFC48C;
 	}
 
 	.ag-tm-lvl-label {
-		color: rgba(255, 255, 255, 0.42);
-		font-size: 18rpx;
-		font-weight: 650;
+		color: #5E626B;
+		font-size: 10.5px;
+		line-height: 1.3;
 	}
 
+	/* 筛选胶囊（agent.html .filter-chip） */
 	.ag-tm-filters {
 		display: flex;
-		gap: 10rpx;
+		gap: 8px;
 	}
 
 	.ag-tm-filter {
 		flex: 1;
-		height: 56rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 8rpx;
-		background: rgba(10, 10, 10, 0.88);
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 750;
+		height: 34px;
+		padding: 0 4px;
+		border: 1px solid transparent;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #8E929B;
+		font-size: 12.5px;
+		font-weight: 600;
 	}
 
 	.ag-tm-filter.is-active {
-		border-color: #d4af37;
-		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		border-color: rgba(255, 255, 255, 0.15);
+		background: rgba(255, 255, 255, 0.12);
+		color: #F4F5F7;
 	}
 
 	.ag-tm-status {
 		display: flex;
-		gap: 10rpx;
-		margin-bottom: 8rpx;
+		gap: 8px;
+		margin: 10px 0 4px;
 	}
 
 	.ag-tm-status-btn {
 		flex: 1;
-		height: 52rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1rpx solid rgba(255, 255, 255, 0.1);
-		border-radius: 8rpx;
-		background: #12100c;
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 750;
+		height: 32px;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #8E929B;
+		font-size: 12px;
+		font-weight: 600;
 	}
 
 	.ag-tm-status-btn.is-active {
-		border-color: rgba(212, 175, 55, 0.45);
-		color: #f6d98a;
-		background: rgba(212, 175, 55, 0.1);
+		background: rgba(255, 255, 255, 0.12);
+		color: #F4F5F7;
 	}
 
 	.ag-tm-row {
-		padding: 22rpx 0;
-		border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+		padding: 13px 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
 	}
 
 	.ag-tm-row-main,
@@ -726,152 +743,196 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
+		gap: 8px;
 	}
 
 	.ag-tm-id-wrap {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
+		gap: 6px;
 		min-width: 0;
 	}
 
 	.ag-tm-id {
-		color: #fff;
-		font-size: 26rpx;
-		font-weight: 850;
-	}
-
-	.ag-tm-copy {
-		color: #f6d98a;
-		font-size: 24rpx;
+		color: #F4F5F7;
+		font-size: 13px;
 		font-weight: 700;
 	}
 
+	.ag-tm-copy {
+		color: rgba(223, 196, 140, 0.85);
+		font-size: 12px;
+		font-weight: 600;
+	}
+
 	.ag-tm-amount {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 28rpx;
-		font-weight: 900;
+		color: #8E929B;
+		font-size: 14px;
+		font-weight: 800;
 	}
 
 	.ag-tm-amount.is-on {
-		color: #f6d98a;
+		color: #DFC48C;
 	}
 
 	.ag-tm-row-sub {
-		margin-top: 10rpx;
+		margin-top: 6px;
 	}
 
 	.ag-tm-meta,
 	.ag-tm-amount-label {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 20rpx;
-		font-weight: 650;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 500;
 	}
 
 	.ag-tm-row-foot {
-		margin-top: 12rpx;
+		margin-top: 8px;
 	}
 
 	.ag-tm-tag {
-		padding: 4rpx 12rpx;
-		border-radius: 6rpx;
-		font-size: 18rpx;
-		font-weight: 800;
+		padding: 2px 7px;
+		border-radius: 6px;
+		font-size: 10.5px;
+		font-weight: 700;
+		line-height: 1.4;
 	}
 
 	.ag-tm-tag.is-valid {
-		color: #f6d98a;
-		background: rgba(212, 175, 55, 0.14);
+		color: #DFC48C;
+		background: rgba(223, 196, 140, 0.14);
 	}
 
 	.ag-tm-tag.is-pending {
-		color: rgba(255, 255, 255, 0.7);
+		color: rgba(244, 245, 247, 0.7);
 		background: rgba(255, 255, 255, 0.08);
 	}
 
 	.ag-tm-tag.is-invalid {
-		color: #ff8793;
-		background: rgba(255, 92, 112, 0.12);
+		color: #E8909A;
+		background: rgba(232, 144, 154, 0.12);
 	}
 
 	.ag-tm-reg {
 		flex: 1;
-		color: rgba(255, 255, 255, 0.35);
-		font-size: 18rpx;
-		font-weight: 600;
+		color: #5E626B;
+		font-size: 10.5px;
+		font-weight: 500;
 		text-align: right;
 	}
 
 	.ag-tm-chevron {
-		color: #f6d98a;
-		font-size: 34rpx;
+		color: rgba(142, 146, 155, 0.8);
+		font-size: 15px;
 		line-height: 1;
 	}
 
 	.ag-tm-today {
 		display: flex;
-		gap: 20rpx;
-		margin-top: 14rpx;
-		padding: 12rpx 14rpx;
-		border-radius: 8rpx;
-		background: #12100c;
-		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		gap: 12px;
+		margin-top: 8px;
+		padding: 8px 10px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.22);
 	}
 
 	.ag-tm-today-item {
-		color: rgba(255, 255, 255, 0.55);
-		font-size: 20rpx;
-		font-weight: 650;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 500;
 	}
 
+	/* 精致空状态（agent.html .empty-state） */
 	.ag-tm-empty,
-	.ag-tm-end {
-		padding: 40rpx 0 12rpx;
+	.ag-cm-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 30px 16px 18px;
 		text-align: center;
-		color: rgba(255, 255, 255, 0.4);
-		font-size: 22rpx;
-		font-weight: 650;
 	}
 
-	.ag-tm-more {
-		margin-top: 18rpx;
-		height: 72rpx;
+	.ag-tm-empty text,
+	.ag-cm-empty text {
+		color: #8E929B;
+		font-size: 13px;
+		line-height: 1.4;
+	}
+
+	.ag-empty-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
-		border-radius: 10rpx;
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 800;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.04);
+		color: #5E626B;
 	}
 
+	.ag-empty-ico :deep(svg) {
+		display: block;
+		width: 20px;
+		height: 20px;
+	}
+
+	.ag-tm-end {
+		padding: 16px 0 4px;
+		color: #5E626B;
+		font-size: 11.5px;
+		text-align: center;
+	}
+
+	.ag-tm-more {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 36px;
+		margin-top: 12px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #F4F5F7;
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+
+	/* 成员详情：底部磨砂 sheet（与登录弹层同一套玻璃语言） */
 	.ag-tm-mask {
 		position: fixed;
 		inset: 0;
 		z-index: 1000;
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: center;
 		box-sizing: border-box;
-		padding: 40rpx 32rpx;
-		background: rgba(0, 0, 0, 0.78);
+		background: rgba(0, 0, 0, 0.68);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
 	}
 
 	.ag-tm-modal {
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-width: 620rpx;
-		max-height: 80vh;
-		border: 1rpx solid rgba(212, 175, 55, 0.42);
-		border-radius: 24rpx;
-		background:
-			radial-gradient(circle at 88% 0%, rgba(212, 175, 55, 0.14), transparent 44%),
-			#0d0b08;
-		box-shadow: 0 30rpx 80rpx rgba(0, 0, 0, 0.6);
+		max-width: 480px;
+		max-height: 82vh;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: 0 none;
+		border-radius: 18px 18px 0 0;
+		background: rgba(30, 31, 35, 0.94);
+		box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(24px) saturate(140%);
+		-webkit-backdrop-filter: blur(24px) saturate(140%);
 		overflow: hidden;
+		animation: agTmSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	@keyframes agTmSheetUp {
+		from { transform: translateY(100%); }
+		to { transform: translateY(0); }
 	}
 
 	.ag-tm-modal-head {
@@ -879,28 +940,15 @@
 		align-items: center;
 		justify-content: space-between;
 		flex-shrink: 0;
-		padding: 24rpx 24rpx 20rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
+		padding: 16px 16px 12px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
 	.ag-tm-modal-title {
-		position: relative;
-		padding-left: 20rpx;
-		color: #f6d98a;
-		font-size: 30rpx;
-		font-weight: 900;
-	}
-
-	.ag-tm-modal-title::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 50%;
-		width: 6rpx;
-		height: 28rpx;
-		border-radius: 999rpx;
-		transform: translateY(-50%);
-		background: linear-gradient(180deg, #fff1c4, #e0a43a);
+		color: #F4F5F7;
+		font-size: 15px;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
 	.ag-tm-modal-close {
@@ -908,16 +956,18 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 52rpx;
-		height: 52rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.18);
+		width: 28px;
+		height: 28px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
-		color: rgba(255, 255, 255, 0.65);
-		font-size: 24rpx;
+		background: rgba(255, 255, 255, 0.06);
+		color: rgba(244, 245, 247, 0.7);
+		font-size: 12px;
+		line-height: 1;
 	}
 
 	.ag-tm-modal-body {
-		padding: 24rpx;
+		padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
 	}
@@ -926,106 +976,96 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
-		margin-bottom: 22rpx;
+		gap: 10px;
 	}
 
 	.ag-tm-user-id {
 		min-width: 0;
-		color: #fff;
-		font-size: 28rpx;
-		font-weight: 850;
+		color: #F4F5F7;
+		font-size: 14px;
+		font-weight: 700;
 	}
 
 	.ag-tm-user-state {
 		flex-shrink: 0;
-		padding: 6rpx 18rpx;
-		border-radius: 999rpx;
+		padding: 4px 10px;
+		border-radius: 999px;
 		background: rgba(255, 255, 255, 0.08);
-		color: rgba(255, 255, 255, 0.6);
-		font-size: 20rpx;
-		font-weight: 750;
+		color: rgba(244, 245, 247, 0.65);
+		font-size: 11px;
+		font-weight: 600;
 	}
 
 	.ag-tm-user-state.is-on {
-		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		background: rgba(223, 196, 140, 0.14);
+		color: #DFC48C;
 	}
 
 	.ag-tm-group {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
-		margin: 20rpx 0 14rpx;
-		color: rgba(246, 217, 138, 0.8);
-		font-size: 20rpx;
-		font-weight: 750;
-		letter-spacing: 2rpx;
+		gap: 6px;
+		margin: 16px 0 8px;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.8px;
 		text-transform: uppercase;
-	}
-
-	.ag-tm-group::before {
-		content: '';
-		width: 6rpx;
-		height: 20rpx;
-		border-radius: 999rpx;
-		background: linear-gradient(180deg, #fff1c4, #e0a43a);
 	}
 
 	.ag-tm-detail-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12rpx;
+		gap: 8px;
 	}
 
 	.ag-tm-detail-cell {
-		padding: 16rpx 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.18);
-		border-radius: 12rpx;
-		background: #14110b;
+		padding: 10px 12px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.22);
 	}
 
 	.ag-tm-detail-label {
 		display: block;
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 19rpx;
-		font-weight: 650;
-		margin-bottom: 8rpx;
+		margin-bottom: 4px;
+		color: #8E929B;
+		font-size: 10.5px;
+		line-height: 1.3;
 	}
 
 	.ag-tm-detail-value {
 		display: block;
-		color: #fff;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1.15;
+		color: #F4F5F7;
+		font-size: 14px;
+		font-weight: 800;
+		line-height: 1.2;
 	}
 
 	.ag-tm-detail-value.is-gold {
-		color: #f6d98a;
+		color: #DFC48C;
 	}
 
 	.ag-tm-last {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
-		margin-top: 14rpx;
-		padding: 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.18);
-		border-radius: 12rpx;
-		background: #14110b;
+		gap: 10px;
+		margin-top: 10px;
+		padding: 10px 12px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.22);
 	}
 
 	.ag-tm-last-label {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 20rpx;
-		font-weight: 650;
+		color: #8E929B;
+		font-size: 11px;
 	}
 
 	.ag-tm-last-value {
-		color: #fff;
-		font-size: 22rpx;
-		font-weight: 750;
+		color: #F4F5F7;
+		font-size: 12px;
+		font-weight: 600;
 	}
 </style>

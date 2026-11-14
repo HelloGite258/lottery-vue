@@ -35,7 +35,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/security-faq',
 	'/change-login-pwd',
 	'/change-pay-pwd',
-	'/responsible-gaming',
 	'/results-history',
 	'/go-game',
 	'/solo',

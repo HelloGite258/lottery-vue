@@ -1,6 +1,7 @@
 export default {
   common: {
     loading: 'Loading...',
+    back: 'Back',
     cancel: 'Cancel',
     confirm: 'Confirm',
     language: 'Language',
@@ -89,6 +90,7 @@ export default {
     accountId: 'ID',
     balance: 'Balance',
     manage: 'Account',
+    moreOptions: 'More options',
     service: 'Service',
     social: 'Social',
     support: 'Support',
@@ -374,6 +376,11 @@ export default {
     paymentProcessingTip: 'Got it. We are processing it as quickly as possible.',
     submit: 'Deposit {amount}',
     bottomTip: 'Usually arrives in 1-3 min · contact support if needed',
+    instant: 'Instant',
+    recordsLink: 'Deposit history ›',
+    recommendTag: 'Recommended',
+    bonusTitle: 'Deposit bonus active',
+    bonusGift: 'This order earns {reward}. Estimated credit {amount}.',
     comingSoon: 'Deposit coming soon'
   },
   recordsHub: {
@@ -659,6 +666,15 @@ export default {
   },
   promotions: {
     desc: 'Featured promotions & bonuses',
+    catAll: 'All',
+    catHot: 'Hot',
+    catDaily: 'Daily perks',
+    catNewbie: 'Newcomers',
+    catVip: 'VIP & agent',
+    hot: 'HOT',
+    featured: 'Featured',
+    moreTitle: 'More events',
+    otherTitle: 'Other events',
     tabs: {
       promotions: 'Promos',
       vip: 'VIP'
@@ -1769,7 +1785,7 @@ export default {
     register: 'Register',
     registerBonusCta: 'Sign up +{amount}',
     browse: 'Back to home',
-    brandTag: 'MEXICO · CASINO PREMIUM',
+    brandTag: 'MEMBER PASS',
     loginSuccess: 'Signed in',
     loginFailed: 'Sign in failed',
     registerSuccess: 'Account created',
@@ -1804,7 +1820,12 @@ export default {
     hasPromoCode: 'I have a promo code',
     optional: 'Optional',
     promoLocked: 'Auto-filled from invite link, cannot be changed',
-    remember: 'Remember account',
+    remember: 'Remember me',
+    forgot: 'Forgot your password?',
+    legalPrefix: 'By continuing, you agree to our ',
+    legalAnd: ' and ',
+    termsFull: 'Terms & Conditions',
+    privacyFull: 'Privacy Policy',
     agreementPrefix: 'I confirm I am 18+ and agree to',
     terms: 'Terms',
     and: 'and',

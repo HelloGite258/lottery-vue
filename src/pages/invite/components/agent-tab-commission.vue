@@ -54,6 +54,7 @@
 			</view>
 
 			<view v-if="!loading && visibleRecords.length === 0 && !hasMore" class="ag-cm-empty">
+				<view class="ag-empty-ico" v-html="EMPTY_ICONS.record"></view>
 				<text>{{ cm.empty }}</text>
 			</view>
 			<view v-if="hasMore" class="ag-cm-more" @tap="loadRecords(false)">
@@ -73,6 +74,11 @@
 	import { getAgentCommissionSummary, getAgentCommissionList } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
+	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
+	const EMPTY_ICONS = {
+		record: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+	}
+
 	export default {
 		name: 'AgentTabCommission',
 		components: {
@@ -80,6 +86,7 @@
 		},
 		data() {
 			return {
+				EMPTY_ICONS,
 				summary: null,
 				records: [],
 				page: 1,
@@ -283,78 +290,94 @@
 	.ag-cm {
 		display: flex;
 		flex-direction: column;
-		gap: 22rpx;
-		color: #fff;
+		gap: 14px;
+		color: #F4F5F7;
 	}
 
+	/* 三格数据：外层磨砂卡 + 内层暗格（agent.html .glass-card + .stat-item） */
 	.ag-cm-summary {
 		display: flex;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 14rpx;
-		background: rgba(10, 10, 10, 0.88);
-		overflow: hidden;
+		gap: 8px;
+		box-sizing: border-box;
+		padding: 16px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background: rgba(30, 31, 35, 0.72);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(24px) saturate(130%);
+		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-cm-metric {
 		position: relative;
-		flex: 1;
+		flex: 1 1 0;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 10rpx;
-		padding: 28rpx 10rpx;
+		gap: 4px;
+		padding: 12px 6px;
+		border-radius: 11px;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.ag-cm-metric-value {
-		color: #f6d98a;
-		font-size: 30rpx;
-		font-weight: 900;
-		line-height: 1;
+		max-width: 100%;
+		color: #DFC48C;
+		font-size: 17px;
+		font-weight: 800;
+		line-height: 1.1;
 		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.ag-cm-metric-label {
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 650;
+		color: #8E929B;
+		font-size: 11.5px;
+		font-weight: 500;
+		line-height: 1.3;
 		text-align: center;
 	}
 
 	.ag-cm-metric-split {
-		position: absolute;
-		top: 22rpx;
-		bottom: 22rpx;
-		right: 0;
-		width: 1rpx;
-		background: rgba(212, 175, 55, 0.22);
+		display: none;
 	}
 
 	.ag-cm-panel {
-		padding: 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 14rpx;
-		background: rgba(10, 10, 10, 0.88);
+		box-sizing: border-box;
+		padding: 16px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background: rgba(30, 31, 35, 0.72);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(24px) saturate(130%);
+		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-cm-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16rpx;
+		gap: 10px;
+		margin-bottom: 12px;
 	}
 
 	.ag-cm-kicker {
-		color: rgba(246, 217, 138, 0.75);
-		font-size: 20rpx;
-		font-weight: 750;
-		letter-spacing: 2rpx;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.8px;
+		line-height: 1.2;
 		text-transform: uppercase;
+		white-space: nowrap;
 	}
 
+	/* 筛选胶囊（agent.html .filter-chip） */
 	.ag-cm-filters {
 		display: flex;
-		gap: 10rpx;
-		margin: 20rpx 0 8rpx;
+		gap: 8px;
+		margin-bottom: 4px;
 	}
 
 	.ag-cm-filter {
@@ -362,24 +385,25 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 56rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 8rpx;
-		background: #12100c;
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 750;
+		height: 34px;
+		padding: 0 4px;
+		border: 1px solid transparent;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #8E929B;
+		font-size: 12.5px;
+		font-weight: 600;
 	}
 
 	.ag-cm-filter.is-active {
-		border-color: #d4af37;
-		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		border-color: rgba(255, 255, 255, 0.15);
+		background: rgba(255, 255, 255, 0.12);
+		color: #F4F5F7;
 	}
 
 	.ag-cm-row {
-		padding: 22rpx 0;
-		border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+		padding: 13px 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
 	}
 
 	.ag-cm-row-main,
@@ -388,66 +412,67 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12rpx;
+		gap: 8px;
 	}
 
 	.ag-cm-type {
-		color: #fff;
-		font-size: 26rpx;
-		font-weight: 850;
+		color: #F4F5F7;
+		font-size: 13px;
+		font-weight: 700;
 	}
 
 	.ag-cm-amount {
-		color: #f6d98a;
-		font-size: 28rpx;
-		font-weight: 900;
-	}
-
-	.ag-cm-row-sub {
-		margin-top: 10rpx;
-	}
-
-	.ag-cm-source {
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 650;
-	}
-
-	.ag-cm-status {
-		padding: 4rpx 12rpx;
-		border-radius: 6rpx;
-		font-size: 18rpx;
+		color: #DFC48C;
+		font-size: 14px;
 		font-weight: 800;
 	}
 
+	.ag-cm-row-sub {
+		margin-top: 6px;
+	}
+
+	.ag-cm-source {
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 500;
+	}
+
+	.ag-cm-status {
+		padding: 2px 7px;
+		border-radius: 6px;
+		font-size: 10.5px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
 	.ag-cm-status.is-settled {
-		color: #f6d98a;
-		background: rgba(212, 175, 55, 0.14);
+		color: #DFC48C;
+		background: rgba(223, 196, 140, 0.14);
 	}
 
 	.ag-cm-status.is-pending {
-		color: rgba(255, 255, 255, 0.7);
+		color: rgba(244, 245, 247, 0.7);
 		background: rgba(255, 255, 255, 0.08);
 	}
 
 	.ag-cm-status.is-rejected {
-		color: #ff8793;
-		background: rgba(255, 92, 112, 0.12);
+		color: #E8909A;
+		background: rgba(232, 144, 154, 0.12);
 	}
 
 	.ag-cm-row-foot {
-		margin-top: 14rpx;
+		margin-top: 8px;
 	}
 
 	.ag-cm-time {
-		color: rgba(255, 255, 255, 0.38);
-		font-size: 20rpx;
-		font-weight: 600;
+		color: #5E626B;
+		font-size: 10.5px;
+		font-weight: 500;
 	}
 
 	.ag-cm-chevron {
-		color: #f6d98a;
-		font-size: 34rpx;
+		color: rgba(142, 146, 155, 0.8);
+		font-size: 15px;
 		line-height: 1;
 		transition: transform 200ms ease;
 	}
@@ -459,39 +484,71 @@
 	.ag-cm-detail {
 		display: flex;
 		flex-direction: column;
-		gap: 8rpx;
-		margin-top: 14rpx;
-		padding: 14rpx 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.22);
-		border-radius: 10rpx;
-		background: #12100c;
+		gap: 4px;
+		margin-top: 8px;
+		padding: 8px 10px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.22);
 	}
 
 	.ag-cm-detail-line {
-		color: rgba(255, 255, 255, 0.72);
-		font-size: 22rpx;
-		font-weight: 650;
+		color: rgba(244, 245, 247, 0.7);
+		font-size: 11.5px;
+		font-weight: 500;
 	}
 
-	.ag-cm-empty,
-	.ag-cm-end {
-		padding: 40rpx 0 12rpx;
+	/* 精致空状态（agent.html .empty-state） */
+	.ag-cm-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 30px 16px 18px;
 		text-align: center;
-		color: rgba(255, 255, 255, 0.4);
-		font-size: 22rpx;
-		font-weight: 650;
 	}
 
-	.ag-cm-more {
-		margin-top: 18rpx;
-		height: 72rpx;
+	.ag-cm-empty text {
+		color: #8E929B;
+		font-size: 13px;
+		line-height: 1.4;
+	}
+
+	.ag-empty-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
-		border-radius: 10rpx;
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 800;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.04);
+		color: #5E626B;
+	}
+
+	.ag-empty-ico :deep(svg) {
+		display: block;
+		width: 20px;
+		height: 20px;
+	}
+
+	.ag-cm-end {
+		padding: 16px 0 4px;
+		color: #5E626B;
+		font-size: 11.5px;
+		text-align: center;
+	}
+
+	.ag-cm-more {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 36px;
+		margin-top: 12px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #F4F5F7;
+		font-size: 12.5px;
+		font-weight: 600;
 	}
 </style>

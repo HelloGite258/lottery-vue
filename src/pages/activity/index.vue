@@ -97,7 +97,7 @@
 		height: 100%;
 		min-height: 0;
 		box-sizing: border-box;
-		padding-top: calc(env(safe-area-inset-top) + 10px);
+		padding-top: 0;
 		background: #0a0a0a;
 		color: var(--th-tx-strong);
 		overflow: hidden;
@@ -109,81 +109,57 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		/* 与首页 .lobby-page .content-scroll 同款金箔纹理 + 压黑渐变，
-		   保证 tabbar 后面透出的是纹理而不是死黑 */
+		background-color: #09090B;
+		/* 参考 huodong.html .app-shell：顶部香槟光晕 + 纵向深黑渐变，不再铺 mxg 位图 */
 		background-image:
-			linear-gradient(
-				180deg,
-				rgba(5, 5, 4, 0.18) 0%,
-				rgba(5, 5, 4, 0.3) 50%,
-				rgba(5, 5, 4, 0.42) 100%
-			),
-			url('/static/beijn/mxg.webp');
-		background-repeat: no-repeat;
-		background-position: center top;
-		background-size: 100% auto;
+			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+			linear-gradient(180deg, #151518 0%, #09090B 35%);
 		pointer-events: none;
 	}
 
-	/* ─── Tab 切换器（自然布局，不 fixed）── */
+	/* ─── 顶部吸顶：磨砂条 + 金色分段（参考 huodong.html .sticky-top / .main-segment）── */
 	.tabs-bar {
 		flex-shrink: 0;
-		padding: 10rpx 36rpx 12rpx;
-		background: transparent;
-		backdrop-filter: none;
-		border-bottom: 0;
-		z-index: 2;
+		box-sizing: border-box;
+		padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+		background: rgba(16, 16, 19, 0.86);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+		z-index: 12;
 	}
 
 	.tabs-inner {
 		position: relative;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 5rpx;
-		padding: 8rpx 12rpx;
-		border: 0 !important;
-		border-radius: 0 !important;
+		gap: 0;
+		padding: 3px;
+		border: 1px solid rgba(255, 255, 255, 0.07);
+		border-radius: 12px;
 		overflow: hidden;
-		background-color: transparent !important;
-		background-image: url('/static/beijn/hengfu.webp') !important;
-		background-repeat: no-repeat !important;
-		background-position: center !important;
-		background-size: 100% 100% !important;
+		background-color: #0D0D0F !important;
+		background-image: none !important;
 	}
 
 	.tab-indicator {
 		position: absolute;
-		top: 20%;
-		bottom: 20%;
-		left: 6%;
-		width: calc(44% - 8rpx);
-		border-radius: 999rpx;
-		background:
-			linear-gradient(
-				180deg,
-				rgba(255, 255, 255, 0.32) 0%,
-				rgba(255, 255, 255, 0.08) 45%,
-				rgba(255, 255, 255, 0) 55%
-			),
-			linear-gradient(
-				105deg,
-				var(--th-vip-tab-gold-deep) 0%,
-				var(--th-vip-tab-gold) 25%,
-				var(--th-vip-tab-gold-soft) 50%,
-				var(--th-vip-tab-gold) 75%,
-				var(--th-vip-tab-gold-deep) 100%
-			);
+		top: 3px;
+		bottom: 3px;
+		left: 3px;
+		width: calc(50% - 3px);
+		border-radius: 9px;
+		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.45),
-			0 3rpx 8rpx rgba(151, 105, 25, 0.18);
+			inset 0 1px 0 rgba(255, 255, 255, 0.55),
+			0 3px 10px rgba(0, 0, 0, 0.4);
 		transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
 		pointer-events: none;
 		z-index: 0;
 	}
 
 	.tab-indicator-slide {
-		transform: translateX(calc(100% + 16rpx));
+		transform: translateX(100%);
 	}
 
 	.tab-btn {
@@ -192,19 +168,20 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 72rpx;
-		border-radius: 0;
+		height: 36px;
+		border-radius: 9px;
 	}
 
 	.tab-text {
-		color: rgba(255, 255, 255, 0.72);
-		font-size: 24rpx;
-		font-weight: 900;
+		color: #8E8E93;
+		font-size: 14px;
+		font-weight: 700;
 		transition: color 220ms;
 	}
 
 	.tab-text-on {
-		color: #24180a;
+		color: #16130D;
+		font-weight: 800;
 	}
 
 	/* ─── Tab 内容面板区域 ── */

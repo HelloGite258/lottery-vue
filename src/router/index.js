@@ -50,7 +50,6 @@ const stackChildren = [
   { path: 'security-faq', name: 'SecurityFaq', component: page('security-faq/index'), meta: { hideTabbar: true } },
   { path: 'change-login-pwd', name: 'ChangeLoginPwd', component: page('change-login-pwd/index'), meta: { hideTabbar: true } },
   { path: 'change-pay-pwd', name: 'ChangePayPwd', component: page('change-pay-pwd/index'), meta: { hideTabbar: true } },
-  { path: 'responsible-gaming', name: 'ResponsibleGaming', component: page('responsible-gaming/index'), meta: { hideTabbar: true } },
   { path: 'results-history', name: 'ResultsHistory', component: page('results-history/index'), meta: { hideTabbar: true } },
   { path: 'go-game', name: 'GoGame', component: page('go-game/index'), meta: { hideTabbar: true } },
   { path: 'solo', name: 'Solo', component: page('solo/index'), meta: { hideTabbar: true } },

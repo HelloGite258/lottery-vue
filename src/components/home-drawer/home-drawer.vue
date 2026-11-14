@@ -132,15 +132,6 @@
 					<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
 					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
-				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/responsible-gaming')">
-					<view class="drawer-menu-icon">
-						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-						</svg>
-					</view>
-					<text class="drawer-menu-label">{{ $t('drawer.items.responsibleGaming') }}</text>
-					<text class="drawer-menu-arrow">&gt;</text>
-				</view>
 				<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
 				<!-- #ifdef H5 -->
 				<view class="drawer-menu-row" @tap="openInstallGuide">
@@ -163,7 +154,7 @@
 			<!-- 加入群组：渠道与首页社群入口/PC 页脚同源（social-channels.js），后台没配渠道时整块不渲染 -->
 			<view v-if="socialChannels.length" class="drawer-social">
 				<view class="drawer-social-head">
-					<svg-icon name="handshake" :size="26" color="#D4AF37" />
+					<svg-icon name="handshake" :size="16" color="#D4AF37" />
 					<text class="drawer-social-title">{{ $t('drawer.items.joinGroup') }}</text>
 				</view>
 				<view class="drawer-social-list">
@@ -1453,7 +1444,9 @@
 		font-size: 14px;
 	}
 
-	/* 加入群组：位于语言/关于工具行上方，与工具行同一条分隔线体系 */
+	/* 加入群组：位于语言/关于工具行上方，与工具行同一条分隔线体系。
+	   尺寸一律用 px（不用 rpx）：抽屉面板被 theme.css 钉在 max-width:310px，
+	   而 rpx 按视口宽度换算，宽屏下会把图标/字号放大到撑破面板，窄屏又偏小。 */
 	.drawer-social {
 		flex-shrink: 0;
 		padding: 14px 0 13px;
@@ -1464,24 +1457,32 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 8rpx;
-		margin-bottom: 14rpx;
+		gap: 6px;
+		margin-bottom: 10px;
 	}
 
 	.drawer-social-title {
 		color: #D4AF37;
-		font-size: 22rpx;
+		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.2;
-		letter-spacing: 1rpx;
+		letter-spacing: 0.5px;
+		white-space: nowrap;
 	}
 
-	/* 居中聚拢 + 固定间距，渠道数量由后台 *_server 决定，任意个数都成立 */
+	/* svg-icon 的 size 走 rpx（宽屏会跟着放大），这里按 px 覆盖，与标题同一固定比例 */
+	.drawer-social-head :deep(.svg-icon) {
+		width: 16px !important;
+		height: 16px !important;
+	}
+
+	/* 居中 + 轻微自适应（clamp 上限锁死到面板内宽），渠道多时换行不溢出 */
 	.drawer-social-list {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 36rpx;
+		gap: 10px clamp(8px, 2.6vw, 14px);
 	}
 
 	.drawer-social-item {
@@ -1493,14 +1494,14 @@
 
 	/* 渠道图标自带品牌底色，不垫底色只做圆形裁切（同首页社群入口） */
 	.drawer-social-ico {
-		width: 62rpx;
-		height: 62rpx;
+		width: clamp(30px, 8.4vw, 34px);
+		height: clamp(30px, 8.4vw, 34px);
 		border-radius: 50%;
 	}
 
 	/* Instagram 是圆角方形，不裁圆（与首页/邀请页保持一致） */
 	.drawer-social-ico.is-square {
-		border-radius: 14rpx;
+		border-radius: 8px;
 	}
 
 	.drawer-tool-row {

@@ -273,10 +273,13 @@
 	html .realname-page.realname-page .page-bg,
 	html[data-theme='light'] .realname-page.realname-page,
 	html[data-theme='light'] .realname-page.realname-page .page-bg {
-		background-color: #0a0a0a !important;
-		background-image: url('/static/beijn/wede.jpg') !important;
+		background-color: #0A0A0A !important;
+		background-image:
+			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
+			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
 		background-repeat: no-repeat !important;
-		background-position: center bottom !important;
+		background-position: center center !important;
 		background-size: cover !important;
 	}
 </style>
@@ -302,11 +305,11 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
-		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		background-color: #0A0A0A;
+		background-image:
+			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
+			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
 	}
 

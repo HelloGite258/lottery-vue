@@ -144,15 +144,6 @@
 						tone: 'blue'
 					},
 					{
-						key: 'responsible',
-						label: this.$t('about.responsible'),
-						desc: this.$t('about.responsibleDesc'),
-						icon: 'icon-shuzi18',
-						customPrefix: 'iconfont',
-						tone: 'gold',
-						url: '/responsible-gaming'
-					},
-					{
 						key: 'contact',
 						label: this.$t('about.contact'),
 						desc: this.$t('about.contactDesc'),

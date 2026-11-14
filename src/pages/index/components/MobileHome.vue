@@ -301,7 +301,14 @@
 									</view>
 								</view>
 							</view>
-							<view class="lobby-grid" :key="'popular-page-' + popularPage">
+							<view
+								:class="['lobby-grid', lobbyPageFxClass('popular')]"
+								:key="'popular-page-' + popularPage"
+								@touchstart="onLobbyTouchStart"
+								@touchmove="onLobbyTouchMove"
+								@touchend="onLobbyTouchEnd($event, 'popular', lobbyPopularCards)"
+								@touchcancel="onLobbyTouchCancel"
+							>
 								<view
 									v-for="card in visiblePopularCards"
 									:key="card.key"
@@ -403,7 +410,14 @@
 									</view>
 								</view>
 							</view>
-							<view class="lobby-grid" :key="'brand-page-' + section.key + '-' + lobbyPage(section.key)">
+							<view
+								:class="['lobby-grid', lobbyPageFxClass(section.key)]"
+								:key="'brand-page-' + section.key + '-' + lobbyPage(section.key)"
+								@touchstart="onLobbyTouchStart"
+								@touchmove="onLobbyTouchMove"
+								@touchend="onLobbyTouchEnd($event, section.key, section.games)"
+								@touchcancel="onLobbyTouchCancel"
+							>
 								<view
 									v-for="card in visibleLobbyCards(section.games, section.key)"
 									:key="card.key"
@@ -782,6 +796,8 @@
 				lobbyCategories: [],
 				popularPage: 1,
 				lobbyPages: {},
+				// 每个分区独立记录「刚翻页的方向」，只让被翻的那一栏播入场动画
+				lobbyPageFx: {},
 				quickSheetOpen: false,
 				currentTime: Date.now(),
 				liveBetTimeNow: Date.now(),
@@ -1751,15 +1767,15 @@
 					return
 				}
 				const routes = {
-					age: '/responsible-gaming',
+					age: '/about',
 					pay: '/recharge',
 					play: '/play-rules',
 					terms: '/about?doc=terms',
 					aml: '/about',
 					kyc: '/about',
-					self: '/responsible-gaming',
-					responsible: '/responsible-gaming',
-					underage: '/responsible-gaming'
+					self: '/about',
+					responsible: '/about',
+					underage: '/about'
 				}
 				const url = routes[key]
 				if (url) navigateToWithProgress({ url })
@@ -2268,11 +2284,84 @@
 				const total = this.lobbyPageCount(list)
 				const next = this.lobbyPage(key) + step
 				if (!key || next < 1 || next > total) return
+				this.markLobbyPageFx(key, step > 0 ? 1 : -1)
 				if (key === 'popular') {
 					this.popularPage = next
 					return
 				}
-				this.lobbyPages = { ...this.lobbyPages, [key]: next }
+				// 只改这一个分区的页码：整体替换会让所有分区的 visibleLobbyCards 一起重算，
+				// 顺带把别的栏的图片重新 patch 一遍，肉眼就是"整片在闪"
+				this.lobbyPages[key] = next
+			},
+			/**
+			 * 翻页入场动画只给"这一次被翻的那一栏"。
+			 * 早期实现用一个全局方向值给所有 .lobby-grid 挂 is-page-next/is-page-prev，
+			 * 结果翻 TADA 时 PG 那栏的类名跟着变，animation-name 一变浏览器就重放动画，
+			 * 看起来像整页都在闪。这里按分区 key 记录方向，260ms 动画结束后立刻清掉，
+			 * 其它栏的 class 始终稳定，不会被牵连。
+			 */
+			lobbyPageFxClass(key) {
+				const dir = this.lobbyPageFx[key] || 0
+				if (dir > 0) return 'is-page-next'
+				if (dir < 0) return 'is-page-prev'
+				return ''
+			},
+			markLobbyPageFx(key, dir) {
+				if (!key) return
+				if (!this._lobbyFxTimers) this._lobbyFxTimers = {}
+				const timer = this._lobbyFxTimers[key]
+				if (timer) clearTimeout(timer)
+				this.$set(this.lobbyPageFx, key, dir > 0 ? 1 : -1)
+				this._lobbyFxTimers[key] = setTimeout(() => {
+					this._lobbyFxTimers[key] = null
+					if (this.lobbyPageFx[key]) this.$set(this.lobbyPageFx, key, 0)
+				}, 340)
+			},
+			/**
+			 * 游戏网格左右滑动翻页。
+			 * 页面本身是纵向滚动，所以先判断主轴：横向位移要明显大于纵向才翻页，
+			 * 否则把手势留给页面上下滚动，避免「想滚页面却翻页」。
+			 * 翻页后 400ms 内的点击忽略，防止滑完手指抬起时误开游戏。
+			 */
+			onLobbyTouchStart(e) {
+				const point = this.lobbyTouchPoint(e)
+				if (!point) return
+				this._lobbySwipe = { x: point.x, y: point.y, dx: 0, dy: 0 }
+			},
+			onLobbyTouchMove(e) {
+				const swipe = this._lobbySwipe
+				const point = this.lobbyTouchPoint(e)
+				if (!swipe || !point) return
+				swipe.dx = point.x - swipe.x
+				swipe.dy = point.y - swipe.y
+			},
+			onLobbyTouchEnd(e, key, list) {
+				const swipe = this._lobbySwipe
+				this._lobbySwipe = null
+				if (!swipe || !key) return
+				const point = this.lobbyTouchPoint(e)
+				const dx = point ? point.x - swipe.x : swipe.dx
+				const dy = point ? point.y - swipe.y : swipe.dy
+				// 44px：约一个游戏格的 1/4，太灵敏会点着点着就翻页
+				if (Math.abs(dx) < 44) return
+				if (Math.abs(dx) <= Math.abs(dy) * 1.2) return
+				this._lobbySwipedAt = Date.now()
+				this.changeLobbyPage(key, list, dx < 0 ? 1 : -1)
+			},
+			onLobbyTouchCancel() {
+				this._lobbySwipe = null
+			},
+			lobbyTouchPoint(e) {
+				const list = e && e.touches && e.touches.length ? e.touches : (e && e.changedTouches)
+				const touch = list && list.length ? list[0] : null
+				if (!touch) return null
+				const x = touch.clientX != null ? touch.clientX : touch.pageX
+				const y = touch.clientY != null ? touch.clientY : touch.pageY
+				if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+				return { x, y }
+			},
+			isLobbySwipeTap() {
+				return Date.now() - (this._lobbySwipedAt || 0) < 400
 			},
 			openAllSlotGames(brand) {
 				const name = String(brand || '').trim()
@@ -2457,6 +2546,7 @@
 				this.openAllSlotGames()
 			},
 			openPopularGame(card) {
+				if (this.isLobbySwipeTap()) return
 				this.launchLobbyGame(card)
 			},
 			gameFavKey(card) {
@@ -2607,6 +2697,7 @@
 				}
 			},
 			openBrandGame(card) {
+				if (this.isLobbySwipeTap()) return
 				this.launchLobbyGame(card)
 			},
 			launchLobbyGame(card) {
@@ -9025,6 +9116,47 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 12rpx;
 		width: 100%;
+	}
+
+	/* 入场动画只挂在"这次被翻的那一栏"（由 lobbyPageFxClass 动态加类）。
+	   默认不带动画，其它栏的 class 保持稳定，不会因为全局方向变化被牵连重放。 */
+	.lobby-grid.is-page-next {
+		animation: lobbyPageInNext 0.26s cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
+
+	.lobby-grid.is-page-prev {
+		animation: lobbyPageInPrev 0.26s cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
+
+	@keyframes lobbyPageInNext {
+		from {
+			opacity: 0.4;
+			transform: translateX(16px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	@keyframes lobbyPageInPrev {
+		from {
+			opacity: 0.4;
+			transform: translateX(-16px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lobby-grid.is-page-next,
+		.lobby-grid.is-page-prev {
+			animation: none;
+		}
 	}
 
 	.lobby-grid .lobby-tile {

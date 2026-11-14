@@ -801,17 +801,17 @@
 		padding-bottom: calc(170rpx + env(safe-area-inset-bottom));
 		overflow: hidden;
 		color: var(--th-tx-strong);
-		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
+		background-color: #0A0A0A;
 	}
 
 	.page-bg {
 		position: fixed;
 		inset: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
-		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		background-color: #0A0A0A;
+		background-image:
+			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
+			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
 	}
 

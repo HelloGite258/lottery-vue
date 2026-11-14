@@ -1,143 +1,181 @@
 <template>
-	<view class="recharge-page">
-		<view class="page-bg"></view>
+	<view class="rc-page">
+		<view class="rc-bg"></view>
 
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
-			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('recharge.title') }}</text>
-				<text class="header-desc">{{ $t('recharge.desc') }}</text>
-			</view>
-			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
-				<view v-if="customerChatUnread" class="support-dot"></view>
-			</view>
-		</view>
-
-		<scroll-view scroll-y class="content-scroll" :show-scrollbar="false">
-		<view class="page-content">
-			<view class="balance-row">
-				<uni-icons type="wallet" size="16" color="var(--th-accent)"></uni-icons>
-				<text class="balance-label">{{ $t('recharge.currentBalance') }}</text>
-				<text class="balance-value">{{ balanceText }}</text>
-			</view>
-
-			<view class="amount-section">
-				<text class="section-label">{{ $t('recharge.amountLabel') }}</text>
-				<view class="amount-input-row">
-					<text class="currency-symbol">$</text>
-					<input
-						class="amount-input"
-						type="digit"
-						v-model="amountText"
-						:maxlength="10"
-						placeholder="0"
-						placeholder-class="amount-placeholder"
-						@input="handleAmountInput"
-					/>
-				</view>
-				<text v-if="limitTipText" class="limit-tip">{{ limitTipText }}</text>
-			</view>
-
-			<view class="quick-grid">
-				<button
-					v-for="item in quickAmounts"
-					:key="item.key"
-					:class="['quick-btn', { active: item.amount === selectedAmount, 'has-reward': hasQuickReward(item) }]"
-					@tap="selectAmount(item)"
-				>
-					<text class="quick-amount">{{ formatCurrency(item.amount) }}</text>
-					<text v-if="hasQuickReward(item)" :class="['reward-badge', isFirstDepositUser && 'is-first-deposit']">{{ quickRewardLabel(item) }}</text>
+		<!-- 顶部吸顶栏（chongzhi.html .top-bar） -->
+		<view class="rc-topbar">
+			<view class="rc-nav-left">
+				<button class="rc-circle" :aria-label="$t('common.back')" @tap="goBack">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="15 18 9 12 15 6"></polyline>
+					</svg>
 				</button>
-			</view>
-
-			<view v-if="selectedReward > 0" class="reward-card">
-				<uni-icons type="gift" size="18" color="var(--th-accent)"></uni-icons>
-				<text>{{ $t('recharge.rewardTip', { reward: selectedRewardLabel, amount: formatCurrency(receiveAmount) }) }}</text>
-			</view>
-
-			<view class="channel-section">
-				<view class="section-title-row">
-					<text class="section-label">{{ $t('recharge.channelTitle') }}</text>
-					<button :class="['channel-refresh', { 'is-spinning': channelsLoading }]" @tap="loadChannels">
-						<view class="channel-refresh-icon">
-							<uni-icons type="refreshempty" size="20" color="var(--th-accent)"></uni-icons>
-						</view>
-					</button>
-				</view>
-				<view v-if="channelsLoading && !depositChannels.length" class="channel-state">
-					<uni-icons type="refresh" size="16" color="var(--th-accent)"></uni-icons>
-					<text>{{ $t('recharge.channelLoading') }}</text>
-				</view>
-				<view v-else-if="!depositChannels.length" class="channel-state is-empty">
-					<uni-icons type="info" size="16" color="rgba(var(--th-steel-4-rgb), 0.72)"></uni-icons>
-					<text>{{ $t('recharge.channelEmpty') }}</text>
-				</view>
-				<view v-else class="channel-list">
-					<button
-						v-for="item in depositChannels"
-						:key="item.id"
-						:class="['channel-card', { active: selectedChannelId === item.id }]"
-						@tap="selectChannel(item.id)"
-					>
-						<view class="channel-icon">
-							<uni-icons type="wallet" size="17" color="currentColor"></uni-icons>
-						</view>
-						<view class="channel-copy">
-							<text class="channel-name">{{ item.name }}</text>
-							<text class="channel-desc">{{ $t('recharge.channelDesc') }}</text>
-						</view>
-						<uni-icons
-							v-if="selectedChannelId === item.id"
-							type="checkmarkempty"
-							size="18"
-							color="var(--th-accent)"
-						></uni-icons>
-					</button>
+				<view class="rc-head">
+					<text class="rc-title">{{ $t('recharge.title') }}</text>
+					<text class="rc-sub">{{ $t('recharge.desc') }}</text>
 				</view>
 			</view>
+			<button class="rc-circle" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
+				<uni-icons type="headphones" size="18" color="#F5F5F7"></uni-icons>
+				<view v-if="customerChatUnread" class="rc-dot"></view>
+			</button>
 		</view>
+
+		<scroll-view scroll-y class="rc-scroll" :show-scrollbar="false">
+			<view class="rc-body">
+				<!-- 余额条 -->
+				<view class="rc-card rc-balance">
+					<view class="rc-bal-left">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D4B475" stroke-width="2" stroke-linecap="round">
+							<rect x="2" y="5" width="20" height="14" rx="2"></rect>
+							<line x1="2" y1="10" x2="22" y2="10"></line>
+						</svg>
+						<text class="rc-bal-label">{{ $t('recharge.currentBalance') }}</text>
+						<text class="rc-bal-val">{{ balanceText }}</text>
+					</view>
+					<text class="rc-rec-link" @tap="goRecords">{{ $t('recharge.recordsLink') }}</text>
+				</view>
+
+				<!-- 金额卡 -->
+				<view class="rc-card rc-amount">
+					<view class="rc-card-head">
+						<text class="rc-card-title">{{ $t('recharge.amountLabel') }}</text>
+						<text v-if="limitTipText" class="rc-limit">{{ limitTipText }}</text>
+					</view>
+
+					<view class="rc-well">
+						<text class="rc-cur">$</text>
+						<input
+							class="rc-input"
+							type="digit"
+							v-model="amountText"
+							:maxlength="10"
+							placeholder="0"
+							placeholder-class="rc-input-ph"
+							@input="handleAmountInput"
+						/>
+						<view v-if="amountText" class="rc-clear" @tap="clearAmount">
+							<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+								<line x1="5" y1="5" x2="19" y2="19"></line>
+								<line x1="19" y1="5" x2="5" y2="19"></line>
+							</svg>
+						</view>
+					</view>
+
+					<view class="rc-presets">
+						<button
+							v-for="item in quickAmounts"
+							:key="item.key"
+							:class="['rc-preset', { active: item.amount === selectedAmount }]"
+							@tap="selectAmount(item)"
+						>
+							<text>{{ formatCurrency(item.amount) }}</text>
+							<text v-if="hasQuickReward(item)" class="rc-badge">{{ quickRewardLabel(item) }}</text>
+						</button>
+					</view>
+				</view>
+
+				<!-- 充值渠道 -->
+				<view class="rc-sec">
+					<view class="rc-sec-head">
+						<text class="rc-sec-title">{{ $t('recharge.channelTitle') }}</text>
+						<view class="rc-sec-right">
+							<text class="rc-instant">{{ $t('recharge.instant') }}</text>
+							<button :class="['rc-refresh', { 'is-spinning': channelsLoading }]" @tap="loadChannels">
+								<uni-icons type="refreshempty" size="16" color="#A9A9AE"></uni-icons>
+							</button>
+						</view>
+					</view>
+
+					<view v-if="channelsLoading && !depositChannels.length" class="rc-card rc-channel-state">
+						<text>{{ $t('recharge.channelLoading') }}</text>
+					</view>
+					<view v-else-if="!depositChannels.length" class="rc-card rc-channel-state is-empty">
+						<text>{{ $t('recharge.channelEmpty') }}</text>
+					</view>
+					<view v-else class="rc-channels">
+						<view
+							v-for="(item, index) in depositChannels"
+							:key="item.id"
+							:class="['rc-card', 'rc-channel', { selected: selectedChannelId === item.id }]"
+							@tap="selectChannel(item.id)"
+						>
+							<view class="rc-ch-ico">
+								<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+									<polyline v-if="index % 2 === 1" points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline>
+									<template v-else>
+										<rect x="2" y="5" width="20" height="14" rx="2"></rect>
+										<line x1="2" y1="10" x2="22" y2="10"></line>
+									</template>
+								</svg>
+							</view>
+							<view class="rc-ch-copy">
+								<view class="rc-ch-name">
+									<text>{{ item.name }}</text>
+									<text v-if="index === 0" class="rc-fast">{{ $t('recharge.recommendTag') }}</text>
+								</view>
+								<text class="rc-ch-desc">{{ $t('recharge.channelDesc') }}</text>
+							</view>
+							<view class="rc-radio"></view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 加赠提示（后台按金额自动加赠，无「不参与」开关，这里做只读提示） -->
+				<view v-if="selectedReward > 0" class="rc-card rc-bonus-card">
+					<view class="rc-gift">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"></path>
+							<path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z"></path>
+							<path d="M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"></path>
+						</svg>
+					</view>
+					<view class="rc-bonus-copy">
+						<text class="rc-bonus-title">{{ $t('recharge.bonusTitle') }}</text>
+						<text class="rc-bonus-desc">{{ bonusText }}</text>
+					</view>
+				</view>
+			</view>
 		</scroll-view>
 
-		<view class="bottom-bar">
-			<button :class="['submit-btn', { disabled: !canSubmit, loading: submitting }]" @tap="submitRecharge">
-				<text v-if="submitting" class="submit-spinner"></text>
+		<!-- 底部提交区 -->
+		<view class="rc-dock">
+			<button :class="['rc-submit', { disabled: !canSubmit }]" @tap="submitRecharge">
+				<text v-if="submitting" class="rc-spinner"></text>
 				<text>{{ $t('recharge.submit', { amount: submitAmountText }) }}</text>
 			</button>
-			<text class="bottom-tip">{{ $t('recharge.bottomTip') }}</text>
+			<text class="rc-dock-tip">{{ $t('recharge.bottomTip') }}</text>
 		</view>
 
-		<view v-if="paymentModalVisible" class="payment-modal-mask">
-			<view class="payment-modal">
-				<view class="payment-modal-header">
-					<view class="payment-title-wrap">
-						<text class="payment-title">{{ $t('recharge.paymentTitle') }}</text>
-						<text class="payment-subtitle">{{ $t('recharge.paymentSubtitle') }}</text>
+		<!-- 支付弹层 -->
+		<view v-if="paymentModalVisible" class="rc-pay-mask">
+			<view class="rc-pay">
+				<view class="rc-pay-head">
+					<view class="rc-pay-copy">
+						<text class="rc-pay-title">{{ $t('recharge.paymentTitle') }}</text>
+						<text class="rc-pay-sub">{{ $t('recharge.paymentSubtitle') }}</text>
 					</view>
-					<button class="payment-close" @tap="closePaymentModal">
-						<uni-icons type="closeempty" size="24" color="rgba(var(--th-tx-rgb), 0.82)"></uni-icons>
+					<button class="rc-pay-close" @tap="closePaymentModal">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+						</svg>
 					</button>
 				</view>
-				<view class="payment-frame-wrap">
-				<!-- 纯 Vite 项目没有 uni 条件编译，#ifdef 只是普通注释；本页曾因 #ifndef 分支同时渲染出
-				     全屏 payment-native-tip 盖住 iframe 和底部按钮（看得见点不着），已删除 App 分支 -->
-				<iframe
-					v-if="paymentUrl"
-					class="payment-frame"
-					:src="paymentUrl"
-					frameborder="0"
-					allowpaymentrequest
-				></iframe>
-			</view>
-				<view class="payment-actions">
-					<button class="payment-action secondary" @tap="openPaymentExternal">
-						{{ $t('recharge.openExternal') }}
-					</button>
-					<button class="payment-action primary" @tap="finishPayment">
-						{{ $t('recharge.paymentDone') }}
-					</button>
+				<view class="rc-pay-frame">
+					<!-- 纯 Vite 项目没有 uni 条件编译，#ifdef 只是普通注释；本页曾因 #ifndef 分支同时渲染出
+					     全屏 payment-native-tip 盖住 iframe 和底部按钮（看得见点不着），已删除 App 分支 -->
+					<iframe
+						v-if="paymentUrl"
+						class="rc-pay-iframe"
+						:src="paymentUrl"
+						frameborder="0"
+						allowpaymentrequest
+					></iframe>
+				</view>
+				<view class="rc-pay-actions">
+					<button class="rc-pay-btn secondary" @tap="openPaymentExternal">{{ $t('recharge.openExternal') }}</button>
+					<button class="rc-pay-btn primary" @tap="finishPayment">{{ $t('recharge.paymentDone') }}</button>
 				</view>
 			</view>
 		</view>
@@ -153,7 +191,7 @@
 	import { getDepositChannels, submitDepositOrder } from '@/api/wallet-transaction.js'
 	import { startRechargeBalanceWatch } from '@/utils/recharge-balance-watcher.js'
 	import { setMoneyRainPaymentBlocked } from '@/utils/money-rain.js'
-	import { navigateBackWithProgress } from '@/utils/route-progress.js'
+	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 
@@ -246,6 +284,13 @@
 			},
 			canSubmit() {
 				return this.selectedAmount > 0 && !!this.selectedChannelId && !this.submitting
+			},
+			// 加赠提示（后台按金额自动加赠，无手动开关）
+			bonusText() {
+				return this.$t('recharge.bonusGift', {
+					reward: this.selectedRewardLabel,
+					amount: this.formatCurrency(this.receiveAmount)
+				})
 			}
 		},
 		watch: {
@@ -325,6 +370,12 @@
 			selectAmount(item) {
 				if (!item || !item.amount) return
 				this.amountText = String(item.amount)
+			},
+			clearAmount() {
+				this.amountText = ''
+			},
+			goRecords() {
+				navigateToWithProgress({ url: '/balance-records' })
 			},
 			selectChannel(id) {
 				this.selectedChannelId = id
@@ -475,597 +526,658 @@
 		border: 0;
 	}
 
-	.recharge-page {
+	/*
+	 * 充值页：按 chongzhi.html 的「深黑磨砂金」规范重做
+	 * 背景 #151518→#09090B + 右上千金光斑；卡片 #26262A→#19191C 磨砂渐变 + 1px 白描边 + 顶部内高光；
+	 * 金色只用在金额、选中态和主按钮上。尺寸统一 px（不随视口膨胀）。
+	 * 注意：不设 max-width，PC 端手机框（56vh）里必须铺满，否则两侧留白看似「只有半边」。
+	 */
+	.rc-page {
+		--rc-gold-light: #F3DFB3;
+		--rc-gold: #D4B475;
+		--rc-gold-dark: #A68344;
+		--rc-gold-dim: rgba(212, 180, 117, 0.15);
+		--rc-tx: #F5F5F7;
+		--rc-gray: #8E8E93;
+		--rc-muted: #5C5C62;
 		position: relative;
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
+		width: 100%;
 		height: 100%;
 		min-height: 0;
+		margin: 0 auto;
 		overflow: hidden;
-		color: var(--th-tx-strong);
-		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
+		color: var(--rc-tx);
+		background: #09090B;
 	}
 
-	.page-bg {
+	.rc-bg {
+		/* fixed 而非 absolute：滚动/弹层时背景始终铺满整屏 */
 		position: fixed;
 		inset: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
-		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		z-index: 0;
 		pointer-events: none;
+		background-color: #09090B;
+		background-image:
+			radial-gradient(circle at 80% 10%, rgba(212, 180, 117, 0.11) 0%, transparent 42%),
+			linear-gradient(180deg, #151518 0%, #09090B 38%);
 	}
 
-	.page-header {
+	/* ── 顶部栏 ── */
+	.rc-topbar {
 		position: relative;
-		z-index: 2;
-		flex-shrink: 0;
-		display: flex;
-		align-items: center;
-		gap: 22rpx;
-		box-sizing: border-box;
-		padding: calc(var(--status-bar-height, 0px) + 28rpx) 32rpx 18rpx;
-	}
-
-	.back-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 78rpx;
-		height: 78rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.14);
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
-	}
-
-	.header-copy {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 4rpx;
-		min-width: 0;
-	}
-
-	/* 实时客服入口：图标和圆圈固定金色，和左侧返回键同一套金环 */
-	.support-btn {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 70rpx;
-		height: 70rpx;
-		border: 1.5px solid rgba(246, 217, 138, 0.92);
-		border-radius: 50%;
-		background: transparent;
-		color: #f6d98a;
-		box-shadow: none;
-	}
-
-	.support-btn :deep(.uni-icons),
-	.support-btn :deep([class*='uniui-']) {
-		color: #f6d98a !important;
-	}
-
-	.support-btn:active {
-		opacity: 0.75;
-	}
-
-	.support-dot {
-		position: absolute;
-		top: 8rpx;
-		right: 8rpx;
-		width: 14rpx;
-		height: 14rpx;
-		border: 3rpx solid #141414;
-		border-radius: 50%;
-		background: #ff284f;
-	}
-
-	.header-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.15;
-	}
-
-	.header-desc {
-		color: rgba(var(--th-tx-rgb), 0.52);
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.25;
-	}
-
-	.content-scroll {
-		position: relative;
-		z-index: 1;
-		flex: 1;
-		width: 100%;
-		height: 0;
-		min-height: 0;
-	}
-
-	.page-content {
-		position: relative;
-		z-index: 1;
-		box-sizing: border-box;
-		padding: 24rpx 32rpx calc(280rpx + env(safe-area-inset-bottom));
-	}
-
-	.balance-row {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		margin-top: 6rpx;
-		color: rgba(var(--th-steel-4-rgb), 0.82);
-		font-size: 23rpx;
-		font-weight: 700;
-	}
-
-	.balance-value {
-		margin-left: 6rpx;
-		color: var(--th-tx-bright);
-		font-size: 23rpx;
-		font-weight: 900;
-	}
-
-	.amount-section {
-		margin-top: 30rpx;
-	}
-
-	.section-label {
-		display: block;
-		color: rgba(var(--th-steel-4-rgb), 0.82);
-		font-size: 24rpx;
-		font-weight: 800;
-	}
-
-	.amount-input-row {
-		display: flex;
-		align-items: center;
-		margin-top: 18rpx;
-		padding-bottom: 14rpx;
-		border-bottom: 4rpx solid var(--th-accent);
-	}
-
-	.currency-symbol {
-		margin-right: 8rpx;
-		color: var(--th-accent);
-		font-size: 46rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.amount-input {
-		flex: 1;
-		min-width: 0;
-		height: 66rpx;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		outline: none;
-		background: transparent;
-		box-shadow: none;
-		color: var(--th-tx-strong);
-		font-size: 60rpx;
-		font-weight: 900;
-		line-height: 66rpx;
-		-webkit-appearance: none;
-		appearance: none;
-	}
-
-	.amount-input::placeholder {
-		color: rgba(var(--th-tx-rgb), 0.28);
-		opacity: 1;
-	}
-
-	.amount-placeholder {
-		color: rgba(var(--th-ink-rgb), 0.2);
-	}
-
-	.limit-tip {
-		display: block;
-		margin-top: 14rpx;
-		color: rgba(var(--th-steel-4-rgb), 0.72);
-		font-size: 22rpx;
-		font-weight: 700;
-	}
-
-	.quick-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 18rpx;
-		margin-top: 28rpx;
-	}
-
-	.quick-btn {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		height: 86rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
-		border-radius: 16rpx;
-		background: #0a0a0a;
-		color: #f6d98a;
-		font-size: 27rpx;
-		font-weight: 900;
-	}
-
-	.quick-btn.active {
-		border-color: #d4af37;
-		background: #d4af37;
-		color: #1a1408;
-		box-shadow: none;
-	}
-
-	.quick-btn.has-reward {
-		justify-content: flex-start;
-		padding-left: 18rpx;
-	}
-
-	.reward-badge {
-		position: absolute;
-		top: 8rpx;
-		right: 8rpx;
-		max-width: 104rpx;
-		padding: 5rpx 9rpx;
-		border-radius: 8rpx;
-		background: linear-gradient(135deg, var(--th-danger-2), #ff9f43);
-		color: var(--th-white);
-		font-size: 19rpx;
-		font-weight: 900;
-		line-height: 1;
-		box-shadow: 0 4rpx 10rpx rgba(var(--th-danger-3-rgb), 0.24);
-	}
-
-	.reward-badge.is-first-deposit {
-		background: linear-gradient(135deg, #ffe5a3, #c98d2b);
-		color: #2a1903;
-		box-shadow: 0 8rpx 18rpx rgba(201, 141, 43, 0.3);
-	}
-
-	.reward-card {
-		display: flex;
-		align-items: center;
-		gap: 14rpx;
-		min-height: 72rpx;
-		margin-top: 28rpx;
-		padding: 0 22rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.5);
-		border-radius: 14rpx;
-		background: #0a0a0a;
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 900;
-	}
-
-	.channel-section {
-		margin-top: 30rpx;
-	}
-
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16rpx;
-	}
-
-	.channel-refresh {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 44rpx;
-		height: 44rpx;
-		border: none;
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.06);
-		color: rgba(var(--th-steel-4-rgb), 0.9);
-	}
-
-	.channel-refresh::after {
-		border: none;
-	}
-
-	.channel-refresh.is-spinning {
-		pointer-events: none;
-	}
-
-	.channel-refresh-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.channel-refresh.is-spinning .channel-refresh-icon {
-		animation: channelRefreshSpin 0.8s linear infinite;
-	}
-
-	@keyframes channelRefreshSpin {
-		from {
-			transform: rotate(0deg);
-		}
-
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	.channel-state {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 12rpx;
-		box-sizing: border-box;
-		min-height: 92rpx;
-		margin-top: 16rpx;
-		border: 1rpx dashed rgba(var(--th-steel-rgb), 0.22);
-		border-radius: 18rpx;
-		background: rgba(var(--th-dk-0c1925-rgb), 0.48);
-		color: rgba(var(--th-steel-4-rgb), 0.82);
-		font-size: 23rpx;
-		font-weight: 800;
-	}
-
-	.channel-list {
-		display: flex;
-		flex-direction: column;
-		gap: 14rpx;
-		margin-top: 16rpx;
-	}
-
-	.channel-card {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		box-sizing: border-box;
-		width: 100%;
-		min-height: 92rpx;
-		padding: 16rpx 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-radius: 18rpx;
-		background: #0a0a0a;
-		color: #f6d98a;
-		text-align: left;
-	}
-
-	.channel-card.active {
-		border-color: #d4af37;
-		background: #14120c;
-		box-shadow: none;
-	}
-
-	.channel-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 54rpx;
-		height: 54rpx;
-		border-radius: 16rpx;
-		background: rgba(212, 175, 55, 0.16);
-		color: #f6d98a;
-	}
-
-	.channel-copy {
-		display: flex;
-		flex: 1;
-		min-width: 0;
-		flex-direction: column;
-		gap: 4rpx;
-	}
-
-	.channel-name {
-		overflow: hidden;
-		color: var(--th-tx-bright);
-		font-size: 26rpx;
-		font-weight: 900;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.channel-desc {
-		overflow: hidden;
-		color: rgba(var(--th-steel-4-rgb), 0.68);
-		font-size: 21rpx;
-		font-weight: 700;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.bottom-bar {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
 		z-index: 5;
-		box-sizing: border-box;
-		padding: 20rpx 26rpx calc(22rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0), var(--th-bg) 18%);
-	}
-
-	.submit-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 12rpx;
-		width: 100%;
-		height: 104rpx;
-		border-radius: 18rpx;
-		background: linear-gradient(180deg, var(--th-accent-11), var(--th-accent-5));
-		color: var(--th-on-accent);
-		font-size: 31rpx;
-		font-weight: 950;
-		box-shadow: 0 16rpx 30rpx rgba(var(--th-accent-rgb), 0.24);
-	}
-
-	.submit-btn.disabled {
-		opacity: 0.45;
-	}
-
-	.submit-btn.loading {
-		opacity: 0.86;
-	}
-
-	.submit-spinner {
-		box-sizing: border-box;
-		width: 30rpx;
-		height: 30rpx;
-		border: 4rpx solid rgba(var(--th-dk-02170a-rgb), 0.22);
-		border-top-color: var(--th-dk-02170a);
-		border-radius: 999rpx;
-		animation: submitSpin 0.72s linear infinite;
-	}
-
-	@keyframes submitSpin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	.bottom-tip {
-		display: block;
-		margin-top: 18rpx;
-		color: rgba(var(--th-steel-4-rgb), 0.74);
-		font-size: 22rpx;
-		font-weight: 700;
-		text-align: center;
-	}
-
-	.payment-modal-mask {
-		position: fixed;
-		inset: 0;
-		z-index: 1000;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		box-sizing: border-box;
-		padding: 0;
-		background: rgba(0, 0, 0, 0.7);
-		backdrop-filter: blur(12rpx);
-	}
-
-	.payment-modal {
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		width: 100%;
-		height: 90%;
-		max-height: 90vh;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.22);
-		border-radius: 28rpx 28rpx 0 0;
-		/* 注意别用 --th-dk-071522：黑金主题下它是半透明色，iframe 内容会从弹窗背后透出来 */
-		background: var(--th-card);
-		box-shadow: 0 30rpx 80rpx rgba(var(--th-shadow-rgb), 0.46);
-		animation: paymentSheetUp 220ms ease-out;
-	}
-
-	@keyframes paymentSheetUp {
-		from {
-			transform: translateY(100%);
-		}
-		to {
-			transform: translateY(0);
-		}
-	}
-
-	.payment-modal-header {
+		flex-shrink: 0;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 18rpx;
+		gap: 12px;
 		box-sizing: border-box;
-		padding: 26rpx 28rpx 22rpx;
-		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
+		padding: calc(var(--status-bar-height, 0px) + 12px) 16px 12px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+		background: rgba(16, 16, 19, 0.86);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
 	}
 
-	.payment-title-wrap {
+	.rc-nav-left {
 		display: flex;
+		align-items: center;
+		gap: 12px;
 		min-width: 0;
-		flex-direction: column;
-		gap: 6rpx;
 	}
 
-	.payment-title {
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
-		font-weight: 950;
+	.rc-circle {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border: 1px solid rgba(255, 255, 255, 0.07);
+		border-radius: 50%;
+		background: linear-gradient(180deg, #26262A 0%, #19191C 100%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+		color: var(--rc-tx);
+	}
+
+	.rc-circle:active {
+		background: linear-gradient(180deg, #2E2E33 0%, #202024 100%);
+	}
+
+	.rc-dot {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #FF6B6B;
+		box-shadow: 0 0 0 2px #1B1B1F;
+	}
+
+	.rc-head {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.rc-title {
+		color: var(--rc-tx);
+		font-size: 16px;
+		font-weight: 700;
 		line-height: 1.2;
 	}
 
-	.payment-subtitle {
-		color: rgba(var(--th-steel-4-rgb), 0.72);
-		font-size: 21rpx;
-		font-weight: 700;
+	.rc-sub {
+		color: var(--rc-gray);
+		font-size: 11px;
 		line-height: 1.25;
 	}
 
-	.payment-close {
+	/* ── 滚动区 ── */
+	.rc-scroll {
+		position: relative;
+		z-index: 1;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.rc-body {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		box-sizing: border-box;
+		padding: 16px 16px 20px;
+	}
+
+	/* 统一微立体磨砂卡 */
+	.rc-card {
+		position: relative;
+		box-sizing: border-box;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.07);
+		background: linear-gradient(180deg, #26262A 0%, #19191C 100%);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.14),
+			0 8px 20px rgba(0, 0, 0, 0.52);
+	}
+
+	/* ── 余额条 ── */
+	.rc-balance {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 11px 14px;
+		border-radius: 12px;
+	}
+
+	.rc-bal-left {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+		font-size: 13px;
+		color: var(--rc-gray);
+	}
+
+	.rc-bal-label {
+		color: var(--rc-gray);
+		font-size: 13px;
+	}
+
+	.rc-bal-val {
+		color: var(--rc-gold-light);
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.rc-rec-link {
+		flex: none;
+		color: var(--rc-gray);
+		font-size: 12px;
+	}
+
+	/* ── 金额卡 ── */
+	.rc-amount {
+		padding: 16px;
+		border-radius: 16px;
+	}
+
+	.rc-card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.rc-card-title {
+		color: var(--rc-tx);
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	.rc-limit {
+		color: var(--rc-muted);
+		font-size: 11.5px;
+	}
+
+	.rc-well {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		margin-bottom: 14px;
+		padding: 10px 14px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.36);
+		transition: border-color 0.2s;
+	}
+
+	.rc-well:focus-within {
+		border-color: rgba(212, 180, 117, 0.55);
+	}
+
+	.rc-cur {
+		margin-right: 8px;
+		color: var(--rc-gold);
+		font-size: 26px;
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.rc-input {
+		flex: 1;
+		min-width: 0;
+		height: 34px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		outline: none;
+		color: var(--rc-tx);
+		font-size: 30px;
+		font-weight: 800;
+		letter-spacing: -0.5px;
+		line-height: 34px;
+	}
+
+	.rc-input-ph {
+		color: #4A4A50;
+		font-weight: 800;
+	}
+
+	.rc-clear {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex-shrink: 0;
-		width: 62rpx;
-		height: 62rpx;
+		flex: none;
+		width: 24px;
+		height: 24px;
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.1);
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--rc-gray);
 	}
 
-	.payment-frame-wrap {
+	/* 3×3 快捷金额 */
+	.rc-presets {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 9px;
+	}
+
+	.rc-preset {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 44px;
+		border: 1px solid rgba(255, 255, 255, 0.07);
+		border-radius: 11px;
+		background: linear-gradient(180deg, #2D2D32 0%, #202024 100%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+		color: var(--rc-tx);
+		font-size: 14px;
+		font-weight: 700;
+		transition: all 0.15s;
+	}
+
+	.rc-preset.active {
+		border-color: rgba(255, 245, 220, 0.45);
+		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.6),
+			0 4px 12px rgba(212, 180, 117, 0.25);
+		color: #16130D;
+	}
+
+	.rc-badge {
+		position: absolute;
+		top: -1px;
+		right: -1px;
+		padding: 1px 5px;
+		border-radius: 0 10px 0 7px;
+		background: rgba(212, 180, 117, 0.22);
+		color: var(--rc-gold-light);
+		font-size: 9.5px;
+		font-weight: 800;
+		line-height: 1.4;
+	}
+
+	.rc-preset.active .rc-badge {
+		background: rgba(22, 19, 13, 0.18);
+		color: #16130D;
+	}
+
+	/* ── 渠道 ── */
+	.rc-sec-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 10px;
+	}
+
+	.rc-sec-title {
+		color: var(--rc-tx);
+		font-size: 13.5px;
+		font-weight: 700;
+	}
+
+	.rc-sec-right {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.rc-instant {
+		color: var(--rc-gray);
+		font-size: 11.5px;
+	}
+
+	.rc-refresh {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+	}
+
+	.rc-refresh.is-spinning {
+		animation: rcSpin 0.9s linear infinite;
+	}
+
+	@keyframes rcSpin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.rc-channels {
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+
+	.rc-channel {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 13px 14px;
+		border-radius: 14px;
+		transition: border-color 0.2s;
+	}
+
+	.rc-channel.selected {
+		border-color: rgba(212, 180, 117, 0.48);
+	}
+
+	.rc-ch-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 40px;
+		height: 40px;
+		border: 1px solid rgba(212, 180, 117, 0.25);
+		border-radius: 11px;
+		background: rgba(0, 0, 0, 0.32);
+		color: var(--rc-gold);
+	}
+
+	.rc-ch-copy {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.rc-ch-name {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--rc-tx);
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.rc-fast {
+		padding: 1px 6px;
+		border-radius: 4px;
+		background: var(--rc-gold-dim);
+		color: var(--rc-gold-light);
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	.rc-ch-desc {
+		color: var(--rc-gray);
+		font-size: 11.5px;
+	}
+
+	.rc-radio {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 18px;
+		height: 18px;
+		border: 1.5px solid var(--rc-muted);
+		border-radius: 50%;
+	}
+
+	.rc-channel.selected .rc-radio {
+		border-color: var(--rc-gold);
+	}
+
+	.rc-channel.selected .rc-radio::after {
+		content: "";
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--rc-gold-light);
+	}
+
+	.rc-channel-state {
+		padding: 14px;
+		border-radius: 14px;
+		color: var(--rc-gray);
+		font-size: 12.5px;
+		text-align: center;
+	}
+
+	/* ── 加赠提示 ── */
+	.rc-bonus-card {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 13px 14px;
+		border-radius: 14px;
+	}
+
+	.rc-gift {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border: 1px solid rgba(212, 180, 117, 0.22);
+		border-radius: 10px;
+		background: rgba(212, 180, 117, 0.12);
+		color: var(--rc-gold-light);
+	}
+
+	.rc-bonus-copy {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.rc-bonus-title {
+		color: var(--rc-gold-light);
+		font-size: 13.5px;
+		font-weight: 700;
+	}
+
+	.rc-bonus-desc {
+		color: var(--rc-gray);
+		font-size: 11.5px;
+		line-height: 1.35;
+	}
+
+	/* ── 底部提交 ── */
+	.rc-dock {
+		position: relative;
+		z-index: 5;
+		flex-shrink: 0;
+		box-sizing: border-box;
+		padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		background: rgba(16, 16, 19, 0.92);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+
+	.rc-submit {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 100%;
+		height: 46px;
+		border: 1px solid rgba(255, 245, 220, 0.4);
+		border-radius: 12px;
+		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.55),
+			0 6px 16px rgba(0, 0, 0, 0.45);
+		color: #16130D;
+		font-size: 15px;
+		font-weight: 800;
+	}
+
+	.rc-submit:active {
+		transform: scale(0.985);
+	}
+
+	.rc-submit.disabled {
+		opacity: 0.5;
+		transform: none;
+	}
+
+	.rc-spinner {
+		width: 14px;
+		height: 14px;
+		border: 2px solid rgba(22, 19, 13, 0.25);
+		border-top-color: #16130D;
+		border-radius: 50%;
+		animation: rcSpin 0.7s linear infinite;
+	}
+
+	.rc-dock-tip {
+		display: block;
+		margin-top: 8px;
+		color: var(--rc-gray);
+		font-size: 11px;
+		text-align: center;
+	}
+
+	/* ── 支付弹层 ── */
+	.rc-pay-mask {
+		position: fixed;
+		inset: 0;
+		z-index: 80;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		background: rgba(0, 0, 0, 0.72);
+	}
+
+	.rc-pay {
+		display: flex;
+		width: 100%;
+		max-width: 430px;
+		height: 86vh;
+		max-height: 86vh;
+		flex-direction: column;
+		overflow: hidden;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 18px 18px 0 0;
+		background: #1B1B1F;
+		box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.55);
+	}
+
+	.rc-pay-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-shrink: 0;
+		padding: 14px 16px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+	}
+
+	.rc-pay-copy {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.rc-pay-title {
+		color: var(--rc-tx);
+		font-size: 15px;
+		font-weight: 700;
+	}
+
+	.rc-pay-sub {
+		color: var(--rc-gray);
+		font-size: 11.5px;
+	}
+
+	.rc-pay-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--rc-tx);
+	}
+
+	.rc-pay-frame {
 		position: relative;
 		flex: 1;
 		min-height: 0;
-		background: var(--th-white);
+		background: #fff;
 	}
 
-	.payment-frame {
+	.rc-pay-iframe {
 		display: block;
 		width: 100%;
 		height: 100%;
-		background: var(--th-white);
+		background: #fff;
 	}
 
-	.payment-actions {
+	.rc-pay-actions {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 20rpx;
+		gap: 10px;
 		flex-shrink: 0;
-		box-sizing: border-box;
-		padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
-		border-top: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
-		background: var(--th-card);
+		padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+		border-top: 1px solid rgba(255, 255, 255, 0.07);
+		background: #1B1B1F;
 	}
 
-	.payment-action {
+	.rc-pay-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 92rpx;
-		border-radius: 18rpx;
-		font-size: 27rpx;
-		font-weight: 950;
-		line-height: 1;
-		letter-spacing: 0;
+		height: 44px;
+		border-radius: 11px;
+		font-size: 13.5px;
+		font-weight: 700;
 	}
 
-	.payment-action::after {
-		border: none;
+	.rc-pay-btn.secondary {
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		color: rgba(245, 245, 247, 0.85);
 	}
 
-	.payment-action.secondary {
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.32);
-		background: transparent;
-		color: rgba(var(--th-tx-rgb), 0.85);
-	}
-
-	.payment-action.primary {
-		background: linear-gradient(180deg, var(--th-accent-11), var(--th-accent-5));
-		color: var(--th-on-accent);
-		box-shadow: 0 12rpx 24rpx rgba(var(--th-accent-rgb), 0.22);
+	.rc-pay-btn.primary {
+		border: 1px solid rgba(255, 245, 220, 0.4);
+		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		color: #16130D;
 	}
 </style>

@@ -5,6 +5,7 @@
 			v-if="!leaving"
 			:visible="true"
 			page-layout
+			show-close
 			:mode="mode"
 			:close-on-mask="false"
 			@update:mode="mode = $event"
@@ -162,11 +163,8 @@
 		left: 0;
 		width: 100%;
 		height: var(--real-vh, 100lvh);
-		background-color: #0A0A0A;
-		background-image: url('/static/beijn/loginbeijin2.jpg');
-		background-position: center center;
-		background-size: 100% 100%;
-		background-repeat: no-repeat;
+		/* login.html body 同款深色光影（实际值由 theme.css !important 提供） */
+		background-color: #18191C;
 		pointer-events: none;
 	}
 
@@ -174,27 +172,24 @@
 		position: relative !important;
 		inset: auto;
 		z-index: 1;
-		align-items: center;
+		/* login.html：sheet 贴底，不再整页居中 */
+		align-items: flex-end;
 		justify-content: center;
 		box-sizing: border-box;
 		height: auto !important;
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
-		padding-top: calc(env(safe-area-inset-top) + 24px);
-		padding-right: 15%;
-		padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
-		padding-left: 15%;
-		overflow: visible !important;
+		padding: 0;
+		overflow: hidden !important;
 	}
 
 	.auth-page .auth-dialog {
-		display: flex;
-		flex-direction: column;
-		flex: 0 0 auto;
 		width: 100%;
 		height: auto !important;
-		max-height: none !important;
-		overflow: visible !important;
+		max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.auth-page .auth-dialog-body {

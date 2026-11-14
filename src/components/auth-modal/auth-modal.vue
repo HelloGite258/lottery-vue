@@ -2,19 +2,25 @@
 	<view v-if="visible" :class="['auth-layer', { 'is-page': pageLayout, 'is-doc-open': !!activeDoc }]" @tap="handleMaskTap">
 		<view class="auth-dialog" @tap.stop>
 			<view v-if="showClose" class="auth-dialog-close" @tap="close">
-				<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.55)"></uni-icons>
+				<uni-icons type="closeempty" size="18" color="#989BA3"></uni-icons>
 			</view>
 			<view class="auth-dialog-body">
+			<!-- 底部弹层：顶部抓手条（样式同 login.html .drag-pill） -->
+			<view class="auth-drag-pill"></view>
 			<view class="auth-head">
-				<view class="auth-crown"></view>
-				<text class="auth-brand-name">{{ brandTitle }}</text>
-				<text class="auth-brand-tag">{{ $t('auth.brandTag') }}</text>
+				<view class="auth-head-bar">
+					<text class="auth-brand-name">{{ brandTitle }}</text>
+					<text class="auth-brand-pill">{{ $t('auth.brandTag') }}</text>
+				</view>
 			</view>
 
 			<view :class="['auth-tabs', isLogin ? 'is-login' : 'is-register']">
 				<view class="auth-tab-indicator"></view>
 				<view :class="['auth-tab', { active: isLogin }]" @tap="setMode('login')">{{ $t('auth.login') }}</view>
-				<view :class="['auth-tab', { active: !isLogin }]" @tap="setMode('register')">{{ $t('auth.register') }}</view>
+				<view :class="['auth-tab', { active: !isLogin }]" @tap="setMode('register')">
+					{{ $t('auth.register') }}
+					<text v-if="registerBonusVisible" class="auth-tab-badge">+{{ registerBonusAmountText }}</text>
+				</view>
 			</view>
 
 			<view class="auth-form">
@@ -45,7 +51,7 @@
 				<view class="field">
 					<text class="field-label">{{ $t('auth.password') }}</text>
 					<view class="secret-field">
-						<uni-icons class="secret-lock" type="locked" size="18" color="#f6d98a"></uni-icons>
+						<uni-icons class="secret-lock" type="locked" size="18" color="#989BA3"></uni-icons>
 						<c-input
 							type="password"
 							v-model="form.password"
@@ -97,30 +103,24 @@
 					</view>
 				</view>
 
-				<view v-if="isLogin" class="remember-row" @tap="rememberMe = !rememberMe">
-					<view :class="['agree-checkbox', { checked: rememberMe }]">
-						<view v-if="rememberMe" class="agree-check-icon"></view>
+				<view v-if="isLogin" class="remember-row">
+					<view class="remember-main" @tap="rememberMe = !rememberMe">
+						<view :class="['agree-checkbox', { checked: rememberMe }]">
+							<view v-if="rememberMe" class="agree-check-icon"></view>
+						</view>
+						<text class="agree-label">{{ $t('auth.remember') }}</text>
 					</view>
-					<text class="agree-label">{{ $t('auth.remember') }}</text>
+					<text class="forgot-link" @tap.stop="contactSupport">{{ $t('auth.forgot') }}</text>
 				</view>
 
 				<view class="auth-submit-wrap">
 					<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
 						{{ isLogin ? $t('auth.login') : $t('auth.register') }}
 					</button>
-					<!-- 注册就送：注册 tab 时挂在提交按钮右上角，不挡下方「Volver al inicio」 -->
-					<view v-if="registerBonusVisible" class="auth-register-bonus" @tap="submit">
-						<text class="auth-register-bonus-flame">🔥</text>
-						<text class="auth-register-bonus-text">{{ $t('auth.registerBonusCta', { amount: registerBonusAmountText }) }}</text>
-					</view>
 				</view>
 
-				<button class="auth-browse" @tap="browseAsGuest">
-					{{ $t('auth.browse') }}
-				</button>
-
-				<!-- 勾选 + 条款 -->
-				<view class="auth-agreement">
+				<!-- 注册：18+ 勾选 + 条款（login.html .line-reg） -->
+				<view v-if="!isLogin" class="auth-agreement">
 					<view class="agreement-row" @tap="agreedToTerms = !agreedToTerms">
 						<view :class="['agree-checkbox', { checked: agreedToTerms }]">
 							<view v-if="agreedToTerms" class="agree-check-icon"></view>
@@ -133,7 +133,15 @@
 						<text class="agreement-link" @tap.stop="showDoc('privacy')">{{ $t('auth.privacy') }}</text>
 					</view>
 				</view>
-				<view class="auth-trust">
+				<!-- 登录：一行法务说明（login.html .legal-footer） -->
+				<view v-else class="auth-legal-line">
+					<text class="auth-legal-text">{{ $t('auth.legalPrefix') }}</text>
+					<text class="agreement-link" @tap.stop="showDoc('terms')">{{ $t('auth.termsFull') }}</text>
+					<text class="auth-legal-text">{{ $t('auth.legalAnd') }}</text>
+					<text class="agreement-link" @tap.stop="showDoc('privacy')">{{ $t('auth.privacyFull') }}</text>
+					<text class="auth-legal-text">.</text>
+				</view>
+				<view v-if="!isLogin" class="auth-trust">
 					<text class="auth-age-warning">{{ $t('auth.ageWarning') }}</text>
 				</view>
 			</view>
@@ -176,7 +184,7 @@
 	import { readAuthCredentials, removeAuthCredentials, saveAuthCredentials } from '@/utils/saved-auth-credentials.js'
 	import { getLocale, onLocaleChange } from '@/i18n/index.js'
 	import { getAuthLegalContent } from '@/utils/auth-legal-content.js'
-	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
+	import { openCustomerChat } from '@/utils/customer-chat.js'
 	import siteConfig from '@/config/site.js'
 	import { getGiftList } from '@/api/promotions.js'
 
@@ -332,8 +340,8 @@
 				return siteConfig.name || 'F78'
 			},
 			brandTitle() {
-				const name = String(this.siteName || 'F78').trim()
-				return /\.mx$/i.test(name) ? name.toUpperCase() : `${name}.MX`.toUpperCase()
+				// login.html 品牌标记就是站点名本身（F78），不再自动补 .MX
+				return String(this.siteName || 'F78').trim().toUpperCase()
 			},
 			isLogin() {
 				return this.currentMode === 'login'
@@ -400,7 +408,7 @@
 				return this.form.password && this.form.password === this.form.confirmPassword
 			},
 			canSubmit() {
-				if (!this.agreedToTerms) return false
+				if (!this.isLogin && !this.agreedToTerms) return false
 				if (this.isLogin) {
 					return this.loginAccountValid && Boolean(this.form.password)
 				}
@@ -508,16 +516,12 @@
 			close() {
 				this.$emit('close')
 			},
-			// 去浏览：无论从登录页还是下注页快捷弹窗进来，都必须落回首页
-			browseAsGuest() {
-				this.$emit('browse')
-				saveAppActiveTab('home')
-				uni.reLaunch({
-					url: '/home'
-				})
-			},
 			handleMaskTap() {
 				if (this.closeOnMask) this.close()
+			},
+			// 忘记密码：平台没有自助找回，直接拉在线客服
+			contactSupport() {
+				openCustomerChat()
 			},
 			showDoc(type) {
 				this.activeDoc = type
@@ -573,99 +577,137 @@
 </script>
 
 <style>
+	/*
+	 * 登录/注册弹层：F78 冷调磨砂玻璃底部弹窗（样式基准 login.html .frosted-sheet）
+	 * 遮罩淡入 + 面板自底部上滑；登录整页模式（.is-page）走自己的布局覆盖
+	 */
 	.auth-layer {
+		/* 局部 rpx 基准：窄屏等价原生 rpx（100vw/750）；
+		   宽屏（≥481px）在文件末尾改回 0.5px，避免 rpx 随视口膨胀把弹窗撑出屏幕 */
+		--u-rpx: calc(100vw / 750);
 		position: fixed;
 		inset: 0;
 		z-index: 120;
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: center;
 		box-sizing: border-box;
 		height: 100vh;
 		height: var(--real-vh, 100lvh);
-		padding: 34rpx 28rpx;
+		padding: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
-		background: transparent;
+		background: rgba(0, 0, 0, 0.7);
+		animation: authLayerFade 220ms ease both;
+	}
+
+	@keyframes authLayerFade {
+		from { opacity: 0; }
+		to { opacity: 1; }
 	}
 
 	.auth-dialog {
+		/* 纵向留白抽成变量：视口高度不足时由文件末尾的高度媒体查询统一收窄，
+		   字号与控件尺寸保持不变，避免出现「法务行被切掉半行」 */
+		--pad-y-top: calc(24 * var(--u-rpx));
+		--pad-y-bottom: calc(calc(64 * var(--u-rpx)) + env(safe-area-inset-bottom));
 		position: relative;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 700rpx;
-		max-height: calc(100vh - 68rpx);
-		max-height: calc(var(--real-vh, 100lvh) - 68rpx);
-		padding: 8rpx 0 0;
-		overflow: visible;
-		border-style: none !important;
-		border-width: 0 !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
+		max-width: 430px;
+		max-height: calc(100vh - calc(40 * var(--u-rpx)));
+		max-height: calc(var(--real-vh, 100lvh) - calc(40 * var(--u-rpx)));
+		padding: var(--pad-y-top) calc(48 * var(--u-rpx)) var(--pad-y-bottom);
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		border-style: solid !important;
+		border-width: 1px 0 0 0 !important;
+		border-color: rgba(255, 255, 255, 0.22) !important;
+		border-radius: calc(52 * var(--u-rpx)) calc(52 * var(--u-rpx)) 0 0 !important;
 		border-image: none !important;
-		background-color: transparent !important;
+		background-color: rgba(36, 37, 42, 0.74) !important;
 		background-image: none !important;
-		box-shadow: none !important;
-		backdrop-filter: none;
+		backdrop-filter: blur(28px) saturate(140%);
+		-webkit-backdrop-filter: blur(28px) saturate(140%);
+		box-shadow:
+			0 -20px 50px rgba(0, 0, 0, 0.55),
+			inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+		animation: authSheetUp 280ms cubic-bezier(0.2, 0.82, 0.25, 1) both;
 	}
 
-	/* 卡片右上角 × 关闭按钮(showClose 时渲染) */
+	@keyframes authSheetUp {
+		from { transform: translateY(100%); }
+		to { transform: translateY(0); }
+	}
+
+	/* 抓手条（login.html .drag-pill） */
+	.auth-drag-pill {
+		display: block;
+		width: calc(72 * var(--u-rpx));
+		height: calc(8 * var(--u-rpx));
+		margin: 0 auto calc(36 * var(--u-rpx));
+		border-radius: calc(4 * var(--u-rpx));
+		background: rgba(255, 255, 255, 0.22);
+	}
+
+	/* 圆形玻璃关闭按钮（login.html .btn-dismiss） */
 	.auth-dialog-close {
 		position: absolute;
-		top: 20rpx;
-		right: 20rpx;
+		top: calc(28 * var(--u-rpx));
+		right: calc(28 * var(--u-rpx));
 		z-index: 5;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 56rpx;
-		height: 56rpx;
+		width: calc(60 * var(--u-rpx));
+		height: calc(60 * var(--u-rpx));
 		border-radius: 50%;
-		background: rgba(var(--th-tx-rgb), 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.11);
+		background: rgba(255, 255, 255, 0.06);
 	}
-	.auth-dialog-close:active { opacity: 0.7; }
+	.auth-dialog-close:active {
+		background: rgba(255, 255, 255, 0.1);
+		opacity: 0.8;
+	}
 
+	/* 头部：品牌名 + 会员徽章（login.html .header-bar / .member-pill） */
 	.auth-head {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		justify-content: center;
-		text-align: center;
+		margin-bottom: calc(44 * var(--u-rpx));
+		text-align: left;
 	}
 
-	.auth-crown {
-		display: block;
-		width: 72rpx;
-		height: 44rpx;
-		margin-bottom: 14rpx;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cpath fill='%23f6d98a' d='M2 18 L4 8 L10 13 L18 2 L26 13 L32 8 L34 18 Z'/%3E%3Crect fill='%23f6d98a' x='2' y='18' width='32' height='3'/%3E%3C/svg%3E");
-		background-repeat: no-repeat;
-		background-position: center;
-		background-size: contain;
+	.auth-head-bar {
+		display: flex;
+		align-items: center;
+		gap: calc(20 * var(--u-rpx));
 	}
 
 	.auth-brand-name {
-		display: block;
-		color: #f6d98a;
-		font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
-		font-size: 56rpx;
-		font-weight: 700;
-		letter-spacing: 4rpx;
+		color: #F5F6F8;
+		font-size: calc(36 * var(--u-rpx));
+		font-weight: 800;
+		letter-spacing: calc(1 * var(--u-rpx));
 		line-height: 1.1;
-		background-image: linear-gradient(180deg, #fff4c8 0%, #f6d98a 38%, #d4af37 72%, #b8862b 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
+		background-image: none;
+		-webkit-background-clip: initial;
+		background-clip: initial;
+		-webkit-text-fill-color: initial;
 	}
 
-	.auth-brand-tag {
-		display: block;
-		margin-top: 10rpx;
-		color: rgba(246, 217, 138, 0.88);
-		font-size: 20rpx;
+	.auth-brand-pill {
+		padding: calc(6 * var(--u-rpx)) calc(16 * var(--u-rpx));
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: calc(12 * var(--u-rpx));
+		background: rgba(255, 255, 255, 0.07);
+		color: #E5D4B3;
+		font-size: calc(20 * var(--u-rpx));
 		font-weight: 700;
-		letter-spacing: 3rpx;
+		letter-spacing: calc(2 * var(--u-rpx));
 		line-height: 1.3;
 		text-transform: uppercase;
 	}
@@ -675,43 +717,34 @@
 	}
 
 	.auth-submit::after,
-	.auth-browse::after {
-		border: 0;
-	}
-
+	/* 磨砂分段控制器（login.html .segment-box / .seg-btn） */
 	.auth-tabs {
 		position: relative;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 !important;
-		height: 64rpx;
-		margin-top: 28rpx;
-		padding: 0;
+		height: auto;
+		margin-top: 0;
+		margin-bottom: calc(36 * var(--u-rpx));
+		padding: calc(8 * var(--u-rpx)) !important;
 		overflow: hidden;
-		border: 1px solid rgba(212, 175, 55, 0.9) !important;
-		border-radius: 6rpx !important;
-		background: rgba(8, 8, 8, 0.45) !important;
+		border: 1px solid rgba(255, 255, 255, 0.07) !important;
+		border-radius: calc(24 * var(--u-rpx)) !important;
+		background: rgba(0, 0, 0, 0.22) !important;
 	}
 
+	/* active 态由 .auth-tab 自身背景呈现，滑动指示条不再使用 */
 	.auth-tab-indicator {
-		display: block !important;
-		position: absolute;
-		z-index: 0;
-		top: 0;
-		bottom: 0;
-		width: 56%;
-		background: linear-gradient(180deg, #f8e7b0 0%, #e0bf62 48%, #c9962e 100%);
+		display: none !important;
 	}
 
 	.auth-tabs.is-login .auth-tab-indicator {
 		left: 0;
-		clip-path: polygon(0 0, calc(100% - 26rpx) 0, 100% 100%, 0 100%);
 	}
 
 	.auth-tabs.is-register .auth-tab-indicator {
 		right: 0;
 		left: auto;
-		clip-path: polygon(26rpx 0, 100% 0, 100% 100%, 0 100%);
 	}
 
 	.auth-tab {
@@ -721,56 +754,72 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: 64rpx;
+		height: calc(76 * var(--u-rpx));
 		padding: 0;
 		overflow: visible !important;
-		border: 0 !important;
-		border-radius: 0 !important;
+		border: 1px solid transparent !important;
+		border-radius: calc(18 * var(--u-rpx)) !important;
 		border-image: none !important;
 		background: transparent !important;
 		background-image: none !important;
 		box-shadow: none !important;
-		color: #f6d98a !important;
-		font-size: 26rpx;
-		font-weight: 900;
+		color: #989BA3 !important;
+		font-size: calc(27 * var(--u-rpx));
+		font-weight: 600;
+		transition: all 0.25s ease;
 		clip-path: none !important;
 	}
 
 	.auth-tab.active {
-		color: #1a1408 !important;
+		border-color: rgba(255, 255, 255, 0.14) !important;
+		background: rgba(255, 255, 255, 0.11) !important;
+		background-image: none !important;
+		color: #F5F6F8 !important;
+		box-shadow: 0 calc(4 * var(--u-rpx)) calc(20 * var(--u-rpx)) rgba(0, 0, 0, 0.2) !important;
 	}
 
 	.auth-form {
 		display: flex;
 		flex-direction: column;
-		gap: 20rpx;
-		margin-top: 28rpx;
+		gap: calc(26 * var(--u-rpx));
+		margin-top: 0;
 	}
 
 	.field-label {
 		display: none;
 	}
 
+	/* 玻璃输入框（login.html .glass-input） */
 	.auth-input-shell,
 	.phone-field,
 	.secret-field {
 		display: flex;
 		align-items: center;
 		box-sizing: border-box;
-		min-height: 72rpx;
-		padding: 0 18rpx 0 20rpx;
+		min-height: calc(100 * var(--u-rpx));
+		padding: 0 calc(30 * var(--u-rpx));
 		overflow: visible !important;
-		border: 1px solid rgba(212, 175, 55, 0.78) !important;
-		border-radius: 12rpx !important;
+		border: 1px solid rgba(255, 255, 255, 0.11) !important;
+		border-radius: calc(24 * var(--u-rpx)) !important;
 		border-image: none !important;
-		background: rgba(8, 8, 8, 0.82) !important;
+		background: rgba(255, 255, 255, 0.06) !important;
 		background-image: none !important;
 		box-shadow: none !important;
+		transition: all 0.2s ease;
+	}
+
+	.phone-field:focus-within,
+	.secret-field:focus-within,
+	.auth-input-shell:focus-within {
+		border-color: rgba(255, 255, 255, 0.32) !important;
+		background: rgba(255, 255, 255, 0.09) !important;
+		box-shadow: 0 0 0 calc(6 * var(--u-rpx)) rgba(255, 255, 255, 0.05) !important;
 	}
 
 	.secret-lock {
 		flex-shrink: 0;
-		margin-right: 12rpx;
+		margin-right: calc(22 * var(--u-rpx));
+		color: #989BA3;
 	}
 
 	.auth-dialog .ci-wrap,
@@ -781,7 +830,7 @@
 	.phone-field .ci-wrap.ci--error {
 		min-width: 0;
 		flex: 1;
-		min-height: 76rpx;
+		min-height: calc(76 * var(--u-rpx));
 		padding: 0 !important;
 		border: 0 !important;
 		border-radius: 0 !important;
@@ -792,40 +841,41 @@
 	}
 
 	.auth-dialog .ci-native {
-		height: 64rpx;
-		line-height: 64rpx;
-		font-size: 24rpx;
+		height: calc(64 * var(--u-rpx));
+		line-height: calc(64 * var(--u-rpx));
+		color: #F5F6F8;
+		font-size: calc(29 * var(--u-rpx));
 	}
 
-	.phone-field:focus-within {
-		border-color: #f6d98a !important;
+	.auth-dialog .ci-native::placeholder {
+		color: rgba(255, 255, 255, 0.32);
 	}
 
 	.phone-country-prefix {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
-		padding-left: 22rpx;
+		gap: calc(10 * var(--u-rpx));
+		padding-left: calc(22 * var(--u-rpx));
 		white-space: nowrap;
 	}
 
 	.phone-country-flag {
-		width: 30rpx;
-		height: 22rpx;
-		border-radius: 3rpx;
+		width: calc(30 * var(--u-rpx));
+		height: calc(22 * var(--u-rpx));
+		border-radius: calc(3 * var(--u-rpx));
 	}
 
 	.phone-country-code {
-		color: rgba(var(--th-tx-rgb), 0.78);
-		font-size: 22rpx;
-		font-weight: 800;
+		color: #F5F6F8;
+		font-size: calc(26 * var(--u-rpx));
+		font-weight: 600;
 	}
 
 	.phone-country-divider {
-		width: 1rpx;
-		height: 30rpx;
-		margin: 0 14rpx;
-		background: rgba(var(--th-tx-rgb), 0.22);
+		width: 1px;
+		height: calc(30 * var(--u-rpx));
+		margin: 0 calc(24 * var(--u-rpx)) 0 calc(20 * var(--u-rpx));
+		background: rgba(255, 255, 255, 0.12);
 	}
 
 	.phone-field .ci-wrap,
@@ -833,8 +883,8 @@
 	.phone-field .ci-wrap.ci--error {
 		min-width: 0;
 		flex: 1;
-		min-height: 76rpx;
-		padding: 0 6rpx 0 0;
+		min-height: calc(76 * var(--u-rpx));
+		padding: 0 calc(6 * var(--u-rpx)) 0 0;
 		border: 0 !important;
 		border-radius: 0 !important;
 		background-color: transparent !important;
@@ -850,55 +900,87 @@
 	.auth-dialog .ci-native:-webkit-autofill:hover,
 	.auth-dialog .ci-native:-webkit-autofill:focus,
 	.auth-dialog .ci-native:-webkit-autofill:active {
-		-webkit-box-shadow: 0 0 0 1000px rgba(20, 30, 42, 1) inset !important;
-		-webkit-text-fill-color: rgba(var(--th-ink-rgb), 0.9) !important;
-		caret-color: var(--th-tx-strong);
+		-webkit-box-shadow: 0 0 0 1000px rgba(36, 37, 42, 1) inset !important;
+		-webkit-text-fill-color: #F5F6F8 !important;
+		caret-color: #F5F6F8;
 		transition: background-color 99999s ease-in-out 0s;
 	}
 	.remember-row {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
-		margin-top: -6rpx;
+		justify-content: space-between;
+		gap: calc(14 * var(--u-rpx));
+		margin-top: calc(-6 * var(--u-rpx));
+	}
+
+	.remember-main {
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u-rpx));
+	}
+
+	/* login.html .soft-link：右侧忘记密码 */
+	.forgot-link {
+		flex: 0 0 auto;
+		color: rgba(255, 255, 255, 0.85);
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 500;
+		text-decoration: underline;
+	}
+
+	/* login.html .legal-footer：登录态单独一行法务说明 */
+	.auth-legal-line {
+		margin-top: calc(18 * var(--u-rpx));
+		color: rgba(255, 255, 255, 0.38);
+		font-size: calc(23 * var(--u-rpx));
+		font-weight: 500;
+		line-height: 1.5;
+		text-align: center;
+	}
+
+	.auth-legal-text {
+		color: rgba(255, 255, 255, 0.38);
+		font-size: calc(23 * var(--u-rpx));
+		line-height: 1.5;
 	}
 
 	/* ── 邀请码：勾选后展开 ── */
 	.promo-toggle-row {
 		display: flex;
 		align-items: center;
-		gap: 16rpx;
-		padding: 4rpx 0;
+		gap: calc(16 * var(--u-rpx));
+		padding: calc(4 * var(--u-rpx)) 0;
 	}
 
 	.promo-checkbox {
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 6rpx;
-		border-color: #d4af37;
+		width: calc(34 * var(--u-rpx));
+		height: calc(34 * var(--u-rpx));
+		border-radius: calc(6 * var(--u-rpx));
+		border-color: rgba(255, 255, 255, 0.4);
 		background: transparent;
 	}
 
 	.promo-checkbox.checked {
-		border-color: #d4af37;
-		background: #d4af37;
+		border-color: #E5E7EB;
+		background: #E5E7EB;
 	}
 
 	.promo-toggle-label {
-		color: #f6d98a;
-		font-size: 24rpx;
+		color: #989BA3;
+		font-size: calc(24 * var(--u-rpx));
 		font-weight: 700;
 		line-height: 1.4;
 	}
 
 	.promo-input-wrap {
-		margin-top: 14rpx;
+		margin-top: calc(14 * var(--u-rpx));
 		animation: promo-expand 200ms ease-out both;
 	}
 
 	@keyframes promo-expand {
 		0% {
 			opacity: 0;
-			transform: translateY(-6rpx);
+			transform: translateY(calc(-6 * var(--u-rpx)));
 		}
 		100% {
 			opacity: 1;
@@ -913,9 +995,9 @@
 	.field-error,
 	.field-tip {
 		display: block;
-		margin-top: 8rpx;
+		margin-top: calc(8 * var(--u-rpx));
 		color: var(--th-orange);
-		font-size: 20rpx;
+		font-size: calc(20 * var(--u-rpx));
 		font-weight: 700;
 		line-height: 1.35;
 	}
@@ -931,21 +1013,21 @@
 	.password-meter {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
-		margin-top: 12rpx;
+		gap: calc(14 * var(--u-rpx));
+		margin-top: calc(12 * var(--u-rpx));
 	}
 
 	.password-meter-track {
 		flex: 1;
-		height: 8rpx;
-		border-radius: 999rpx;
+		height: calc(8 * var(--u-rpx));
+		border-radius: calc(999 * var(--u-rpx));
 		background: rgba(var(--th-ink-rgb), 0.1);
 		overflow: hidden;
 	}
 
 	.password-meter-fill {
 		height: 100%;
-		border-radius: 999rpx;
+		border-radius: calc(999 * var(--u-rpx));
 		transition: width 180ms ease, background 180ms ease;
 	}
 
@@ -966,7 +1048,7 @@
 
 	.password-meter-text {
 		flex-shrink: 0;
-		font-size: 20rpx;
+		font-size: calc(20 * var(--u-rpx));
 		font-weight: 900;
 	}
 
@@ -985,16 +1067,16 @@
 	.password-rules {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 10rpx;
-		margin-top: 12rpx;
+		gap: calc(10 * var(--u-rpx));
+		margin-top: calc(12 * var(--u-rpx));
 	}
 
 	.password-rule {
-		padding: 7rpx 11rpx;
-		border-radius: 999rpx;
+		padding: calc(7 * var(--u-rpx)) calc(11 * var(--u-rpx));
+		border-radius: calc(999 * var(--u-rpx));
 		background: rgba(var(--th-ink-rgb), 0.075);
 		color: rgba(var(--th-tx-rgb), 0.52);
-		font-size: 19rpx;
+		font-size: calc(19 * var(--u-rpx));
 		font-weight: 800;
 		line-height: 1;
 	}
@@ -1004,26 +1086,28 @@
 		color: var(--th-accent);
 	}
 
+	/* 丝绸冷白主按钮（login.html .btn-primary-frosted） */
 	.auth-submit {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: 72rpx;
-		margin: 12rpx 0 0;
+		height: calc(100 * var(--u-rpx));
+		margin: calc(16 * var(--u-rpx)) 0 0;
 		padding: 0;
 		overflow: visible !important;
-		border: 0 !important;
-		border-radius: 10rpx !important;
+		border: 1px solid rgba(255, 255, 255, 0.6) !important;
+		border-radius: calc(24 * var(--u-rpx)) !important;
 		border-image: none !important;
-		background: linear-gradient(180deg, #fbe7b0 0%, #f0d48a 18%, #e2c36a 48%, #c9962e 100%) !important;
-		background-image: linear-gradient(180deg, #fbe7b0 0%, #f0d48a 18%, #e2c36a 48%, #c9962e 100%) !important;
-		color: #1a1408 !important;
-		font-size: 28rpx;
-		font-weight: 900;
+		background: linear-gradient(180deg, #FFFFFF 0%, #E6E8EC 100%) !important;
+		background-image: linear-gradient(180deg, #FFFFFF 0%, #E6E8EC 100%) !important;
+		color: #16171A !important;
+		font-size: calc(30 * var(--u-rpx));
+		font-weight: 700;
+		letter-spacing: calc(0.4 * var(--u-rpx));
 		line-height: 1;
 		text-align: center;
-		box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.65) !important;
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
 	}
 
 	.auth-submit.disabled {
@@ -1040,79 +1124,16 @@
 		width: 100%;
 	}
 
-	/* 注册就送悬浮胶囊：挂在注册按钮右上角、往上悬浮，不占行也不挡下方「Volver al inicio」 */
-	.auth-register-bonus {
-		position: absolute;
-		right: 0;
-		top: 0;
-		z-index: 5;
-		display: flex;
-		align-items: center;
-		gap: 8rpx;
-		padding: 6rpx 18rpx 6rpx 8rpx;
-		border-radius: 999rpx;
-		transform: translateY(-58%);
-		background:
-			radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.4), transparent 45%),
-			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
-		border: 1rpx solid rgba(255, 244, 214, 0.75);
-		box-shadow:
-			0 8rpx 20rpx rgba(212, 175, 55, 0.42),
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
-		white-space: nowrap;
-		animation: authRegisterBonusBob 2.4s ease-in-out infinite;
-	}
-
-	@keyframes authRegisterBonusBob {
-		0%, 100% { transform: translateY(-58%); }
-		50% { transform: translateY(calc(-58% - 6rpx)); }
-	}
-
-	.auth-register-bonus-flame {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 50%;
-		background: rgba(122, 84, 10, 0.22);
-		font-size: 20rpx;
-		line-height: 1;
-	}
-
-	.auth-register-bonus-text {
-		color: #4a3305;
-		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 1.2;
-		text-shadow: 0 1px 0 rgba(255, 250, 230, 0.55);
-	}
-
-	.auth-browse {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		height: 72rpx;
-		margin: 4rpx 0 0;
-		padding: 0;
-		overflow: visible !important;
-		border: 1px solid rgba(212, 175, 55, 0.88) !important;
-		border-radius: 10rpx !important;
-		border-image: none !important;
-		background: transparent !important;
-		background-image: none !important;
-		color: #f6d98a !important;
-		font-size: 28rpx;
-		font-weight: 800;
-		line-height: 1;
-		text-align: center;
-		box-shadow: none !important;
-	}
-
-	.auth-browse:active {
-		opacity: 0.78;
+	/* 注册 tab 内的 +$10 徽章（login.html .bonus-badge） */
+	.auth-tab-badge {
+		margin-left: calc(10 * var(--u-rpx));
+		padding: calc(2 * var(--u-rpx)) calc(10 * var(--u-rpx));
+		border-radius: calc(8 * var(--u-rpx));
+		background: #E5D4B3;
+		color: #1A1B1E;
+		font-size: calc(22 * var(--u-rpx));
+		font-weight: 700;
+		line-height: 1.35;
 	}
 
 	/* ─── 勾选 + 条款区域 ──────────────────── */
@@ -1121,15 +1142,15 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 10rpx;
-		margin-top: -4rpx;
+		gap: calc(10 * var(--u-rpx));
+		margin-top: calc(-4 * var(--u-rpx));
 	}
 
 	.remember-row,
 	.agreement-row {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
+		gap: calc(14 * var(--u-rpx));
 	}
 
 	.agree-checkbox {
@@ -1137,51 +1158,52 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 32rpx;
-		height: 32rpx;
-		border: 1px solid #d4af37;
-		border-radius: 6rpx;
+		width: calc(30 * var(--u-rpx));
+		height: calc(30 * var(--u-rpx));
+		border: 1px solid rgba(255, 255, 255, 0.4);
+		border-radius: calc(6 * var(--u-rpx));
 		background: transparent;
 	}
 
 	.agree-checkbox.checked {
-		border-color: #d4af37;
-		background: #d4af37;
+		border-color: #E5E7EB;
+		background: #E5E7EB;
 	}
 
 	.agree-check-icon {
-		width: 14rpx;
-		height: 8rpx;
-		border-left: 3rpx solid #1a1408;
-		border-bottom: 3rpx solid #1a1408;
-		transform: rotate(-45deg) translate(1rpx, -2rpx);
+		width: calc(14 * var(--u-rpx));
+		height: calc(8 * var(--u-rpx));
+		border-left: calc(3 * var(--u-rpx)) solid #16171A;
+		border-bottom: calc(3 * var(--u-rpx)) solid #16171A;
+		transform: rotate(-45deg) translate(calc(1 * var(--u-rpx)), calc(-2 * var(--u-rpx)));
 	}
 
+	/* meta-line 文案（login.html .meta-line：次级灰 + 白色软链接） */
 	.agree-label {
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 700;
+		color: #989BA3;
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 500;
 		line-height: 1.4;
 	}
 
 	.agreement-link {
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 800;
+		color: rgba(255, 255, 255, 0.85);
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 500;
 		text-decoration: underline;
 	}
 
 	.agreement-sep {
-		color: rgba(255, 255, 255, 0.72);
-		font-size: 22rpx;
-		font-weight: 700;
+		color: #989BA3;
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 500;
 	}
 
 	.agreement-links {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 8rpx;
+		gap: calc(8 * var(--u-rpx));
 	}
 
 	/* ─── 文档弹窗 ──────────────────────────── */
@@ -1193,7 +1215,7 @@
 		display: flex;
 		align-items: flex-end;
 		box-sizing: border-box;
-		padding: 28rpx;
+		padding: calc(28 * var(--u-rpx));
 		background: rgba(0, 0, 0, 0.65);
 	}
 
@@ -1229,12 +1251,12 @@
 		height: 88vh;
 		overflow: hidden;
 		border-style: solid;
-		border-width: 24rpx;
+		border-width: calc(24 * var(--u-rpx));
 		border-color: transparent;
 		border-radius: 0;
 		border-image-source: url('/static/beijn/chouti.webp');
 		border-image-slice: 12 fill;
-		border-image-width: 24rpx;
+		border-image-width: calc(24 * var(--u-rpx));
 		border-image-outset: 0;
 		border-image-repeat: stretch;
 		background-color: transparent;
@@ -1249,22 +1271,22 @@
 		flex-direction: row;
 		align-items: center;
 		flex: 0 0 auto;
-		min-height: 88rpx;
-		padding: 20rpx 20rpx 16rpx 32rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+		min-height: calc(88 * var(--u-rpx));
+		padding: calc(20 * var(--u-rpx)) calc(20 * var(--u-rpx)) calc(16 * var(--u-rpx)) calc(32 * var(--u-rpx));
+		border-bottom: calc(1 * var(--u-rpx)) solid rgba(var(--th-ink-rgb), 0.07);
 	}
 
 	.doc-header-spacer {
-		flex: 0 0 64rpx;
-		width: 64rpx;
-		height: 64rpx;
+		flex: 0 0 calc(64 * var(--u-rpx));
+		width: calc(64 * var(--u-rpx));
+		height: calc(64 * var(--u-rpx));
 	}
 
 	.doc-title {
 		flex: 1 1 auto;
 		min-width: 0;
 		color: var(--th-tx-strong);
-		font-size: 30rpx;
+		font-size: calc(30 * var(--u-rpx));
 		font-weight: 900;
 		line-height: 1.3;
 		text-align: center;
@@ -1273,9 +1295,9 @@
 	.doc-close-btn {
 		position: relative;
 		z-index: 4;
-		flex: 0 0 64rpx;
-		width: 64rpx;
-		height: 64rpx;
+		flex: 0 0 calc(64 * var(--u-rpx));
+		width: calc(64 * var(--u-rpx));
+		height: calc(64 * var(--u-rpx));
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1296,18 +1318,18 @@
 	}
 
 	.doc-content {
-		padding: 24rpx 32rpx 28rpx;
+		padding: calc(24 * var(--u-rpx)) calc(32 * var(--u-rpx)) calc(28 * var(--u-rpx));
 	}
 
 	.doc-section {
-		margin-bottom: 28rpx;
+		margin-bottom: calc(28 * var(--u-rpx));
 	}
 
 	.doc-sec-title {
 		display: block;
-		margin-bottom: 10rpx;
+		margin-bottom: calc(10 * var(--u-rpx));
 		color: var(--th-tx-strong);
-		font-size: 24rpx;
+		font-size: calc(24 * var(--u-rpx));
 		font-weight: 900;
 		line-height: 1.4;
 	}
@@ -1315,16 +1337,16 @@
 	.doc-sec-body {
 		display: block;
 		color: rgba(var(--th-tx-rgb), 0.88);
-		font-size: 22rpx;
+		font-size: calc(22 * var(--u-rpx));
 		font-weight: 600;
 		line-height: 1.7;
 	}
 
 	.doc-updated {
 		display: block;
-		margin-top: 8rpx;
+		margin-top: calc(8 * var(--u-rpx));
 		color: rgba(var(--th-tx-rgb), 0.75);
-		font-size: 20rpx;
+		font-size: calc(20 * var(--u-rpx));
 		font-weight: 600;
 		text-align: right;
 	}
@@ -1334,18 +1356,18 @@
 		z-index: 3;
 		flex: 0 0 auto;
 		background: transparent;
-		padding: 16rpx 32rpx calc(env(safe-area-inset-bottom) + 20rpx);
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
+		padding: calc(16 * var(--u-rpx)) calc(32 * var(--u-rpx)) calc(env(safe-area-inset-bottom) + calc(20 * var(--u-rpx)));
+		border-top: calc(1 * var(--u-rpx)) solid rgba(var(--th-ink-rgb), 0.07);
 	}
 
 	.doc-agree-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 84rpx;
-		border-radius: 16rpx;
+		height: calc(84 * var(--u-rpx));
+		border-radius: calc(16 * var(--u-rpx));
 		background: var(--th-accent);
-		box-shadow: 0 8rpx 24rpx rgba(var(--th-accent-rgb), 0.28);
+		box-shadow: 0 calc(8 * var(--u-rpx)) calc(24 * var(--u-rpx)) rgba(var(--th-accent-rgb), 0.28);
 	}
 
 	.doc-agree-btn:active {
@@ -1354,7 +1376,7 @@
 
 	.doc-agree-text {
 		color: var(--th-white);
-		font-size: 28rpx;
+		font-size: calc(28 * var(--u-rpx));
 		font-weight: 900;
 	}
 
@@ -1363,36 +1385,40 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0;
-		margin-top: 8rpx;
-		padding-top: 8rpx;
+		margin-top: calc(8 * var(--u-rpx));
+		padding-top: calc(8 * var(--u-rpx));
 		border-top: 0;
 	}
 
 
 	.auth-age-warning {
 		display: block;
-		color: rgba(255, 255, 255, 0.55);
-		font-size: 20rpx;
-		font-weight: 600;
-		line-height: 1.45;
+		color: rgba(255, 255, 255, 0.38);
+		font-size: calc(23 * var(--u-rpx));
+		font-weight: 500;
+		line-height: 1.5;
 		text-align: center;
 	}
 
-	/* 登录页：边框盒跟表单一样高，键盘把视口压短时也不裁边框 */
+	/* 登录整页（/auth）：与弹窗模式同款贴底 sheet，仅无遮罩、由页面提供深色光影背景 */
 	.auth-layer.is-page {
 		position: relative;
 		inset: auto;
-		align-items: center;
+		align-items: flex-end;
 		height: auto;
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
-		overflow: visible;
+		padding: 0;
+		overflow: hidden;
+		background: transparent;
+		animation: none;
 	}
 
 	.auth-layer.is-page .auth-dialog {
 		height: auto;
-		max-height: none !important;
-		overflow: visible;
+		max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
 	}
 
 	/* 条款弹层在登录页里，要盖过固定的标题栏 */
@@ -1402,13 +1428,137 @@
 
 	@media screen and (min-width: 768px) {
 		.auth-layer {
-			justify-content: flex-end;
-			padding: 48px 7vw;
+			padding: 0;
 		}
 
 		.auth-dialog {
 			max-width: 430px;
-			padding: 20rpx 16rpx 16rpx;
+			border-radius: 26px 26px 0 0 !important;
+			--pad-y-top: 12px;
+			--pad-y-bottom: 32px;
+			padding: var(--pad-y-top) 24px var(--pad-y-bottom);
+		}
+
+		.auth-layer.is-page {
+			padding: 0;
+		}
+	}
+
+	/* 宽视口（桌面窗口/平板）：rpx 会按 100vw/750 无限放大，而弹层宽度上限只有 430px，
+	   两者一叠加内容就撑破屏幕（登录法务行被切）。这里把基准锁回 375 设计稿，弹层始终完整可见。 */
+	@media screen and (min-width: 481px) {
+		.auth-layer {
+			/* 0.5px ≈ 375 设计稿基准；视口变宽时极缓慢跟涨（0.092vw），上限 0.58px，
+			   既不会像原生 rpx 那样放大 1.5 倍撑破屏幕，也不会比页面明显小一号 */
+			--u-rpx: clamp(0.5px, 0.092vw, 0.58px);
+		}
+
+		.auth-dialog {
+			max-height: calc(100vh - 24px);
+			max-height: calc(var(--real-vh, 100lvh) - 24px);
+		}
+	}
+
+	/* ── 高度自适应：PC 小窗 / 手机横屏 ────────────────────────────
+	   弹层贴底且 max-height 有限，窗口一矮（如 535×445）内容就超出，
+	   法务行被切掉半行。这里只压纵向留白（间距/内边距/控件高度），
+	   字号和宽度不变，保证「主按钮 + 法务行」在一屏内完整可见。 */
+	@media screen and (max-height: 660px) {
+		.auth-dialog {
+			--pad-y-bottom: calc(max(20px, calc(40 * var(--u-rpx))) + env(safe-area-inset-bottom));
+		}
+
+		.auth-drag-pill {
+			margin-bottom: calc(22 * var(--u-rpx));
+		}
+
+		.auth-head {
+			margin-bottom: calc(26 * var(--u-rpx));
+		}
+
+		.auth-tabs {
+			margin-bottom: calc(22 * var(--u-rpx));
+		}
+
+		.auth-form {
+			gap: calc(20 * var(--u-rpx));
+		}
+
+		.auth-legal-line {
+			margin-top: calc(12 * var(--u-rpx));
+		}
+	}
+
+	@media screen and (max-height: 540px) {
+		.auth-dialog {
+			--pad-y-bottom: calc(max(16px, calc(26 * var(--u-rpx))) + env(safe-area-inset-bottom));
+		}
+
+		.auth-drag-pill {
+			margin-bottom: calc(14 * var(--u-rpx));
+		}
+
+		.auth-head {
+			margin-bottom: calc(16 * var(--u-rpx));
+		}
+
+		.auth-tabs {
+			margin-bottom: calc(16 * var(--u-rpx));
+		}
+
+		.auth-form {
+			gap: calc(14 * var(--u-rpx));
+		}
+
+		.auth-input-shell,
+		.phone-field,
+		.secret-field {
+			min-height: calc(84 * var(--u-rpx));
+		}
+
+		.auth-submit {
+			height: calc(84 * var(--u-rpx));
+			margin-top: calc(12 * var(--u-rpx));
+		}
+
+		.auth-legal-line {
+			margin-top: calc(8 * var(--u-rpx));
+		}
+	}
+
+	/* 极矮窗口（手机横屏 390 高）：再压一档，登录态仍能一屏装下；
+	   注册态字段多，允许弹层内部滚动，但主按钮不会被挤出可视区 */
+	@media screen and (max-height: 440px) {
+		.auth-dialog {
+			--pad-y-top: calc(14 * var(--u-rpx));
+			--pad-y-bottom: calc(calc(14 * var(--u-rpx)) + env(safe-area-inset-bottom));
+		}
+
+		/* 抓手条在极矮窗口里只是装饰，直接隐去换出 10px 可视空间 */
+		.auth-drag-pill {
+			display: none;
+		}
+
+		.auth-head {
+			margin-bottom: calc(12 * var(--u-rpx));
+		}
+
+		.auth-tabs {
+			margin-bottom: calc(12 * var(--u-rpx));
+		}
+
+		.auth-form {
+			gap: calc(12 * var(--u-rpx));
+		}
+
+		.auth-input-shell,
+		.phone-field,
+		.secret-field {
+			min-height: calc(76 * var(--u-rpx));
+		}
+
+		.auth-submit {
+			height: calc(76 * var(--u-rpx));
 		}
 	}
 </style>

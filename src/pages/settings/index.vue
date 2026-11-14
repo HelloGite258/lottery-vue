@@ -2,7 +2,7 @@
 	<view class="settings-page">
 		<view class="page-bg"></view>
 
-		<!-- 顶部导航（与 faq / responsible-gaming 一致） -->
+		<!-- 顶部导航（与 faq 一致） -->
 		<view class="page-header">
 			<button class="back-btn" @tap="goBack">
 				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
@@ -208,14 +208,6 @@
 						label: this.$t('drawer.items.contact'),
 						desc: this.$t('account.contactDesc'),
 						url: '/customer-service'
-					},
-					{
-						key: 'responsible',
-						iconClass: 'icon-shuzi18',
-						tone: 'green',
-						label: this.$t('drawer.items.responsibleGaming'),
-						desc: this.$t('account.responsibleDesc'),
-						url: '/responsible-gaming'
 					}
 				]
 			}

@@ -5,180 +5,207 @@
 		<view class="account-shell">
 		<scroll-view scroll-y class="content-scroll app-tab-transition-surface" :show-scrollbar="false">
 			<view class="page-content">
-				<view :class="['account-sheet', { 'is-guest': !isUserLoggedIn, 'is-member': isUserLoggedIn }]">
-				<view class="profile-card">
-					<view class="profile-settings-btn" @tap="goSettings">
-						<text v-if="!isUserLoggedIn" class="guest-tune"></text>
-						<uni-icons v-else type="settings-filled" size="22" color="#f6d98a"></uni-icons>
+
+				<!-- 顶部标题行（wode.html .top-bar） -->
+				<view class="acct-topbar">
+					<text class="acct-title">{{ $t('drawer.items.account') }}</text>
+					<view class="acct-gear" @tap="goSettings">
+						<uni-icons type="settings-filled" size="17" color="#DFC48C"></uni-icons>
 					</view>
-
-					<view class="profile-top">
-						<view class="avatar-wrap" @tap="goAvatarSelect">
-							<image
-								v-if="isUserLoggedIn && userAvatar"
-								class="avatar-image"
-								:src="userAvatar"
-								mode="aspectFill"
-								@error="handleAvatarError"
-							></image>
-							<view v-else class="avatar-placeholder">
-								<text v-if="isUserLoggedIn">{{ avatarInitial }}</text>
-								<text v-else class="guest-person"></text>
-							</view>
-							<view v-if="isUserLoggedIn" class="avatar-edit">
-								<text></text>
-							</view>
-						</view>
-
-						<view class="profile-copy">
-							<view class="name-row">
-								<text class="profile-name">{{ displayName }}</text>
-								<text v-if="!isUserLoggedIn" class="guest-shield"></text>
-								<text v-if="isUserLoggedIn" class="vip-chip" @tap.stop="goVipCenter">{{ $t('account.vip') }} {{ userVipLevel }}</text>
-							</view>
-							<view class="profile-id-row">
-								<text class="profile-id">{{ userSubtitle }}</text>
-								<view v-if="userIdText" class="profile-id-copy" @tap.stop="copyUserId">
-									<uni-icons custom-prefix="iconfont" type="icon-copy" size="14" color="#f6d98a"></uni-icons>
-								</view>
-							</view>
-						</view>
-					</view>
-
-					<template v-if="isUserLoggedIn">
-						<view class="balance-panel">
-							<view class="balance-head">
-								<view class="balance-label-wrap">
-									<text class="balance-wallet-ico"></text>
-									<text class="balance-label">{{ $t('account.balance') }}</text>
-								</view>
-								<view class="balance-head-right">
-									<view :class="['balance-refresh', { 'is-spinning': balanceRefreshing }]" @tap.stop="refreshUserInfo">
-										<uni-icons type="refreshempty" size="20" color="#f6d98a"></uni-icons>
-									</view>
-									<button class="eye-btn" @tap="toggleBalance">
-											<text :class="['eye-icon', { 'is-hidden': !balanceVisible }]"></text>
-										</button>
-									</view>
-								</view>
-							<text class="balance-value">{{ balanceText }}</text>
-							<view class="wallet-actions">
-								<button class="wallet-btn is-primary" @tap="handleWalletAction('deposit')">
-									<text class="wallet-icon is-plus"></text>
-									<text>{{ $t('drawer.user.deposit') }}</text>
-								</button>
-								<button class="wallet-btn is-secondary" @tap="handleWalletAction('withdraw')">
-									<text class="wallet-icon is-minus"></text>
-									<text>{{ $t('drawer.user.withdraw') }}</text>
-								</button>
-							</view>
-						</view>
-					</template>
-
-					<template v-else>
-						<button class="guest-auth-btn" @tap="goAuth('login')">
-							<text>{{ $t('auth.login') }} / {{ $t('auth.register') }}</text>
-							<text class="guest-auth-arrow"></text>
-						</button>
-					</template>
 				</view>
 
-				<view class="quick-grid">
+				<!-- 会员卡（wode.html .glass-card.hero-member） -->
+				<view class="acct-card acct-hero">
+					<!-- 游客态 -->
+					<view v-if="!isUserLoggedIn" class="acct-guest">
+						<view class="acct-person">
+							<view class="acct-avatar">
+								<uni-icons type="person" size="22" color="#DFC48C"></uni-icons>
+							</view>
+							<view class="acct-person-copy">
+								<view class="acct-name-row">
+									<text class="acct-name">{{ displayName }}</text>
+									<text class="acct-pill">{{ brandPassLabel }}</text>
+								</view>
+								<text class="acct-sub">{{ $t('drawer.user.guestTip') }}</text>
+							</view>
+						</view>
+						<view class="acct-guest-actions">
+							<button class="acct-btn-glass" @tap="goAuth('login')">{{ $t('auth.login') }}</button>
+							<button class="acct-btn-gold" @tap="goAuth('register')">{{ $t('auth.register') }}</button>
+						</view>
+					</view>
+
+					<!-- 已登录态 -->
+					<view v-else class="acct-member">
+						<view class="acct-person">
+							<view class="acct-avatar" @tap="goAvatarSelect">
+								<image
+									v-if="userAvatar"
+									class="acct-avatar-img"
+									:src="userAvatar"
+									mode="aspectFill"
+									@error="handleAvatarError"
+								></image>
+								<text v-else class="acct-avatar-initial">{{ avatarInitial }}</text>
+							</view>
+							<view class="acct-person-copy">
+								<view class="acct-name-row">
+									<text class="acct-name">{{ displayName }}</text>
+									<text class="acct-pill" @tap.stop="goVipCenter">VIP {{ userVipLevel }}</text>
+								</view>
+								<view class="acct-sub-row">
+									<text class="acct-sub">{{ userSubtitle }}</text>
+									<view v-if="userIdText" class="acct-copy" @tap.stop="copyUserId">
+										<uni-icons custom-prefix="iconfont" type="icon-copy" size="12" color="#8E929B"></uni-icons>
+									</view>
+								</view>
+							</view>
+						</view>
+
+						<!-- 余额条（wode.html .wallet-bar） -->
+						<view class="acct-wallet">
+							<view class="acct-balance">
+								<view class="acct-balance-top">
+									<text class="acct-balance-label">{{ $t('account.balance') }}</text>
+									<view class="acct-balance-tools">
+										<view :class="['acct-tool', { 'is-spinning': balanceRefreshing }]" @tap.stop="refreshUserInfo">
+											<uni-icons type="refreshempty" size="13" color="#8E929B"></uni-icons>
+										</view>
+										<view class="acct-tool" @tap.stop="toggleBalance">
+											<text :class="['acct-eye', { 'is-hidden': !balanceVisible }]"></text>
+										</view>
+									</view>
+								</view>
+								<text class="acct-balance-val">{{ balanceText }}</text>
+							</view>
+							<view class="acct-wallet-btns">
+								<button class="acct-btn-sm-gold" @tap="handleWalletAction('deposit')">{{ $t('drawer.user.deposit') }}</button>
+								<button class="acct-btn-sm-glass" @tap="handleWalletAction('withdraw')">{{ $t('drawer.user.withdraw') }}</button>
+							</view>
+						</view>
+
+						<!-- VIP 进度（wode.html .vip-progress-wrap） -->
+						<view v-if="vipProgress" class="acct-vip">
+							<view class="acct-vip-top">
+								<text class="acct-vip-label">{{ $t('drawer.user.vipProgress') }} {{ vipProgress.nextLevel }}</text>
+								<text class="acct-vip-num">${{ vipProgress.doneText }} / ${{ vipProgress.needText }}</text>
+							</view>
+							<view class="acct-vip-track">
+								<view class="acct-vip-fill" :style="{ width: vipProgress.percent + '%' }"></view>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 三格（此处 6 格）快捷入口（wode.html .quick-grid） -->
+				<view class="acct-quick-grid">
 					<view
 						v-for="item in quickItems"
 						:key="item.key"
-						class="quick-item"
+						class="acct-quick"
 						@tap="handleMenuTap(item)"
 					>
-						<view :class="['quick-icon', 'is-' + item.tone]">
-							<view class="quick-mark" v-html="renderQuickMark(item)"></view>
-						</view>
-						<text class="quick-label">{{ item.label }}</text>
+						<view class="acct-quick-ico" v-html="renderQuickMark(item)"></view>
+						<text class="acct-quick-name">{{ item.label }}</text>
 					</view>
 				</view>
 
-<!--				<view class="records-card">-->
-<!--					<view-->
-<!--						v-for="item in recordItems"-->
-<!--						:key="item.key"-->
-<!--						class="record-item"-->
-<!--						@tap="handleMenuTap(item)"-->
-<!--					>-->
-<!--						<text class="record-count">{{ item.count }}</text>-->
-<!--						<text class="record-label">{{ item.label }}</text>-->
-<!--					</view>-->
-<!--				</view>-->
-
-				<view class="menu-section">
-					<view class="section-head">
-						<text class="section-title">{{ $t('account.manage') }}</text>
-					</view>
-					<view class="menu-card">
+				<!-- 功能菜单（wode.html .menu-list） -->
+				<view class="acct-section">
+					<text class="acct-cap">{{ $t('account.moreOptions') }}</text>
+					<view class="acct-card acct-menu">
 						<view
-							v-for="(item, index) in manageItems"
+							v-for="(item, index) in moreItems"
 							:key="item.key"
-							:class="['menu-row', { 'is-last': index === manageItems.length - 1 }]"
-							@tap="handleMenuTap(item)"
+							:class="['acct-row', { 'is-last': index === moreItems.length - 1 }]"
+							@tap="handleMoreTap(item)"
 						>
-							<view :class="['row-icon', 'is-' + item.tone]">
-								<uni-icons
-									v-if="item.uniIcon"
-									class="row-uni-icon"
-									:type="item.uniIcon"
-									size="16"
-									color="currentColor"
-								></uni-icons>
-								<text v-else :class="['account-manage-icon', 'is-' + item.key]"></text>
-							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ item.label }}</text>
-								<text v-if="item.desc" class="row-desc">{{ item.desc }}</text>
-							</view>
-							<text v-if="item.meta" class="row-meta">{{ item.meta }}</text>
-							<text class="row-arrow"></text>
+							<view
+								class="acct-row-ico"
+								:style="{ color: item.color, background: item.tint }"
+								v-html="item.svg"
+							></view>
+							<text class="acct-row-label">{{ item.label }}</text>
+							<text v-if="item.meta" class="acct-row-meta">{{ item.meta }}</text>
+							<text class="acct-chev">›</text>
 						</view>
 					</view>
 				</view>
 
-			<button v-if="isUserLoggedIn" class="logout-btn" @tap="logoutModalVisible = true">
+				<button v-if="isUserLoggedIn" class="acct-logout" @tap="logoutModalVisible = true">
 					{{ $t('account.logout') }}
 				</button>
-				</view>
 
-				<text class="copyright">{{ $t('common.copyright') }}</text>
+				<text class="acct-copyright">{{ $t('common.copyright') }}</text>
 			</view>
 		</scroll-view>
 		</view>
 
 		<app-tabbar v-if="!embedded" :items="navItems" current="account" />
 
-		<!-- 退出登录确认弹窗 -->
-		<view v-if="logoutModalVisible" class="modal-mask" @tap.stop="logoutModalVisible = false">
-			<view class="logout-modal-box" @tap.stop>
-				<view class="modal-icon">
-					<uni-icons type="close-circle" size="38" color="#ff5252"></uni-icons>
+		<!-- 语言选择底部弹层（wode.html .lang-sheet） -->
+		<view v-if="langModalVisible" class="acct-mask" @tap.stop="langModalVisible = false">
+			<view class="acct-sheet" @tap.stop>
+				<view class="acct-sheet-pill"></view>
+				<text class="acct-sheet-title">{{ $t('drawer.items.language') }}</text>
+				<view
+					v-for="option in localeOptions"
+					:key="option.code"
+					:class="['acct-lang', { 'is-active': option.code === currentLocale }]"
+					@tap="selectLanguage(option.code)"
+				>
+					<view class="acct-lang-left">
+						<image class="acct-lang-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
+						<text class="acct-lang-label">{{ option.label }}</text>
+					</view>
+					<text v-if="option.code === currentLocale" class="acct-lang-check">✓</text>
 				</view>
-				<text class="modal-title">{{ $t('account.logout') }}</text>
-				<text class="modal-desc">{{ $t('account.logoutConfirm') }}</text>
-				<view class="modal-actions">
-					<button class="modal-btn is-cancel" @tap="logoutModalVisible = false">{{ $t('common.cancel') }}</button>
-					<button class="modal-btn is-confirm" @tap="confirmLogout">{{ $t('account.logout') }}</button>
+			</view>
+		</view>
+
+		<!-- 退出登录确认弹窗 -->
+		<view v-if="logoutModalVisible" class="acct-mask" @tap.stop="logoutModalVisible = false">
+			<view class="acct-sheet is-confirm" @tap.stop>
+				<view class="acct-sheet-pill"></view>
+				<view class="acct-confirm-ico">
+					<uni-icons type="close-circle" size="34" color="#FF6B6B"></uni-icons>
+				</view>
+				<text class="acct-sheet-title">{{ $t('account.logout') }}</text>
+				<text class="acct-confirm-desc">{{ $t('account.logoutConfirm') }}</text>
+				<view class="acct-confirm-actions">
+					<button class="acct-btn-glass" @tap="logoutModalVisible = false">{{ $t('common.cancel') }}</button>
+					<button class="acct-btn-danger" @tap="confirmLogout">{{ $t('account.logout') }}</button>
 				</view>
 			</view>
 		</view>
 	</view>
 </template>
-
 <script>
 	import { homeMock } from '@/mock/home.js'
 	import { getAuthSession, isLoggedIn, clearAuthSession, formatUserBalance, hasSavedAccount } from '@/utils/auth-storage.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
+	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { navigateToLogin, showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { logoutUser } from '@/api/auth.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
+	import { getLocaleFlag } from '@/utils/locale-flag.js'
+	import { getVipLever } from '@/api/promotions.js'
+	import siteConfig from '@/config/site.js'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
+
+	// 功能菜单线性图标（与 wode.html 的 1.8 描边 SVG 同一套视觉）
+	const ROW_ICONS = {
+		profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+		security: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+		payments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+		promotions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>',
+		support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+		language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+		about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+	}
 
 	export default {
 		name: 'AccountPage',
@@ -199,10 +226,44 @@
 				avatarIndex: 1,
 				avatarLoadFailed: false,
 				logoutModalVisible: false,
-				balanceRefreshing: false
+				balanceRefreshing: false,
+				langModalVisible: false,
+				currentLocale: '',
+				vipData: null
 			}
 		},
 		computed: {
+			// 游客态右上角品牌胶囊（wode.html 的 "F78 PASS"）
+			brandPassLabel() {
+				const name = String(siteConfig.name || 'F78').trim().toUpperCase()
+				return `${name} PASS`
+			},
+			localeOptions() {
+				void this.__localeVersion
+				return this.$getLocaleOptions()
+			},
+			currentLocaleLabel() {
+				void this.__localeVersion
+				const match = this.localeOptions.find((o) => o.code === this.currentLocale)
+				return match ? match.label : ''
+			},
+			// VIP 升级进度：need_deposit 为升级门槛，need_deposit_next 为还差多少
+			vipProgress() {
+				const data = this.vipData
+				if (!data || !this.isUserLoggedIn) return null
+				const nextLevel = data.next_lever && data.next_lever.vip_lever
+				if (nextLevel == null) return null
+				const need = Math.max(0, Number(data.need_deposit || 0))
+				const remaining = Math.max(0, Number(data.need_deposit_next || 0))
+				if (!need) return null
+				const done = Math.max(0, Math.min(need, need - remaining))
+				return {
+					nextLevel,
+					percent: Math.max(0, Math.min(100, (done / need) * 100)),
+					doneText: this.formatAmount(done),
+					needText: this.formatAmount(need)
+				}
+			},
 			isUserLoggedIn() {
 				return isLoggedIn(this.authSession)
 			},
@@ -262,22 +323,44 @@
 					{ key: 'coupons', count: '0', label: this.$t('account.coupons') }
 				]
 			},
-			manageItems() {
+			// 功能菜单（wode.html .menu-list，图标用 1.8 描边的线性 SVG）
+			// color / tint 给每行不同的品牌色，配玻璃小方块容器（见 .acct-row-ico）
+			moreItems() {
+				void this.__localeVersion
 				return [
-					{ key: 'profile', mark: 'P', uniIcon: 'person', tone: 'green', label: this.$t('drawer.items.profile'), desc: this.$t('account.profileDesc'), url: '/profile' },
-					{ key: 'security', mark: 'S', uniIcon: 'locked', tone: 'blue', label: this.$t('drawer.items.security'), desc: this.$t('account.securityDesc'), url: '/security' },
-					{ key: 'payments', mark: '$', tone: 'gold', label: this.$t('drawer.items.paymentMethods'), desc: this.$t('account.paymentDesc') },
-					// { key: 'notifications', mark: 'N', tone: 'pink', label: this.$t('drawer.items.notifications'), desc: this.$t('account.notifyDesc') }
+					{ key: 'profile', svg: ROW_ICONS.profile, label: this.$t('drawer.items.profile'), url: '/profile', auth: true, color: '#DFC48C', tint: 'rgba(223, 196, 140, 0.12)' },
+					{ key: 'security', svg: ROW_ICONS.security, label: this.$t('drawer.items.security'), url: '/security', auth: true, color: '#8FB7F0', tint: 'rgba(143, 183, 240, 0.12)' },
+					{ key: 'payments', svg: ROW_ICONS.payments, label: this.$t('drawer.items.paymentMethods'), action: 'payments', auth: true, color: '#9FD8A6', tint: 'rgba(159, 216, 166, 0.12)' },
+					{ key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions', color: '#E8A3A3', tint: 'rgba(232, 163, 163, 0.12)' },
+					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('drawer.items.faq'), meta: '24/7', url: '/customer-service', color: '#C7A8F0', tint: 'rgba(199, 168, 240, 0.12)' },
+					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language', color: '#8FD4D8', tint: 'rgba(143, 212, 216, 0.12)' },
+					{ key: 'about', svg: ROW_ICONS.about, label: this.$t('drawer.items.about'), url: '/about', color: '#A8AEC0', tint: 'rgba(168, 174, 192, 0.10)' }
 				]
 			},
 		},
+		created() {
+			this.syncLocale()
+			// 首页/我的页就地弹层登录成功不会触发 onShow（tab 页一直挂着），
+			// 必须订阅 AUTH_CHANGED 才能立刻切成会员态
+			this._offAuthChanged = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
+				this.handleAuthChanged()
+			})
+		},
 		onLoad() {
+			this.syncLocale()
 			this.refreshAuthSession()
 		},
 		onShow() {
+			this.syncLocale()
 			this.refreshAuthSession()
 			if (isLoggedIn(getAuthSession())) {
 				this.refreshUserInfo()
+				this.loadVipProgress()
+			}
+		},
+		watch: {
+			__localeVersion() {
+				this.syncLocale()
 			}
 		},
 		mounted() {
@@ -288,12 +371,67 @@
 			if (!this.embedded) return
 			this.refreshAccountPage()
 		},
+		beforeUnmount() {
+			if (this._offAuthChanged) this._offAuthChanged()
+			this._offAuthChanged = null
+		},
+		beforeDestroy() {
+			if (this._offAuthChanged) this._offAuthChanged()
+			this._offAuthChanged = null
+		},
 		methods: {
+			// 登录/退出后的就地刷新（不依赖页面 onShow）
+			handleAuthChanged() {
+				this.refreshAuthSession()
+				if (this.isUserLoggedIn) {
+					this.refreshUserInfo()
+					this.loadVipProgress()
+				} else {
+					this.vipData = null
+					this.logoutModalVisible = false
+				}
+			},
 			refreshAccountPage() {
+				this.syncLocale()
 				this.refreshAuthSession()
 				if (isLoggedIn(getAuthSession())) {
 					this.refreshUserInfo()
+					this.loadVipProgress()
+				} else {
+					this.vipData = null
 				}
+			},
+			// ── 语言 ──
+			getLocaleFlag,
+			syncLocale() {
+				this.currentLocale = this.$getLocale()
+			},
+			selectLanguage(code) {
+				if (code === this.currentLocale) {
+					this.langModalVisible = false
+					return
+				}
+				this.$setLocale(code)
+				this.syncLocale()
+				this.langModalVisible = false
+			},
+			formatAmount(value) {
+				const n = Number(value) || 0
+				return n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+			},
+			// VIP 进度：/user/vipLever（游客不请求）
+			loadVipProgress() {
+				if (!this.isUserLoggedIn) {
+					this.vipData = null
+					return Promise.resolve(null)
+				}
+				return getVipLever()
+					.then((data) => {
+						this.vipData = data || {}
+					})
+					.catch(() => {
+						this.vipData = null
+					})
 			},
 			refreshUserInfo() {
 				if (this.balanceRefreshing) return
@@ -437,6 +575,36 @@
 			goPaymentMethods() {
 				navigateToWithProgress({ url: '/payment-methods' })
 			},
+			// 功能菜单：语言弹层 / 活动 tab / 路由 / 支付方式
+			handleMoreTap(item) {
+				if (item.action === 'language') {
+					this.langModalVisible = true
+					return
+				}
+				if (item.action === 'promotions') {
+					if (this.embedded) {
+						this.$emit('switch-tab', 'promotions')
+						return
+					}
+					navigateAppTab('promotions')
+					return
+				}
+				if (item.auth) {
+					this.guardLogin(() => {
+						if (item.action === 'payments') {
+							this.goPaymentMethods()
+							return
+						}
+						if (item.url) navigateToWithProgress({ url: item.url })
+					})
+					return
+				}
+				if (item.url) {
+					navigateToWithProgress({ url: item.url })
+					return
+				}
+				uni.showToast({ title: item.label, icon: 'none' })
+			},
 			confirmLogout() {
 				this.logoutModalVisible = false
 				logoutUser()
@@ -472,17 +640,26 @@
 		display: none;
 	}
 
+	/* ── 设计变量（wode.html :root） ───────────────────────── */
 	.account-page {
+		--acct-glass: rgba(30, 31, 35, 0.72);
+		--acct-inner: rgba(255, 255, 255, 0.05);
+		--acct-hover: rgba(255, 255, 255, 0.09);
+		--acct-line: rgba(255, 255, 255, 0.08);
+		--acct-gold: #DFC48C;
+		--acct-gold-dim: rgba(223, 196, 140, 0.14);
+		--acct-white: #F4F5F7;
+		--acct-gray: #8E929B;
+		--acct-muted: #5E626B;
+
 		position: relative;
 		height: 100%;
 		min-height: 0;
-		color: var(--th-tx-strong);
-		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
+		color: var(--acct-white);
+		background-color: #111214;
 		overflow: hidden;
 	}
 
-	/* 根节点同时挂着 .mobile-tab-surface（display:block），flex 不能写在根上。
-	   内层列把滚动区高度定死，scroll-view 才能用原生惯性，而不是被 height:100% 算成一块滑不动的内容。 */
 	.account-shell {
 		position: relative;
 		z-index: 1;
@@ -493,6 +670,7 @@
 		overflow: hidden;
 	}
 
+	/* 深色光影底（wode.html .app-shell 背景） */
 	.page-bg {
 		position: fixed;
 		left: 0;
@@ -500,11 +678,11 @@
 		top: 0;
 		bottom: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
-		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		background-color: #111214;
+		background-image:
+			radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.16) 0%, transparent 45%),
+			radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.12) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
 	}
 
@@ -527,1286 +705,717 @@
 	.page-content {
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 1180px;
+		max-width: 860rpx;
 		margin: 0 auto;
-		/* 底部留白需盖过固定导航（112rpx）+ 中央凸起 Logo（44rpx）+ 呼吸空间，否则版权行被遮挡 */
-		padding: calc(32rpx + env(safe-area-inset-top)) 28rpx calc(208rpx + env(safe-area-inset-bottom));
-	}
-
-	.profile-card {
-		position: relative;
-		box-sizing: border-box;
-		padding: 28rpx 24rpx 24rpx;
-		border-style: solid;
-		border-width: 28rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image: url('/static/beijn/wode.webp') 24 fill / 28rpx / 0 stretch;
-		background: #0a0a0a;
-		background-clip: padding-box;
-		box-shadow: none;
-		overflow: visible;
-	}
-
-	.account-sheet.is-guest {
-		box-sizing: border-box;
-		padding: 0;
-		overflow: visible;
-		border: 0;
-		border-image: none;
-		background: transparent;
-	}
-
-	.account-sheet.is-guest .profile-card {
-		padding: 56rpx 44rpx 48rpx;
-		overflow: hidden;
-		border-style: none !important;
-		border-width: 0 !important;
-		border-image: none !important;
-		border-radius: 28rpx;
-		background-color: transparent !important;
-		background-image: url('/static/beijn/weidenglu.webp') !important;
-		background-repeat: no-repeat !important;
-		background-position: center center !important;
-		background-size: 100% 100% !important;
-		background-clip: border-box !important;
-		box-shadow: none !important;
-		backdrop-filter: none !important;
-	}
-
-	.account-sheet.is-guest .profile-name {
-		color: #f6d98a !important;
-		font-size: 34rpx;
-	}
-
-	.account-sheet.is-guest .profile-id {
-		color: rgba(246, 217, 138, 0.78) !important;
-		font-size: 24rpx;
-		font-weight: 600;
-	}
-
-	.account-sheet.is-guest .profile-top {
+		/* 底部留白盖过固定导航 + 中央凸起 Logo */
+		padding: calc(24rpx + env(safe-area-inset-top)) 32rpx calc(208rpx + env(safe-area-inset-bottom));
+		display: flex;
+		flex-direction: column;
 		gap: 28rpx;
-		padding-right: 56rpx;
 	}
 
-	.account-sheet.is-guest .profile-id-row {
-		margin-top: 14rpx;
+	/* ── 顶部标题行 ─────────────────────────────────────── */
+	.acct-topbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 8rpx 8rpx 4rpx;
 	}
 
-	.account-sheet.is-guest .avatar-wrap {
-		width: 96rpx;
-		height: 96rpx;
-		padding: 0;
-		border: 2rpx solid rgba(212, 175, 55, 0.95);
-		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.55), rgba(8, 8, 8, 0.92));
-		box-shadow: 0 0 16rpx rgba(212, 175, 55, 0.28);
+	.acct-title {
+		color: var(--acct-white);
+		font-size: 36rpx;
+		font-weight: 800;
+		letter-spacing: 0.6rpx;
+		line-height: 1.2;
 	}
 
-	.account-sheet.is-guest .avatar-placeholder {
-		width: 100%;
-		height: 100%;
-		background: transparent;
-		color: #f6d98a;
-	}
-
-	.guest-person {
-		position: relative;
-		display: block;
-		width: 40rpx;
-		height: 40rpx;
-		color: #f6d98a;
-	}
-
-	.guest-person::before {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 0;
-		width: 16rpx;
-		height: 16rpx;
-		border: 2rpx solid currentColor;
-		border-radius: 50%;
-		box-sizing: border-box;
-		transform: translateX(-50%);
-	}
-
-	.guest-person::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		bottom: 0;
-		width: 30rpx;
-		height: 16rpx;
-		border: 2rpx solid currentColor;
-		border-bottom: 0;
-		border-radius: 16rpx 16rpx 0 0;
-		box-sizing: border-box;
-		transform: translateX(-50%);
-	}
-
-	.guest-shield {
-		position: relative;
-		flex-shrink: 0;
-		width: 22rpx;
-		height: 26rpx;
-		margin-left: 2rpx;
-		border: 2rpx solid #f6d98a;
-		border-radius: 4rpx 4rpx 12rpx 12rpx;
-		box-sizing: border-box;
-	}
-
-	.guest-shield::after {
-		content: '';
-		position: absolute;
-		left: 5rpx;
-		top: 6rpx;
-		width: 8rpx;
-		height: 5rpx;
-		border-left: 2rpx solid #f6d98a;
-		border-bottom: 2rpx solid #f6d98a;
-		transform: rotate(-45deg);
-	}
-
-	.guest-tune {
-		position: relative;
-		display: block;
-		width: 30rpx;
-		height: 22rpx;
-		background:
-			linear-gradient(#f6d98a, #f6d98a) left 2rpx / 100% 2rpx no-repeat,
-			linear-gradient(#f6d98a, #f6d98a) left 10rpx / 100% 2rpx no-repeat,
-			linear-gradient(#f6d98a, #f6d98a) left 18rpx / 100% 2rpx no-repeat;
-	}
-
-	.guest-tune::before,
-	.guest-tune::after {
-		content: '';
-		position: absolute;
-		width: 8rpx;
-		height: 8rpx;
-		border: 2rpx solid #f6d98a;
-		border-radius: 50%;
-		background: #0a0a0a;
-		box-sizing: border-box;
-	}
-
-	.guest-tune::before {
-		left: 16rpx;
-		top: -1rpx;
-	}
-
-	.guest-tune::after {
-		left: 4rpx;
-		top: 15rpx;
-	}
-
-	.guest-auth-btn {
+	.acct-gear {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 10rpx;
-		width: 86%;
-		height: 84rpx;
-		margin: 56rpx auto 4rpx;
-		border-radius: 999rpx;
-		background: linear-gradient(180deg, #f8e7b0 0%, #e2c36a 46%, #c9962e 100%);
-		color: #1a1408;
-		font-size: 28rpx;
+		width: 64rpx;
+		height: 64rpx;
+		border: 1rpx solid var(--acct-line);
+		border-radius: 20rpx;
+		background: var(--acct-inner);
+	}
+
+	.acct-gear:active {
+		background: var(--acct-hover);
+	}
+
+	/* ── 通用磨砂玻璃卡 ─────────────────────────────────── */
+	.acct-card {
+		position: relative;
+		box-sizing: border-box;
+		padding: 32rpx;
+		border: 1rpx solid var(--acct-line);
+		border-radius: 36rpx;
+		background: var(--acct-glass);
+		backdrop-filter: blur(24px) saturate(135%);
+		-webkit-backdrop-filter: blur(24px) saturate(135%);
+		box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.28);
+		overflow: hidden;
+	}
+
+	/* 顶部玻璃高光边 */
+	.acct-hero::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 10%;
+		right: 10%;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+	}
+
+	/* ── 会员卡头部 ─────────────────────────────────────── */
+	.acct-person {
+		display: flex;
+		align-items: center;
+		gap: 24rpx;
+	}
+
+	.acct-avatar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		width: 104rpx;
+		height: 104rpx;
+		overflow: hidden;
+		border: 1rpx solid rgba(255, 255, 255, 0.16);
+		border-radius: 50%;
+		background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+		color: var(--acct-gold);
+	}
+
+	.acct-avatar:active {
+		opacity: 0.86;
+	}
+
+	.acct-avatar-img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+	}
+
+	.acct-avatar-initial {
+		color: var(--acct-gold);
+		font-size: 40rpx;
 		font-weight: 800;
 		line-height: 1;
 	}
 
-	.guest-auth-arrow {
-		width: 12rpx;
-		height: 12rpx;
-		margin-left: 4rpx;
-		border-top: 3rpx solid #1a1408;
-		border-right: 3rpx solid #1a1408;
-		transform: rotate(45deg);
-	}
-
-	.profile-settings-btn {
-		position: absolute;
-		top: 22rpx;
-		right: 22rpx;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 48rpx;
-		height: 48rpx;
-		border-radius: 50%;
-		background: transparent;
-	}
-
-	.account-sheet.is-guest .profile-settings-btn {
-		top: 40rpx;
-		right: 36rpx;
-	}
-
-	.profile-card::after {
-		display: none;
-	}
-
-	.profile-top {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		gap: 22rpx;
-	}
-
-	.avatar-wrap,
-	.avatar-image,
-	.avatar-placeholder {
-		width: 112rpx;
-		height: 112rpx;
-		border-radius: 50%;
-	}
-
-	.avatar-wrap {
-		position: relative;
-		flex-shrink: 0;
-		padding: 5rpx;
-		background: linear-gradient(135deg, #f6d98a, rgba(212, 175, 55, 0.35));
-	}
-
-	.avatar-wrap:active {
-		transform: scale(0.98);
-	}
-
-	.avatar-image,
-	.avatar-placeholder {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: linear-gradient(135deg, var(--th-dk-0e273a), var(--th-dk-103f33));
-		overflow: hidden;
-	}
-
-	.avatar-placeholder {
-		color: var(--th-tx-strong);
-		font-size: 44rpx;
-		font-weight: 900;
-	}
-
-	.avatar-edit {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 36rpx;
-		height: 36rpx;
-		border: 3rpx solid var(--th-dk-0b1826);
-		border-radius: 50%;
-		background: #f6d98a;
-	}
-
-	.avatar-edit text {
-		position: relative;
-		display: block;
-		width: 16rpx;
-		height: 16rpx;
-	}
-
-	.avatar-edit text::before,
-	.avatar-edit text::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		border-radius: 999rpx;
-		background: #1a1408;
-		transform: translate(-50%, -50%);
-	}
-
-	.avatar-edit text::before {
-		width: 16rpx;
-		height: 3rpx;
-	}
-
-	.avatar-edit text::after {
-		width: 3rpx;
-		height: 16rpx;
-	}
-
-	.profile-copy {
+	.acct-person-copy {
 		flex: 1;
 		min-width: 0;
 	}
 
-	.name-row {
+	.acct-name-row {
 		display: flex;
 		align-items: center;
-		gap: 12rpx;
+		gap: 16rpx;
 		min-width: 0;
 	}
 
-	.profile-name {
-		display: block;
-		max-width: 320rpx;
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
+	.acct-name {
+		max-width: 340rpx;
 		overflow: hidden;
+		color: var(--acct-white);
+		font-size: 32rpx;
+		font-weight: 700;
+		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.profile-id-row {
+	.acct-pill {
+		flex: 0 0 auto;
+		padding: 4rpx 14rpx;
+		border: 1rpx solid rgba(223, 196, 140, 0.3);
+		border-radius: 10rpx;
+		background: var(--acct-gold-dim);
+		color: var(--acct-gold);
+		font-size: 20rpx;
+		font-weight: 800;
+		letter-spacing: 1rpx;
+		line-height: 1.35;
+	}
+
+	.acct-sub-row {
 		display: flex;
 		align-items: center;
 		gap: 8rpx;
-		min-width: 0;
-		margin-top: 10rpx;
+		margin-top: 8rpx;
 	}
 
-	.profile-id {
+	.acct-sub {
 		display: block;
-		color: rgba(var(--th-tx-rgb), 0.84);
+		margin-top: 8rpx;
+		color: var(--acct-gray);
 		font-size: 25rpx;
-		font-weight: 850;
-		line-height: 1.2;
+		line-height: 1.35;
 	}
 
-	.profile-id-copy {
+	.acct-sub-row .acct-sub {
+		margin-top: 0;
+	}
+
+	.acct-copy {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex-shrink: 0;
-		width: 36rpx;
-		height: 36rpx;
+		flex: 0 0 auto;
+		width: 34rpx;
+		height: 34rpx;
 		border-radius: 8rpx;
-		background: rgba(212, 175, 55, 0.16);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
-	.vip-chip {
-		flex-shrink: 0;
-		padding: 7rpx 14rpx;
-		border-radius: 999rpx;
-		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #261100;
-		font-size: 18rpx;
-		font-weight: 900;
-		line-height: 1;
-		cursor: pointer;
+	/* ── 游客态按钮组 ───────────────────────────────────── */
+	.acct-guest-actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20rpx;
+		margin-top: 32rpx;
 	}
 
-	.balance-panel {
-		position: relative;
-		z-index: 1;
+	.acct-btn-glass,
+	.acct-btn-gold,
+	.acct-btn-danger {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		box-sizing: border-box;
-		margin-top: 28rpx;
-		padding: 28rpx 24rpx;
-		overflow: visible;
-		border-style: solid !important;
-		border-width: 16rpx 22rpx !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/biankuang2.webp') !important;
-		border-image-slice: 8 fill !important;
-		border-image-width: 16rpx 22rpx !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: #0a0a0a !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
+		height: 84rpx;
+		border-radius: 22rpx;
+		font-size: 27rpx;
+		font-weight: 600;
+		line-height: 1;
 	}
 
-	.balance-head {
+	.acct-btn-glass {
+		border: 1rpx solid var(--acct-line);
+		background: var(--acct-inner);
+		color: var(--acct-white);
+	}
+
+	.acct-btn-gold {
+		border: 0;
+		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
+		color: #161410;
+		font-weight: 700;
+	}
+
+	.acct-btn-danger {
+		border: 1rpx solid rgba(255, 107, 107, 0.32);
+		background: rgba(255, 60, 60, 0.14);
+		color: #FF6B6B;
+	}
+
+	.acct-btn-glass:active,
+	.acct-btn-gold:active,
+	.acct-btn-danger:active {
+		opacity: 0.86;
+	}
+
+	/* ── 余额条 ─────────────────────────────────────────── */
+	.acct-wallet {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16rpx;
+		gap: 20rpx;
+		margin-top: 32rpx;
+		padding-top: 28rpx;
+		border-top: 1rpx solid rgba(255, 255, 255, 0.06);
 	}
 
-	.balance-head-right {
+	.acct-balance {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	.acct-balance-top {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
+		gap: 12rpx;
 	}
 
-	.balance-refresh {
+	.acct-balance-label {
+		color: var(--acct-gray);
+		font-size: 23rpx;
+		line-height: 1.2;
+	}
+
+	.acct-balance-tools {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+	}
+
+	.acct-tool {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 44rpx;
-		height: 44rpx;
+		width: 36rpx;
+		height: 36rpx;
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.06);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
-	.balance-refresh.is-spinning {
-		animation: iconSpin 0.8s linear infinite;
+	.acct-tool.is-spinning {
+		animation: acctSpin 0.8s linear infinite;
 	}
 
-	@keyframes iconSpin {
+	@keyframes acctSpin {
 		from { transform: rotate(0deg); }
 		to { transform: rotate(360deg); }
 	}
 
-	.balance-label {
-		color: rgba(var(--th-tx-rgb), 0.58);
-		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 1;
-	}
-
-	.balance-value {
+	.acct-balance-val {
 		display: block;
-		margin-top: 12rpx;
-		color: var(--th-tx-strong);
-		font-size: 48rpx;
-		font-weight: 900;
-		line-height: 1.08;
+		margin-top: 6rpx;
+		overflow: hidden;
+		color: var(--acct-white);
+		font-size: 44rpx;
+		font-weight: 800;
+		letter-spacing: 0.6rpx;
+		line-height: 1.15;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.eye-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 52rpx;
-		height: 52rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
-	}
-
-	.eye-icon {
+	.acct-eye {
 		position: relative;
 		display: block;
-		width: 28rpx;
-		height: 18rpx;
-		border: 3rpx solid #f6d98a;
+		width: 26rpx;
+		height: 16rpx;
+		border: 2rpx solid var(--acct-gray);
 		border-radius: 50%;
+		box-sizing: border-box;
 	}
 
-	.eye-icon::after {
+	.acct-eye::after {
 		content: '';
 		position: absolute;
 		left: 50%;
 		top: 50%;
-		width: 8rpx;
-		height: 8rpx;
+		width: 6rpx;
+		height: 6rpx;
 		border-radius: 50%;
-		background: #f6d98a;
+		background: var(--acct-gray);
 		transform: translate(-50%, -50%);
 	}
 
-	.eye-icon.is-hidden::before {
+	.acct-eye.is-hidden::before {
 		content: '';
 		position: absolute;
-		left: -6rpx;
-		top: 7rpx;
-		width: 40rpx;
-		height: 3rpx;
+		left: -4rpx;
+		top: 5rpx;
+		width: 34rpx;
+		height: 2rpx;
 		border-radius: 999rpx;
-		background: #f6d98a;
+		background: var(--acct-gray);
 		transform: rotate(-35deg);
 	}
 
-	.wallet-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20rpx;
-		width: 100%;
-		margin-top: 22rpx;
-	}
-
-	.wallet-btn {
+	.acct-wallet-btns {
 		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 10rpx;
-		width: 100%;
-		height: 76rpx;
-		margin: 0;
-		border-radius: 18rpx;
-		font-size: 26rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.wallet-btn.is-primary,
-	.wallet-btn.is-secondary {
-		box-sizing: border-box;
-		padding: 0 12rpx;
-		overflow: visible !important;
-		border-style: solid !important;
-		border-width: 12rpx 16rpx !important;
-		border-color: transparent !important;
-		border-radius: 0 !important;
-		border-image-source: url('/static/beijn/biankuang2.webp') !important;
-		border-image-slice: 8 fill !important;
-		border-image-width: 12rpx 16rpx !important;
-		border-image-outset: 0 !important;
-		border-image-repeat: stretch !important;
-		background-color: transparent !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		box-shadow: none !important;
-		color: #f6d98a !important;
-	}
-
-	.wallet-btn::after {
-		border: none;
-	}
-
-	.wallet-icon {
-		position: relative;
-		display: block;
-		width: 28rpx;
-		height: 28rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-dk-03130a-rgb), 0.16);
-	}
-
-	.wallet-icon::before,
-	.wallet-icon::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		border-radius: 999rpx;
-		background: currentColor;
-		transform: translate(-50%, -50%);
-	}
-
-	.wallet-icon::before {
-		width: 14rpx;
-		height: 3rpx;
-	}
-
-	.wallet-icon.is-plus::after {
-		width: 3rpx;
-		height: 14rpx;
-	}
-
-	.quick-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 16rpx;
-		margin-top: 22rpx;
+		flex: 0 0 auto;
 	}
 
-	.quick-item {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
+	.acct-btn-sm-gold,
+	.acct-btn-sm-glass {
 		box-sizing: border-box;
-		height: 196rpx;
-		overflow: visible;
-		border-style: solid;
-		border-width: 16rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image: url('/static/beijn/youxi.webp') 20 fill / 16rpx / 0 stretch;
-		background-color: #0a0a0a !important;
-		background-image: none !important;
-		background-clip: padding-box !important;
-		backdrop-filter: none !important;
-	}
-
-	.quick-icon,
-	.row-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		border-radius: 18rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.quick-icon {
-		width: 64rpx;
+		padding: 0 28rpx;
 		height: 64rpx;
-		border-radius: 50%;
-		font-size: 24rpx;
+		border-radius: 18rpx;
+		font-size: 25rpx;
+		font-weight: 600;
+		line-height: 64rpx;
+		white-space: nowrap;
 	}
 
-	.quick-mark {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 100%;
-		line-height: 0;
-		color: inherit;
+	.acct-btn-sm-gold {
+		border: 0;
+		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
+		color: #161410;
+		font-weight: 700;
 	}
 
-	.quick-mark :deep(svg) {
-		display: block;
-		width: 26px;
-		height: 26px;
-		fill: currentColor;
+	.acct-btn-sm-glass {
+		border: 1rpx solid var(--acct-line);
+		background: var(--acct-inner);
+		color: var(--acct-white);
 	}
 
-	.quick-mark :deep(svg path) {
-		fill: currentColor;
+	.acct-btn-sm-gold:active,
+	.acct-btn-sm-glass:active {
+		opacity: 0.86;
 	}
 
-	.quick-label {
-		display: block;
-		max-width: 100%;
-		padding: 0 6rpx;
-		color: #f6d98a;
-		font-size: 20rpx;
-		font-weight: 800;
-		line-height: 1.25;
-		text-align: center;
-		white-space: normal;
-		word-break: break-word;
-	}
-
-	.records-card {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		margin-top: 22rpx;
-		padding: 20rpx 0;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+	/* ── VIP 进度 ───────────────────────────────────────── */
+	.acct-vip {
+		margin-top: 28rpx;
+		padding: 20rpx 24rpx;
 		border-radius: 20rpx;
-		background: rgba(var(--th-panel-rgb), 0.9);
+		background: rgba(0, 0, 0, 0.24);
 	}
 
-	.record-item {
+	.acct-vip-top {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		min-height: 92rpx;
-		border-right: 1rpx solid rgba(var(--th-ink-rgb), 0.07);
-	}
-
-	.record-item:last-child {
-		border-right: 0;
-	}
-
-	.record-count {
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.record-label {
-		color: rgba(var(--th-tx-rgb), 0.52);
-		font-size: 21rpx;
-		font-weight: 800;
+		justify-content: space-between;
+		gap: 12rpx;
+		margin-bottom: 12rpx;
+		color: var(--acct-gray);
+		font-size: 22rpx;
 		line-height: 1.2;
 	}
 
-	.menu-section {
-		margin-top: 28rpx;
+	.acct-vip-num {
+		flex: 0 0 auto;
 	}
 
-	.section-head {
+	.acct-vip-track {
+		height: 10rpx;
+		overflow: hidden;
+		border-radius: 6rpx;
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.acct-vip-fill {
+		height: 100%;
+		border-radius: 6rpx;
+		background: linear-gradient(90deg, #CFAF72, #F3E2BE);
+	}
+
+	/* ── 快捷入口 ───────────────────────────────────────── */
+	.acct-quick-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20rpx;
+	}
+
+	.acct-quick {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16rpx;
+		box-sizing: border-box;
+		padding: 28rpx 14rpx;
+		border: 1rpx solid var(--acct-line);
+		border-radius: 28rpx;
+		background: var(--acct-glass);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+
+	.acct-quick:active {
+		background: var(--acct-hover);
+	}
+
+	.acct-quick-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 18rpx;
-		margin-bottom: 14rpx;
+		width: 72rpx;
+		height: 72rpx;
+		border-radius: 20rpx;
+		background: var(--acct-inner);
+		color: var(--acct-gold);
 	}
 
-	.section-head::before,
-	.section-head::after {
-		content: '';
-		width: 10rpx;
-		height: 10rpx;
-		background: #d4af37;
-		transform: rotate(45deg);
+	.acct-quick-ico :deep(svg) {
+		display: block;
+		width: 36rpx;
+		height: 36rpx;
+		fill: currentColor;
 	}
 
-	.section-title {
-		color: #f6d98a;
+	.acct-quick-ico :deep(svg path) {
+		fill: currentColor;
+	}
+
+	.acct-quick-name {
+		display: block;
+		max-width: 100%;
+		color: var(--acct-white);
 		font-size: 24rpx;
-		font-weight: 900;
-		line-height: 1;
+		font-weight: 600;
+		line-height: 1.25;
+		text-align: center;
+		word-break: break-word;
 	}
 
-	.menu-card {
+	/* ── 功能菜单 ───────────────────────────────────────── */
+	.acct-section {
 		display: flex;
 		flex-direction: column;
-		gap: 16rpx;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		overflow: visible;
+		gap: 12rpx;
 	}
 
-	.menu-row {
-		position: relative;
+	.acct-cap {
+		display: block;
+		padding-left: 8rpx;
+		color: var(--acct-gray);
+		font-size: 22rpx;
+		font-weight: 700;
+		letter-spacing: 1.6rpx;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	.acct-menu {
+		padding: 8rpx 28rpx;
+	}
+
+	.acct-row {
 		display: flex;
 		align-items: center;
-		box-sizing: border-box;
-		min-height: 112rpx;
-		padding: 12rpx 16rpx;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
+		gap: 22rpx;
+		padding: 22rpx 0;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
 	}
 
-	.menu-row:active {
-		opacity: 0.86;
-	}
-
-	.quick-item:active {
-		opacity: 0.86;
-	}
-
-	.menu-row.is-last {
+	.acct-row.is-last {
 		border-bottom: 0;
 	}
 
-	.row-icon {
+	.acct-row:active {
+		opacity: 0.72;
+	}
+
+	/* 每行一颗玻璃小方块，底色由行数据里的 tint 决定（每项一色） */
+	.acct-row-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		box-sizing: border-box;
 		width: 64rpx;
 		height: 64rpx;
-		font-size: 24rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.09);
+		border-radius: 18rpx;
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+		color: var(--acct-gold);
 	}
 
-	.menu-row .row-icon {
-		position: absolute;
-		left: -45rpx;
-		top: 50%;
-		width: 40rpx;
-		height: 40rpx;
-		margin: 0;
-		border-radius: 0;
-		background: transparent;
-		box-shadow: none;
-		transform: translate(-50%, -50%);
-		color: #f6d98a;
-	}
-
-	.menu-row .row-icon::after {
-		display: none;
-	}
-
-	.menu-row .row-icon.is-green,
-	.menu-row .row-icon.is-blue,
-	.menu-row .row-icon.is-gold {
-		background: transparent;
-		color: #f6d98a;
-	}
-
-	.account-manage-icon {
-		position: relative;
-		z-index: 1;
+	.acct-row-ico :deep(svg) {
 		display: block;
 		width: 34rpx;
 		height: 34rpx;
 	}
 
-	.row-uni-icon,
-	.row-uni-icon :deep(.uni-icons) {
-		font-weight: normal !important;
-	}
-
-	.account-manage-icon.is-profile::before {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 3rpx;
-		width: 12rpx;
-		height: 12rpx;
-		border-radius: 50%;
-		background: currentColor;
-		transform: translateX(-50%);
-	}
-
-	.account-manage-icon.is-profile::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		bottom: 4rpx;
-		width: 26rpx;
-		height: 15rpx;
-		border-radius: 15rpx 15rpx 8rpx 8rpx;
-		background: currentColor;
-		transform: translateX(-50%);
-	}
-
-	.account-manage-icon.is-payments::before {
-		content: '';
-		position: absolute;
-		left: 1rpx;
-		top: 6rpx;
-		width: 32rpx;
-		height: 23rpx;
-		border-radius: 7rpx;
-		border: 3rpx solid currentColor;
-		box-sizing: border-box;
-	}
-
-	.account-manage-icon.is-payments::after {
-		content: '';
-		position: absolute;
-		left: 7rpx;
-		top: 14rpx;
-		width: 20rpx;
-		height: 3rpx;
-		border-radius: 999rpx;
-		background: currentColor;
-		box-shadow: 0 8rpx 0 -1rpx currentColor;
-	}
-
-	.is-green {
-		background: rgba(var(--th-accent-rgb), 0.16);
-		color: var(--th-accent-2);
-	}
-
-	.is-blue {
-		background: rgba(var(--th-blue-rgb), 0.16);
-		color: #8ec5ff;
-	}
-
-	.is-gold {
-		background: rgba(var(--th-amber-rgb), 0.18);
-		color: #ffd56a;
-	}
-
-	.is-cyan {
-		background: rgba(var(--th-cyan-rgb), 0.16);
-		color: #67e8f9;
-	}
-
-	.is-pink {
-		background: rgba(194, 24, 91, 0.12);
-		color: #ff8ab5;
-	}
-
-	.is-purple {
-		background: rgba(124, 77, 204, 0.14);
-		color: #c4b5fd;
-	}
-
-	.quick-item .quick-icon,
-	.quick-item .quick-icon.is-green,
-	.quick-item .quick-icon.is-blue,
-	.quick-item .quick-icon.is-gold,
-	.quick-item .quick-icon.is-cyan,
-	.quick-item .quick-icon.is-pink,
-	.quick-item .quick-icon.is-purple {
-		background: none !important;
-		background-color: transparent !important;
-		box-shadow: none !important;
-		border-radius: 0 !important;
-		color: #f6d98a !important;
-	}
-
-	.menu-row .row-icon,
-	.menu-row .row-icon.is-green,
-	.menu-row .row-icon.is-blue,
-	.menu-row .row-icon.is-gold,
-	.menu-row .row-icon.is-cyan,
-	.menu-row .row-icon.is-pink,
-	.menu-row .row-icon.is-purple {
-		background: none !important;
-		background-color: transparent !important;
-		box-shadow: none !important;
-		border-radius: 0 !important;
-		color: #f6d98a !important;
-	}
-
-	.row-copy {
-		display: flex;
+	.acct-row-label {
 		flex: 1;
-		flex-direction: column;
-		gap: 7rpx;
 		min-width: 0;
-	}
-
-	.row-title {
-		color: #f6d98a;
+		overflow: hidden;
+		color: var(--acct-white);
 		font-size: 28rpx;
-		line-height: 1.15;
+		font-weight: 500;
+		line-height: 1.3;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.row-desc {
-		color: #d4b56a;
-		font-size: 21rpx;
-		font-weight: 700;
-		line-height: 1.2;
+	.acct-row-meta {
+		flex: 0 0 auto;
+		color: var(--acct-gray);
+		font-size: 25rpx;
+		line-height: 1.3;
 	}
 
-	.row-meta {
-		flex-shrink: 0;
-		color: rgba(var(--th-tx-rgb), 0.48);
-		font-size: 22rpx;
-		font-weight: 800;
+	.acct-chev {
+		flex: 0 0 auto;
+		color: var(--acct-muted);
+		font-size: 32rpx;
+		line-height: 1;
 	}
 
-	.row-arrow {
-		display: none;
-	}
-
-	.logout-btn {
+	/* ── 退出登录 / 版权 ────────────────────────────────── */
+	.acct-logout {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 100%;
-		height: 96rpx;
-		margin-top: 28rpx;
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		color: #ffffff;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-	}
-
-	.logout-btn::after {
-		border: none;
-	}
-
-	.account-sheet.is-member .profile-name,
-	.account-sheet.is-member .profile-id {
-		color: #f6d98a !important;
-	}
-
-	.account-sheet.is-member .profile-card {
-		padding: 8rpx 4rpx 0;
-		border-style: none;
-		border-width: 0;
-		border-image: none;
-		background: transparent;
-		box-shadow: none;
-		backdrop-filter: none;
-	}
-
-	.account-sheet.is-member .balance-panel {
-		margin-top: 28rpx;
-		padding: 28rpx 28rpx 24rpx;
-		overflow: hidden;
-		border-style: solid !important;
-		border-width: 1rpx !important;
-		border-color: rgba(212, 175, 55, 0.55) !important;
-		border-radius: 28rpx !important;
-		border-image: none !important;
-		background-color: #0c0c0c !important;
-		background-image: url('/static/beijn/yue.webp') !important;
-		background-repeat: no-repeat !important;
-		background-position: right center !important;
-		background-size: cover !important;
-		background-clip: border-box !important;
-	}
-
-	.account-sheet.is-member .balance-label-wrap {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		min-width: 0;
-	}
-
-	.account-sheet.is-member .balance-wallet-ico {
-		position: relative;
-		width: 28rpx;
-		height: 22rpx;
-		border: 2rpx solid #f6d98a;
-		border-radius: 6rpx;
 		box-sizing: border-box;
-	}
-
-	.account-sheet.is-member .balance-wallet-ico::before {
-		content: '';
-		position: absolute;
-		top: -7rpx;
-		right: 4rpx;
-		width: 12rpx;
-		height: 8rpx;
-		border: 2rpx solid #f6d98a;
-		border-bottom: 0;
-		border-radius: 4rpx 4rpx 0 0;
-	}
-
-	.account-sheet.is-member .balance-label {
-		color: #f6d98a;
-		font-size: 26rpx;
-	}
-
-	.account-sheet.is-member .balance-value {
-		max-width: 68%;
-		margin-top: 18rpx;
-		color: #f6d98a;
-		font-size: 56rpx;
-		letter-spacing: 0.5rpx;
-	}
-
-	.account-sheet.is-member .balance-refresh,
-	.account-sheet.is-member .eye-btn {
-		background: transparent;
-	}
-
-	.account-sheet.is-member .wallet-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		width: 100%;
-		margin-top: 36rpx;
-		gap: 22rpx;
-	}
-
-	.account-sheet.is-member .wallet-btn.is-primary,
-	.account-sheet.is-member .wallet-btn.is-secondary {
-		width: 100% !important;
-		height: 84rpx;
-		border-style: solid !important;
-		border-width: 1rpx !important;
-		border-radius: 999rpx !important;
-		border-image: none !important;
-		box-shadow: none !important;
-	}
-
-	.account-sheet.is-member .wallet-btn.is-primary {
-		border-color: #f6d98a !important;
-		background: linear-gradient(180deg, #f8e7b0 0%, #e2c36a 42%, #c9962e 100%) !important;
-		color: #1a1408 !important;
-	}
-
-	.account-sheet.is-member .wallet-btn.is-secondary {
-		border-color: rgba(212, 175, 55, 0.75) !important;
-		background: rgba(10, 10, 10, 0.55) !important;
-		color: #f6d98a !important;
-	}
-
-	.account-sheet.is-member .wallet-icon {
-		background: transparent;
-	}
-
-	.account-sheet.is-member .quick-grid,
-	.account-sheet.is-guest .quick-grid {
-		gap: 18rpx;
-		margin-top: 28rpx;
-	}
-
-	.account-sheet.is-member .quick-item,
-	.account-sheet.is-guest .quick-item {
-		height: 176rpx;
-		border-style: solid;
-		border-width: 1rpx;
-		border-color: rgba(212, 175, 55, 0.5);
+		height: 88rpx;
+		margin-top: 4rpx;
+		border: 1rpx solid var(--acct-line);
 		border-radius: 22rpx;
-		border-image: none;
-		background: rgba(14, 12, 8, 0.9) !important;
-	}
-
-	.account-sheet.is-member .quick-label,
-	.account-sheet.is-guest .quick-label {
-		color: #f3efe4;
-		font-size: 24rpx;
-	}
-
-	.account-sheet.is-member .section-head,
-	.account-sheet.is-guest .section-head {
-		margin: 8rpx 0 18rpx;
-	}
-
-	.account-sheet.is-member .section-head::before,
-	.account-sheet.is-member .section-head::after,
-	.account-sheet.is-guest .section-head::before,
-	.account-sheet.is-guest .section-head::after {
-		width: 88rpx;
-		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.9));
-		transform: none;
-	}
-
-	.account-sheet.is-member .section-head::after,
-	.account-sheet.is-guest .section-head::after {
-		background: linear-gradient(90deg, rgba(212, 175, 55, 0.9), transparent);
-	}
-
-	.account-sheet.is-member .menu-card {
-		gap: 18rpx;
-		overflow: visible;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-	}
-
-	.account-sheet.is-member .menu-row {
-		min-height: 132rpx;
-		padding: 22rpx 48rpx 22rpx 28rpx;
-		border-style: none !important;
-		border-width: 0 !important;
-		border-image: none !important;
-		border-radius: 0;
-		background-color: transparent !important;
-		background-image: url('/static/beijn/zhanghu.webp') !important;
-		background-repeat: no-repeat !important;
-		background-position: center center !important;
-		background-size: 100% 100% !important;
-	}
-
-	.account-sheet.is-member .menu-row.is-last {
-		border-bottom-width: 0;
-	}
-
-	.account-sheet.is-member .menu-row .row-icon {
-		position: static;
-		left: auto;
-		top: auto;
-		width: 52rpx;
-		height: 52rpx;
-		margin-right: 18rpx;
-		transform: none;
-	}
-
-	.account-sheet.is-member .row-title {
-		color: #f4efe2;
-		font-size: 30rpx;
-		font-weight: 800;
-	}
-
-	.account-sheet.is-member .row-desc {
-		color: rgba(246, 217, 138, 0.72);
-	}
-
-	.account-sheet.is-member .row-arrow {
-		display: block;
-		width: 14rpx;
-		height: 14rpx;
-		margin-left: 12rpx;
-		border-top: 3rpx solid #f6d98a;
-		border-right: 3rpx solid #f6d98a;
-		transform: rotate(45deg);
-	}
-
-	.account-sheet.is-member .logout-btn {
-		width: 280rpx;
-		height: 76rpx;
-		margin: 36rpx auto 0;
-		border: 1rpx solid rgba(212, 175, 55, 0.7);
-		border-radius: 999rpx;
-		background: rgba(12, 12, 12, 0.8);
-		color: #f6d98a;
-		font-size: 28rpx;
-		text-shadow: none;
-	}
-
-	.copyright {
-		display: block;
-		margin-top: 28rpx;
-		color: #f6d98a !important;
-		font-size: 20rpx;
+		background: rgba(255, 255, 255, 0.04);
+		color: rgba(255, 255, 255, 0.62);
+		font-size: 27rpx;
 		font-weight: 600;
+		line-height: 1;
+	}
+
+	.acct-logout:active {
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.acct-copyright {
+		display: block;
+		margin-top: 4rpx;
+		color: var(--acct-muted);
+		font-size: 20rpx;
 		line-height: 1.5;
 		text-align: center;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 	}
 
-	@media screen and (min-width: 99999px) {
-		.page-content {
-			padding-left: 40rpx;
-			padding-right: 40rpx;
-		}
-
-		.quick-grid {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-		}
-	}
-
-	/* 退出登录弹窗 */
-	.modal-mask {
+	/* ── 底部磨砂弹层（语言 / 退出确认） ────────────────── */
+	.acct-mask {
 		position: fixed;
 		inset: 0;
 		z-index: 999;
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		background: rgba(0, 0, 0, 0.6);
+		background: rgba(0, 0, 0, 0.65);
 		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
 	}
 
-	.logout-modal-box {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
+	.acct-sheet {
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 1180px;
-		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
-		overflow: visible;
-		border-style: solid;
-		border-width: 24rpx 36rpx;
-		border-color: transparent;
-		border-radius: 0;
-		border-image: url('/static/beijn/tanchuang.webp') 12 fill / 24rpx 36rpx / 0 stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		box-shadow: none;
-		animation: modalSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		max-width: 430px;
+		padding: 24rpx 40rpx calc(56rpx + env(safe-area-inset-bottom));
+		border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+		border-radius: 44rpx 44rpx 0 0;
+		background: rgba(34, 35, 40, 0.86);
+		backdrop-filter: blur(28px);
+		-webkit-backdrop-filter: blur(28px);
+		animation: acctSheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
-	.modal-icon {
-		margin-bottom: 20rpx;
-	}
-
-	.modal-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.modal-desc {
-		margin-top: 14rpx;
-		color: rgba(var(--th-tx-rgb), 0.52);
-		font-size: 26rpx;
-		font-weight: 500;
-		text-align: center;
-		line-height: 1.6;
-	}
-
-	.modal-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 18rpx;
-		width: 100%;
-		margin-top: 40rpx;
-	}
-
-	.modal-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 88rpx;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.modal-btn.is-cancel {
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		background: rgba(var(--th-ink-rgb), 0.07);
-		color: rgba(var(--th-ink-rgb), 0.72);
-	}
-
-	.modal-btn.is-confirm {
-		border: 1rpx solid rgba(255, 60, 60, 0.32);
-		background: rgba(255, 40, 40, 0.14);
-		color: #ff5252;
-	}
-
-	@keyframes modalSlideUp {
+	@keyframes acctSheetUp {
 		from {
 			transform: translateY(100%);
-			opacity: 0.6;
 		}
 		to {
 			transform: translateY(0);
-			opacity: 1;
 		}
 	}
 
+	.acct-sheet-pill {
+		width: 72rpx;
+		height: 8rpx;
+		margin: 0 auto 24rpx;
+		border-radius: 4rpx;
+		background: rgba(255, 255, 255, 0.22);
+	}
+
+	.acct-sheet-title {
+		display: block;
+		margin-bottom: 24rpx;
+		color: var(--acct-white);
+		font-size: 30rpx;
+		font-weight: 700;
+		line-height: 1.3;
+		text-align: center;
+	}
+
+	.acct-lang {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16rpx;
+		box-sizing: border-box;
+		height: 92rpx;
+		margin-bottom: 20rpx;
+		padding: 0 32rpx;
+		border: 1rpx solid var(--acct-line);
+		border-radius: 22rpx;
+		background: var(--acct-inner);
+		color: var(--acct-white);
+		font-size: 28rpx;
+		font-weight: 600;
+	}
+
+	.acct-lang.is-active {
+		border-color: rgba(223, 196, 140, 0.45);
+		background: var(--acct-gold-dim);
+		color: var(--acct-gold);
+	}
+
+	.acct-lang-left {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		min-width: 0;
+	}
+
+	.acct-lang-flag {
+		display: block;
+		flex: 0 0 auto;
+		width: 40rpx;
+		height: 30rpx;
+		border-radius: 4rpx;
+	}
+
+	.acct-lang-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.acct-lang-check {
+		flex: 0 0 auto;
+		font-size: 28rpx;
+		font-weight: 700;
+	}
+
+	.acct-confirm-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 16rpx;
+	}
+
+	.acct-confirm-desc {
+		display: block;
+		color: var(--acct-gray);
+		font-size: 26rpx;
+		line-height: 1.6;
+		text-align: center;
+	}
+
+	.acct-confirm-actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20rpx;
+		margin-top: 36rpx;
+	}
+
+	/* 窄屏（iPhone SE 等 360/375px）：余额与按钮各收一档，避免贴边/顶字 */
+	@media screen and (max-width: 380px) {
+		.acct-wallet {
+			gap: 16rpx;
+		}
+
+		.acct-balance-val {
+			font-size: 38rpx;
+		}
+
+		.acct-btn-sm-gold,
+		.acct-btn-sm-glass {
+			padding: 0 20rpx;
+			font-size: 24rpx;
+		}
+	}
+
+	@media screen and (min-width: 768px) {
+		.page-content {
+			max-width: 520px;
+			padding-left: 24px;
+			padding-right: 24px;
+		}
+	}
 </style>

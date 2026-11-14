@@ -71,27 +71,29 @@
 		margin-left: auto;
 	}
 
+	/* 日期选择胶囊（agent.html .date-select） */
 	.time-picker-trigger {
 		display: flex;
 		align-items: center;
-		gap: 6rpx;
-		height: 48rpx;
-		padding: 0 16rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		border-radius: 999rpx;
-		background: rgba(var(--th-ink-rgb), 0.05);
+		gap: 4px;
+		height: 24px;
+		padding: 0 10px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.time-picker-label {
-		color: rgba(var(--th-tx-rgb), 0.7);
-		font-size: 22rpx;
-		font-weight: 800;
+		color: #F4F5F7;
+		font-size: 11.5px;
+		font-weight: 600;
+		line-height: 1;
 		white-space: nowrap;
 	}
 
 	.time-picker-arrow {
-		color: rgba(var(--th-tx-rgb), 0.4);
-		font-size: 18rpx;
+		color: rgba(244, 245, 247, 0.45);
+		font-size: 9px;
 		line-height: 1;
 	}
 
@@ -102,32 +104,27 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		background: rgba(0, 0, 0, 0.6);
+		background: rgba(0, 0, 0, 0.68);
 		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
 	}
 
+	/* 底部磨砂 sheet（与登录弹层同一套玻璃语言，去掉旧的 chouti.webp 边框画） */
 	.modal-box {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 1180px;
-		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
-		overflow: visible;
-		border-style: solid;
-		border-width: 12px;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
-		background-image: none;
-		background-clip: padding-box;
-		animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		max-width: 480px;
+		padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: 0 none;
+		border-radius: 18px 18px 0 0;
+		background: rgba(30, 31, 35, 0.94);
+		box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(24px) saturate(140%);
+		-webkit-backdrop-filter: blur(24px) saturate(140%);
+		animation: slideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
 	@keyframes slideUp {
@@ -136,17 +133,18 @@
 	}
 
 	.modal-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
+		color: #F4F5F7;
+		font-size: 15px;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
 	.time-list {
 		width: 100%;
-		margin-top: 28rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
-		border-radius: 16rpx;
+		margin-top: 12px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.22);
 		overflow: hidden;
 	}
 
@@ -154,28 +152,32 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 96rpx;
-		padding: 0 28rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
-		color: rgba(var(--th-ink-rgb), 0.72);
-		font-size: 28rpx;
-		font-weight: 700;
+		height: 46px;
+		padding: 0 14px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+		color: rgba(244, 245, 247, 0.72);
+		font-size: 13px;
+		font-weight: 500;
 	}
 
 	.time-item:last-child {
-		border-bottom: 0;
+		border-bottom: 0 none;
 	}
 
 	.time-item:active {
-		background: rgba(var(--th-ink-rgb), 0.04);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.time-item.is-active {
-		color: var(--th-accent);
+		color: #DFC48C;
 	}
 
 	.time-item-label {
-		font-size: 28rpx;
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	.time-item.is-active .time-item-label {
 		font-weight: 700;
 	}
 
@@ -184,17 +186,17 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		height: 88rpx;
-		margin-top: 24rpx;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 900;
+		height: 44px;
+		margin-top: 12px;
+		border-radius: 11px;
+		font-size: 13px;
+		font-weight: 700;
 		line-height: 1;
 	}
 
 	.modal-btn.is-cancel {
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		background: rgba(var(--th-ink-rgb), 0.07);
-		color: rgba(var(--th-ink-rgb), 0.72);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: rgba(255, 255, 255, 0.05);
+		color: #F4F5F7;
 	}
 </style>

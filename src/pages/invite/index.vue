@@ -1,21 +1,25 @@
 <template>
 	<view :class="['invite-page', 'ag-shell', { 'is-embedded': embedded }]">
-		<view class="page-bg"></view>
+		<view class="page-bg">
+			<text class="ag-watermark">F78</text>
+		</view>
 
 		<!-- 内层 flex 壳：与首页 .app-shell 同构。
 		     flex 列不能写在根节点上 —— 根节点同时挂着 index.vue 的 .mobile-tab-surface
 		     （display:block），两条规则特异度相同而 index 的样式表后加载，会把 flex 覆盖成 block，
 		     .content-scroll 的 height:auto + flex:1 1 auto 随即全部失效。 -->
 		<view class="ag-page-shell">
-			<!-- Tabs：等分底边高亮，不再用旧圆角 tab -->
+			<!-- 顶部磨砂 tab（agent.html .top-tabs）：三等分 + 香槟底边 -->
 			<view class="ag-tabs">
-				<view
-					v-for="tab in tabList"
-					:key="tab.key"
-					:class="['ag-tab', { 'is-active': currentTab === tab.key }]"
-					@tap="switchTab(tab.key)"
-				>
-					<text class="ag-tab-text">{{ tab.label }}</text>
+				<view class="ag-tabs-inner">
+					<view
+						v-for="tab in tabList"
+						:key="tab.key"
+						:class="['ag-tab', { 'is-active': currentTab === tab.key }]"
+						@tap="switchTab(tab.key)"
+					>
+						<text class="ag-tab-text">{{ tab.label }}</text>
+					</view>
 				</view>
 			</view>
 
@@ -26,71 +30,84 @@
 
 					<template v-if="currentTab === 'overview'">
 
-					<!-- 邀请链接：通栏工具条 -->
-					<view :class="['ag-invite', { 'is-flashing': inviteCardFlash }]">
-						<text class="ag-kicker">{{ content.inviteLink }}</text>
-						<view class="ag-invite-bar">
-							<text class="ag-invite-url">{{ inviteLinkText }}</text>
-							<button class="ag-invite-copy" @tap="copyInviteLink">
-								<text>{{ content.copyLink }}</text>
+					<!-- ① 邀请链接：磨砂卡 + 暗色链接框 + 单色社交栏 -->
+					<view :class="['ag-card', { 'is-flashing': inviteCardFlash }]">
+						<view class="ag-card-label">
+							<text>{{ content.inviteLinkFull || content.inviteLink }}</text>
+						</view>
+
+						<view class="ag-link-box">
+							<text class="ag-link-url">{{ inviteLinkText }}</text>
+							<button class="ag-copy" @tap="copyInviteLink">
+								<view class="ag-copy-ico" v-html="ICONS.copy"></view>
+								<text class="ag-copy-text">{{ content.copyLink }}</text>
 							</button>
 						</view>
-						<text v-if="!userId" class="ag-tip">{{ content.loginTip }}</text>
-						<view class="ag-share-rail">
+
+						<text v-if="!userId" class="ag-note">{{ content.loginTip }}</text>
+
+						<view class="ag-social-row">
 							<view
 								v-for="ch in shareChannels"
 								:key="ch.key"
-								class="ag-share-item"
+								class="ag-social-btn"
 								@tap="shareTo(ch.key)"
 							>
-								<image class="ag-share-img" :src="ch.icon" mode="aspectFit"></image>
+								<image class="ag-social-ico" :src="ch.icon" mode="aspectFit"></image>
 							</view>
 						</view>
 					</view>
 
-					<!-- 数据：横向指标条，去掉光球卡片 -->
-					<view class="ag-metrics">
-						<view v-for="(item, index) in stats" :key="item.key" class="ag-metric">
-							<view v-if="item.tip" class="ag-metric-help" @tap.stop="onStatTipTap(item)">
-								<uni-icons type="help" :size="18" color="rgba(246,217,138,0.7)"></uni-icons>
+					<!-- ② 数据：三格并列，去掉分割线 -->
+					<view class="ag-card">
+						<view class="ag-stats">
+							<view v-for="item in stats" :key="item.key" class="ag-stat">
+								<text :class="['ag-stat-num', { 'is-gold': item.key === 'reward' }]">{{ item.value }}</text>
+								<text class="ag-stat-label">{{ item.label }}</text>
+								<view v-if="item.tip" class="ag-stat-help" @tap.stop="onStatTipTap(item)" v-html="ICONS.help"></view>
 							</view>
-							<text class="ag-metric-value">{{ item.value }}</text>
-							<text class="ag-metric-label">{{ item.label }}</text>
-							<view v-if="index < stats.length - 1" class="ag-metric-split"></view>
 						</view>
 					</view>
 
-					<!-- 三级流水佣金：按活动配置展示，不走星级升级 -->
-					<view class="ag-program">
-						<view class="ag-program-top">
-							<view class="ag-program-copy">
-								<text class="ag-kicker">{{ tierCopy.title }}</text>
-								<text class="ag-program-title">{{ linkJumpTitle }}</text>
-								<text class="ag-program-desc">{{ tierCopy.subtitle }}</text>
+					<!-- ③ 三级流水佣金 -->
+					<view class="ag-card">
+						<view class="ag-promo-head">
+							<view class="ag-promo-copy">
+								<text class="ag-eyebrow">{{ tierCopy.title }}</text>
+								<text class="ag-promo-title">{{ linkJumpTitle }}</text>
+								<text class="ag-promo-desc">{{ tierCopy.subtitle }}</text>
 							</view>
-							<image class="ag-program-art" src="/static/invite/rank-3-stars.webp" mode="aspectFit"></image>
+							<image class="ag-medal" src="/static/invite/rank-3-stars.webp" mode="aspectFit"></image>
 						</view>
 
-						<view v-if="!overviewTiers.length" class="ag-tip">{{ tierCopy.empty }}</view>
-						<view class="ag-link-rows">
-							<view v-for="row in overviewTiers" :key="row.level" class="ag-link-row" @tap="jumpToRules">
-								<text class="ag-link-row-text">{{ row.text }}</text>
-								<view class="ag-link-row-end">
-									<text class="ag-link-row-rate">{{ row.rate }}</text>
-									<text class="ag-link-row-go">›</text>
+						<view v-if="!overviewTiers.length" class="ag-tier-empty">{{ tierCopy.empty }}</view>
+						<view v-else class="ag-tier-list">
+							<view v-for="row in overviewTiers" :key="row.level" class="ag-tier-row" @tap="jumpToRules">
+								<text class="ag-tier-text">
+									<text class="ag-tier-lv">{{ row.lv }}</text>
+									<text v-if="row.rest" class="ag-tier-dot">·</text>
+									<text v-if="row.rest" class="ag-tier-rest">{{ row.rest }}</text>
+								</text>
+								<view class="ag-tier-end">
+									<text class="ag-rate-pill">{{ row.rate }}</text>
+									<text class="ag-tier-go">›</text>
 								</view>
 							</view>
 						</view>
-						<text v-if="overviewValidText" class="ag-tip">{{ overviewValidText }}</text>
+
+						<text v-if="overviewValidText" class="ag-footnote">{{ overviewValidText }}</text>
 
 						<button class="ag-cta" @tap="flashInviteCard">
 							<text class="ag-cta-text">{{ agentContent.apply.keepInviting }}</text>
 						</button>
 					</view>
 
-					<!-- 规则 + 关系树 -->
-					<view :class="['ag-block', { 'is-flashing': rulesFlash }]">
-						<text v-if="!activityDesc" class="ag-kicker">{{ content.rulesTitle }}</text>
+					<!-- ④ 规则 + 关系树 -->
+					<view :class="['ag-card', { 'is-flashing': rulesFlash }]">
+						<view class="ag-card-label">
+							<text>{{ content.rulesTitle }}</text>
+						</view>
+
 						<template v-if="activityDesc">
 							<text class="ag-desc-lead">{{ activityDesc.lead }}</text>
 							<view v-for="(section, si) in activityDescShown" :key="'sec-' + si" class="ag-desc-section">
@@ -120,9 +137,9 @@
 									</view>
 								</view>
 							</view>
-							<view v-if="activityDesc.sections.length > 2" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
-								<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
-								<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
+							<view v-if="activityDesc.sections.length > 2" class="ag-more" @tap="showAllRules = !showAllRules">
+								<text class="ag-more-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
+								<text class="ag-more-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
 							</view>
 						</template>
 						<template v-else>
@@ -132,18 +149,19 @@
 									<text class="ag-rule-text">{{ rule }}</text>
 								</view>
 							</view>
-							<view v-if="displayRules.length > rulesCollapsedCount" class="ag-rules-toggle" @tap="showAllRules = !showAllRules">
-								<text class="ag-rules-toggle-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
-								<text class="ag-rules-toggle-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
+							<view v-if="displayRules.length > rulesCollapsedCount" class="ag-more" @tap="showAllRules = !showAllRules">
+								<text class="ag-more-text">{{ showAllRules ? agentContent.overview.rulesLess : agentContent.overview.rulesMore }}</text>
+								<text class="ag-more-arrow">{{ showAllRules ? '▴' : '▾' }}</text>
 							</view>
 						</template>
-						<view class="ag-tree">
-							<view class="ag-tree-rates">
-								<view class="ag-tree-pill">{{ treeRatePills[0] }}</view>
-								<view class="ag-tree-pill">{{ treeRatePills[1] }}</view>
-								<view class="ag-tree-pill">{{ treeRatePills[2] }}</view>
-							</view>
 
+						<view class="ag-tier-list ag-tree-rates">
+							<view class="ag-tree-pill">{{ treeRatePills[0] }}</view>
+							<view class="ag-tree-pill">{{ treeRatePills[1] }}</view>
+							<view class="ag-tree-pill">{{ treeRatePills[2] }}</view>
+						</view>
+
+						<view class="ag-tree">
 							<view class="ag-tree-board">
 								<view class="ag-tree-board-inner">
 									<view class="ag-tree-hero">
@@ -233,6 +251,13 @@
 	import { homeMock } from '@/mock/home.js'
 
 	const TAB_KEYS = ['overview', 'team', 'commission']
+
+	// 分享图标沿用项目原有品牌彩色位图（/static/platform/*.svg），不再改单色
+	const ICONS = {
+		copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+		help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.7 2.6c-.7.3-1 .9-1 1.6v.3"/><circle cx="12" cy="17.3" r="0.9" fill="currentColor" stroke="none"/></svg>'
+	}
+
 	const AGENT_RANK_ICON_PATHS = [1, 2, 3, 4, 5].map((level) => (
 		`/static/invite/rank-${level}-${level === 1 ? 'star' : 'stars'}.webp`
 	))
@@ -272,6 +297,7 @@
 		},
 		data() {
 			return {
+				ICONS,
 				navItems: homeMock.navItems,
 				userInfo: null,
 				pageUrl: '',
@@ -355,14 +381,19 @@
 				return this.linkJumpLevels.map((level) => {
 					const n = Number(level.level)
 					const tpl = n === 1 ? copy.row1 : n === 2 ? copy.row2 : copy.row3
+					const text = this.fillTpl(tpl, {
+						level: n,
+						team: level.teamCount,
+						valid: level.validCount
+					})
+					// 拆成「N1」金色粗体 + 其余白字，和 agent.html 的 tier-row 一致
+					const cut = text.indexOf('·')
 					return {
 						level: n,
 						rate: this.rateText(level.commissionRate),
-						text: this.fillTpl(tpl, {
-							level: n,
-							team: level.teamCount,
-							valid: level.validCount
-						})
+						text,
+						lv: cut > -1 ? text.slice(0, cut).trim() : text,
+						rest: cut > -1 ? text.slice(cut + 1).trim() : ''
 					}
 				})
 			},
@@ -736,6 +767,7 @@
 				]
 			},
 			shareChannels() {
+				// 保留原有品牌彩色图标（自带圆底），只换外层容器为玻璃圆
 				return [
 					{ key: 'more', icon: '/static/platform/all.svg', label: this.content.shareMore },
 					{ key: 'whatsapp', icon: '/static/platform/whatsapp.svg', label: 'WhatsApp' },
@@ -1115,24 +1147,13 @@
 	}
 </script>
 
-<style>
-	page {
-		background: transparent;
-	}
-
-	html .invite-page.invite-page,
-	html .invite-page.invite-page .page-bg,
-	html[data-theme='light'] .invite-page.invite-page,
-	html[data-theme='light'] .invite-page.invite-page .page-bg {
-		background-color: #0a0a0a !important;
-		background-image: url('/static/beijn/wede.jpg') !important;
-		background-repeat: no-repeat !important;
-		background-position: center bottom !important;
-		background-size: cover !important;
-	}
-</style>
-
 <style scoped>
+	/* ──────────────────────────────────────────────────────────────
+	   agent.html 磨砂玻璃版式
+	   设计令牌：card rgba(30,31,35,.72) + blur24 + 1px 白 .08
+	   香槟 #DFC48C / 正文 #F4F5F7 / 次级 #8E929B / 弱化 #5E626B
+	   尺寸统一用 px（不随视口 rpx 膨胀），页面最宽 480px
+	   ────────────────────────────────────────────────────────────── */
 	button {
 		padding: 0;
 		margin: 0;
@@ -1162,8 +1183,12 @@
 		box-sizing: border-box;
 		height: 100%;
 		min-height: 0;
-		background: #0a0a0a url('/static/beijn/wede.jpg') center bottom / cover no-repeat;
-		color: var(--th-tx-strong);
+		background-color: #111214;
+		background-image:
+			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
+			radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
+		color: #F4F5F7;
 		overflow: hidden;
 	}
 
@@ -1192,671 +1217,95 @@
 		position: absolute;
 		inset: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		background-image: url('/static/beijn/wede.jpg');
-		background-repeat: no-repeat;
-		background-position: center bottom;
-		background-size: cover;
+		background-color: #111214;
+		background-image:
+			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
+			radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
+			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
+		overflow: hidden;
 	}
 
-	/* ─── Embedded：无页头，tab 贴顶并吃掉安全区 ─── */
-	.invite-page.is-embedded .ag-tabs {
-		top: 0;
-		padding-top: env(safe-area-inset-top);
+	/* 背景水印：右下角 F78 雕塑感字样（agent.html .bg-watermark） */
+	.ag-watermark {
+		position: absolute;
+		right: 10px;
+		bottom: 78px;
+		color: rgba(223, 196, 140, 0.07);
+		font-size: 88px;
+		font-weight: 900;
+		font-style: italic;
+		line-height: 1;
+		letter-spacing: -4px;
+		user-select: none;
 	}
 
-	.invite-page.is-embedded .page-content {
-		padding-top: 24rpx;
-		padding-bottom: calc(208rpx + env(safe-area-inset-bottom));
-	}
-
-	/* ─── 新代理壳：等分底边 tab ─── */
+	/* ─── 顶部 tab：磨砂条 + 香槟底边 ─────────────── */
 	.ag-tabs {
 		position: relative;
-		flex-shrink: 0;
-		left: 0;
-		right: 0;
-		top: 0;
 		z-index: 12;
-		display: flex;
+		flex-shrink: 0;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 1180px;
+		padding: env(safe-area-inset-top) 8px 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		background: rgba(17, 18, 20, 0.82);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+
+	.ag-tabs-inner {
+		display: flex;
+		width: 100%;
 		margin: 0 auto;
-		padding: env(safe-area-inset-top) 20rpx 0;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.22);
-		background: rgba(8, 8, 8, 0.92);
-		backdrop-filter: blur(12px);
 	}
 
 	.ag-tab {
+		position: relative;
 		flex: 1;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 72rpx;
-		border-bottom: 3rpx solid transparent;
+		height: 46px;
 	}
 
-	.ag-tab.is-active {
-		border-bottom-color: #d4af37;
+	.ag-tab.is-active::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 22%;
+		right: 22%;
+		height: 2px;
+		border-radius: 2px;
+		background: #DFC48C;
+		box-shadow: 0 0 8px rgba(223, 196, 140, 0.6);
 	}
 
 	.ag-tab-text {
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 24rpx;
-		font-weight: 700;
+		color: #8E929B;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1;
 		white-space: nowrap;
 	}
 
 	.ag-tab.is-active .ag-tab-text {
-		color: #f6d98a;
-		font-weight: 850;
-	}
-
-	.ag-content {
-		display: flex;
-		flex-direction: column;
-		gap: 22rpx;
-	}
-
-	.ag-kicker {
-		display: block;
-		margin-bottom: 14rpx;
-		color: rgba(246, 217, 138, 0.72);
-		font-size: 20rpx;
+		color: #F4F5F7;
 		font-weight: 700;
-		letter-spacing: 2rpx;
-		line-height: 1;
-		text-transform: uppercase;
 	}
 
-	.ag-invite,
-	.ag-program,
-	.ag-block {
-		box-sizing: border-box;
-		padding: 28rpx 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 14rpx;
-		background: rgba(10, 10, 10, 0.88);
-	}
-
-	.ag-invite.is-flashing,
-	.ag-block.is-flashing {
-		animation: agFlash 900ms ease;
-	}
-
-	@keyframes agFlash {
-		0%, 100% { border-color: rgba(212, 175, 55, 0.28); }
-		40% { border-color: #f6d98a; box-shadow: 0 0 0 2rpx rgba(246, 217, 138, 0.25); }
-	}
-
-	.ag-invite-bar {
-		display: flex;
-		align-items: center;
-		gap: 12rpx;
-		padding: 16rpx 16rpx 16rpx 20rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.35);
-		border-radius: 10rpx;
-		background: #12100c;
-	}
-
-	.ag-invite-url {
-		flex: 1;
-		min-width: 0;
-		color: rgba(255, 255, 255, 0.82);
-		font-size: 22rpx;
-		font-weight: 650;
-		line-height: 1.35;
-		word-break: break-all;
-	}
-
-	.ag-invite-copy {
-		flex-shrink: 0;
-		height: 56rpx;
-		padding: 0 22rpx;
-		border: 0;
-		border-radius: 8rpx;
-		background: #d4af37;
-		color: #1a1408;
-		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 56rpx;
-	}
-
-	.ag-tip {
-		display: block;
-		margin-top: 14rpx;
-		color: rgba(246, 217, 138, 0.75);
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.4;
-	}
-
-	.ag-tip--row {
-		margin-top: 16rpx;
-	}
-
-	.ag-share-rail {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12rpx;
-		margin-top: 22rpx;
-		padding: 14rpx 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 999rpx;
-		background: rgba(212, 175, 55, 0.06);
-	}
-
-	.ag-share-item {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 56rpx;
-		height: 56rpx;
-	}
-
-	.ag-share-img {
-		width: 44rpx;
-		height: 44rpx;
-	}
-
-	.ag-metrics {
-		display: flex;
-		align-items: stretch;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 14rpx;
-		background: rgba(10, 10, 10, 0.88);
-		overflow: hidden;
-	}
-
-	.ag-metric {
-		position: relative;
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		padding: 28rpx 12rpx;
-	}
-
-	.ag-metric-help {
-		position: absolute;
-		top: 10rpx;
-		right: 10rpx;
-	}
-
-	.ag-metric-value {
-		color: #f6d98a;
-		font-size: 36rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.ag-metric-label {
-		color: rgba(255, 255, 255, 0.55);
-		font-size: 20rpx;
-		font-weight: 650;
-		line-height: 1.2;
-		text-align: center;
-	}
-
-	.ag-metric-split {
-		position: absolute;
-		top: 22rpx;
-		bottom: 22rpx;
-		right: 0;
-		width: 1rpx;
-		background: rgba(212, 175, 55, 0.22);
-	}
-
-	.ag-program-top {
-		display: flex;
-		align-items: flex-start;
-		gap: 16rpx;
-	}
-
-	.ag-program-copy {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.ag-program-title {
-		display: block;
-		color: #ffffff;
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.4;
-	}
-
-	.ag-program-badge {
-		display: inline-block;
-		margin-bottom: 8rpx;
-		padding: 8rpx 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-radius: 8rpx;
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 800;
-	}
-
-	.ag-program-desc {
-		display: block;
-		margin-top: 14rpx;
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 24rpx;
-		font-weight: 600;
-		line-height: 1.65;
-	}
-
-	.ag-program-art {
-		width: 140rpx;
-		height: 140rpx;
-		flex-shrink: 0;
-	}
-
-	.ag-link-rows {
-		display: flex;
-		flex-direction: column;
-		gap: 12rpx;
-		/* 与卡片内 tip/CTA 的 24rpx 节奏保持一致 */
-		margin-top: 24rpx;
-	}
-
-	/* 卡片内提示行与上方内容的间距也统一到 24rpx */
-	.ag-program .ag-tip {
-		margin-top: 24rpx;
-	}
-
-	.ag-link-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 10rpx;
-		background: #12100c;
-	}
-
-	.ag-link-row-text {
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.5;
-	}
-
-	.ag-link-row-go {
-		color: rgba(246, 217, 138, 0.55);
-		font-size: 32rpx;
-		line-height: 1;
-	}
-
-	.ag-link-row-end {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		flex-shrink: 0;
-	}
-
-	.ag-link-row-rate {
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 850;
-	}
-
-	.ag-rules-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		margin-top: 18rpx;
-		padding: 14rpx 0;
-		border-radius: 10rpx;
-		border: 1rpx dashed rgba(212, 175, 55, 0.35);
-	}
-
-	.ag-rules-toggle-text {
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 750;
-	}
-
-	.ag-rules-toggle-arrow {
-		color: rgba(246, 217, 138, 0.7);
-		font-size: 20rpx;
-		line-height: 1;
-	}
-
-	.ag-level-board {
-		display: flex;
-		gap: 12rpx;
-		margin-top: 22rpx;
-	}
-
-	.ag-level-cell {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 8rpx;
-		padding: 18rpx 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		border-radius: 10rpx;
-		background: #12100c;
-	}
-
-	.ag-level-label {
-		color: rgba(255, 255, 255, 0.5);
-		font-size: 20rpx;
-		font-weight: 650;
-	}
-
-	.ag-level-value {
-		color: #f6d98a;
-		font-size: 28rpx;
-		font-weight: 850;
-	}
-
-	.ag-level-value.is-next {
-		color: rgba(246, 217, 138, 0.78);
-	}
-
-	.ag-perk-list {
-		display: flex;
-		flex-direction: column;
-		gap: 10rpx;
-		margin-top: 20rpx;
-	}
-
-	.ag-perk-item {
-		color: rgba(255, 255, 255, 0.78);
-		font-size: 24rpx;
-		font-weight: 650;
-		line-height: 1.4;
-		padding-left: 22rpx;
-		border-left: 3rpx solid #d4af37;
-	}
-
-	.ag-progress {
-		margin-top: 18rpx;
-		padding-top: 16rpx;
-		border-top: 1rpx solid rgba(255, 255, 255, 0.08);
-	}
-
-	.ag-progress-head {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16rpx;
-	}
-
-	.ag-progress-titles {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.ag-progress-nums {
-		flex-shrink: 0;
-		text-align: right;
-	}
-
-	.ag-progress-title {
-		display: block;
-		color: #ffffff;
-		font-size: 24rpx;
-		font-weight: 800;
-	}
-
-	.ag-progress-sub {
-		display: block;
-		margin-top: 4rpx;
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 20rpx;
-	}
-
-	.ag-progress-count {
-		display: block;
-		color: #f6d98a;
-		font-size: 26rpx;
-		font-weight: 850;
-		text-align: right;
-	}
-
-	.ag-progress-note {
-		display: block;
-		margin-top: 4rpx;
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 18rpx;
-		text-align: right;
-	}
-
-	.ag-progress-track {
-		height: 8rpx;
-		margin-top: 14rpx;
-		border-radius: 999rpx;
-		background: rgba(255, 255, 255, 0.1);
-		overflow: hidden;
-	}
-
-	.ag-progress-fill {
-		height: 100%;
-		border-radius: 999rpx;
-		background: #d4af37;
-	}
-
-	.ag-progress.is-pending .ag-progress-fill {
-		background: rgba(246, 217, 138, 0.45);
-	}
-
-	.ag-cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 88rpx;
-		margin-top: 24rpx;
-		border: 0;
-		border-radius: 12rpx;
-		background: #d4af37;
-	}
-
-	.ag-cta-text {
-		color: #1a1408;
-		font-size: 28rpx;
-		font-weight: 850;
-	}
-
-	.ag-rule-list {
-		display: flex;
-		flex-direction: column;
-		gap: 20rpx;
-	}
-
-	.ag-rule {
-		display: flex;
-		align-items: flex-start;
-		gap: 14rpx;
-	}
-
-	.ag-rule-idx {
-		flex-shrink: 0;
-		width: 36rpx;
-		height: 36rpx;
-		border-radius: 8rpx;
-		background: rgba(212, 175, 55, 0.18);
-		color: #f6d98a;
-		font-size: 20rpx;
-		font-weight: 850;
-		line-height: 36rpx;
-		text-align: center;
-	}
-
-	.ag-rule-text {
-		flex: 1;
-		color: rgba(255, 255, 255, 0.78);
-		font-size: 22rpx;
-		font-weight: 650;
-		line-height: 1.65;
-	}
-
-	.ag-desc-title,
-	.ag-desc-lead {
-		display: block;
-		color: #f6d98a;
-		font-weight: 900;
-		line-height: 1.45;
-	}
-
-	.ag-desc-title {
-		margin-bottom: 12rpx;
-		font-size: 28rpx;
-	}
-
-	.ag-desc-lead {
-		display: block;
-		padding-bottom: 16rpx;
-		border-bottom: 1rpx solid rgba(246, 217, 138, 0.16);
-		color: #f6d98a;
-		font-size: 26rpx;
-		font-weight: 900;
-		line-height: 1.45;
-	}
-
-	.ag-desc-section {
-		margin-top: 18rpx;
-		padding: 18rpx 20rpx;
-		box-sizing: border-box;
-		border: 1rpx solid rgba(246, 217, 138, 0.14);
-		border-radius: 16rpx;
-		background: rgba(255, 255, 255, 0.025);
-	}
-
-	.ag-desc-head {
-		display: flex;
-		align-items: center;
-		gap: 12rpx;
-	}
-
-	.ag-desc-num {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex: none;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 10rpx;
-		background: linear-gradient(180deg, rgba(246, 217, 138, 0.24) 0%, rgba(246, 217, 138, 0.1) 100%);
-		color: #f6d98a;
-		font-size: 21rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.ag-desc-head-text {
-		color: #f6d98a;
-		font-size: 25rpx;
-		font-weight: 900;
-		line-height: 1.4;
-	}
-
-	.ag-desc-section-body {
-		display: flex;
-		flex-direction: column;
-		gap: 10rpx;
-		margin-top: 12rpx;
-	}
-
-	.ag-desc-body {
-		display: block;
-		color: rgba(255, 255, 255, 0.78);
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.6;
-	}
-
-	/* 有效用户门槛行：弱金底胶囊，突出两个硬性数字条件 */
-	.ag-desc-line-chip {
-		align-self: flex-start;
-		max-width: 100%;
-		padding: 10rpx 18rpx;
-		box-sizing: border-box;
-		border-radius: 12rpx;
-		background: rgba(246, 217, 138, 0.08);
-	}
-
-	.ag-desc-line-text {
-		color: rgba(246, 217, 138, 0.92);
-		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 1.5;
-	}
-
-	.ag-desc-point {
-		display: flex;
-		flex-direction: column;
-		gap: 4rpx;
-		padding-left: 20rpx;
-		border-left: 3rpx solid rgba(246, 217, 138, 0.22);
-	}
-
-	.ag-desc-point.is-plain {
-		padding-left: 0;
-		border-left: none;
-	}
-
-	.ag-desc-label {
-		color: rgba(246, 217, 138, 0.95);
-		font-size: 22rpx;
-		font-weight: 900;
-		line-height: 1.4;
-	}
-
-	.ag-desc-point:not(.is-plain) .ag-desc-body {
-		color: rgba(255, 255, 255, 0.66);
-	}
-
-	/* 计算公式：整条弱金底高亮 */
-	.ag-desc-formula {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 6rpx 12rpx;
-		padding: 12rpx 16rpx;
-		border-radius: 12rpx;
-		background: rgba(246, 217, 138, 0.08);
-	}
-
-	.ag-desc-formula-label {
-		color: rgba(246, 217, 138, 0.95);
-		font-size: 22rpx;
-		font-weight: 900;
-		line-height: 1.4;
-	}
-
-	.ag-desc-formula-body {
-		color: #fff;
-		font-size: 22rpx;
-		font-weight: 800;
-		line-height: 1.5;
-	}
-
-	/* ─── Scroll / content ───────────────────────── */
+	/* ─── 滚动区 / 卡片节奏 ─────────────────────── */
 	/* 注意：不要加 z-index —— position+z-index 会创建层叠上下文，
 	   把 tab 组件内部的 fixed 弹窗（z-index 999）困在里面，永远盖不住 z-index 12 的固定头部 */
 	.content-scroll {
 		position: relative;
 		box-sizing: border-box;
-		/* 高度交给外层 .ag-page-shell 的 flex 列：吃掉 tabs 之外的剩余空间。
-		   不要写死 calc(100dvh - 72rpx)：tabs 高度带安全区且会折叠，写死要么漏一截、
-		   要么因为 min-height:auto 缩不回去被根节点裁掉。 */
+		/* 高度交给外层 .ag-page-shell 的 flex 列：吃掉 tabs 之外的剩余空间。 */
 		flex: 1 1 auto;
 		height: auto;
 		min-height: 0;
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
-		/* 滚动到底不把滚动链传给 document：否则 Safari 会把它当第二个滚动层，fixed 底栏漂移 */
 		overscroll-behavior-y: contain;
 	}
 
@@ -1865,15 +1314,846 @@
 		overflow: hidden;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 860rpx;
 		margin: 0 auto;
-		padding: 24rpx 28rpx calc(208rpx + env(safe-area-inset-bottom));
+		padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+	}
+
+	.ag-content {
+		display: flex;
+		flex-direction: column;
 	}
 
 	.tab-slide-pane {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
 		width: 100%;
 	}
 
+	.bottom-pad {
+		height: calc(12px + env(safe-area-inset-bottom));
+	}
+
+	/* ─── 通用磨砂卡（agent.html .glass-card） ───── */
+	.ag-card {
+		box-sizing: border-box;
+		padding: 16px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background: rgba(30, 31, 35, 0.72);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(24px) saturate(130%);
+		-webkit-backdrop-filter: blur(24px) saturate(130%);
+	}
+
+	.ag-card.is-flashing {
+		animation: agFlash 900ms ease;
+	}
+
+	@keyframes agFlash {
+		0%, 100% { border-color: rgba(255, 255, 255, 0.08); }
+		40% { border-color: rgba(223, 196, 140, 0.85); box-shadow: 0 0 0 2px rgba(223, 196, 140, 0.16); }
+	}
+
+	/* 卡片小标题：11px 大写字距（agent.html .card-label） */
+	.ag-card-label {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 10px;
+		color: #8E929B;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.8px;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	/* ─── ① 邀请链接 ─────────────────────────────── */
+	.ag-link-box {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		box-sizing: border-box;
+		padding: 5px 5px 5px 12px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 11px;
+		background: rgba(0, 0, 0, 0.25);
+	}
+
+	.ag-link-url {
+		flex: 1;
+		min-width: 0;
+		margin-right: 10px;
+		color: rgba(244, 245, 247, 0.9);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.3;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.ag-copy {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		height: 34px;
+		padding: 0 14px;
+		border-radius: 8px;
+		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
+	}
+
+	.ag-copy-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 13px;
+		height: 13px;
+		color: #161410;
+	}
+
+	.ag-copy-ico :deep(svg) {
+		display: block;
+		width: 13px;
+		height: 13px;
+	}
+
+	.ag-copy-text {
+		color: #161410;
+		font-size: 12.5px;
+		font-weight: 700;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.ag-note {
+		display: block;
+		margin-top: 10px;
+		color: #8E929B;
+		font-size: 11.5px;
+		line-height: 1.4;
+	}
+
+	/* 单色社交按钮：40px 玻璃圆 + 白色线性图标 */
+	.ag-social-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
+		max-width: 360px;
+		margin-top: 14px;
+	}
+
+	.ag-social-btn {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border: 0 none;
+		border-radius: 50%;
+		background: transparent;
+		transition: transform 0.18s ease, opacity 0.18s ease;
+	}
+
+	.ag-social-btn:active {
+		transform: scale(0.9);
+		opacity: 0.82;
+	}
+
+	.ag-social-ico {
+		display: block;
+		width: 38px;
+		height: 38px;
+		border-radius: 50%;
+	}
+
+	/* ─── ② 数据三格 ─────────────────────────────── */
+	.ag-stats {
+		display: flex;
+		gap: 8px;
+	}
+
+	.ag-stat {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		padding: 12px 6px;
+		border-radius: 11px;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.ag-stat-num {
+		max-width: 100%;
+		color: #F4F5F7;
+		font-size: 19px;
+		font-weight: 800;
+		line-height: 1.1;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.ag-stat-num.is-gold {
+		color: #DFC48C;
+	}
+
+	.ag-stat-label {
+		color: #8E929B;
+		font-size: 11.5px;
+		font-weight: 500;
+		line-height: 1.3;
+		text-align: center;
+	}
+
+	/* 规则说明入口：右上角弱化问号，不抢主视觉 */
+	.ag-stat-help {
+		position: absolute;
+		top: 4px;
+		right: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		color: rgba(246, 217, 138, 0.7);
+	}
+
+	.ag-stat-help :deep(svg) {
+		display: block;
+		width: 13px;
+		height: 13px;
+	}
+
+	/* ─── ③ 佣金层级 ─────────────────────────────── */
+	.ag-promo-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+
+	.ag-promo-copy {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.ag-eyebrow {
+		display: block;
+		margin-bottom: 4px;
+		color: #DFC48C;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		line-height: 1.3;
+		text-transform: uppercase;
+	}
+
+	.ag-promo-title {
+		display: block;
+		margin-bottom: 6px;
+		color: #F4F5F7;
+		font-size: 18px;
+		font-weight: 800;
+		line-height: 1.25;
+	}
+
+	.ag-promo-desc {
+		display: block;
+		color: #8E929B;
+		font-size: 12.5px;
+		line-height: 1.45;
+	}
+
+	.ag-medal {
+		flex-shrink: 0;
+		display: block;
+		width: 54px;
+		height: 54px;
+	}
+
+	.ag-tier-list {
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.22);
+		overflow: hidden;
+	}
+
+	.ag-tier-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 13px 14px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+	}
+
+	.ag-tier-row:last-child {
+		border-bottom: 0 none;
+	}
+
+	.ag-tier-text {
+		flex: 1;
+		min-width: 0;
+		color: #F4F5F7;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.ag-tier-lv {
+		color: #DFC48C;
+		font-weight: 700;
+	}
+
+	.ag-tier-dot {
+		margin: 0 4px;
+		color: rgba(142, 146, 155, 0.9);
+	}
+
+	.ag-tier-end {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.ag-rate-pill {
+		padding: 4px 9px;
+		border: 1px solid rgba(223, 196, 140, 0.28);
+		border-radius: 6px;
+		background: rgba(223, 196, 140, 0.14);
+		color: #DFC48C;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.ag-tier-go {
+		color: rgba(142, 146, 155, 0.8);
+		font-size: 15px;
+		line-height: 1;
+	}
+
+	.ag-tier-empty {
+		padding: 18px 0;
+		color: #5E626B;
+		font-size: 12.5px;
+		text-align: center;
+	}
+
+	.ag-footnote {
+		display: block;
+		margin-top: 12px;
+		color: #5E626B;
+		font-size: 11.5px;
+		line-height: 1.4;
+	}
+
+	/* 次要操作：玻璃描边按钮，不与上方金色复制按钮抢主次 */
+	.ag-cta {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 40px;
+		margin-top: 12px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.ag-cta-text {
+		color: #F4F5F7;
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	/* ─── ④ 规则 ─────────────────────────────────── */
+	.ag-rule-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.ag-rule {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.ag-rule-idx {
+		flex-shrink: 0;
+		width: 6px;
+		height: 6px;
+		margin-top: 7px;
+		border-radius: 50%;
+		background: rgba(223, 196, 140, 0.55);
+		font-size: 0;
+		line-height: 0;
+		overflow: hidden;
+	}
+
+	.ag-rule-text {
+		flex: 1;
+		color: rgba(244, 245, 247, 0.78);
+		font-size: 12.5px;
+		font-weight: 500;
+		line-height: 1.5;
+	}
+
+	.ag-more {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		margin-top: 12px;
+		padding: 10px 0;
+		border: 1px dashed rgba(255, 255, 255, 0.1);
+		border-radius: 10px;
+	}
+
+	.ag-more-text {
+		color: #DFC48C;
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	.ag-more-arrow {
+		color: rgba(223, 196, 140, 0.7);
+		font-size: 10px;
+		line-height: 1;
+	}
+
+	/* 活动规则描述（有活动配置时替换规则列表） */
+	.ag-desc-lead {
+		display: block;
+		margin-bottom: 12px;
+		color: #DFC48C;
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1.45;
+	}
+
+	.ag-desc-section {
+		margin-top: 10px;
+		padding: 12px 14px;
+		box-sizing: border-box;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.22);
+	}
+
+	.ag-desc-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.ag-desc-num {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 17px;
+		height: 17px;
+		border-radius: 6px;
+		background: rgba(223, 196, 140, 0.14);
+		color: #DFC48C;
+		font-size: 11px;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.ag-desc-head-text {
+		color: #F4F5F7;
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.ag-desc-section-body {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.ag-desc-body {
+		display: block;
+		color: rgba(244, 245, 247, 0.72);
+		font-size: 12.5px;
+		font-weight: 500;
+		line-height: 1.5;
+	}
+
+	/* 有效用户门槛行：香槟弱底，突出两个硬性数字 */
+	.ag-desc-line-chip {
+		align-self: flex-start;
+		max-width: 100%;
+		padding: 7px 10px;
+		box-sizing: border-box;
+		border-radius: 8px;
+		background: rgba(223, 196, 140, 0.1);
+	}
+
+	.ag-desc-line-text {
+		color: #DFC48C;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.ag-desc-point {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-left: 10px;
+		border-left: 2px solid rgba(223, 196, 140, 0.2);
+	}
+
+	.ag-desc-point.is-plain {
+		padding-left: 0;
+		border-left: none;
+	}
+
+	.ag-desc-label {
+		color: rgba(223, 196, 140, 0.95);
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.ag-desc-point:not(.is-plain) .ag-desc-body {
+		color: rgba(244, 245, 247, 0.6);
+	}
+
+	.ag-desc-formula {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 8px;
+		padding: 8px 10px;
+		border-radius: 8px;
+		background: rgba(223, 196, 140, 0.1);
+	}
+
+	.ag-desc-formula-label {
+		color: #DFC48C;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.ag-desc-formula-body {
+		color: #F4F5F7;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	/* ─── 关系树 ─────────────────────────────────── */
+	.ag-tree-rates {
+		display: flex;
+		gap: 6px;
+		margin-top: 14px;
+		padding: 4px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		background: rgba(0, 0, 0, 0.22);
+	}
+
+	.ag-tree-pill {
+		flex: 1 1 0;
+		min-width: 0;
+		padding: 7px 4px;
+		border-radius: 8px;
+		background: rgba(223, 196, 140, 0.08);
+		color: #DFC48C;
+		font-size: 11.5px;
+		font-weight: 700;
+		line-height: 1.2;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	/*
+		关系树布局约束（不缩放、不裁切）：
+		- 三列均分宽度
+		- 每列二级最多 2 个，头像用 % 限在列宽内
+	*/
+	.ag-tree {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		box-sizing: border-box;
+		width: 100%;
+		margin-top: 14px;
+		padding-top: 4px;
+		overflow: visible;
+	}
+
+	.ag-tree-board {
+		width: 100%;
+		overflow: visible;
+	}
+
+	.ag-tree-board-inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+	}
+
+	.ag-tree-hero {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-top: 14px;
+	}
+
+	.ag-tree-person {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+	}
+
+	.ag-tree-crown {
+		position: absolute;
+		top: -14px;
+		left: 50%;
+		z-index: 2;
+		transform: translateX(-50%);
+		color: #DFC48C;
+		font-size: 16px;
+		line-height: 1;
+	}
+
+	.ag-tree-orb {
+		position: relative;
+		z-index: 1;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 1.5px solid rgba(223, 196, 140, 0.5);
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), transparent 45%),
+			#14151a;
+		box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+		overflow: hidden;
+	}
+
+	.ag-tree-face {
+		width: 100%;
+		height: 100%;
+	}
+
+	.ag-tree-base {
+		width: 70%;
+		max-width: 50px;
+		height: 2px;
+		margin-top: -1px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, transparent, rgba(223, 196, 140, 0.75), transparent);
+	}
+
+	.ag-tree-person.is-hero {
+		width: auto;
+	}
+
+	.ag-tree-person.is-hero .ag-tree-orb {
+		width: 56px;
+		height: 56px;
+		border-color: rgba(223, 196, 140, 0.75);
+		box-shadow:
+			0 0 0 3px rgba(223, 196, 140, 0.12),
+			0 6px 16px rgba(223, 196, 140, 0.2);
+	}
+
+	.ag-tree-person.is-hero .ag-tree-base {
+		width: 48px;
+		max-width: none;
+		height: 3px;
+		background: linear-gradient(90deg, rgba(223, 196, 140, 0.15), #DFC48C, rgba(223, 196, 140, 0.15));
+	}
+
+	/* 尺寸按「三列 × 每列两下级」算死，保证不顶破边框 */
+	.ag-tree-person.is-l1 .ag-tree-orb {
+		width: 48px;
+		height: 48px;
+	}
+
+	.ag-tree-person.is-l2 .ag-tree-orb {
+		width: 39px;
+		height: 39px;
+	}
+
+	.ag-tree-person.is-l3 .ag-tree-orb {
+		width: 30px;
+		height: 30px;
+	}
+
+	.tree-node {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		box-sizing: border-box;
+	}
+
+	.tree-children {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		width: 100%;
+		padding-top: 6px;
+	}
+
+	.tree-children::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 50%;
+		width: 1.5px;
+		height: 6px;
+		margin-left: -0.75px;
+		background: rgba(223, 196, 140, 0.45);
+	}
+
+	.tree-children.is-root {
+		justify-content: space-between;
+		padding-top: 7px;
+	}
+
+	.tree-children.is-root::before {
+		height: 7px;
+	}
+
+	.tree-children.is-root > .tree-node {
+		flex: 1 1 0;
+		width: 0;
+		min-width: 0;
+		padding: 7px 2px 0;
+	}
+
+	.tree-children.is-l2-row {
+		justify-content: space-between;
+		padding-top: 6px;
+	}
+
+	.tree-children.is-l2-row > .tree-node {
+		flex: 1 1 0;
+		width: 0;
+		min-width: 0;
+		padding: 6px 1px 0;
+	}
+
+	.tree-children.is-l3-row {
+		justify-content: center;
+		padding-top: 5px;
+	}
+
+	.tree-children.is-l3-row > .tree-node {
+		flex: 0 1 auto;
+		width: 100%;
+		padding: 5px 0 0;
+	}
+
+	.tree-children > .tree-node::before,
+	.tree-children > .tree-node::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		height: 6px;
+		border-top: 1.5px solid rgba(223, 196, 140, 0.45);
+	}
+
+	.tree-children.is-root > .tree-node::before,
+	.tree-children.is-root > .tree-node::after,
+	.tree-children.is-l2-row > .tree-node::before,
+	.tree-children.is-l2-row > .tree-node::after {
+		height: 7px;
+	}
+
+	.tree-children.is-l3-row > .tree-node::before,
+	.tree-children.is-l3-row > .tree-node::after {
+		height: 5px;
+	}
+
+	.tree-children > .tree-node::before {
+		left: 0;
+		width: 50%;
+	}
+
+	.tree-children > .tree-node::after {
+		left: 50%;
+		width: calc(50% + 1px);
+		border-left: 1.5px solid rgba(223, 196, 140, 0.45);
+		transform: translateX(-1px);
+	}
+
+	.tree-children > .tree-node:first-child::before {
+		border: 0 none;
+	}
+
+	.tree-children > .tree-node:last-child::after {
+		border: 0 none;
+	}
+
+	.tree-children > .tree-node:last-child::before {
+		left: auto;
+		right: 50%;
+		width: calc(50% + 1px);
+		border-top: 1.5px solid rgba(223, 196, 140, 0.45);
+		border-right: 1.5px solid rgba(223, 196, 140, 0.45);
+		border-radius: 0 6px 0 0;
+		transform: translateX(1px);
+	}
+
+	.tree-children > .tree-node:first-child::after {
+		border-radius: 6px 0 0 0;
+	}
+
+	.tree-children > .tree-node:only-child {
+		padding-top: 0;
+	}
+
+	.tree-children > .tree-node:only-child::before,
+	.tree-children > .tree-node:only-child::after {
+		display: none;
+	}
+
+	.tree-rate-note {
+		position: relative;
+		z-index: 1;
+		margin-top: 12px;
+		padding: 0 2px;
+		color: #5E626B;
+		font-size: 11px;
+		line-height: 1.5;
+		text-align: center;
+	}
+
+	/* ─── tab 切换动画 ───────────────────────────── */
 	.tab-slide-forward-enter-active,
 	.tab-slide-forward-leave-active,
 	.tab-slide-backward-enter-active,
@@ -1886,8 +2166,8 @@
 	.tab-slide-forward-leave-active,
 	.tab-slide-backward-leave-active {
 		position: absolute;
-		left: 28rpx;
-		right: 28rpx;
+		left: 16px;
+		right: 16px;
 		width: auto;
 	}
 
@@ -1913,304 +2193,30 @@
 		transform: translate3d(22%, 0, 0);
 	}
 
-	/*
-		关系树布局约束（不缩放、不裁切）：
-		- 三列均分宽度
-		- 每列二级最多 2 个，头像用 % 限在列宽内
-		- 外发光收进内边距，避免视觉上顶破金边
-	*/
-	.ag-tree {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		box-sizing: border-box;
-		width: 100%;
-		margin-top: 10rpx;
-		padding: 14rpx 4rpx 8rpx;
-		border-top: 1rpx solid rgba(212, 175, 55, 0.18);
-		overflow: visible;
+	/* 嵌入式：无页头，tab 贴顶并吃掉安全区 */
+	.invite-page.is-embedded .ag-tabs {
+		padding-top: env(safe-area-inset-top);
 	}
 
-	.ag-tree-rates {
-		display: flex;
-		align-items: stretch;
-		justify-content: space-between;
-		gap: 8rpx;
-		width: 100%;
-		margin-bottom: 12rpx;
-	}
+	/* 窄屏（≤360px）：缩小社交按钮与外边距，保证 6 个图标一行 */
+	@media screen and (max-width: 360px) {
+		.page-content {
+			padding-left: 12px;
+			padding-right: 12px;
+		}
 
-	.ag-tree-pill {
-		flex: 1 1 0;
-		min-width: 0;
-		padding: 12rpx 6rpx;
-		border-radius: 999rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
-		background: rgba(18, 16, 12, 0.92);
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 850;
-		text-align: center;
-		white-space: nowrap;
-	}
+		.ag-social-btn {
+			width: 36px;
+			height: 36px;
+		}
 
-	.ag-tree-board {
-		width: 100%;
-		overflow: visible;
-	}
+		.ag-social-ico {
+			width: 15px;
+			height: 15px;
+		}
 
-	.ag-tree-board-inner {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: 100%;
-	}
-
-	.ag-tree-hero {
-		position: relative;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding-top: 28rpx;
-	}
-
-	.ag-tree-person {
-		position: relative;
-		z-index: 2;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: 100%;
-	}
-
-	.ag-tree-crown {
-		position: absolute;
-		top: -26rpx;
-		left: 50%;
-		z-index: 2;
-		transform: translateX(-50%);
-		color: #f6d98a;
-		font-size: 32rpx;
-		line-height: 1;
-		text-shadow: 0 0 10rpx rgba(212, 175, 55, 0.55);
-	}
-
-	.ag-tree-orb {
-		position: relative;
-		z-index: 1;
-		box-sizing: border-box;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: 50%;
-		border: 3rpx solid #d4af37;
-		background:
-			radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), transparent 45%),
-			#12100c;
-		box-shadow:
-			0 0 0 3rpx rgba(212, 175, 55, 0.12),
-			0 6rpx 14rpx rgba(0, 0, 0, 0.4);
-		overflow: hidden;
-	}
-
-	.ag-tree-face {
-		width: 100%;
-		height: 100%;
-	}
-
-	.ag-tree-base {
-		width: 70%;
-		max-width: 100rpx;
-		height: 8rpx;
-		margin-top: -4rpx;
-		border-radius: 999rpx;
-		background: linear-gradient(90deg, transparent, #d4af37, transparent);
-		opacity: 0.85;
-	}
-
-	.ag-tree-person.is-hero {
-		width: auto;
-	}
-
-	.ag-tree-person.is-hero .ag-tree-orb {
-		width: 112rpx;
-		height: 112rpx;
-		border-width: 4rpx;
-		box-shadow:
-			0 0 0 5rpx rgba(212, 175, 55, 0.16),
-			0 8rpx 20rpx rgba(212, 175, 55, 0.28);
-	}
-
-	.ag-tree-person.is-hero .ag-tree-base {
-		width: 96rpx;
-		max-width: none;
-		height: 12rpx;
-		background: linear-gradient(90deg, #8a7020, #f6d98a, #8a7020);
-	}
-
-	/* 尺寸按「三列 × 每列两下级」算死，保证不顶破边框 */
-	.ag-tree-person.is-l1 .ag-tree-orb {
-		width: 96rpx;
-		height: 96rpx;
-	}
-
-	.ag-tree-person.is-l2 .ag-tree-orb {
-		width: 78rpx;
-		height: 78rpx;
-	}
-
-	.ag-tree-person.is-l3 .ag-tree-orb {
-		width: 60rpx;
-		height: 60rpx;
-	}
-
-	.tree-node {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		box-sizing: border-box;
-	}
-
-	.tree-children {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: flex-start;
-		justify-content: center;
-		width: 100%;
-		padding-top: 12rpx;
-	}
-
-	.tree-children::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 50%;
-		width: 3rpx;
-		height: 12rpx;
-		margin-left: -1.5rpx;
-		background: #d4af37;
-	}
-
-	.tree-children.is-root {
-		justify-content: space-between;
-		padding-top: 14rpx;
-	}
-
-	.tree-children.is-root::before {
-		height: 14rpx;
-	}
-
-	.tree-children.is-root > .tree-node {
-		flex: 1 1 0;
-		width: 0;
-		min-width: 0;
-		padding: 14rpx 4rpx 0;
-	}
-
-	.tree-children.is-l2-row {
-		justify-content: space-between;
-		padding-top: 12rpx;
-	}
-
-	.tree-children.is-l2-row > .tree-node {
-		flex: 1 1 0;
-		width: 0;
-		min-width: 0;
-		padding: 12rpx 2rpx 0;
-	}
-
-	.tree-children.is-l3-row {
-		justify-content: center;
-		padding-top: 10rpx;
-	}
-
-	.tree-children.is-l3-row > .tree-node {
-		flex: 0 1 auto;
-		width: 100%;
-		padding: 10rpx 0 0;
-	}
-
-	.tree-children > .tree-node::before,
-	.tree-children > .tree-node::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		height: 12rpx;
-		border-top: 3rpx solid #d4af37;
-	}
-
-	.tree-children.is-root > .tree-node::before,
-	.tree-children.is-root > .tree-node::after,
-	.tree-children.is-l2-row > .tree-node::before,
-	.tree-children.is-l2-row > .tree-node::after {
-		height: 14rpx;
-	}
-
-	.tree-children.is-l3-row > .tree-node::before,
-	.tree-children.is-l3-row > .tree-node::after {
-		height: 10rpx;
-	}
-
-	.tree-children > .tree-node::before {
-		left: 0;
-		width: 50%;
-	}
-
-	.tree-children > .tree-node::after {
-		left: 50%;
-		width: calc(50% + 2rpx);
-		border-left: 3rpx solid #d4af37;
-		transform: translateX(-2rpx);
-	}
-
-	.tree-children > .tree-node:first-child::before {
-		border: 0 none;
-	}
-
-	.tree-children > .tree-node:last-child::after {
-		border: 0 none;
-	}
-
-	.tree-children > .tree-node:last-child::before {
-		left: auto;
-		right: 50%;
-		width: calc(50% + 2rpx);
-		border-top: 3rpx solid #d4af37;
-		border-right: 3rpx solid #d4af37;
-		border-radius: 0 12rpx 0 0;
-		transform: translateX(2rpx);
-	}
-
-	.tree-children > .tree-node:first-child::after {
-		border-radius: 12rpx 0 0 0;
-	}
-
-	.tree-children > .tree-node:only-child {
-		padding-top: 0;
-	}
-
-	.tree-children > .tree-node:only-child::before,
-	.tree-children > .tree-node:only-child::after {
-		display: none;
-	}
-
-	.tree-rate-note {
-		position: relative;
-		z-index: 1;
-		margin-top: 16rpx;
-		padding: 0 4rpx;
-		color: rgba(255, 255, 255, 0.45);
-		font-size: 20rpx;
-		line-height: 1.5;
-		text-align: center;
-	}
-
-	/* ─── Footer ─────────────────────────────────── */
-	.bottom-pad {
-		height: calc(64rpx + env(safe-area-inset-bottom));
+		.ag-promo-title {
+			font-size: 17px;
+		}
 	}
 </style>

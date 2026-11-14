@@ -125,11 +125,8 @@ textarea,
   height: var(--real-vh, 100%);
   overflow: hidden;
   text-align: center;
-  background-color: #1a1408;
-  background-image: url('/static/beijn/mxg.webp');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
+  /* 两侧只留纯色：原来的 mxg.webp 金箔底在宽屏上很抢眼，与页面的深色渐变不搭 */
+  background-color: #0a0a0a;
 }
 
 .iframe1 {

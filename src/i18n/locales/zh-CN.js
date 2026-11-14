@@ -1,6 +1,7 @@
 export default {
   common: {
     loading: '加载中...',
+    back: '返回',
     cancel: '取消',
     confirm: '确认',
     language: '语言',
@@ -89,6 +90,7 @@ export default {
     accountId: 'ID',
     balance: '余额',
     manage: '账户管理',
+    moreOptions: '更多功能',
     service: '服务中心',
     social: '社交',
     support: '帮助与支持',
@@ -374,6 +376,11 @@ export default {
     paymentProcessingTip: '已收到，我们正在加急处理，很快就好',
     submit: '立即充值 {amount}',
     bottomTip: '通常 1-3 分钟到账 · 遇问题联系客服',
+    instant: '实时秒到',
+    recordsLink: '充值记录 ›',
+    recommendTag: '推荐',
+    bonusTitle: '参与充值加赠活动',
+    bonusGift: '本单预计赠送 {reward}，实际到账 {amount}',
     comingSoon: '充值功能即将开放'
   },
   recordsHub: {
@@ -659,6 +666,15 @@ export default {
   },
   promotions: {
     desc: '精选活动与优惠福利',
+    catAll: '全部',
+    catHot: '热门',
+    catDaily: '每日福利',
+    catNewbie: '新人专享',
+    catVip: 'VIP与代理',
+    hot: '热门',
+    featured: '精选推荐',
+    moreTitle: '更多活动',
+    otherTitle: '其他活动',
     tabs: {
       promotions: '活动',
       vip: 'VIP'
@@ -1769,7 +1785,7 @@ export default {
     register: '\u6ce8\u518c',
     registerBonusCta: '\u6ce8\u518c\u9886 +{amount}',
     browse: '返回主页',
-    brandTag: 'MEXICO · CASINO PREMIUM',
+    brandTag: 'MEMBER PASS',
     loginSuccess: '\u767b\u5f55\u6210\u529f',
     loginFailed: '\u767b\u5f55\u5931\u8d25',
     registerSuccess: '\u6ce8\u518c\u6210\u529f',
@@ -1804,7 +1820,12 @@ export default {
     hasPromoCode: '我有一个邀请代码',
     optional: '非必填',
     promoLocked: '已通过邀请链接自动填入，不可修改',
-    remember: '记住账号',
+    remember: '记住我',
+    forgot: '忘记密码？',
+    legalPrefix: '继续即表示你同意我们的 ',
+    legalAnd: ' 和 ',
+    termsFull: '服务条款',
+    privacyFull: '隐私政策',
     agreementPrefix: '我确认年满18周岁，且已阅读并同意',
     terms: '服务条款',
     and: '与',

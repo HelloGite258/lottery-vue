@@ -25,6 +25,9 @@
 
     <!-- 红包雨全局宿主：登录态 + 场次时间内 + 不在游戏/充值页 → 自动降红包雨 -->
     <MoneyRainHost />
+
+    <!-- 登录/注册就地底部弹出：首页等 tab 页点登录不再跳 /auth 整页 -->
+    <AuthSheetHost />
   </div>
 </template>
 
@@ -42,6 +45,7 @@ import {
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
+import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { consumePopNavigation } from '@/utils/pop-navigation.js'
@@ -54,7 +58,8 @@ export default {
   name: 'MainShell',
   components: {
     AppTabbar,
-    MoneyRainHost
+    MoneyRainHost,
+    AuthSheetHost
   },
   data() {
     return {
