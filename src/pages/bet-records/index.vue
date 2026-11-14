@@ -282,7 +282,10 @@
 			<view class="number-modal" @tap.stop>
 				<view class="number-modal-head">
 					<text class="number-modal-title">{{ $t('betRecordsPage.numberTitle') }}</text>
-					<text class="number-modal-sub">{{ numberModal.detailTitle || '--' }}</text>
+					<view class="number-modal-meta">
+						<text class="number-modal-sub">{{ numberModal.detailTitle || '--' }}</text>
+						<text v-if="numberTotalCount" class="number-modal-count">{{ numberTotalCount }}{{ $t('betRecordsPage.betShort') }}</text>
+					</view>
 				</view>
 
 				<view class="number-modal-body">
@@ -411,6 +414,12 @@
 			winLoseTone() {
 				//持平(0)按盈利处理，避免出现第三种灰色态
 				return Number(this.summary.winLose || 0) < 0 ? 'is-expense' : 'is-income'
+			},
+			// 号码弹窗标题下的「N 注」：优先用接口 total，合并卡/分页时回退当前已加载行数
+			numberTotalCount() {
+				const total = Number(this.numberModal.total)
+				if (Number.isFinite(total) && total > 0) return total
+				return this.numberModal.records.length
 			},
 			profitCardTone() {
 				const value = Number(this.summary.winLose || 0)
@@ -723,16 +732,20 @@
 						const total = (Number(prev.display.numberTotal) || prev.display.numberGroups.length) +
 							(Number(detail.display.numberTotal) || detail.display.numberGroups.length)
 						const shown = combined.slice(0, MERGE_MAX_CHIPS)
+						// 金额合计：未开奖求和投注额，已结算求和盈亏
+						// 注意必须把累加结果写回 prev.totalAmount：之前只算「第一条 + 当前条」，
+						// 3 条以上合并时金额停在第 2 条的值（例如 15 注 x $1 的订单明细显示成 $2.00）
+						prev.totalAmount = Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0)
+						prev.betCount = Number(prev.betCount || 0) + Number(detail.betCount || 0)
+						prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
 						prev.display = {
 							...prev.display,
 							numberGroups: shown,
 							numberTotal: total,
 							moreGroups: Math.max(0, total - shown.length)
 						}
-						// 金额合计：未开奖求和投注额，已结算求和盈亏
-						prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
 						prev.amountText = prev.amountTone === 'is-stake'
-							? this.formatMoney(Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0))
+							? this.formatMoney(prev.totalAmount)
 							: this.formatSignedMoney(prev.profit)
 					} else {
 						merged.push(detail)

@@ -179,8 +179,7 @@
 		payments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
 		promotions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>',
 		support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-		language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-		about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+		language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
 	}
 
 	export default {
@@ -309,9 +308,8 @@
 					{ key: 'security', svg: ROW_ICONS.security, label: this.$t('drawer.items.security'), url: '/security', auth: true },
 					{ key: 'payments', svg: ROW_ICONS.payments, label: this.$t('drawer.items.paymentMethods'), action: 'payments', auth: true },
 					{ key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions' },
-					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('drawer.items.faq'), meta: '24/7', url: '/customer-service' },
-					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language' },
-					{ key: 'about', svg: ROW_ICONS.about, label: this.$t('drawer.items.about'), url: '/about' }
+					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('customerService.title'), meta: '24/7', url: '/customer-service' },
+					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language' }
 				]
 			},
 		},
@@ -1149,7 +1147,8 @@
 
 	/* 菜单卡：对齐抽屉 .drawer-menu-card（2.4% 白面 + 6% 白线 + 14px 圆角，无阴影） */
 	.acct-menu {
-		padding: 8rpx 28rpx;
+		/* 横向内边距交给每行，分隔线才能整条通栏（对齐抽屉 .drawer-menu-row） */
+		padding: 8rpx 0;
 		border: 1rpx solid var(--acct-menu-line);
 		border-radius: var(--acct-radius-menu);
 		background: var(--acct-menu-bg);
@@ -1158,13 +1157,13 @@
 		box-shadow: none;
 	}
 
-	/* 抽屉菜单卡内各条目之间没有分隔线，这里也去掉 */
+	/* 与抽屉 .drawer-menu-row 一致：每行之间 1px 白 4% 分隔线，最后一行不画 */
 	.acct-row {
 		display: flex;
 		align-items: center;
 		gap: 22rpx;
-		padding: 22rpx 0;
-		border-bottom: 0;
+		padding: 22rpx 28rpx;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 	}
 
 	.acct-row.is-last {

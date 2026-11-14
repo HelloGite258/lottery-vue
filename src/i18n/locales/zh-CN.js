@@ -514,7 +514,15 @@ export default {
     chatSend: '发送',
     chatFaqDeposit: '如何快速充值？',
     chatFaqWithdraw: '提现多久到账？',
-    chatFaqBonus: '领取新人彩金'
+    chatFaqBonus: '领取新人彩金',
+    heroDesc: '专属客服管家在线，充值 / 提现 / 账户问题随时问',
+    heroOnline: '在线',
+    heroCta: '立即对话',
+    sectionContact: '联系方式',
+    sectionFaq: '常见问题',
+    faqSearch: '搜索问题关键词',
+    faqEmpty: '没有找到相关问题',
+    faqEmptyHint: '换个关键词，或直接联系在线客服'
   },
   welcome: {
     drawsHeadline: '每日\n五场',
@@ -527,32 +535,6 @@ export default {
   splash: {
     tagline: 'TRIS 在线投注 · 开奖快 · 派彩准',
     ageText: '仅限18岁及以上用户'
-  },
-  about: {
-    title: '关于我们',
-    desc: '了解平台、协议与服务',
-    tagline: 'TRIS 在线投注 · 开奖快 · 派彩准',
-    intro: '我们提供 TRIS 系列彩票的在线投注与开奖服务，致力于公平开奖、透明派彩与资金安全，让每一次投注都安心。',
-    terms: '用户协议',
-    termsDesc: '账户使用与服务条款',
-    privacy: '隐私政策',
-    privacyDesc: '了解我们如何保护你的资料',
-    responsible: '责任博彩',
-    responsibleDesc: '理性娱乐，量力而行',
-    contact: '联系客服',
-    contactDesc: '需要帮助时联系我们',
-    ageTip: '仅限 18 岁及以上用户参与，理性投注，量力而行。博彩有风险，请勿沉迷。',
-    footerCopyright: ' f78.mx is a brand operated by GAMEWIZ MÉXICO LTDA CNPJ nº 56.195.099/0001-89, duly authorized by the Ministry of Finance under Authorization SPA/MF n °2.104-10. ',
-    contentPending: '内容建设中'
-  },
-  homeFooter: {
-    howToPlay: '玩法说明',
-    terms: '服务条款',
-    aml: '反洗钱政策',
-    kyc: '身份核验政策',
-    selfExclusion: '自我排除政策',
-    responsible: '理性博彩政策',
-    underage: '未成年游戏政策（18+ 方可参与）'
   },
   resultsPage: {
     schedule: '赛程',
@@ -1864,7 +1846,6 @@ export default {
       addToHome: '添加到主屏幕',
       language: '语言',
       theme: '主题',
-      about: '关于我们',
       joinGroup: '加入群组'
     },
     meta: {

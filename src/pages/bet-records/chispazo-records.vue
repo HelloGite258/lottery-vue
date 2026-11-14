@@ -81,7 +81,7 @@
 										:class="['record-expand-icon', { 'is-open': expandedId === item.id }]"
 										type="bottom"
 										size="12"
-										color="#f6d98a"
+										color="#DFC79E"
 									></uni-icons>
 								</view>
 							</view>
@@ -520,7 +520,7 @@
 		border: 1px solid rgba(212, 175, 55, 0.45);
 		border-radius: 999rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
@@ -554,7 +554,7 @@
 	}
 
 	.summary-label {
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -577,7 +577,7 @@
 	.summary-value.is-income,
 	.record-profit.is-income,
 	.record-profit.is-stake {
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.summary-value.is-expense,
@@ -645,7 +645,7 @@
 		height: 68rpx;
 		border: 1rpx solid rgba(212, 175, 55, 0.45);
 		border-radius: 20rpx;
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.record-custom-icon {
@@ -656,7 +656,7 @@
 	.record-icon.is-win,
 	.status-badge.is-win {
 		background: rgba(212, 175, 55, 0.18);
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.record-icon.is-lost,
@@ -668,7 +668,7 @@
 	.record-icon.is-pending,
 	.status-badge.is-pending {
 		background: rgba(212, 175, 55, 0.14);
-		color: #f6d98a;
+		color: #DFC79E;
 	}
 
 	.record-icon.is-cancelled,
@@ -717,7 +717,7 @@
 		padding: 4rpx 9rpx;
 		border-radius: 7rpx;
 		background: rgba(212, 175, 55, 0.12);
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 18rpx;
 		font-weight: 900;
 	}
@@ -732,7 +732,7 @@
 	.record-meta,
 	.record-extra {
 		flex-wrap: wrap;
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(223, 199, 158, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
@@ -746,7 +746,7 @@
 
 	.order-label {
 		flex-shrink: 0;
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(223, 199, 158, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
@@ -754,7 +754,7 @@
 	.order-value {
 		flex: 1;
 		min-width: 0;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.35;
@@ -779,7 +779,7 @@
 		box-sizing: border-box;
 		border: 1rpx solid rgba(212, 175, 55, 0.55);
 		border-radius: 10rpx;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -815,7 +815,7 @@
 	}
 
 	.record-expand-icon {
-		color: #f6d98a;
+		color: #DFC79E;
 		transition: transform 0.2s ease;
 	}
 
@@ -857,7 +857,7 @@
 	}
 
 	.cx-label {
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(223, 199, 158, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
@@ -887,7 +887,7 @@
 	}
 
 	.cx-combo-count {
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
@@ -915,7 +915,7 @@
 		padding: 10rpx 6rpx;
 		border: 1px solid rgba(212, 175, 55, 0.4);
 		border-radius: 999rpx;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1.25;
@@ -957,13 +957,13 @@
 
 	.empty-svg-icon {
 		font-size: 56px;
-		color: #f6d98a;
+		color: #DFC79E;
 		line-height: 1;
 	}
 
 	.empty-title {
 		margin-top: 24rpx;
-		color: #f6d98a;
+		color: #DFC79E;
 		font-size: 30rpx;
 		font-weight: 900;
 	}

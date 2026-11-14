@@ -488,51 +488,6 @@
 						</view>
 					</view>
 					</view>
-					<view class="home-legal">
-						<view class="home-legal-icons">
-							<view class="home-legal-icon">
-								<text class="home-legal-badge">18+</text>
-							</view>
-							<view class="home-legal-icon">
-								<svg class="home-legal-svg" viewBox="0 0 24 24" aria-hidden="true">
-									<path d="M21 4.5 3.8 11.1c-.9.3-.9 1.6.1 1.9l4.4 1.4 1.7 5.2c.3.9 1.4 1.1 2 .4l2.4-2.5 4.6 3.4c.7.5 1.7.1 1.9-.7L21 4.5Z" />
-									<path d="M8.4 14.3 18.2 7.6" />
-								</svg>
-							</view>
-							<view class="home-legal-icon">
-								<svg class="home-legal-svg" viewBox="0 0 24 24" aria-hidden="true">
-									<rect x="4" y="11" width="16" height="8.5" rx="1.2" />
-									<path d="M4 11h16M12 11v8.5M12 11c-1.2-2.4-3.2-3.6-4.6-2.4S7 11 12 11Zm0 0c1.2-2.4 3.2-3.6 4.6-2.4S17 11 12 11Z" />
-								</svg>
-							</view>
-							<view class="home-legal-icon">
-								<svg class="home-legal-svg" viewBox="0 0 24 24" aria-hidden="true">
-									<circle cx="12" cy="12" r="7.2" />
-									<path d="M12 8.2v7.6M14.3 9.6c-.5-.7-1.3-1-2.3-1-1.4 0-2.3.7-2.3 1.7 0 2.4 4.6 1.2 4.6 3.3 0 1-.9 1.8-2.4 1.8-1.1 0-2-.4-2.5-1.1" />
-								</svg>
-							</view>
-							<view class="home-legal-icon">
-								<svg class="home-legal-svg" viewBox="0 0 24 24" aria-hidden="true">
-									<circle cx="9" cy="9" r="2.2" />
-									<circle cx="15.4" cy="9.4" r="1.8" />
-									<path d="M4.8 17.6c.6-2.2 2.3-3.4 4.2-3.4s3.6 1.2 4.2 3.4M13.2 14.4c1.3-.3 2.6.1 3.4 1.1.7.8 1.1 1.6 1.4 2.1" />
-								</svg>
-							</view>
-						</view>
-						<view class="home-legal-copy">
-							<text class="home-legal-link" @tap="openHomeLegal('terms')">{{ $t('homeFooter.terms') }}</text>
-							<text class="home-legal-sep"> · </text>
-							<text class="home-legal-link" @tap="openHomeLegal('aml')">{{ $t('homeFooter.aml') }}</text>
-							<text class="home-legal-sep"> · </text>
-							<text class="home-legal-link" @tap="openHomeLegal('kyc')">{{ $t('homeFooter.kyc') }}</text>
-							<text class="home-legal-sep"> · </text>
-							<text class="home-legal-link" @tap="openHomeLegal('self')">{{ $t('homeFooter.selfExclusion') }}</text>
-							<text class="home-legal-sep"> · </text>
-							<text class="home-legal-link" @tap="openHomeLegal('responsible')">{{ $t('homeFooter.responsible') }}</text>
-							<text class="home-legal-sep"> · </text>
-							<text class="home-legal-link" @tap="openHomeLegal('underage')">{{ $t('homeFooter.underage') }}</text>
-						</view>
-					</view>
 					<view class="home-copy">
 						<text class="home-copy-line">Copyright 2015-{{ copyYear }} {{ copyBrand }}. All rights reserved.</text>
 						<text class="home-copy-ver">{{ appVersionText }}</text>
@@ -1741,47 +1696,6 @@
 				// 后台可能只填手机号或 @用户名，补全交给 normalizeSocialUrl 统一处理
 				const url = normalizeSocialUrl(item.key, item.url)
 				if (url) this.openHomeSupportLink(url)
-			},
-			openHomeLegal(key) {
-				if (key === 'telegram') {
-					if (this.telegramSupportUrl) {
-						this.openTelegramSupport()
-						return
-					}
-					navigateToWithProgress({ url: '/customer-service' })
-					return
-				}
-				if (key === 'people') {
-					// 未登录点「邀请/代理」：不切页，直接弹登录/注册
-					if (!requireLoginForTab('agent')) return
-					if (this.embedded) {
-						this.$emit('switch-tab', 'agent')
-						return
-					}
-					navigateAppTab('agent')
-					return
-				}
-				if (key === 'gift') {
-					if (this.embedded) {
-						this.$emit('switch-tab', 'promotions')
-						return
-					}
-					navigateAppTab('promotions')
-					return
-				}
-				const routes = {
-					age: '/about',
-					pay: '/recharge',
-					play: '/play-rules',
-					terms: '/about?doc=terms',
-					aml: '/about',
-					kyc: '/about',
-					self: '/about',
-					responsible: '/about',
-					underage: '/about'
-				}
-				const url = routes[key]
-				if (url) navigateToWithProgress({ url })
 			},
 			// 客服浮标：gif 图整颗可点，直接打开后台配置的链接
 			openKfHang(btn) {
@@ -7047,14 +6961,6 @@
 		word-break: break-word;
 	}
 
-	.home-legal {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 22rpx;
-		padding: 28rpx 12rpx 8rpx;
-	}
-
 	.home-copy {
 		display: flex;
 		flex-direction: column;
@@ -7087,76 +6993,6 @@
 
 	.home-copy-ver {
 		font-size: 20rpx;
-	}
-
-	.home-legal-icons {
-		display: flex;
-		align-items: center;
-		justify-content: space-around;
-		box-sizing: border-box;
-		width: 100%;
-		max-width: 560rpx;
-		height: 72rpx;
-		padding: 0 18rpx;
-		gap: 0;
-		border: 2rpx solid #d4af37;
-		border-radius: 999rpx;
-		background: transparent;
-	}
-
-	.home-legal-icon {
-		pointer-events: none;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 56rpx;
-		height: 56rpx;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		box-sizing: border-box;
-	}
-
-	.home-legal-badge {
-		color: #f6d98a;
-		font-size: 18rpx;
-		font-weight: 800;
-		line-height: 1;
-	}
-
-	.home-legal-svg {
-		width: 34rpx;
-		height: 34rpx;
-		fill: none;
-		stroke: #f6d98a;
-		stroke-width: 1.6;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.home-legal-copy {
-		display: block;
-		max-width: 640rpx;
-		padding: 0 12rpx;
-		color: rgba(255, 255, 255, 0.86);
-		font-size: 22rpx;
-		font-weight: 650;
-		line-height: 1.7;
-		text-align: center;
-	}
-
-	.home-legal-link,
-	.home-legal-sep {
-		display: inline;
-		color: inherit;
-		font-size: inherit;
-		font-weight: inherit;
-		line-height: inherit;
-	}
-
-	.home-legal-link {
-		text-decoration: underline;
-		text-underline-offset: 4rpx;
 	}
 
 	.home-red-hang {

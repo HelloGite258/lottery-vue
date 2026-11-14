@@ -91,7 +91,7 @@
 					<text class="section-title">{{ $t('drawer.sections.more') }}</text>
 					<view class="menu-card">
 						<!-- 语言 -->
-						<view class="menu-row" @tap="langModalVisible = true">
+						<view class="menu-row is-last" @tap="langModalVisible = true">
 							<view class="row-icon is-blue">
 								<uni-icons custom-prefix="iconfont" type="icon-yuyanqiehuan" size="18" color="currentColor"></uni-icons>
 							</view>
@@ -101,15 +101,6 @@
 							<view class="row-meta-wrap">
 								<image class="row-meta-flag" :src="getLocaleFlag(currentLocale)" mode="aspectFit"></image>
 								<text class="row-meta">{{ currentLocaleLabel }}</text>
-							</view>
-							<view class="row-arrow"></view>
-						</view>
-						<view class="menu-row is-last" @tap="handleTap({ label: $t('drawer.items.about'), url: '/about' })">
-							<view class="row-icon is-cyan">
-								<uni-icons type="info" size="20" color="currentColor"></uni-icons>
-							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ $t('drawer.items.about') }}</text>
 							</view>
 							<view class="row-arrow"></view>
 						</view>
@@ -174,20 +165,13 @@
 			},
 			supportItems() {
 				void this.__localeVersion
+				// 常见问题已并入「客服与帮助」页，这里只保留一个入口
 				return [
 					{
-						key: 'faq',
-            uniIcon: 'help',
-						tone: 'cyan',
-						label: this.$t('drawer.items.faq'),
-						desc: this.$t('account.faqDesc'),
-						url: '/faq'
-					},
-					{
-						key: 'contact',
+						key: 'support',
 						uniIcon: 'headphones',
 						tone: 'purple',
-						label: this.$t('drawer.items.contact'),
+						label: this.$t('customerService.title'),
 						desc: this.$t('account.contactDesc'),
 						url: '/customer-service'
 					}

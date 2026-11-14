@@ -129,7 +129,7 @@
 							<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
 						</svg>
 					</view>
-					<text class="drawer-menu-label">{{ $t('drawer.items.faq') }}</text>
+					<text class="drawer-menu-label">{{ $t('customerService.title') }}</text>
 					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				<!-- 添加到主屏幕（仅 H5 有意义；App 端编译时该入口无害但不会有人点到，安卓无指引图先用文字步骤） -->
@@ -173,10 +173,6 @@
 				<view class="drawer-tool-item" @tap="openLanguageModal">
 					<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
 					<text>{{ currentLocaleLabel || $t('common.language') }}</text>
-				</view>
-				<view class="drawer-tool-item" @tap="handleSimpleAction('', '/about')">
-					<uni-icons type="info" size="15" color="#C8B08A"></uni-icons>
-					<text>{{ $t('drawer.items.about') }}</text>
 				</view>
 			</view>
 		</view>
@@ -1489,9 +1485,10 @@
 	}
 
 	.drawer-tool-row {
-		display: grid;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		flex-shrink: 0;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 		margin-top: 0;
 		padding-top: 14px;

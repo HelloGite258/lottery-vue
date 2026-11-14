@@ -18,19 +18,35 @@
 
 		<scroll-view scroll-y class="content-scroll" :show-scrollbar="false">
 			<view class="page-content">
-				<view class="faq-entry" @tap="goFaq">
-					<view class="faq-icon">
-						<uni-icons type="help" size="20" color="#C8B08A"></uni-icons>
+				<!-- ── 在线客服：主入口 ─────────────────────────── -->
+				<view class="help-hero">
+					<view class="hero-head">
+						<view class="hero-badge">
+							<uni-icons type="headphones" size="19" color="#141311"></uni-icons>
+						</view>
+						<view class="hero-copy">
+							<text class="hero-title">{{ $t('customerService.chatTitle') }}</text>
+							<text class="hero-desc">{{ $t('customerService.heroDesc') }}</text>
+						</view>
+						<view class="hero-live">
+							<text class="hero-live-dot"></text>
+							<text class="hero-live-text">{{ $t('customerService.heroOnline') }}</text>
+						</view>
 					</view>
-					<view class="faq-copy">
-						<text class="faq-title">{{ $t('customerService.faqTitle') }}</text>
-						<text class="faq-desc">{{ $t('customerService.faqDesc') }}</text>
-					</view>
-					<uni-icons type="right" size="16" color="rgba(var(--th-tx-rgb), 0.7)"></uni-icons>
+					<button class="hero-btn" @tap="openLiveChat">
+						<text class="hero-btn-text">{{ $t('customerService.heroCta') }}</text>
+						<uni-icons type="right" size="12" color="#141311"></uni-icons>
+					</button>
+				</view>
+
+				<!-- ── 联系方式 ─────────────────────────────────── -->
+				<view class="section-head">
+					<text class="section-title">{{ $t('customerService.sectionContact') }}</text>
+					<text v-if="!loading && contactTotal" class="section-note">{{ $t('customerService.count', { count: contactTotal }) }}</text>
 				</view>
 
 				<view v-if="loading" class="skeleton-list">
-					<view v-for="i in 3" :key="i" class="skeleton-card shimmer"></view>
+					<view v-for="i in 2" :key="i" class="skeleton-card shimmer"></view>
 				</view>
 
 				<view v-else-if="visibleSections.length" class="service-list">
@@ -74,13 +90,58 @@
 					</view>
 				</view>
 
-				<view v-else class="empty-wrap">
-					<view class="empty-icon">
-						<uni-icons type="headphones" size="32" color="rgba(var(--th-tx-rgb), 0.7)"></uni-icons>
+				<view v-else class="empty-inline">
+					<uni-icons type="headphones" size="15" color="#C8B08A"></uni-icons>
+					<text class="empty-inline-text">{{ $t('customerService.emptyDesc') }}</text>
+					<button class="empty-inline-btn" @tap="loadContacts">{{ $t('customerService.reload') }}</button>
+				</view>
+
+				<!-- ── 常见问题 ─────────────────────────────────── -->
+				<view class="section-head is-faq">
+					<text class="section-title">{{ $t('customerService.sectionFaq') }}</text>
+					<text v-if="filteredFaqs.length" class="section-note">{{ $t('customerService.count', { count: filteredFaqs.length }) }}</text>
+				</view>
+
+				<view class="qa-search">
+					<uni-icons class="qa-search-ico" type="search" size="14" color="#8C7E6A"></uni-icons>
+					<input
+						class="qa-search-input"
+						v-model="faqQuery"
+						type="text"
+						:placeholder="$t('customerService.faqSearch')"
+						placeholder-class="qa-search-ph"
+						confirm-type="search"
+					/>
+					<view v-if="faqQuery" class="qa-search-clear" @tap="clearFaqQuery">
+						<uni-icons type="closeempty" size="11" color="#8C7E6A"></uni-icons>
 					</view>
-					<text class="empty-title">{{ $t('customerService.emptyTitle') }}</text>
-					<text class="empty-desc">{{ $t('customerService.emptyDesc') }}</text>
-					<button class="retry-btn" @tap="loadContacts">{{ $t('customerService.reload') }}</button>
+				</view>
+
+				<view v-if="filteredFaqs.length" class="qa-card">
+					<view
+						v-for="item in filteredFaqs"
+						:key="item.key"
+						:class="['qa-row', { 'is-open': activeKey === item.key }]"
+						@tap="toggleFaq(item.key)"
+					>
+						<view class="qa-top">
+							<text class="qa-badge">?</text>
+							<text class="qa-question">{{ item.question }}</text>
+							<view class="qa-toggle" aria-hidden="true">
+								<text class="qa-toggle-line"></text>
+								<text class="qa-toggle-line is-vertical"></text>
+							</view>
+						</view>
+						<view :class="['qa-answer-wrap', { 'is-open': activeKey === item.key }]">
+							<rich-text class="qa-answer" :nodes="item.answerHtml || emptyAnswerText"></rich-text>
+						</view>
+					</view>
+				</view>
+
+				<view v-else class="qa-empty">
+					<text class="qa-empty-title">{{ $t('customerService.faqEmpty') }}</text>
+					<text class="qa-empty-desc">{{ $t('customerService.faqEmptyHint') }}</text>
+					<button class="qa-empty-btn" @tap="openLiveChat">{{ $t('customerService.heroCta') }}</button>
 				</view>
 
 				<view class="bottom-pad"></view>
@@ -90,8 +151,11 @@
 </template>
 
 <script>
+	import siteConfig from '@/config/site.js'
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
-	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
+	import { getFaqPageContent } from '@/mock/faq-page.js'
+	import { getLocale, onLocaleChange } from '@/i18n/index.js'
+	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
@@ -134,7 +198,12 @@
 				loading: false,
 				groupedContacts: {},
 				expandedType: '',
-				customerChatUnread: false
+				customerChatUnread: false,
+				// ── 常见问题（原 /faq 页并入本页）──
+				faqQuery: '',
+				activeKey: '',
+				currentLocale: getLocale(),
+				offLocaleChange: null
 			}
 		},
 		computed: {
@@ -154,16 +223,59 @@
 						}
 					})
 					.filter(section => section.items.length > 0)
+			},
+			contactTotal() {
+				return this.visibleSections.reduce((sum, section) => sum + section.items.length, 0)
+			},
+			faqContent() {
+				return getFaqPageContent(this.currentLocale, siteConfig.name)
+			},
+			filteredFaqs() {
+				const keyword = String(this.faqQuery || '').trim().toLowerCase()
+				const items = this.faqContent.items || []
+				if (!keyword) return items
+				return items.filter(item => {
+					const haystack = `${item.question || ''} ${item.answer || ''}`.toLowerCase()
+					return haystack.indexOf(keyword) !== -1
+				})
+			},
+			emptyAnswerText() {
+				if (this.currentLocale === 'es-MX') return 'Respuesta pendiente.'
+				if (this.currentLocale === 'en-US') return 'Answer pending.'
+				return this.$t('common.empty')
+			}
+		},
+		watch: {
+			faqQuery(value) {
+				// 清空搜索回到默认展开第一条；只命中一条时直接展开，省一次点击
+				if (!String(value || '').trim()) {
+					this.openFirstFaq()
+					return
+				}
+				if (this.filteredFaqs.length === 1) {
+					this.activeKey = this.filteredFaqs[0].key
+				}
 			}
 		},
 		created() {
 			// Vue Router 下 onLoad 可能不触发，客服列表要在创建时就拉
 			this.loadContacts()
+			this.openFirstFaq()
+			this.offLocaleChange = onLocaleChange((locale) => {
+				this.currentLocale = locale
+				this.$nextTick(() => {
+					this.openFirstFaq()
+				})
+			})
 		},
 		mounted() {
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 		},
+		beforeDestroy() {
+			this.removeLocaleListener()
+		},
 		beforeUnmount() {
+			this.removeLocaleListener()
 			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		onLoad() {
@@ -180,8 +292,21 @@
 					reLaunchWithProgress({ url: '/home' })
 				}
 			},
-			goFaq() {
-				navigateToWithProgress({ url: '/faq' })
+			removeLocaleListener() {
+				if (this.offLocaleChange) {
+					this.offLocaleChange()
+					this.offLocaleChange = null
+				}
+			},
+			openFirstFaq() {
+				const firstItem = this.filteredFaqs[0]
+				this.activeKey = firstItem ? firstItem.key : ''
+			},
+			toggleFaq(key) {
+				this.activeKey = this.activeKey === key ? '' : key
+			},
+			clearFaqQuery() {
+				this.faqQuery = ''
 			},
 			loadContacts() {
 				if (this.loading) return
@@ -345,8 +470,8 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-    width: 68rpx;
-    height: 68rpx;
+		width: 68rpx;
+		height: 68rpx;
 		border-radius: 50%;
 		background: rgba(var(--th-ink-rgb), 0.09);
 		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
@@ -430,66 +555,153 @@
 		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 0;
 	}
 
-	.faq-entry,
-	.service-card,
-	.empty-wrap {
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		background: var(--th-card);
-		box-shadow: 0 18rpx 50rpx rgba(var(--th-shadow-rgb), 0.1);
+	/* ── 在线客服主卡 ─────────────────────────────────────── */
+
+	.help-hero {
+		box-sizing: border-box;
+		padding: 20rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.26);
+		border-radius: 32rpx;
+		background-color: #131315;
+		background-image:
+			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.16), transparent 52%),
+			radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
 
-	.faq-entry {
+	.hero-head {
 		display: flex;
 		align-items: center;
-		gap: 18rpx;
-		box-sizing: border-box;
-		min-height: 112rpx;
-		padding: 20rpx;
-		border-radius: 16rpx;
-		background: rgba(212, 175, 55, 0.08);
-		border-color: rgba(212, 175, 55, 0.45);
+		gap: 20rpx;
 	}
 
-	.faq-icon,
-	.service-icon,
-	.empty-icon {
+	.hero-badge {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex: 0 0 auto;
+		flex-shrink: 0;
+		width: 72rpx;
+		height: 72rpx;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
 	}
 
-	.faq-icon {
-		width: 58rpx;
-		height: 58rpx;
+	.hero-badge :deep(svg),
+	.hero-badge :deep(path) {
+		fill: #141311 !important;
+		color: #141311 !important;
 	}
 
-	.faq-copy,
-	.service-title-wrap,
-	.contact-copy {
+	.hero-copy {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: 6rpx;
 		min-width: 0;
 	}
 
-	.faq-title,
-	.service-title,
-	.contact-name {
-		font-size: 28rpx;
-		font-weight: 900;
-		color: var(--th-tx-strong);
+	.hero-title {
+		color: #F3E5D0;
+		font-size: 30rpx;
+		font-weight: 800;
+		line-height: 1.15;
 	}
 
-	.faq-desc,
-	.service-subtitle,
-	.contact-link,
-	.empty-desc {
-		margin-top: 6rpx;
+	.hero-desc {
+		color: #8C8275;
 		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+
+	.hero-live {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		flex-shrink: 0;
+		height: 40rpx;
+		padding: 0 14rpx;
+		border-radius: 999rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.24);
+		background: rgba(212, 175, 115, 0.10);
+	}
+
+	.hero-live-dot {
+		width: 10rpx;
+		height: 10rpx;
+		border-radius: 50%;
+		background: #46C08A;
+		box-shadow: 0 0 0 3rpx rgba(70, 192, 138, 0.18);
+	}
+
+	.hero-live-text {
+		color: #DFC79E;
+		font-size: 20rpx;
 		font-weight: 700;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		line-height: 1.35;
+		line-height: 1;
+	}
+
+	.hero-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		width: 100%;
+		height: 76rpx;
+		margin-top: 20rpx;
+		border-radius: 22rpx;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.40), 0 8rpx 20rpx rgba(0, 0, 0, 0.28);
+	}
+
+	.hero-btn-text {
+		color: #141311;
+		font-size: 26rpx;
+		font-weight: 800;
+		letter-spacing: 0.2px;
+	}
+
+	.hero-btn :deep(svg),
+	.hero-btn :deep(path) {
+		fill: #141311 !important;
+		color: #141311 !important;
+	}
+
+	/* ── 分组小标题 ───────────────────────────────────────── */
+
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16rpx;
+		margin: 40rpx 4rpx 18rpx;
+	}
+
+	.section-head.is-faq {
+		margin-top: 44rpx;
+	}
+
+	.section-title {
+		color: #8C7E6A;
+		font-size: 24rpx;
+		font-weight: 700;
+		letter-spacing: 0.4px;
+	}
+
+	.section-note {
+		color: #6E6559;
+		font-size: 21rpx;
+		font-weight: 600;
+	}
+
+	/* ── 联系方式 ─────────────────────────────────────────── */
+
+	.service-card,
+	.empty-inline {
+		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		background: var(--th-card);
+		box-shadow: 0 18rpx 50rpx rgba(var(--th-shadow-rgb), 0.1);
 	}
 
 	.skeleton-list,
@@ -497,11 +709,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 20rpx;
-		margin-top: 24rpx;
 	}
 
 	.skeleton-card {
-		height: 142rpx;
+		height: 132rpx;
 		border-radius: 16rpx;
 		background: linear-gradient(90deg, rgba(var(--th-ink-rgb), 0.04), rgba(var(--th-ink-rgb), 0.08), rgba(var(--th-ink-rgb), 0.04));
 		background-size: 220% 100%;
@@ -541,6 +752,10 @@
 	}
 
 	.service-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
 		width: 64rpx;
 		height: 64rpx;
 		border-radius: 18rpx;
@@ -552,19 +767,28 @@
 		height: 40rpx;
 	}
 
-	.service-icon.is-telegram {
-		color: var(--th-blue);
-		background: rgba(31, 111, 208, 0.12);
+	.service-title-wrap,
+	.contact-copy {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
 	}
 
-	.service-icon.is-whatsapp {
-		color: #128a5c;
-		background: rgba(18, 138, 92, 0.12);
+	.service-title,
+	.contact-name {
+		font-size: 28rpx;
+		font-weight: 900;
+		color: var(--th-tx-strong);
 	}
 
-	.service-icon.is-instagram {
-		color: #c2185b;
-		background: rgba(194, 24, 91, 0.1);
+	.service-subtitle,
+	.contact-link {
+		margin-top: 6rpx;
+		font-size: 22rpx;
+		font-weight: 700;
+		color: rgba(var(--th-tx-rgb), 0.85);
+		line-height: 1.35;
 	}
 
 	.service-count {
@@ -595,8 +819,7 @@
 		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
 	}
 
-	.contact-btn,
-	.retry-btn {
+	.contact-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -625,36 +848,254 @@
 		background: rgba(194, 24, 91, 0.07);
 	}
 
-	.empty-wrap {
+	/* 没有可用渠道时的紧凑提示条 */
+	.empty-inline {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		padding: 20rpx 22rpx;
+		border-radius: 16rpx;
+	}
+
+	.empty-inline-text {
+		flex: 1;
+		min-width: 0;
+		color: #8C8275;
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.empty-inline-btn {
+		flex-shrink: 0;
+		height: 48rpx;
+		padding: 0 20rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.34);
+		border-radius: 14rpx;
+		background: rgba(212, 175, 115, 0.10);
+		color: #D6C5A9;
+		font-size: 21rpx;
+		font-weight: 700;
+	}
+
+	/* ── 常见问题：搜索 ───────────────────────────────────── */
+
+	.qa-search {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		box-sizing: border-box;
+		height: 76rpx;
+		padding: 0 22rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 22rpx;
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	.qa-search-ico {
+		flex-shrink: 0;
+	}
+
+	.qa-search-input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: transparent;
+		color: #E2D4BC;
+		font-size: 24rpx;
+		font-weight: 500;
+		caret-color: #DFC79E;
+		-webkit-appearance: none;
+		appearance: none;
+	}
+
+	.qa-search-input::placeholder {
+		color: #6E6559;
+		font-size: 24rpx;
+		font-weight: 500;
+	}
+
+	.qa-search-clear {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	/* ── 常见问题：手风琴 ─────────────────────────────────── */
+
+	.qa-card {
+		box-sizing: border-box;
+		margin-top: 20rpx;
+		padding: 4rpx 32rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 32rpx;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1rpx 1rpx rgba(255, 255, 255, 0.10), 0 12rpx 36rpx rgba(0, 0, 0, 0.35);
+	}
+
+	.qa-row {
+		padding: 28rpx 0;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+	}
+
+	.qa-row:last-child {
+		border-bottom: 0;
+	}
+
+	.qa-top {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
+	}
+
+	.qa-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 44rpx;
+		height: 44rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.22);
+		border-radius: 50%;
+		background: rgba(212, 175, 115, 0.14);
+		color: #C8B08A;
+		font-size: 24rpx;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.qa-question {
+		flex: 1;
+		min-width: 0;
+		color: #E2D4BC;
+		font-size: 26rpx;
+		font-weight: 600;
+		line-height: 1.45;
+	}
+
+	.qa-toggle {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 44rpx;
+		height: 44rpx;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.05);
+		color: #C8B08A;
+		transition: background-color 220ms ease, color 220ms ease;
+	}
+
+	.qa-row.is-open .qa-toggle {
+		background: rgba(212, 175, 115, 0.16);
+		color: #DFC79E;
+	}
+
+	.qa-toggle-line {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 18rpx;
+		height: 3rpx;
+		border-radius: 999rpx;
+		background: currentColor;
+		transform: translate(-50%, -50%);
+		transition: opacity 180ms ease, transform 220ms ease;
+	}
+
+	.qa-toggle-line.is-vertical {
+		transform: translate(-50%, -50%) rotate(90deg);
+	}
+
+	.qa-row.is-open .qa-toggle-line.is-vertical {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(90deg) scaleX(0.2);
+	}
+
+	.qa-answer-wrap {
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		transform: translateY(-8rpx);
+		transition: max-height 280ms ease, opacity 220ms ease, transform 260ms ease;
+	}
+
+	.qa-answer-wrap.is-open {
+		max-height: 2600rpx;
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.qa-answer {
+		display: block;
+		margin: 18rpx 0 0 62rpx;
+		color: rgba(232, 232, 235, 0.62);
+		font-size: 24rpx;
+		font-weight: 500;
+		line-height: 1.7;
+	}
+
+	.qa-answer :deep(b),
+	.qa-answer :deep(strong) {
+		color: #E2D4BC;
+		font-weight: 700;
+	}
+
+	.qa-answer :deep(li) {
+		display: list-item;
+		margin-left: 1.2em;
+	}
+
+	.qa-empty {
 		display: flex;
 		align-items: center;
 		flex-direction: column;
 		box-sizing: border-box;
-		margin-top: 24rpx;
-		padding: 56rpx 28rpx;
-		border-radius: 18rpx;
+		margin-top: 20rpx;
+		padding: 48rpx 28rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 32rpx;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
 		text-align: center;
 	}
 
-	.empty-icon {
-		width: 90rpx;
-		height: 90rpx;
-		border-radius: 28rpx;
-		background: rgba(var(--th-ink-rgb), 0.06);
+	.qa-empty-title {
+		color: #F3E5D0;
+		font-size: 26rpx;
+		font-weight: 700;
 	}
 
-	.empty-title {
-		margin-top: 20rpx;
-		font-size: 30rpx;
-		font-weight: 900;
-		color: var(--th-tx-strong);
+	.qa-empty-desc {
+		margin-top: 10rpx;
+		color: #8C8275;
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.4;
 	}
 
-	.retry-btn {
-		margin-top: 28rpx;
-		color: #C8B08A;
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
-		background: rgba(212, 175, 55, 0.12);
+	.qa-empty-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 64rpx;
+		margin-top: 24rpx;
+		padding: 0 32rpx;
+		border-radius: 18rpx;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		color: #141311;
+		font-size: 23rpx;
+		font-weight: 800;
 	}
 
 	.bottom-pad {

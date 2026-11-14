@@ -1057,7 +1057,6 @@ html .page.lobby-page .lobby-action-sub,
 html .page.lobby-page .lobby-action-cta-arrow,
 html .page.lobby-page .lobby-online-num,
 html .page.lobby-page .lobby-register-bonus-text,
-html .page.lobby-page .home-legal-link,
 html .page.lobby-page .feature-title,
 html .page.lobby-page .lobby-quick-ico-svg {
 	color: var(--lobby-text) !important;
@@ -1072,9 +1071,7 @@ html .page.lobby-page .lobby-quick-ico-svg {
    注意 uni-icons 实际渲染为 span.uni-icons，且 color 来自 inline style，必须用类选择器 + !important。 */
 html .page.lobby-page .uni-icons,
 html[data-theme='light'] .page.lobby-page .topbar .uni-icons,
-html .page.lobby-page .lobby-category-ico-svg,
-html .page.lobby-page .home-legal-svg,
-html .page.lobby-page .home-legal-badge {
+html .page.lobby-page .lobby-category-ico-svg {
 	color: var(--lobby-text) !important;
 }
 
@@ -1143,8 +1140,7 @@ html .page.lobby-page .lobby-section-ico.is-gold path {
 	fill: #D4AF37 !important;
 }
 
-html .page.lobby-page .home-copy,
-html .page.lobby-page .home-legal-icons {
+html .page.lobby-page .home-copy {
 	border-color: rgba(225, 200, 163, 0.22) !important;
 }
 
@@ -1479,8 +1475,6 @@ html[data-theme='light'] .campaign-page {
 
 html .rh-page,
 html .rh-page .rh-bg,
-html .about-page,
-html .about-page .page-bg,
 html .faq-page,
 html .faq-page .page-bg,
 html .settings-page,
@@ -1513,8 +1507,6 @@ html[data-theme='light'] .settings-page,
 html[data-theme='light'] .settings-page .page-bg,
 html[data-theme='light'] .customer-page,
 html[data-theme='light'] .customer-page .page-bg,
-html[data-theme='light'] .about-page,
-html[data-theme='light'] .about-page .page-bg,
 html[data-theme='light'] .rh-page,
 html[data-theme='light'] .rh-page .rh-bg {
 	background-color: #0B0B0D !important;
@@ -2378,10 +2370,8 @@ html[data-theme='light'] .lobby-legacy .copyright {
 
 html .lobby-page .copyright-p,
 html .lobby-legacy .copyright-p,
-html .about-page .copyright-p,
 html[data-theme='light'] .lobby-page .copyright-p,
-html[data-theme='light'] .lobby-legacy .copyright-p,
-html[data-theme='light'] .about-page .copyright-p {
+html[data-theme='light'] .lobby-legacy .copyright-p {
 	color: rgba(246, 217, 138, 0.92) !important;
 	text-align: left !important;
 }
@@ -3760,12 +3750,6 @@ html .invite-page .uni-scroll-view,
 html[data-theme='light'] .invite-page .uni-scroll-view,
 html .invite-page .uni-scroll-view-content,
 html[data-theme='light'] .invite-page .uni-scroll-view-content,
-html .about-page .content-scroll,
-html[data-theme='light'] .about-page .content-scroll,
-html .about-page .uni-scroll-view,
-html[data-theme='light'] .about-page .uni-scroll-view,
-html .about-page .uni-scroll-view-content,
-html[data-theme='light'] .about-page .uni-scroll-view-content,
 html .security-page .content-scroll,
 html[data-theme='light'] .security-page .content-scroll,
 html .faq-page .content-scroll,
@@ -6191,11 +6175,9 @@ html .account-sheet.is-guest .menu-row .row-arrow {
 	transform: rotate(45deg) !important;
 }
 
-/* 账户安全 / 关于我们菜单行：与「我的」页一样每行铺 zhanghu.webp */
+/* 账户安全菜单行：与「我的」页一样每行铺 zhanghu.webp */
 html .security-page .menu-card,
-html .about-page .menu-card,
-html[data-theme='light'] .security-page .menu-card,
-html[data-theme='light'] .about-page .menu-card {
+html[data-theme='light'] .security-page .menu-card {
 	display: flex !important;
 	flex-direction: column !important;
 	gap: 10px !important;
@@ -6207,9 +6189,7 @@ html[data-theme='light'] .about-page .menu-card {
 }
 
 html .security-page .menu-row,
-html .about-page .menu-row,
-html[data-theme='light'] .security-page .menu-row,
-html[data-theme='light'] .about-page .menu-row {
+html[data-theme='light'] .security-page .menu-row {
 	display: flex !important;
 	align-items: center !important;
 	box-sizing: border-box !important;
@@ -6228,9 +6208,7 @@ html[data-theme='light'] .about-page .menu-row {
 }
 
 html .security-page .menu-row .row-icon,
-html .about-page .menu-row .row-icon,
-html[data-theme='light'] .security-page .menu-row .row-icon,
-html[data-theme='light'] .about-page .menu-row .row-icon {
+html[data-theme='light'] .security-page .menu-row .row-icon {
 	position: static !important;
 	left: auto !important;
 	top: auto !important;
@@ -6252,18 +6230,14 @@ html[data-theme='light'] .about-page .menu-row .row-icon {
 }
 
 html .security-page .menu-row .row-copy,
-html .about-page .menu-row .row-copy,
-html[data-theme='light'] .security-page .menu-row .row-copy,
-html[data-theme='light'] .about-page .menu-row .row-copy {
+html[data-theme='light'] .security-page .menu-row .row-copy {
 	flex: 1 !important;
 	min-width: 0 !important;
 	gap: 4px !important;
 }
 
 html .security-page .menu-row .row-title,
-html .about-page .menu-row .row-title,
-html[data-theme='light'] .security-page .menu-row .row-title,
-html[data-theme='light'] .about-page .menu-row .row-title {
+html[data-theme='light'] .security-page .menu-row .row-title {
 	color: #f6d98a !important;
 	font-size: 15px !important;
 	font-weight: 800 !important;
@@ -6271,9 +6245,7 @@ html[data-theme='light'] .about-page .menu-row .row-title {
 }
 
 html .security-page .menu-row .row-desc,
-html .about-page .menu-row .row-desc,
-html[data-theme='light'] .security-page .menu-row .row-desc,
-html[data-theme='light'] .about-page .menu-row .row-desc {
+html[data-theme='light'] .security-page .menu-row .row-desc {
 	color: rgba(246, 217, 138, 0.72) !important;
 	font-size: 12px !important;
 	font-weight: 600 !important;
@@ -6281,9 +6253,7 @@ html[data-theme='light'] .about-page .menu-row .row-desc {
 }
 
 html .security-page .menu-row .row-arrow,
-html .about-page .menu-row .row-arrow,
-html[data-theme='light'] .security-page .menu-row .row-arrow,
-html[data-theme='light'] .about-page .menu-row .row-arrow {
+html[data-theme='light'] .security-page .menu-row .row-arrow {
 	display: block !important;
 	flex: 0 0 8px !important;
 	width: 8px !important;
@@ -8622,7 +8592,6 @@ html .results-page,
 html .security-page,
 html .settings-page,
 html .vip-page,
-html .about-page,
 html .customer-page,
 html .payment-page,
 html .rc-page,
@@ -10099,4 +10068,596 @@ html .payment-page.payment-page .pin-desc {
 	color: var(--sub-tx-sub) !important;
 	font-size: 11.5px !important;
 	font-weight: 500 !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   投注记录 · 注单详情 / 号码明细 / CHISPAZO 展开面板
+   之前这三块仍沿用旧的「chouti.webp 图片花边 + #0a0a0a 方角 + 纯金描边」语言，
+   与已统一的记录卡（14px 圆角 · #131315 径向 · 白 6% 细边）不一致。
+   这里统一成同一套表面：外层卡 #131315 径向，内层块用 3.5% 白软面，
+   开奖号码球走哑光深色（与开奖历史页一致），投注号码走香槟金实心，
+   语义色只保留 中奖=香槟金 / 支出=红。
+   类名双写 (0,3,1) 压过前面 (0,2,1) 的旧 !important 规则。
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 展开面板（开奖号码 / 订单号 + 明细卡） ── */
+html .bet-records-page.bet-records-page .order-expand-panel {
+	gap: 12px !important;
+	margin-top: 8px !important;
+	padding: 14px 14px 14px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-radius: 16px !important;
+	background-color: #131315 !important;
+	background-image: var(--rec-card-grad) !important;
+	box-shadow: var(--rec-shadow-card) !important;
+}
+
+html .bet-records-page.bet-records-page .expand-meta {
+	gap: 10px !important;
+	padding-bottom: 12px !important;
+	border-bottom: 1px solid var(--rec-line-soft) !important;
+}
+
+html .bet-records-page.bet-records-page .expand-label {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.2px;
+}
+
+html .bet-records-page.bet-records-page .expand-muted {
+	color: var(--rec-tx-dim) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+}
+
+/* 订单号：等宽字 + 软面小胶囊，弱化成可复制的次要信息 */
+html .bet-records-page.bet-records-page .order-copy {
+	gap: 7px !important;
+	padding: 5px 8px !important;
+	border: 1px solid rgba(255, 255, 255, 0.07) !important;
+	border-radius: 8px !important;
+	background: rgba(255, 255, 255, 0.045) !important;
+}
+
+html .bet-records-page.bet-records-page .order-copy-text {
+	color: #C9BFAD !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 10.5px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.2px;
+}
+
+/* 开奖号码球：哑光深色立体（同开奖历史页），与下方香槟金投注号码区分 */
+html .bet-records-page.bet-records-page .draw-result-ball {
+	width: 21px !important;
+	height: 21px !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	background: radial-gradient(circle at 35% 32%, #3A3A3E 0%, #222225 55%, #111113 100%) !important;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+	color: #E5D2AE !important;
+	font-size: 10.5px !important;
+	font-weight: 800 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .draw-mp-ball.is-hit {
+	border: 0 !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+}
+
+html .bet-records-page.bet-records-page .draw-mp-ball.is-miss {
+	border: 1px solid rgba(255, 255, 255, 0.10) !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: rgba(232, 232, 235, 0.5) !important;
+}
+
+/* ── 明细卡：去 chouti.webp 图片花边，改内层软面 ── */
+html .bet-records-page.bet-records-page .detail-card {
+	box-sizing: border-box !important;
+	gap: 10px !important;
+	padding: 12px 12px 11px !important;
+	overflow: visible !important;
+	border: 1px solid rgba(255, 255, 255, 0.055) !important;
+	border-width: 1px !important;
+	border-color: rgba(255, 255, 255, 0.055) !important;
+	border-style: solid !important;
+	border-radius: 12px !important;
+	border-image: none !important;
+	background-color: rgba(255, 255, 255, 0.035) !important;
+	background-image: none !important;
+	background-clip: border-box !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-play {
+	color: var(--rec-tx) !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.2px;
+}
+
+/* 状态徽章：胶囊化，未开奖=暗金描边、中奖=香槟金、未中=红 */
+html .bet-records-page.bet-records-page .detail-status,
+html .bet-records-page.bet-records-page .number-hit-badge {
+	padding: 3px 7px !important;
+	border: 1px solid transparent !important;
+	border-radius: 999px !important;
+	font-size: 9.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.2px;
+}
+
+html .bet-records-page.bet-records-page .detail-status.is-pending,
+html .bet-records-page.bet-records-page .number-hit-badge.is-pending {
+	border-color: rgba(212, 175, 115, 0.28) !important;
+	background: rgba(212, 175, 115, 0.10) !important;
+	color: #B79C74 !important;
+}
+
+html .bet-records-page.bet-records-page .detail-status.is-win,
+html .bet-records-page.bet-records-page .number-hit-badge.is-win {
+	border-color: rgba(223, 199, 158, 0.30) !important;
+	background: rgba(223, 199, 158, 0.14) !important;
+	color: #F0DDBB !important;
+}
+
+html .bet-records-page.bet-records-page .detail-status.is-lost,
+html .bet-records-page.bet-records-page .number-hit-badge.is-lost {
+	border-color: rgba(242, 85, 85, 0.26) !important;
+	background: rgba(242, 85, 85, 0.12) !important;
+	color: var(--rec-red) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-status.is-cancelled {
+	border-color: rgba(255, 255, 255, 0.08) !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: rgba(232, 232, 235, 0.45) !important;
+}
+
+/* 投注号码：香槟金实心球 / 多位数芯片 */
+html .bet-records-page.bet-records-page .slip-num-ball {
+	width: 22px !important;
+	height: 22px !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 5px rgba(0, 0, 0, 0.3) !important;
+}
+
+html .bet-records-page.bet-records-page .slip-num-text {
+	color: #141311 !important;
+	font-size: 11px !important;
+	font-weight: 800 !important;
+}
+
+html .bet-records-page.bet-records-page .detail-num-chip {
+	min-width: 0 !important;
+	height: auto !important;
+	padding: 4px 9px !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-num-chip text {
+	color: #141311 !important;
+	font-size: 11px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.5px !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .slip-type-bet-item,
+html .bet-records-page.bet-records-page .slip-pos-tag {
+	min-height: 0 !important;
+	padding: 4px 9px !important;
+	border: 0 !important;
+	border-radius: 7px !important;
+	background: rgba(223, 199, 158, 0.14) !important;
+	color: #EFDCB6 !important;
+	font-size: 10.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.2px;
+}
+
+/* 「查看号码」入口：香槟金实心按钮 */
+html .bet-records-page.bet-records-page .detail-more {
+	height: auto !important;
+	padding: 6px 12px !important;
+	border-radius: 8px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	font-size: 11px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.2px;
+	box-shadow: 0 2px 8px rgba(168, 139, 91, 0.22) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-profit {
+	color: #E2D4BC !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .detail-profit.is-income {
+	color: var(--rec-gold) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-profit.is-expense {
+	color: var(--rec-red) !important;
+}
+
+html .bet-records-page.bet-records-page .detail-profit.is-stake {
+	color: #E2D4BC !important;
+}
+
+html .bet-records-page.bet-records-page .detail-summary {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.5 !important;
+}
+
+/* 分页器：去掉 biankuang2.webp 图片底，改软面小方钮 */
+html .bet-records-page.bet-records-page .detail-page-btn,
+html .bet-records-page.bet-records-page .detail-page-current {
+	width: 28px !important;
+	height: 28px !important;
+	min-width: 28px !important;
+	border: 1px solid rgba(255, 255, 255, 0.07) !important;
+	border-radius: 8px !important;
+	border-image: none !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: var(--rec-ico) !important;
+	font-size: 10.5px !important;
+	font-weight: 700 !important;
+}
+
+html .bet-records-page.bet-records-page .detail-page-current {
+	border-color: rgba(212, 175, 115, 0.20) !important;
+	background: rgba(212, 175, 115, 0.08) !important;
+	color: var(--rec-gold) !important;
+}
+
+/* ── 号码明细弹窗：底部上滑 sheet ── */
+html .bet-records-page.bet-records-page .number-modal.number-modal {
+	box-sizing: border-box !important;
+	max-height: 82vh !important;
+	padding-bottom: calc(env(safe-area-inset-bottom) + 12px) !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-bottom: 0 !important;
+	border-radius: 20px 20px 0 0 !important;
+	border-image: none !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 顶部拽手条，和全站底部弹层一致 */
+html .bet-records-page.bet-records-page .number-modal-head {
+	position: relative !important;
+	gap: 5px !important;
+	padding: 16px 16px 12px !important;
+}
+
+html .bet-records-page.bet-records-page .number-modal-head::before {
+	content: '';
+	position: absolute;
+	top: 7px;
+	left: 50%;
+	width: 34px;
+	height: 4px;
+	margin-left: -17px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+}
+
+html .bet-records-page.bet-records-page .number-modal-title {
+	color: var(--rec-tx) !important;
+	font-size: 16px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.3px;
+}
+
+html .bet-records-page.bet-records-page .number-modal-meta {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+html .bet-records-page.bet-records-page .number-modal-sub {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+}
+
+html .bet-records-page.bet-records-page .number-modal-count {
+	padding: 2px 7px !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-radius: 999px !important;
+	background: rgba(212, 175, 115, 0.08) !important;
+	color: var(--rec-gold) !important;
+	font-size: 10px !important;
+	font-weight: 700 !important;
+	line-height: 1.4 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .number-modal-body {
+	gap: 8px !important;
+	max-height: 58vh !important;
+	padding: 0 14px 4px !important;
+}
+
+html .bet-records-page.bet-records-page .number-state {
+	min-height: 160px !important;
+	color: var(--rec-tx-sub) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+/* 号码行：软面小卡，玩法名做次要信息、号码做主体 */
+html .bet-records-page.bet-records-page .number-row,
+html .bet-records-page.bet-records-page .number-row.is-win,
+html .bet-records-page.bet-records-page .number-row.is-lost,
+html .bet-records-page.bet-records-page .number-row.is-pending {
+	gap: 10px !important;
+	padding: 10px 12px !important;
+	border: 1px solid rgba(255, 255, 255, 0.055) !important;
+	border-radius: 12px !important;
+	background-color: rgba(255, 255, 255, 0.035) !important;
+	background-image: none !important;
+}
+
+html .bet-records-page.bet-records-page .number-row-main {
+	gap: 7px !important;
+}
+
+html .bet-records-page.bet-records-page .number-code-row {
+	gap: 7px !important;
+}
+
+html .bet-records-page.bet-records-page .number-code {
+	color: var(--rec-tx-sub) !important;
+	font-size: 10.5px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.2px;
+}
+
+html .bet-records-page.bet-records-page .number-value {
+	align-self: flex-start !important;
+	padding: 3px 9px !important;
+	border: 1px solid rgba(212, 175, 115, 0.16) !important;
+	border-radius: 7px !important;
+	background: rgba(212, 175, 115, 0.10) !important;
+	color: #EFDCB6 !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	letter-spacing: 2px;
+	line-height: 1.35 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .number-row-side {
+	gap: 4px !important;
+}
+
+html .bet-records-page.bet-records-page .number-win {
+	color: var(--rec-tx) !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .number-win.is-win {
+	color: var(--rec-gold) !important;
+}
+
+html .bet-records-page.bet-records-page .number-win.is-lost {
+	color: var(--rec-red) !important;
+}
+
+html .bet-records-page.bet-records-page .number-win.is-stake {
+	color: #E2D4BC !important;
+}
+
+html .bet-records-page.bet-records-page .number-count {
+	color: var(--rec-tx-dim) !important;
+	font-size: 10px !important;
+	font-weight: 500 !important;
+}
+
+html .bet-records-page.bet-records-page .number-mp-win {
+	color: var(--rec-ico) !important;
+	font-size: 10px !important;
+	font-weight: 600 !important;
+}
+
+html .bet-records-page.bet-records-page .number-pager {
+	padding: 12px 0 0 !important;
+}
+
+html .bet-records-page.bet-records-page .number-modal-dismiss {
+	width: auto !important;
+	height: 44px !important;
+	margin: 12px 14px 0 !important;
+	border: 1px solid rgba(255, 255, 255, 0.10) !important;
+	border-radius: 12px !important;
+	background: rgba(255, 255, 255, 0.045) !important;
+	color: #D6C5A9 !important;
+	font-size: 13.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.3px;
+}
+
+/* ── CHISPAZO 展开面板（开奖号码 / 中N 单注 / 组合列表） ── */
+html .bet-records-page.bet-records-page .cx-panel {
+	gap: 10px !important;
+	margin-top: 8px !important;
+	padding: 14px !important;
+	border: 1px solid var(--rec-line-soft) !important;
+	border-top: 1px solid var(--rec-line-soft) !important;
+	border-radius: 14px !important;
+	background-color: #131315 !important;
+	background-image: var(--rec-card-grad) !important;
+	box-shadow: var(--rec-shadow-card) !important;
+}
+
+html .bet-records-page.bet-records-page .cx-label {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+}
+
+html .bet-records-page.bet-records-page .cx-value {
+	color: var(--rec-tx) !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .cx-muted {
+	color: var(--rec-tx-dim) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+}
+
+/* 开奖号码球（CHISPAZO 是两位数，胶囊形） */
+html .bet-records-page.bet-records-page .cx-panel .ball {
+	min-width: 26px !important;
+	height: 21px !important;
+	padding: 0 7px !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	background: radial-gradient(circle at 35% 32%, #3A3A3E 0%, #222225 55%, #111113 100%) !important;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+	color: #E5D2AE !important;
+	font-size: 10.5px !important;
+	font-weight: 800 !important;
+}
+
+html .bet-records-page.bet-records-page .cx-combo {
+	gap: 8px !important;
+	margin-top: 2px !important;
+}
+
+html .bet-records-page.bet-records-page .cx-combo-count {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.2px;
+}
+
+html .bet-records-page.bet-records-page .cx-combo-box {
+	gap: 8px !important;
+	max-height: 260px !important;
+	padding: 8px !important;
+	border: 1px solid rgba(255, 255, 255, 0.05) !important;
+	border-radius: 12px !important;
+	background: rgba(0, 0, 0, 0.28) !important;
+}
+
+html .bet-records-page.bet-records-page .cx-chip {
+	padding: 7px 6px !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 8px !important;
+	background: rgba(255, 255, 255, 0.045) !important;
+	color: #E7D8BE !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+html .bet-records-page.bet-records-page .cx-combo-note {
+	color: var(--rec-tx-dim) !important;
+	font-size: 10px !important;
+	font-weight: 500 !important;
+}
+
+/* 空态：去金框方角 */
+html .bet-records-page.bet-records-page .empty-icon-wrap {
+	width: 64px !important;
+	height: 64px !important;
+	border: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 18px !important;
+	background: rgba(255, 255, 255, 0.035) !important;
+}
+
+html .bet-records-page.bet-records-page .empty-svg-icon {
+	color: var(--rec-ico) !important;
+	font-size: 26px !important;
+}
+
+html .bet-records-page.bet-records-page .empty-title {
+	color: var(--rec-tx) !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+}
+
+html .bet-records-page.bet-records-page .empty-desc {
+	color: var(--rec-tx-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+}
+
+html .bet-records-page.bet-records-page .retry-btn {
+	padding: 8px 18px !important;
+	border: 1px solid rgba(243, 229, 208, 0.35) !important;
+	border-radius: 10px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: #141311 !important;
+	font-size: 12px !important;
+	font-weight: 800 !important;
+}
+/* 撤单按钮：旧的金边方角 → 软面幽灵按钮 */
+html .bet-records-page.bet-records-page .record-cancel-btn {
+	height: 34px !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+	color: #C8B08A !important;
+	font-size: 11.5px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.2px;
+}
+
+html[data-theme='light'] .bet-records-page.bet-records-page .record-cancel-btn {
+	height: 34px !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-radius: 10px !important;
+	background: rgba(255, 255, 255, 0.03) !important;
+	color: #C8B08A !important;
+}
+/* CHISPAZO 折叠态里的开奖号码球同样走哑光深色 */
+html .bet-records-page.bet-records-page .ball-row .ball {
+	min-width: 26px !important;
+	height: 21px !important;
+	padding: 0 7px !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	background: radial-gradient(circle at 35% 32%, #3A3A3E 0%, #222225 55%, #111113 100%) !important;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+	color: #E5D2AE !important;
+	font-size: 10.5px !important;
+	font-weight: 800 !important;
+}
+/* CHISPAZO 展开面板的信息行：标签靠左、值靠右，读起来是「键 — 值」而不是一句话 */
+html .bet-records-page.bet-records-page .cx-row {
+	width: 100% !important;
+	justify-content: space-between !important;
+}
+
+html .bet-records-page.bet-records-page .cx-chip {
+	min-height: 30px !important;
+	padding: 6px 4px !important;
 }

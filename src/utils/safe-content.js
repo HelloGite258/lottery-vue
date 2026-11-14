@@ -26,7 +26,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/customer-service',
 	'/play-rules',
 	'/promotions/detail',
-	'/about',
 	'/faq',
 	'/avatar',
 	'/realname',

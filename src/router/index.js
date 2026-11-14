@@ -41,8 +41,8 @@ const stackChildren = [
   { path: 'customer-service', name: 'CustomerService', component: page('customer-service/index'), meta: { hideTabbar: true } },
   { path: 'play-rules', name: 'PlayRules', component: page('play-rules/index'), meta: { hideTabbar: true } },
   { path: 'promotions/detail', name: 'PromotionsDetail', component: page('promotions/detail'), meta: { hideTabbar: true } },
-  { path: 'about', name: 'About', component: page('about/index'), meta: { hideTabbar: true } },
-  { path: 'faq', name: 'Faq', component: page('faq/index'), meta: { hideTabbar: true } },
+  // 常见问题已并入「客服与帮助」页，旧路径保留重定向，避免历史链接 404
+  { path: 'faq', name: 'Faq', redirect: '/customer-service', meta: { hideTabbar: true } },
   { path: 'avatar', name: 'Avatar', component: page('avatar/index'), meta: { hideTabbar: true } },
   { path: 'realname', name: 'Realname', component: page('realname/index'), meta: { hideTabbar: true } },
   { path: 'redeem', name: 'Redeem', component: page('redeem/index'), meta: { hideTabbar: true } },

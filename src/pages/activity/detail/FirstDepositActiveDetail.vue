@@ -267,7 +267,8 @@
 			termLabel(tier) {
 				const term = Number(tier.term)
 				if (!term) return this.$t('firstDepositDetail.unlimited')
-				return Number(tier.termType) === 1 ? this.$t('firstDepositDetail.exactDeposit', { term }) : this.$t('firstDepositDetail.minimumDeposit', { term })
+				// termType 2 = 仅第 term 次充值（等于）；termType 1 = 第 term 次及以上（大于等于）
+				return Number(tier.termType) === 2 ? this.$t('firstDepositDetail.exactDeposit', { term }) : this.$t('firstDepositDetail.minimumDeposit', { term })
 			},
 			wagerLabel(tier) {
 				const multiplier = Number(tier.betAmountLimit)

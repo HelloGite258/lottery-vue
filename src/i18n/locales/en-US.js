@@ -514,7 +514,15 @@ export default {
     chatSend: 'Send',
     chatFaqDeposit: 'How do I deposit quickly?',
     chatFaqWithdraw: 'How long do withdrawals take?',
-    chatFaqBonus: 'Claim the new-user bonus'
+    chatFaqBonus: 'Claim the new-user bonus',
+    heroDesc: 'Your host is online for deposits, withdrawals and account help',
+    heroOnline: 'Online',
+    heroCta: 'Start chat',
+    sectionContact: 'Contact channels',
+    sectionFaq: 'FAQ',
+    faqSearch: 'Search questions',
+    faqEmpty: 'No matching question',
+    faqEmptyHint: 'Try another keyword or start a live chat'
   },
   welcome: {
     drawsHeadline: 'Five\nDraws',
@@ -527,32 +535,6 @@ export default {
   splash: {
     tagline: 'TRIS online bets · Fast draws · Accurate payouts',
     ageText: 'For users 18+ only'
-  },
-  about: {
-    title: 'About Us',
-    desc: 'Platform, terms, and service',
-    tagline: 'TRIS online bets · Fast draws · High odds',
-    intro: 'We provide online TRIS betting and draw services, focused on fair draws, transparent payouts, and secure funds.',
-    terms: 'User Agreement',
-    termsDesc: 'Account and service terms',
-    privacy: 'Privacy Policy',
-    privacyDesc: 'How we protect your data',
-    responsible: 'Responsible Gaming',
-    responsibleDesc: 'Play within your limits',
-    contact: 'Contact Support',
-    contactDesc: 'Get help when needed',
-    ageTip: '18+ only. Play responsibly. Gambling involves risk.',
-    footerCopyright: 'f78.mx is a brand operated by GAMEWIZ MÉXICO LTDA CNPJ nº 56.195.099/0001-89, duly authorized by the Ministry of Finance under Authorization SPA/MF n °2.104-10.',
-    contentPending: 'Coming soon'
-  },
-  homeFooter: {
-    howToPlay: 'How To Play',
-    terms: 'Terms & Conditions',
-    aml: 'AML Policy',
-    kyc: 'KYC Policy',
-    selfExclusion: 'Self Exclusion Policy',
-    responsible: 'Responsible Gaming Policy',
-    underage: 'Underage Gaming Policy (18+ to play)'
   },
   resultsPage: {
     schedule: 'Schedule',
@@ -1864,7 +1846,6 @@ export default {
       addToHome: 'Add to Home Screen',
       language: 'Language',
       theme: 'Theme',
-      about: 'About Us',
       joinGroup: 'Join Group'
     },
     meta: {

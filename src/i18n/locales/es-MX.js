@@ -514,7 +514,15 @@ export default {
     chatSend: 'Enviar',
     chatFaqDeposit: '¿Cómo recargo rápido?',
     chatFaqWithdraw: '¿Cuánto tarda el retiro?',
-    chatFaqBonus: 'Reclamar bono de bienvenida'
+    chatFaqBonus: 'Reclamar bono de bienvenida',
+    heroDesc: 'Tu anfitrión en línea para depósitos, retiros y tu cuenta',
+    heroOnline: 'En línea',
+    heroCta: 'Iniciar chat',
+    sectionContact: 'Canales de contacto',
+    sectionFaq: 'Preguntas frecuentes',
+    faqSearch: 'Buscar preguntas',
+    faqEmpty: 'Sin coincidencias',
+    faqEmptyHint: 'Prueba otra palabra o inicia el chat en vivo'
   },
   welcome: {
     drawsHeadline: 'Cinco\nSorteos',
@@ -527,32 +535,6 @@ export default {
   splash: {
     tagline: 'TRIS en línea · Sorteos rapidos · Pagos claros',
     ageText: 'Solo para mayores de 18'
-  },
-  about: {
-    title: 'Acerca de nosotros',
-    desc: 'Plataforma, términos y servicio',
-    tagline: 'TRIS en línea · Sorteos rapidos · Altas cuotas',
-    intro: 'Ofrecemos apuestas TRIS en línea y resultados, con sorteos justos, pagos claros y fondos seguros.',
-    terms: 'Acuerdo de usuario',
-    termsDesc: 'Términos de cuenta y servicio',
-    privacy: 'Privacidad',
-    privacyDesc: 'Como protegemos tus datos',
-    responsible: 'Juego responsable',
-    responsibleDesc: 'Juega con límites',
-    contact: 'Contactar soporte',
-    contactDesc: 'Ayuda cuando la necesites',
-    ageTip: 'Solo 18+. Juega responsablemente. Apostar implica riesgo.',
-    footerCopyright: 'f78.mx is a brand operated by GAMEWIZ MÉXICO LTDA CNPJ nº 56.195.099/0001-89, duly authorized by the Ministry of Finance under Authorization SPA/MF n °2.104-10.',
-    contentPending: 'Proximamente'
-  },
-  homeFooter: {
-    howToPlay: 'Cómo jugar',
-    terms: 'Términos y condiciones',
-    aml: 'Política AML',
-    kyc: 'Política KYC',
-    selfExclusion: 'Política de autoexclusión',
-    responsible: 'Política de juego responsable',
-    underage: 'Política de menores (solo 18+)'
   },
   resultsPage: {
     schedule: 'Calendario',
@@ -1863,7 +1845,6 @@ export default {
       addToHome: 'Agregar a la pantalla de inicio',
       language: 'Idioma',
       theme: 'Tema',
-      about: 'Acerca de nosotros',
       joinGroup: 'Únete al grupo'
     },
     meta: {
