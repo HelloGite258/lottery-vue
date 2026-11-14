@@ -615,7 +615,9 @@
 		position: relative;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 430px;
+		/* 底部弹窗不做限宽：PC 端跑在手机框 iframe 里，iframe 的宽度就是"屏幕宽度"，
+		   再压一个 430px 上限就会两侧露出页面、看起来只有一半。 */
+		max-width: 100%;
 		max-height: calc(100vh - calc(40 * var(--u-rpx)));
 		max-height: calc(var(--real-vh, 100lvh) - calc(40 * var(--u-rpx)));
 		padding: var(--pad-y-top) calc(48 * var(--u-rpx)) var(--pad-y-bottom);
@@ -1432,7 +1434,7 @@
 		}
 
 		.auth-dialog {
-			max-width: 430px;
+			max-width: 100%;
 			border-radius: 26px 26px 0 0 !important;
 			--pad-y-top: 12px;
 			--pad-y-bottom: 32px;

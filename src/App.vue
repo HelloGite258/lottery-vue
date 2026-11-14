@@ -131,7 +131,7 @@ textarea,
 
 .iframe1 {
   height: var(--real-vh, 100%);
-  width: 56vh;
+  width: 50vh;
   max-width: 100%;
   border: none;
   overflow: hidden;

@@ -917,7 +917,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-width: 480px;
+		max-width: 100%;
 		max-height: 82vh;
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-bottom: 0 none;

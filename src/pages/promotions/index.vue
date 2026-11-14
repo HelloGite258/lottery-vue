@@ -8,7 +8,7 @@
 		>
 			<view class="page-content">
 
-				<!-- 分类胶囊（参考 huodong.html .cat-scroll）：按活动标题关键词归类，只显示有内容的分类 -->
+				<!-- 分类切换（参考站点 Todo / General / Evento VIP / Deportes 分段控件）：按标题关键词归类，只显示有内容的分类 -->
 				<view v-if="!loading && list.length" class="cat-row">
 					<view
 						v-for="c in catFilters"
@@ -17,7 +17,6 @@
 						@tap="activeCat = c.key"
 					>
 						<text class="cat-text">{{ c.label }}</text>
-						<text v-if="c.count" class="cat-count">{{ c.count }}</text>
 					</view>
 				</view>
 
@@ -521,80 +520,67 @@
 		height: calc(74px + env(safe-area-inset-bottom) + 44px);
 	}
 
-	/* ─── 分类胶囊 ──────────────────────────────────────── */
+	/* ─── 分类切换（分段控件，对齐 Todo / General / Evento VIP / Deportes） ─── */
 
 	.cat-row {
-		/* 分类只有 4 个，不再做横向滚动：H5 手机能滑，但 PC 手机框里鼠标拖不动、
-		   滚轮是纵向的，最后一枚永远"滑不到"，右侧渐隐还会把它压暗。
-		   改成两列等宽，任何宽度都完整可见，也不会出现 3+1 的孤行。 */
+		/* 深槽 + 等分列 + 选中项浮起：一行放下全部分类，PC 手机框里也不用横向拖动 */
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
 		width: 100%;
 		min-width: 0;
-		gap: 8px;
-		padding: 2px 0 12px;
-	}
-
-	@media screen and (max-width: 380px) {
-		.cat-row {
-			gap: 6px;
-		}
-
-		.cat-pill {
-			padding: 5px 8px;
-		}
-
-		.cat-text {
-			font-size: 11.5px;
-		}
+		gap: 4px;
+		margin: 2px 0 12px;
+		padding: 4px;
+		border-radius: 12px;
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		background: #0D0D0F;
 	}
 
 	.cat-pill {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 5px;
 		min-width: 0;
-		padding: 6px 10px;
-		border-radius: 99px;
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		background: rgba(255, 255, 255, 0.05);
-		transition: all 0.2s;
-	}
-
-	.cat-count {
-		flex: 0 0 auto;
-		color: rgba(142, 142, 147, 0.8);
-		font-size: 10px;
-		font-weight: 700;
-		line-height: 1;
-	}
-
-	.cat-pill.is-active .cat-count {
-		color: rgba(212, 180, 117, 0.85);
+		height: 34px;
+		padding: 0 4px;
+		border: 0;
+		border-radius: 9px;
+		background: transparent;
+		transition: background 0.18s ease;
 	}
 
 	.cat-pill.is-active {
-		border-color: rgba(212, 180, 117, 0.4);
-		background: rgba(212, 180, 117, 0.15);
+		background: rgba(255, 255, 255, 0.1);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 	}
 
 	.cat-text {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
 		color: #8E8E93;
 		font-size: 12px;
 		font-weight: 600;
+		line-height: 1;
 		white-space: nowrap;
-		/* 两列等宽时给长分类名兜底，不换行、超出省略 */
-		display: block;
-		min-width: 0;
-		max-width: 100%;
-		overflow: hidden;
+		/* 等分列下长分类名兜底：不换行、超出省略，保证四格永远等宽 */
 		text-overflow: ellipsis;
 	}
 
 	.cat-pill.is-active .cat-text {
-		color: #F3DFB3;
+		color: #F2F2F3;
 		font-weight: 700;
+	}
+
+	@media screen and (max-width: 380px) {
+		.cat-pill {
+			height: 32px;
+		}
+
+		.cat-text {
+			font-size: 11.5px;
+		}
 	}
 
 	/* ─── 首推焦点横幅 ──────────────────────────────────── */

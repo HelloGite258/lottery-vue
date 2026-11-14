@@ -396,7 +396,7 @@
 
 <style>
 	page {
-		background: var(--th-bg);
+		background: #0A0A0B;
 	}
 </style>
 
@@ -418,9 +418,21 @@
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
-		background: var(--th-bg);
+		background: #0A0A0B;
 		color: var(--th-tx-strong);
 		overflow: hidden;
+		/* 局部令牌：与首页一致（近黑底 + 灰白字） */
+		--th-bg: #0A0A0B;
+		--th-bg-top: #131316;
+		--th-bg-rgb: 10, 10, 11;
+		--th-panel-rgb: 21, 21, 24;
+		--th-tx-rgb: 232, 232, 235;
+		--th-tx: #E8E8EB;
+		--th-tx-strong: #F2F2F4;
+		--th-gold-rgb: 212, 180, 117;
+		--th-gold: #D4B475;
+		--th-accent-rgb: 212, 180, 117;
+		--th-accent: #D4B475;
 	}
 
 	.page-bg {
@@ -428,9 +440,8 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 16% 6%, rgba(var(--th-accent-rgb), 0.2), transparent 28%),
-			radial-gradient(circle at 88% 22%, rgba(var(--th-gold-rgb), 0.18), transparent 24%),
-			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 50%, var(--th-bg) 100%);
+			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
+			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
 		pointer-events: none;
 	}
 
@@ -446,7 +457,8 @@
 		box-sizing: border-box;
 		height: calc(118rpx + env(safe-area-inset-top));
 		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		background: linear-gradient(180deg, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.55));
+		backdrop-filter: blur(14px);
 	}
 
 	.back-btn {
@@ -458,9 +470,9 @@
 		height: 72rpx;
 		margin: 0;
 		padding: 0;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.back-btn::after {
@@ -477,9 +489,9 @@
 
 	.header-title {
 		overflow: hidden;
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
+		color: #E8E8EB;
+		font-size: 30rpx;
+		font-weight: 600;
 		line-height: 1.15;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -488,9 +500,9 @@
 	.header-subtitle {
 		display: block;
 		overflow: hidden;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: rgba(232, 232, 235, 0.55);
 		font-size: 22rpx;
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -523,36 +535,18 @@
 	.hero-card {
 		position: relative;
 		overflow: hidden;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.34);
-		border-radius: 28rpx;
-		background:
-			radial-gradient(circle at 86% 30%, rgba(var(--th-gold-rgb), 0.26), transparent 40%),
-			linear-gradient(150deg, rgba(var(--th-gold-rgb), 0.16), rgba(8, 12, 10, 0.24) 46%, rgba(var(--th-gold-rgb), 0.05)),
-			var(--th-card);
-		box-shadow: 0 20rpx 48rpx rgba(var(--th-shadow-rgb), 0.16);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
-	/* 顶部金色渐变发丝线 */
+	/* 顶部装饰线已去掉：与首页一致的纯平面卡片 */
 	.hero-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 8%;
-		right: 8%;
-		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(var(--th-gold-rgb), 0.75), transparent);
-		pointer-events: none;
+		content: none;
 	}
 
 	.hero-glow {
-		position: absolute;
-		top: -80rpx;
-		right: -40rpx;
-		width: 340rpx;
-		height: 340rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.3), transparent 68%);
-		pointer-events: none;
+		display: none;
 	}
 
 	.hero-content {
@@ -585,16 +579,7 @@
 	}
 
 	.hero-art::before {
-		content: '';
-		position: absolute;
-		bottom: 4rpx;
-		left: 50%;
-		width: 190rpx;
-		height: 56rpx;
-		border-radius: 50%;
-		transform: translateX(-50%);
-		background: radial-gradient(ellipse, rgba(var(--th-gold-rgb), 0.34), transparent 70%);
-		pointer-events: none;
+		content: none;
 	}
 
 	.hero-art-img {
@@ -602,7 +587,7 @@
 		display: block;
 		width: 240rpx;
 		height: 224rpx;
-		filter: drop-shadow(0 16rpx 22rpx rgba(var(--th-shadow-rgb), 0.35));
+		/* 不再给插画加投影 */
 	}
 
 	.hero-kicker {
@@ -610,13 +595,12 @@
 		align-items: center;
 		gap: 8rpx;
 		padding: 8rpx 18rpx;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.32);
 		border-radius: 999rpx;
-		background: rgba(var(--th-gold-rgb), 0.12);
-		color: var(--th-gold);
+		background: rgba(255, 255, 255, 0.06);
+		color: rgba(212, 180, 117, 0.92);
 		font-size: 21rpx;
-		font-weight: 800;
-		letter-spacing: 1rpx;
+		font-weight: 500;
+		letter-spacing: 0.5rpx;
 	}
 
 	.hero-kicker-svg {
@@ -639,14 +623,11 @@
 	.hero-amount {
 		display: block;
 		margin-top: 8rpx;
-		font-size: 72rpx;
-		font-weight: 900;
+		font-size: 68rpx;
+		font-weight: 700;
 		line-height: 1.05;
 		letter-spacing: -1rpx;
-		background: linear-gradient(180deg, #fff0c0 8%, #f6d98a 46%, #dfa63e 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
+		color: #D4B475;
 	}
 
 	.hero-meta {
@@ -655,11 +636,11 @@
 		margin-top: 16rpx;
 		padding: 10rpx 18rpx;
 		border-radius: 10rpx;
-		background: rgba(var(--th-gold-rgb), 0.1);
+		background: rgba(255, 255, 255, 0.04);
 		box-sizing: border-box;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: rgba(232, 232, 235, 0.7);
 		font-size: 21rpx;
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 1.45;
 	}
 
@@ -724,11 +705,10 @@
 	}
 
 	.section-accent {
-		width: 6rpx;
-		height: 28rpx;
+		width: 4rpx;
+		height: 26rpx;
 		border-radius: 999rpx;
-		background: var(--th-gold);
-		box-shadow: 0 0 14rpx rgba(var(--th-gold-rgb), 0.32);
+		background: rgba(212, 180, 117, 0.7);
 	}
 
 	.steps-list,
@@ -741,9 +721,9 @@
 	.desc-lead {
 		display: block;
 		margin: 8rpx 4rpx 18rpx;
-		color: #f6d98a;
+		color: #E8E8EB;
 		font-size: 28rpx;
-		font-weight: 900;
+		font-weight: 600;
 		line-height: 1.45;
 	}
 
@@ -754,24 +734,23 @@
 		margin-top: 14rpx;
 		padding: 18rpx 20rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-		border-radius: 16rpx;
-		background: rgba(var(--th-gold-rgb), 0.05);
+		border-radius: 12rpx;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.rule-label {
 		padding-left: 14rpx;
-		border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 900;
+		border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+		color: rgba(232, 232, 235, 0.92);
+		font-size: 25rpx;
+		font-weight: 600;
 		line-height: 1.4;
 	}
 
 	.rule-block .rule-text {
 		padding-left: 19rpx;
-		font-weight: 600;
-		color: rgba(var(--th-tx-rgb), 0.78);
+		font-weight: 400;
+		color: rgba(232, 232, 235, 0.72);
 	}
 
 	.steps-list {
@@ -794,7 +773,7 @@
 		top: 74rpx;
 		bottom: -8rpx;
 		width: 0;
-		border-left: 2rpx dashed rgba(var(--th-gold-rgb), 0.32);
+		border-left: 2rpx dashed rgba(255, 255, 255, 0.1);
 		pointer-events: none;
 	}
 
@@ -809,25 +788,22 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 44rpx;
-		height: 44rpx;
-		border-radius: 14rpx;
-		color: #2a1b04;
-		background: linear-gradient(160deg, #fff1c4, #e0a43a);
+		width: 42rpx;
+		height: 42rpx;
+		border-radius: 10rpx;
+		color: rgba(212, 180, 117, 0.95);
+		background: rgba(255, 255, 255, 0.07);
 		font-size: 22rpx;
-		font-weight: 900;
-		box-shadow: 0 6rpx 14rpx rgba(var(--th-gold-rgb), 0.28), 0 0 0 4rpx rgba(var(--th-gold-rgb), 0.12);
+		font-weight: 600;
 	}
 
 	.rule-bullet {
 		flex-shrink: 0;
-		width: 10rpx;
-		height: 10rpx;
-		margin-top: 14rpx;
-		border-radius: 3rpx;
-		transform: rotate(45deg);
-		background: linear-gradient(160deg, #fff1c4, #e0a43a);
-		box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), 0.42);
+		width: 6rpx;
+		height: 6rpx;
+		margin-top: 16rpx;
+		border-radius: 50%;
+		background: rgba(232, 232, 235, 0.32);
 	}
 
 	.step-copy {
@@ -839,24 +815,24 @@
 	}
 
 	.step-title {
-		color: #f6d98a;
+		color: rgba(232, 232, 235, 0.9);
 		font-size: 24rpx;
-		font-weight: 900;
+		font-weight: 600;
 	}
 
 	.step-desc {
 		padding-left: 0;
-		color: rgba(var(--th-tx-rgb), 0.78);
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.45;
+		color: rgba(232, 232, 235, 0.68);
+		font-size: 23rpx;
+		font-weight: 400;
+		line-height: 1.55;
 	}
 
 	.rule-text {
-		color: rgba(var(--th-tx-rgb), 0.88);
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.45;
+		color: rgba(232, 232, 235, 0.72);
+		font-size: 23rpx;
+		font-weight: 400;
+		line-height: 1.6;
 	}
 
 	.rules-card {

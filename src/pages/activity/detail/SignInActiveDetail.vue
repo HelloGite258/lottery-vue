@@ -406,9 +406,9 @@
 .streak-label {
 	display: block;
 	margin-top: 18rpx;
-	color: rgba(var(--th-tx-rgb), 0.6);
-	font-size: 22rpx;
-	letter-spacing: 1rpx;
+	color: rgba(var(--th-tx-rgb), 0.58);
+	font-size: 24rpx;
+	letter-spacing: 0.5rpx;
 }
 
 .streak-row {
@@ -423,12 +423,11 @@
 	font-size: 68rpx;
 	font-weight: 800;
 	line-height: 1.1;
-	text-shadow: 0 0 24rpx rgba(var(--th-gold-rgb), 0.35);
 }
 
 .streak-unit {
-	color: rgba(var(--th-tx-rgb), 0.6);
-	font-size: 22rpx;
+	color: rgba(var(--th-tx-rgb), 0.58);
+	font-size: 24rpx;
 }
 
 .cycle-ring {
@@ -457,7 +456,7 @@
 }
 
 .ring-track {
-	stroke: rgba(var(--th-gold-rgb), 0.18);
+	stroke: rgba(255, 255, 255, 0.1);
 }
 
 .ring-bar {
@@ -473,19 +472,19 @@
 	width: 104rpx;
 	height: 104rpx;
 	border-radius: 50%;
-	background: rgba(var(--th-panel-rgb), 0.98);
+	background: #141416;
 }
 
 .ring-pct {
 	color: var(--th-gold);
 	font-size: 26rpx;
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 1.2;
 }
 
 .ring-label {
-	color: rgba(var(--th-tx-rgb), 0.55);
-	font-size: 16rpx;
+	color: rgba(var(--th-tx-rgb), 0.5);
+	font-size: 20rpx;
 }
 
 /* ── 数据框：图标 + 标签一行，数值一行，底部细进度条 ── */
@@ -510,7 +509,7 @@
 	display: block;
 	margin-top: 14rpx;
 	color: rgba(var(--th-tx-rgb), 0.55);
-	font-size: 20rpx;
+	font-size: 21rpx;
 	text-align: center;
 	line-height: 1.5;
 }
@@ -536,79 +535,63 @@
 	width: 168rpx;
 	flex-shrink: 0;
 	padding: 22rpx 8rpx;
-	border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
-	border-radius: 16rpx;
-	background:
-		linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.05), rgba(var(--th-gold-rgb), 0.01)),
-		rgba(var(--th-ink-rgb), 0.05);
+	border: 1rpx solid rgba(255, 255, 255, 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 	text-align: center;
 	transition: border-color 0.2s ease;
 }
 
 .cell-day {
-	color: rgba(var(--th-tx-rgb), 0.6);
-	font-size: 20rpx;
+	color: rgba(var(--th-tx-rgb), 0.58);
+	font-size: 21rpx;
 	white-space: nowrap;
 }
 
 .cell-money {
 	color: var(--th-tx);
 	font-size: 28rpx;
-	font-weight: 800;
-	white-space: nowrap;
-}
-
-/* 状态徽章：实心药丸 */
-.cell-badge {
-	margin-top: 4rpx;
-	padding: 4rpx 16rpx;
-	border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-	border-radius: 999rpx;
-	background: rgba(0, 0, 0, 0.4);
-	color: rgba(var(--th-tx-rgb), 0.5);
-	font-size: 18rpx;
 	font-weight: 700;
 	white-space: nowrap;
 }
 
-/* 已签：金渐变实心徽章 + ✓，整卡轻微变暗 */
-.strip-cell.is-done {
-	opacity: 0.85;
+/* 状态徽章：中性药丸 */
+.cell-badge {
+	margin-top: 4rpx;
+	padding: 4rpx 14rpx;
+	border-radius: 999rpx;
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(var(--th-tx-rgb), 0.55);
+	font-size: 20rpx;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
+/* 已签：淡金底 + 金字，不用高饱和金渐变 */
 .strip-cell.is-done .cell-badge {
-	border: none;
-	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
-	color: #221500;
-	box-shadow: 0 2rpx 8rpx rgba(var(--th-amber-rgb), 0.3);
+	background: rgba(212, 180, 117, 0.16);
+	color: #E5CFA4;
 }
 
-/* 今天：金框高亮 + 光晕，文字转金 */
+/* 今天：细金边标出，不做光晕 */
 .strip-cell.is-today {
-	border-color: rgba(var(--th-gold-rgb), 0.85);
-	background:
-		linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.2), rgba(var(--th-gold-rgb), 0.06) 60%),
-		rgba(var(--th-panel-rgb), 0.7);
-	box-shadow:
-		inset 0 0 20rpx rgba(var(--th-gold-rgb), 0.12),
-		0 0 18rpx rgba(var(--th-gold-rgb), 0.2);
+	border-color: rgba(212, 180, 117, 0.36);
+	background: rgba(212, 180, 117, 0.06);
 }
 
 .strip-cell.is-today .cell-day,
 .strip-cell.is-today .cell-money {
-	color: var(--th-gold);
+	color: #E5CFA4;
 }
 
 .strip-cell.is-today .cell-badge {
-	border: none;
-	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
-	color: #221500;
-	box-shadow: 0 2rpx 8rpx rgba(var(--th-amber-rgb), 0.3);
+	background: rgba(212, 180, 117, 0.16);
+	color: #E5CFA4;
 }
 
 /* 未到：金额置灰 */
 .strip-cell.is-later .cell-money {
-	color: rgba(var(--th-tx-rgb), 0.5);
+	color: rgba(var(--th-tx-rgb), 0.45);
 }
 
 /* ── 本月签到记录：月历 ── */
@@ -638,21 +621,20 @@
 }
 
 .lg-dot.is-done {
-	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
+	background: rgba(212, 180, 117, 0.85);
 }
 
 .lg-text {
 	color: rgba(var(--th-tx-rgb), 0.55);
-	font-size: 20rpx;
+	font-size: 21rpx;
 }
 
-/* 月历本体：比外层卡片更深一档的面板（用字面黑色叠加，两套主题下都成立） */
+/* 月历本体：比外层卡片更深一档的面板 */
 .cal-panel {
 	margin-top: 20rpx;
 	padding: 24rpx 20rpx;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-	border-radius: 20rpx;
-	background: rgba(0, 0, 0, 0.38);
+	border-radius: 12rpx;
+	background: rgba(0, 0, 0, 0.3);
 }
 
 .cal-summary {
@@ -664,7 +646,7 @@
 }
 
 .cal-total {
-	color: rgba(var(--th-tx-rgb), 0.75);
+	color: rgba(var(--th-tx-rgb), 0.72);
 	font-size: 24rpx;
 }
 
@@ -680,7 +662,7 @@
 }
 
 .cal-week {
-	color: rgba(var(--th-tx-rgb), 0.4);
+	color: rgba(var(--th-tx-rgb), 0.42);
 	font-size: 20rpx;
 	text-align: center;
 	padding-bottom: 4rpx;
@@ -704,36 +686,34 @@
 }
 
 .cal-num {
-	color: rgba(var(--th-tx-rgb), 0.55);
+	color: rgba(var(--th-tx-rgb), 0.62);
 	font-size: 24rpx;
 }
 
 /* 未来日期更暗一档 */
 .cal-day.is-future .cal-num {
-	color: rgba(var(--th-tx-rgb), 0.3);
+	color: rgba(var(--th-tx-rgb), 0.26);
 }
 
-/* 已签：金色实心圆 + 深色勾 */
+/* 已签：淡金实心圆 + 深色勾 */
 .cal-day.is-signed {
-	background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
-	box-shadow: 0 2rpx 10rpx rgba(var(--th-amber-rgb), 0.25);
+	background: rgba(212, 180, 117, 0.9);
 }
 
 .cal-check {
-	color: #221500;
+	color: #1F1706;
 	font-size: 24rpx;
 	font-weight: 800;
 }
 
-/* 今天未签：金圈 + 金色数字（参考图的 20 号样式） */
+/* 今天未签：细金圈 + 淡金数字 */
 .cal-day.is-today {
-	border-color: rgba(var(--th-gold-rgb), 0.9);
-	box-shadow: 0 0 12rpx rgba(var(--th-gold-rgb), 0.25);
+	border-color: rgba(212, 180, 117, 0.55);
 }
 
 .cal-day.is-today .cal-num {
-	color: var(--th-gold);
-	font-weight: 800;
+	color: #E5CFA4;
+	font-weight: 700;
 }
 
 .rule-block {
@@ -743,17 +723,16 @@
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
 	box-sizing: border-box;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-	border-radius: 16rpx;
-	background: rgba(var(--th-gold-rgb), 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .rule-head {
 	padding-left: 14rpx;
-	border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
-	color: #f6d98a;
-	font-size: 25rpx;
-	font-weight: 900;
+	border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+	color: rgba(var(--th-tx-rgb), 0.92);
+	font-size: 26rpx;
+	font-weight: 600;
 	line-height: 1.4;
 }
 
@@ -772,18 +751,18 @@
 
 .rule-no {
 	flex-shrink: 0;
-	color: rgba(var(--th-gold-rgb), 0.95);
-	font-size: 22rpx;
-	font-weight: 900;
+	color: rgba(212, 180, 117, 0.8);
+	font-size: 23rpx;
+	font-weight: 600;
 	line-height: 1.6;
 }
 
 .rule-copy {
 	flex: 1;
 	min-width: 0;
-	color: rgba(var(--th-tx-rgb), 0.78);
-	font-size: 22rpx;
-	font-weight: 600;
-	line-height: 1.6;
+	color: rgba(var(--th-tx-rgb), 0.72);
+	font-size: 23rpx;
+	font-weight: 400;
+	line-height: 1.65;
 }
 </style>

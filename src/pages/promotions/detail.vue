@@ -42,7 +42,7 @@
 				<view v-if="detailUrl" class="action-area">
 					<view class="join-btn" @tap="handleOpen">
 						<text class="join-btn-text">{{ $t('promotions.joinNow') }}</text>
-						<uni-icons type="right" size="16" color="var(--th-tx-strong)"></uni-icons>
+						<uni-icons type="right" size="16" color="#20180A"></uni-icons>
 					</view>
 					<text class="join-hint">{{ $t('promotions.joinHint') }}</text>
 				</view>
@@ -134,7 +134,7 @@
 
 <style>
 	page {
-		background: var(--th-bg);
+		background: #0A0A0B;
 	}
 </style>
 
@@ -160,9 +160,21 @@
 		position: relative;
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
-		background: var(--th-bg);
+		background: #0A0A0B;
 		color: var(--th-tx-strong);
 		overflow: hidden;
+		/* 局部令牌：与首页一致（近黑底 + 灰白字，金色只做点缀） */
+		--th-bg: #0A0A0B;
+		--th-bg-top: #131316;
+		--th-bg-rgb: 10, 10, 11;
+		--th-panel-rgb: 21, 21, 24;
+		--th-tx-rgb: 232, 232, 235;
+		--th-tx: #E8E8EB;
+		--th-tx-strong: #F2F2F4;
+		--th-gold-rgb: 212, 180, 117;
+		--th-gold: #D4B475;
+		--th-accent-rgb: 212, 180, 117;
+		--th-accent: #D4B475;
 	}
 
 	.page-bg {
@@ -173,9 +185,8 @@
 		bottom: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 18% 8%, rgba(var(--th-accent-rgb), 0.18), transparent 28%),
-			radial-gradient(circle at 90% 26%, rgba(var(--th-blue-rgb), 0.13), transparent 24%),
-			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 48%, var(--th-bg) 100%);
+			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
+			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
 		pointer-events: none;
 	}
 
@@ -196,7 +207,8 @@
 		height: calc(116rpx + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		background: linear-gradient(180deg, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.55));
+		backdrop-filter: blur(14px);
 	}
 
 	.back-btn {
@@ -204,19 +216,19 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		width: 68rpx;
+		height: 68rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.header-title {
 		flex: 1;
 		min-width: 0;
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
-		font-weight: 900;
+		color: #E8E8EB;
+		font-size: 30rpx;
+		font-weight: 600;
 		line-height: 1.2;
 		/* 超长标题省略 */
 		overflow: hidden;
@@ -252,6 +264,8 @@
 	.hero-img-wrap {
 		width: 100%;
 		overflow: hidden;
+		/* 主图不再贴着页头通栏，收进卡片里与信息卡同一圆角语言 */
+		border-radius: 0 0 16px 16px;
 	}
 
 	.hero-img {
@@ -265,7 +279,7 @@
 		justify-content: center;
 		width: 100%;
 		height: 360rpx;
-		background: rgba(var(--th-dk-101e2e-rgb), 0.6);
+		background: #19191C;
 	}
 
 	/* ─── 信息卡片 ──────────────────────────────────────── */
@@ -273,9 +287,9 @@
 	.info-card {
 		margin: 24rpx 28rpx 0;
 		padding: 32rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.12);
-		border-radius: 20rpx;
-		background: rgba(var(--th-panel-rgb), 0.9);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.info-title-row {
@@ -287,37 +301,37 @@
 	.info-title {
 		flex: 1;
 		min-width: 0;
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
-		font-weight: 900;
-		line-height: 1.4;
+		color: #E8E8EB;
+		font-size: 30rpx;
+		font-weight: 600;
+		line-height: 1.45;
 	}
 
 	.hot-chip {
 		flex-shrink: 0;
-		padding: 6rpx 16rpx;
+		padding: 6rpx 14rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #f97316, #ef4444);
+		background: rgba(212, 180, 117, 0.16);
 		margin-top: 4rpx;
 	}
 
 	.hot-chip-text {
-		color: var(--th-tx-strong);
-		font-size: 18rpx;
-		font-weight: 900;
-		letter-spacing: 1rpx;
+		color: #E5CFA4;
+		font-size: 21rpx;
+		font-weight: 600;
+		letter-spacing: 0.5rpx;
 	}
 
 	.divider {
 		height: 1rpx;
-		background: rgba(var(--th-ink-rgb), 0.07);
+		background: rgba(255, 255, 255, 0.06);
 		margin: 24rpx 0;
 	}
 
 	.info-hint {
-		color: rgba(var(--th-tx-rgb), 0.45);
+		color: rgba(232, 232, 235, 0.6);
 		font-size: 24rpx;
-		font-weight: 600;
+		font-weight: 400;
 		line-height: 1.6;
 	}
 
@@ -338,9 +352,8 @@
 		gap: 12rpx;
 		width: 100%;
 		height: 96rpx;
-		border-radius: 20rpx;
-		background: linear-gradient(135deg, var(--th-accent), #08a348);
-		box-shadow: 0 10rpx 32rpx rgba(var(--th-accent-rgb), 0.3);
+		border-radius: 14rpx;
+		background: linear-gradient(180deg, #E3C896 0%, #D4B475 100%);
 	}
 
 	.join-btn:active {
@@ -349,15 +362,15 @@
 	}
 
 	.join-btn-text {
-		color: var(--th-tx-strong);
+		color: #1F1706;
 		font-size: 30rpx;
-		font-weight: 900;
+		font-weight: 700;
 	}
 
 	.join-hint {
-		color: rgba(var(--th-tx-rgb), 0.3);
+		color: rgba(232, 232, 235, 0.42);
 		font-size: 21rpx;
-		font-weight: 600;
+		font-weight: 400;
 		text-align: center;
 	}
 

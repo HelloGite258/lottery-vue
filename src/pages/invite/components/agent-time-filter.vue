@@ -115,7 +115,7 @@
 		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 480px;
+		max-width: 100%;
 		padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-bottom: 0 none;

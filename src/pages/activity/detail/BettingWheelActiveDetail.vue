@@ -591,7 +591,7 @@
 	justify-content: space-between;
 	gap: 16rpx;
 	padding: 18rpx 0;
-	border-bottom: 1rpx solid rgba(var(--th-gold-rgb), 0.16);
+	border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
 }
 
 .record-row:last-child {
@@ -614,8 +614,8 @@
 .record-main,
 .record-amount {
 	font-size: 26rpx;
-	font-weight: 700;
-	color: var(--th-tx-strong);
+	font-weight: 600;
+	color: var(--th-tx);
 }
 
 .record-sub,
@@ -633,24 +633,24 @@
 	margin-top: 16rpx;
 	text-align: center;
 	font-size: 24rpx;
-	font-weight: 700;
-	color: rgba(var(--th-gold-rgb), 0.95);
+	font-weight: 600;
+	color: rgba(var(--th-tx-rgb), 0.7);
 }
 
 .record-points {
 	font-size: 22rpx;
-	font-weight: 700;
-	color: rgba(var(--th-gold-rgb), 0.95);
+	font-weight: 600;
+	color: rgba(212, 180, 117, 0.9);
 }
 
 .rule-lead {
 	display: block;
 	margin-top: 16rpx;
 	padding-bottom: 14rpx;
-	border-bottom: 1rpx solid rgba(var(--th-gold-rgb), 0.16);
-	color: rgba(var(--th-tx-rgb), 0.9);
+	border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
+	color: rgba(var(--th-tx-rgb), 0.86);
 	font-size: 24rpx;
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.5;
 }
 
@@ -661,17 +661,16 @@
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
 	box-sizing: border-box;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-	border-radius: 16rpx;
-	background: rgba(var(--th-gold-rgb), 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .rule-head {
 	padding-left: 14rpx;
-	border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
-	color: #f6d98a;
-	font-size: 25rpx;
-	font-weight: 900;
+	border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+	color: rgba(var(--th-tx-rgb), 0.92);
+	font-size: 26rpx;
+	font-weight: 600;
 	line-height: 1.4;
 }
 
@@ -683,9 +682,9 @@
 }
 
 .rule-line {
-	color: rgba(var(--th-tx-rgb), 0.78);
-	font-size: 22rpx;
-	font-weight: 600;
-	line-height: 1.6;
+	color: rgba(var(--th-tx-rgb), 0.72);
+	font-size: 23rpx;
+	font-weight: 400;
+	line-height: 1.65;
 }
 </style>

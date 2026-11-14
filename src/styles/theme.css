@@ -727,17 +727,17 @@ html[data-theme='light'] .page {
 	background-color: #0A0A0A !important;
 }
 
-/* 活动详情（签到/转盘/救济金）：page-bg 用 campaign-detail 的 wede+渐变，不被 mxg 盖掉 */
+/* 活动详情（签到/转盘/救济金）：与活动中心同底——深黑 + 顶部香槟光晕，
+   不再铺 wede.jpg 金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭） */
 html[data-theme='light'] .campaign-page > .page-bg,
 html .campaign-page > .page-bg {
-	background-color: transparent !important;
+	background-color: #09090B !important;
 	background-image:
-		linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.72), rgba(var(--th-bg-rgb), 0.5) 42%, rgba(var(--th-bg-rgb), 0.85)),
-		radial-gradient(ellipse at 50% -6%, rgba(var(--th-gold-rgb), 0.14), transparent 44%),
-		url('/static/beijn/wede.jpg') !important;
+		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center bottom, center, center bottom !important;
-	background-size: cover, cover, cover !important;
+	background-position: center top !important;
+	background-size: 100% 100% !important;
 }
 
 /* 消息中心例外：列表/空状态页文字可读性优先，不铺全屏金箔底图，
@@ -1412,6 +1412,7 @@ html[data-theme='light'] .register-gift-page .uni-scroll-view-content {
 	background-image: none !important;
 }
 
+/* VIP 活动 / 新人礼金详情：同活动中心底色（深黑 + 顶部香槟光晕），不再用 wede.jpg */
 html .vip-activity-page,
 html .vip-activity-page .page-bg,
 html .register-gift-page,
@@ -1420,11 +1421,13 @@ html[data-theme='light'] .vip-activity-page,
 html[data-theme='light'] .vip-activity-page .page-bg,
 html[data-theme='light'] .register-gift-page,
 html[data-theme='light'] .register-gift-page .page-bg {
-	background-color: #0a0a0a !important;
-	background-image: url('/static/beijn/wede.jpg') !important;
+	background-color: #09090B !important;
+	background-image:
+		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+		linear-gradient(180deg, #151518 0%, #09090B 35%) !important;
 	background-repeat: no-repeat !important;
-	background-position: center bottom !important;
-	background-size: cover !important;
+	background-position: center top !important;
+	background-size: 100% 100% !important;
 }
 
 /* 「我的」页：wode.html 的深色光影底（金/蓝光斑 + 纵向渐变），不再用 wede.jpg */
@@ -1434,8 +1437,8 @@ html[data-theme='light'] .account-page,
 html[data-theme='light'] .account-page .page-bg {
 	background-color: #111214 !important;
 	background-image:
-		radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.16) 0%, transparent 45%),
-		radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.12) 0%, transparent 50%),
+		radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.09) 0%, transparent 45%),
+		radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.10) 0%, transparent 50%),
 		linear-gradient(180deg, #16171A 0%, #0E0F11 100%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center top !important;
@@ -1598,6 +1601,25 @@ html[data-theme='light'] .invite-page .page-header {
 	border-width: 8px 12px !important;
 	border-image-width: 8px 12px !important;
 	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+}
+
+/* 活动详情页头豁免：上面两条把 .page-header 套成了 tanchuang.webp 的弹窗金框
+   （border-image fill 会把大理石纹理铺进页头），和活动中心的纯色磨砂页头完全是两种语言。
+   这里把这几个详情页的页头拉回：无边框图、纯色半透明底 + 细白分隔线。 */
+html .campaign-page .page-header,
+html .invite-chest-page .page-header,
+html .vip-activity-page .page-header,
+html .register-gift-page .page-header,
+html .first-deposit-page .page-header,
+html .detail-page .page-header {
+	border-width: 0 !important;
+	border-image-source: none !important;
+	padding: calc(env(safe-area-inset-top) + 10px) 14px 10px !important;
+	background-color: rgba(10, 10, 11, 0.85) !important;
+	background-image: none !important;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+	backdrop-filter: blur(14px) !important;
+	-webkit-backdrop-filter: blur(14px) !important;
 }
 
 html .page-header .back-btn,
@@ -8394,4 +8416,149 @@ html[data-theme='light'] .drawer-layer .drawer-tool-item {
 html .drawer-layer .drawer-tool-item .uni-icons,
 html[data-theme='light'] .drawer-layer .drawer-tool-item .uni-icons {
 	color: #C8B08A !important;
+}
+
+/* =====================================================================
+ * 活动详情页头部：统一到首页的极简语言
+ * 之前 html[data-theme='light'] .page-header .back-btn 一类规则给返回钮套了
+ * 1.5px 亮金环、副标题套了 #f6d98a、切换钮套了金环胶囊，详情页看起来像
+ * 另一个 App。这里用更高特异度把这几个元素拉回「灰白 + 细白边」。
+ * 覆盖：每日签到 / 亏损救济 / 投注转盘 / 红包 / 首充 / 邀请宝箱 / VIP活动 / 活动详情
+ * ===================================================================== */
+html .campaign-page .page-header .header-title,
+html .invite-chest-page .page-header .header-title,
+html .vip-activity-page .page-header .header-title,
+html .register-gift-page .page-header .header-title,
+html .first-deposit-page .page-header .header-title,
+html .detail-page .page-header .header-title,
+html[data-theme='light'] .campaign-page .page-header .header-title,
+html[data-theme='light'] .invite-chest-page .page-header .header-title,
+html[data-theme='light'] .vip-activity-page .page-header .header-title,
+html[data-theme='light'] .register-gift-page .page-header .header-title,
+html[data-theme='light'] .first-deposit-page .page-header .header-title,
+html[data-theme='light'] .detail-page .page-header .header-title {
+	color: #E8E8EB !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.4px !important;
+	text-shadow: none !important;
+}
+
+html .campaign-page .page-header .header-subtitle,
+html .campaign-page .page-header .header-desc,
+html .invite-chest-page .page-header .header-subtitle,
+html .invite-chest-page .page-header .header-desc,
+html .vip-activity-page .page-header .header-subtitle,
+html .vip-activity-page .page-header .header-desc,
+html .register-gift-page .page-header .header-subtitle,
+html .register-gift-page .page-header .header-desc,
+html .first-deposit-page .page-header .header-subtitle,
+html .first-deposit-page .page-header .header-desc,
+html .detail-page .page-header .header-subtitle,
+html .detail-page .page-header .header-desc,
+html[data-theme='light'] .campaign-page .page-header .header-subtitle,
+html[data-theme='light'] .campaign-page .page-header .header-desc,
+html[data-theme='light'] .invite-chest-page .page-header .header-subtitle,
+html[data-theme='light'] .invite-chest-page .page-header .header-desc,
+html[data-theme='light'] .vip-activity-page .page-header .header-subtitle,
+html[data-theme='light'] .vip-activity-page .page-header .header-desc,
+html[data-theme='light'] .register-gift-page .page-header .header-subtitle,
+html[data-theme='light'] .register-gift-page .page-header .header-desc,
+html[data-theme='light'] .first-deposit-page .page-header .header-subtitle,
+html[data-theme='light'] .first-deposit-page .page-header .header-desc,
+html[data-theme='light'] .detail-page .page-header .header-subtitle,
+html[data-theme='light'] .detail-page .page-header .header-desc {
+	color: rgba(232, 232, 235, 0.55) !important;
+	font-size: 11px !important;
+	font-weight: 400 !important;
+}
+
+/* 返回钮：中性圆底 + 细白边，去掉亮金环 */
+html .campaign-page .page-header .back-btn,
+html .invite-chest-page .page-header .back-btn,
+html .vip-activity-page .page-header .back-btn,
+html .register-gift-page .page-header .back-btn,
+html .first-deposit-page .page-header .back-btn,
+html .detail-page .page-header .back-btn,
+html[data-theme='light'] .campaign-page .page-header .back-btn,
+html[data-theme='light'] .invite-chest-page .page-header .back-btn,
+html[data-theme='light'] .vip-activity-page .page-header .back-btn,
+html[data-theme='light'] .register-gift-page .page-header .back-btn,
+html[data-theme='light'] .first-deposit-page .page-header .back-btn,
+html[data-theme='light'] .detail-page .page-header .back-btn {
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: #E8E8EB !important;
+	box-shadow: none !important;
+}
+
+html .campaign-page .page-header .back-btn .uni-icons,
+html .invite-chest-page .page-header .back-btn .uni-icons,
+html .vip-activity-page .page-header .back-btn .uni-icons,
+html .register-gift-page .page-header .back-btn .uni-icons,
+html .first-deposit-page .page-header .back-btn .uni-icons,
+html .detail-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .campaign-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .invite-chest-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .vip-activity-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .register-gift-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .first-deposit-page .page-header .back-btn .uni-icons,
+html[data-theme='light'] .detail-page .page-header .back-btn .uni-icons {
+	color: #E8E8EB !important;
+}
+
+/* 「切换」触发器：中性胶囊，不再用金色描边 + 金字 */
+html .campaign-page .page-header .switch-trigger,
+html .invite-chest-page .page-header .switch-trigger,
+html .vip-activity-page .page-header .switch-trigger,
+html .register-gift-page .page-header .switch-trigger,
+html .first-deposit-page .page-header .switch-trigger,
+html .detail-page .page-header .switch-trigger,
+html[data-theme='light'] .campaign-page .page-header .switch-trigger,
+html[data-theme='light'] .invite-chest-page .page-header .switch-trigger,
+html[data-theme='light'] .vip-activity-page .page-header .switch-trigger,
+html[data-theme='light'] .register-gift-page .page-header .switch-trigger,
+html[data-theme='light'] .first-deposit-page .page-header .switch-trigger,
+html[data-theme='light'] .detail-page .page-header .switch-trigger {
+	border: 1px solid rgba(255, 255, 255, 0.1) !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	color: rgba(232, 232, 235, 0.82) !important;
+	font-weight: 500 !important;
+	box-shadow: none !important;
+}
+
+html .campaign-page .page-header .switch-trigger .uni-icons,
+html .invite-chest-page .page-header .switch-trigger .uni-icons,
+html .vip-activity-page .page-header .switch-trigger .uni-icons,
+html .register-gift-page .page-header .switch-trigger .uni-icons,
+html .first-deposit-page .page-header .switch-trigger .uni-icons,
+html .detail-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .campaign-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .invite-chest-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .vip-activity-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .register-gift-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .first-deposit-page .page-header .switch-trigger .uni-icons,
+html[data-theme='light'] .detail-page .page-header .switch-trigger .uni-icons {
+	color: rgba(232, 232, 235, 0.7) !important;
+}
+
+/* 邀请宝箱详情：复制链接按钮原本被全局 copy-btn 规则套成金框金字，
+   这里统一成中性描边（与详情页其它次按钮一致） */
+html .invite-chest-page .copy-btn,
+html[data-theme='light'] .invite-chest-page .copy-btn {
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+	box-shadow: none !important;
+}
+
+html .invite-chest-page .copy-btn-text,
+html[data-theme='light'] .invite-chest-page .copy-btn-text {
+	color: rgba(232, 232, 235, 0.86) !important;
+}
+
+/* 邀请宝箱条件数值：全局 light 规则把 .condition-value 染成 #c9a227 亮黄，压回香槟 */
+html .invite-chest-page .condition-value,
+html[data-theme='light'] .invite-chest-page .condition-value {
+	color: #E5CFA4 !important;
+	font-weight: 600 !important;
 }

@@ -60,7 +60,7 @@
 								<text class="link-value">{{ inviteLinkText }}</text>
 							</view>
 							<button class="copy-btn" @tap="copyInviteLink">
-								<uni-icons custom-prefix="iconfont" type="icon-copy" size="14" color="var(--th-accent-bright)"></uni-icons>
+								<uni-icons custom-prefix="iconfont" type="icon-copy" size="14" color="rgba(232, 232, 235, 0.8)"></uni-icons>
 								<text class="copy-btn-text">{{ content.copyLink }}</text>
 							</button>
 						</view>
@@ -505,9 +505,21 @@
 	.invite-chest-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: var(--th-bg);
+		background: #09090B;
 		color: var(--th-tx-strong);
 		overflow: hidden;
+		/* 局部令牌：与首页一致（近黑底 + 灰白字，金色只做点缀） */
+		--th-bg: #0A0A0B;
+		--th-bg-top: #131316;
+		--th-bg-rgb: 10, 10, 11;
+		--th-panel-rgb: 21, 21, 24;
+		--th-tx-rgb: 232, 232, 235;
+		--th-tx: #E8E8EB;
+		--th-tx-strong: #F2F2F4;
+		--th-gold-rgb: 212, 180, 117;
+		--th-gold: #D4B475;
+		--th-accent-rgb: 212, 180, 117;
+		--th-accent: #D4B475;
 	}
 
 	.page-bg {
@@ -515,9 +527,8 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 12% 0%, rgba(var(--th-accent-rgb), 0.18), transparent 30%),
-			radial-gradient(circle at 94% 18%, rgba(var(--th-gold-rgb), 0.13), transparent 26%),
-			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 56%, var(--th-bg) 100%);
+			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
+			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
 		pointer-events: none;
 	}
 
@@ -564,9 +575,9 @@
 
 	.header-title {
 		display: block;
-		color: rgba(var(--th-ink-rgb), 0.96);
-		font-size: 34rpx;
-		font-weight: 900;
+		color: #E8E8EB;
+		font-size: 30rpx;
+		font-weight: 600;
 		line-height: 1.15;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -576,9 +587,9 @@
 	.header-subtitle {
 		display: block;
 		overflow: hidden;
-		color: rgba(var(--th-tx-rgb), 0.52);
+		color: rgba(232, 232, 235, 0.55);
 		font-size: 22rpx;
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -610,32 +621,20 @@
 	.rules-card {
 		position: relative;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.18);
-		border-radius: 22rpx;
-		background: var(--th-card);
-		box-shadow: inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.06);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
-	/* 整卡金色调：先铺不透明深色底，再叠暖金 tint，避免透出页面底图导致字看不清 */
+	/* 主卡：同一套深灰面，不再叠金色径向光斑 */
 	.next-card {
 		overflow: hidden;
 		min-height: 278rpx;
 		padding: 104rpx 28rpx 30rpx;
-		border-color: rgba(var(--th-gold-rgb), 0.42);
-		background:
-			radial-gradient(circle at 82% 26%, rgba(var(--th-gold-rgb), 0.22), transparent 34%),
-			linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.16), rgba(8, 16, 10, 0.94) 58%, rgba(12, 20, 12, 0.96)),
-			rgba(6, 14, 8, 0.96);
 	}
 
 	.next-glow {
-		position: absolute;
-		right: -88rpx;
-		top: -92rpx;
-		width: 300rpx;
-		height: 300rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.24), transparent 66%);
+		display: none;
 	}
 
 	.next-hero-gift {
@@ -645,7 +644,6 @@
 		width: 256rpx;
 		height: 256rpx;
 		opacity: 0.96;
-		filter: drop-shadow(0 16rpx 24rpx rgba(var(--th-gold-rgb), 0.22));
 	}
 
 	/* 悬浮金色胶囊徽章：白圆底五角星 + 白字 */
@@ -658,8 +656,7 @@
 		gap: 8rpx;
 		padding: 8rpx 18rpx 8rpx 10rpx;
 		border-radius: 999rpx;
-		background: var(--th-gold);
-		box-shadow: 0 6rpx 14rpx rgba(var(--th-gold-rgb), 0.35);
+		background: rgba(212, 180, 117, 0.18);
 	}
 
 	.next-badge-star {
@@ -680,7 +677,7 @@
 
 	.next-badge-text {
 		color: var(--th-white);
-		font-size: 19rpx;
+		font-size: 21rpx;
 		font-weight: 950;
 	}
 
@@ -701,19 +698,17 @@
 	}
 
 	.next-desc {
-		color: #ffffff;
+		color: rgba(232, 232, 235, 0.86);
 		font-size: 26rpx;
-		font-weight: 900;
-		line-height: 1.22;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.45);
+		font-weight: 600;
+		line-height: 1.3;
 	}
 
 	.next-money {
-		color: #f6d98a;
+		color: #D4B475;
 		font-size: 58rpx;
-		font-weight: 950;
+		font-weight: 700;
 		line-height: 1.08;
-		text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 12px rgba(212, 175, 55, 0.35);
 	}
 
 	.next-stats {
@@ -726,9 +721,9 @@
 	/* next 卡内的统计格：加深底色，保证标签/数值可读 */
 	.stat-box {
 		padding: 24rpx 22rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.42);
-		border-radius: 22rpx;
-		background: rgba(4, 12, 8, 0.78);
+		border: 1rpx solid rgba(255, 255, 255, 0.05);
+		border-radius: 12rpx;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.stat-head {
@@ -761,9 +756,8 @@
 		align-items: center;
 		gap: 16rpx;
 		padding: 20rpx 18rpx;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.35);
-		border-radius: 18rpx;
-		background: rgba(var(--th-gold-rgb), 0.06);
+		border-radius: 12rpx;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.condition-badge {
@@ -782,11 +776,11 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
+		width: 68rpx;
+		height: 68rpx;
 		border-radius: 50%;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent-2);
+		background: rgba(255, 255, 255, 0.06);
+		color: rgba(212, 180, 117, 0.85);
 	}
 
 	.condition-icon-svg {
@@ -803,10 +797,9 @@
 
 	.stat-label,
 	.condition-label {
-		color: rgba(255, 255, 255, 0.92);
-		font-size: 20rpx;
-		font-weight: 800;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+		color: rgba(232, 232, 235, 0.55);
+		font-size: 21rpx;
+		font-weight: 400;
 	}
 
 	.stat-value,
@@ -815,21 +808,20 @@
 		margin-top: 8rpx;
 		color: var(--th-tx-strong);
 		font-size: 30rpx;
-		font-weight: 950;
+		font-weight: 600;
 	}
 
-	/* 统计数值提亮，避免融进背景 */
+	/* 统计数值：香槟金数字，不加发光 */
 	.stat-value {
-		color: #f6d98a;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+		color: #E5CFA4;
 	}
 
 	.invite-code-card {
 		margin-top: 22rpx;
 		padding: 26rpx 24rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.18);
-		border-radius: 22rpx;
-		background: var(--th-card);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.code-block,
@@ -906,10 +898,10 @@
 		flex-shrink: 0;
 		height: 58rpx;
 		margin: 0;
-		padding: 0 28rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.28);
+		padding: 0 26rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
 		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.1);
+		background: rgba(255, 255, 255, 0.05);
 		line-height: normal;
 	}
 
@@ -918,9 +910,9 @@
 	}
 
 	.copy-btn-text {
-		color: var(--th-accent-bright);
+		color: rgba(232, 232, 235, 0.86);
 		font-size: 22rpx;
-		font-weight: 900;
+		font-weight: 500;
 		letter-spacing: 0.02em;
 	}
 
@@ -964,7 +956,6 @@
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 50%;
-		box-shadow: 0 6rpx 18rpx rgba(var(--th-shadow-rgb), 0.3);
 		overflow: hidden;
 	}
 
@@ -980,9 +971,9 @@
 	.share-channel-label {
 		max-width: 100%;
 		overflow: hidden;
-		color: var(--th-tx-strong);
-		font-size: 19rpx;
-		font-weight: 700;
+		color: rgba(232, 232, 235, 0.6);
+		font-size: 20rpx;
+		font-weight: 400;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -993,7 +984,7 @@
 	.rules-card {
 		margin-top: 22rpx;
 		padding: 24rpx;
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.section-head {
@@ -1082,9 +1073,8 @@
 	}
 
 	.timeline-item.current .timeline-node {
-		border-color: var(--th-gold);
-		background: rgba(var(--th-dk-07140e-rgb), 0.96);
-		box-shadow: 0 0 0 6rpx rgba(var(--th-gold-rgb), 0.08);
+		border-color: rgba(212, 180, 117, 0.85);
+		background: #141416;
 	}
 
 	.current-ring {
@@ -1149,28 +1139,26 @@
 
 	.timeline-reward {
 		flex-shrink: 0;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: rgba(232, 232, 235, 0.7);
 		font-size: 22rpx;
-		font-weight: 900;
+		font-weight: 600;
 	}
 
 	.timeline-reward.current {
-		color: var(--th-gold);
-		font-size: 20rpx;
+		color: rgba(212, 180, 117, 0.9);
+		font-size: 21rpx;
 	}
 
 	.timeline-item.current .timeline-reward.current {
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent);
-		box-shadow: inset 0 0 0 1rpx rgba(var(--th-accent-rgb), 0.22);
+		background: rgba(255, 255, 255, 0.05);
+		color: rgba(212, 180, 117, 0.9);
 	}
 
 	.timeline-item.current.claiming .timeline-reward.current {
-		color: var(--th-gold);
-		background: rgba(var(--th-gold-rgb), 0.1);
-		box-shadow: inset 0 0 0 1rpx rgba(var(--th-gold-rgb), 0.2);
+		color: rgba(212, 180, 117, 0.9);
+		background: rgba(212, 180, 117, 0.1);
 	}
 
 	.timeline-reward.done {
@@ -1178,7 +1166,7 @@
 	}
 
 	.timeline-reward.locked {
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: rgba(232, 232, 235, 0.5);
 	}
 
 	.expand-btn {
@@ -1212,7 +1200,7 @@
 	}
 
 	.condition-value {
-		color: var(--th-accent-bright);
+		color: #E5CFA4;
 	}
 
 	.rules-list {
@@ -1227,17 +1215,16 @@
 		gap: 12rpx;
 		padding: 18rpx 20rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-		border-radius: 16rpx;
-		background: rgba(var(--th-gold-rgb), 0.05);
+		border-radius: 12rpx;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.rule-section-title {
 		padding-left: 14rpx;
-		border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
-		color: #f6d98a;
-		font-size: 25rpx;
-		font-weight: 900;
+		border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+		color: rgba(232, 232, 235, 0.92);
+		font-size: 26rpx;
+		font-weight: 600;
 		line-height: 1.4;
 	}
 

@@ -120,42 +120,24 @@
 			</view>
 		</scroll-view>
 
-		<!-- 语言选择弹窗 -->
-		<view v-if="langModalVisible" class="modal-mask" @tap.stop="langModalVisible = false">
-			<view class="modal-box lang-modal" @tap.stop>
-				<text class="modal-title">{{ $t('drawer.items.language') }}</text>
-				<view class="lang-list">
-					<view
-						v-for="option in $getLocaleOptions()"
-						:key="option.code"
-						:class="['lang-item', { 'is-active': currentLocale === option.code }]"
-						@tap="selectLanguage(option.code)"
-					>
-						<view class="lang-item-copy">
-							<image class="lang-item-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
-							<text class="lang-item-label">{{ option.label }}</text>
-						</view>
-						<uni-icons
-							v-if="currentLocale === option.code"
-							type="checkmarkempty"
-							size="20"
-							color="var(--th-accent)"
-						></uni-icons>
-					</view>
-				</view>
-				<button class="modal-btn is-cancel" @tap="langModalVisible = false">
-					{{ $t('common.cancel') }}
-				</button>
-			</view>
-		</view>
+		<!-- 语言选择：与首页抽屉共用同一个弹窗组件 -->
+		<language-modal
+			:visible="langModalVisible"
+			@close="langModalVisible = false"
+			@select="selectLanguage"
+		/>
 	</view>
 </template>
 
 <script>
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
+	import LanguageModal from '@/components/language-modal/language-modal.vue'
 
 	export default {
 		name: 'SettingsPage',
+		components: {
+			LanguageModal
+		},
 		data() {
 			return {
 				currentLocale: '',
@@ -527,113 +509,6 @@
 	.row-icon.is-purple {
 		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88));
 		color: #f6d98a;
-	}
-
-	/* ── 语言弹窗（与 account 页完全一致） ─────── */
-
-	.modal-mask {
-		position: fixed;
-		inset: 0;
-		z-index: 999;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		background: rgba(0, 0, 0, 0.6);
-		backdrop-filter: blur(6px);
-	}
-
-	.modal-box {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		box-sizing: border-box;
-		width: 100%;
-		max-width: 1180px;
-		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
-		border-radius: 28rpx 28rpx 0 0;
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e1c2a-rgb), 0.99), rgba(var(--th-dk-050c14-rgb), 1));
-		animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	@keyframes slideUp {
-		from { transform: translateY(100%); opacity: 0.6; }
-		to   { transform: translateY(0);    opacity: 1;   }
-	}
-
-	.modal-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.lang-list {
-		width: 100%;
-		margin-top: 28rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
-		border-radius: 16rpx;
-		overflow: hidden;
-	}
-
-	.lang-item {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: 96rpx;
-		padding: 0 28rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
-		color: rgba(var(--th-ink-rgb), 0.72);
-	}
-
-	.lang-item:last-child {
-		border-bottom: 0;
-	}
-
-	.lang-item:active {
-		background: rgba(var(--th-ink-rgb), 0.04);
-	}
-
-	.lang-item.is-active {
-		color: var(--th-accent);
-	}
-
-	.lang-item-copy {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		min-width: 0;
-	}
-
-	.lang-item-flag {
-		flex-shrink: 0;
-		width: 40rpx;
-		height: 28rpx;
-		border-radius: 4rpx;
-	}
-
-	.lang-item-label {
-		font-size: 28rpx;
-		font-weight: 700;
-	}
-
-	.modal-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 88rpx;
-		margin-top: 20rpx;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.modal-btn.is-cancel {
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		background: rgba(var(--th-ink-rgb), 0.07);
-		color: rgba(var(--th-ink-rgb), 0.72);
 	}
 
 	@media screen and (min-width: 99999px) {

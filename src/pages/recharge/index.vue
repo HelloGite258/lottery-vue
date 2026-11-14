@@ -1085,7 +1085,8 @@
 	.rc-pay {
 		display: flex;
 		width: 100%;
-		max-width: 430px;
+		/* 贴底支付弹层不限宽，PC 手机框内铺满整屏 */
+		max-width: 100%;
 		height: 86vh;
 		max-height: 86vh;
 		flex-direction: column;

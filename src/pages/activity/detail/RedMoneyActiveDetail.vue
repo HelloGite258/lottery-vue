@@ -319,7 +319,7 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 
 .session-state {
 	color: rgba(var(--th-tx-rgb), 0.45);
-	font-size: 19rpx;
+	font-size: 21rpx;
 	font-weight: 600;
 	letter-spacing: 0.5rpx;
 }
@@ -338,17 +338,16 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 }
 
 .session-chip.is-running {
-	border-color: rgba(var(--th-gold-rgb), 0.4);
-	background: linear-gradient(160deg, rgba(var(--th-gold-rgb), 0.18), rgba(var(--th-gold-rgb), 0.06));
-	box-shadow: 0 4rpx 16rpx rgba(var(--th-gold-rgb), 0.12);
+	border-color: rgba(212, 180, 117, 0.32);
+	background: rgba(212, 180, 117, 0.08);
 }
 
 .session-chip.is-running .session-range {
-	color: var(--th-gold);
+	color: #E5CFA4;
 }
 
 .session-chip.is-running .session-state {
-	color: var(--th-gold);
+	color: rgba(212, 180, 117, 0.85);
 }
 
 /* ── 怎么抢：时序步骤条（编号徽章 + 文案），与其它详情页规则编号统一 ── */
@@ -364,9 +363,8 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	gap: 14rpx;
 	padding: 14rpx 16rpx;
 	box-sizing: border-box;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-	border-radius: 14rpx;
-	background: rgba(var(--th-gold-rgb), 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .step-no {
@@ -377,20 +375,20 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	width: 36rpx;
 	height: 36rpx;
 	margin-top: 2rpx;
-	border-radius: 10rpx;
-	background: rgba(var(--th-gold-rgb), 0.16);
-	color: var(--th-gold);
-	font-size: 20rpx;
-	font-weight: 900;
+	border-radius: 8rpx;
+	background: rgba(255, 255, 255, 0.07);
+	color: rgba(var(--th-tx-rgb), 0.75);
+	font-size: 21rpx;
+	font-weight: 600;
 	line-height: 1;
 }
 
 .step-text {
 	flex: 1;
 	min-width: 0;
-	color: rgba(var(--th-tx-rgb), 0.82);
+	color: rgba(var(--th-tx-rgb), 0.72);
 	font-size: 23rpx;
-	font-weight: 600;
+	font-weight: 400;
 	line-height: 1.6;
 }
 
@@ -399,13 +397,13 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	margin-top: 14rpx;
 	padding: 14rpx 16rpx;
 	border-radius: 12rpx;
-	background: rgba(var(--th-gold-rgb), 0.08);
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .rule-highlight-text {
-	color: rgba(var(--th-gold-rgb), 0.95);
-	font-size: 22rpx;
-	font-weight: 700;
+	color: rgba(212, 180, 117, 0.9);
+	font-size: 23rpx;
+	font-weight: 600;
 	line-height: 1.6;
 }
 

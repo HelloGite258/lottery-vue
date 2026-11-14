@@ -163,8 +163,7 @@
 	display: block;
 	width: 100%;
 	margin-bottom: 24rpx;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
-	border-radius: 26rpx;
+	border-radius: 12px;
 }
 
 .relief-tier {
@@ -174,11 +173,9 @@
 	gap: 20rpx;
 	margin-bottom: 14rpx;
 	padding: 22rpx 24rpx;
-	border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
-	border-radius: 20rpx;
-	background:
-		linear-gradient(180deg, rgba(var(--th-gold-rgb), 0.05), rgba(var(--th-gold-rgb), 0.01)),
-		rgba(var(--th-ink-rgb), 0.05);
+	border: 1rpx solid rgba(255, 255, 255, 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .relief-tier:last-child {
@@ -192,9 +189,9 @@
 
 .tier-label {
 	display: block;
-	color: rgba(var(--th-tx-rgb), 0.6);
-	font-size: 22rpx;
-	letter-spacing: 1rpx;
+	color: rgba(var(--th-tx-rgb), 0.58);
+	font-size: 23rpx;
+	letter-spacing: 0.5rpx;
 }
 
 .tier-amount-row {
@@ -208,15 +205,15 @@
 .tier-amount {
 	color: var(--th-tx);
 	font-size: 34rpx;
-	font-weight: 800;
+	font-weight: 700;
 }
 
 .tier-wager {
 	padding: 4rpx 14rpx;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.35);
 	border-radius: 999rpx;
-	color: rgba(var(--th-tx-rgb), 0.7);
-	font-size: 20rpx;
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(var(--th-tx-rgb), 0.65);
+	font-size: 21rpx;
 	white-space: nowrap;
 }
 
@@ -230,24 +227,23 @@
 
 .tier-rate-num {
 	font-size: 44rpx;
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 1;
-	text-shadow: 0 0 18rpx rgba(var(--th-gold-rgb), 0.3);
 }
 
 .tier-rate-unit {
 	font-size: 24rpx;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 .rule-lead {
 	display: block;
 	margin-top: 16rpx;
 	padding-bottom: 14rpx;
-	border-bottom: 1rpx solid rgba(var(--th-gold-rgb), 0.16);
-	color: rgba(var(--th-tx-rgb), 0.9);
+	border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
+	color: rgba(var(--th-tx-rgb), 0.86);
 	font-size: 24rpx;
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.5;
 }
 
@@ -258,17 +254,16 @@
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
 	box-sizing: border-box;
-	border: 1rpx solid rgba(var(--th-gold-rgb), 0.14);
-	border-radius: 16rpx;
-	background: rgba(var(--th-gold-rgb), 0.05);
+	border-radius: 12rpx;
+	background: rgba(255, 255, 255, 0.03);
 }
 
 .rule-head {
 	padding-left: 14rpx;
-	border-left: 5rpx solid rgba(var(--th-gold-rgb), 0.6);
-	color: #f6d98a;
-	font-size: 25rpx;
-	font-weight: 900;
+	border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+	color: rgba(var(--th-tx-rgb), 0.92);
+	font-size: 26rpx;
+	font-weight: 600;
 	line-height: 1.4;
 }
 
@@ -280,9 +275,9 @@
 }
 
 .rule-line {
-	color: rgba(var(--th-tx-rgb), 0.78);
-	font-size: 22rpx;
-	font-weight: 600;
-	line-height: 1.6;
+	color: rgba(var(--th-tx-rgb), 0.72);
+	font-size: 23rpx;
+	font-weight: 400;
+	line-height: 1.65;
 }
 </style>

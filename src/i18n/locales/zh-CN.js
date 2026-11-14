@@ -2005,6 +2005,8 @@ export default {
       allGames: '全部游戏',
       allGamesDesc: '浏览全部游戏与热门分类',
       search: '搜索游戏',
+      hotTab: '热门',
+      allCats: '全部',
       empty: '没有找到这个游戏',
       gameTip: '提示',
       gameBackConfirm: '确定返回首页吗？',

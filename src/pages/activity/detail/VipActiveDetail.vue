@@ -337,9 +337,21 @@
 	.vip-activity-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: var(--th-bg);
+		background: #09090B;
 		color: var(--th-tx-strong);
 		overflow: hidden;
+		/* 局部令牌：与首页一致（近黑底 + 灰白字） */
+		--th-bg: #0A0A0B;
+		--th-bg-top: #131316;
+		--th-bg-rgb: 10, 10, 11;
+		--th-panel-rgb: 21, 21, 24;
+		--th-tx-rgb: 232, 232, 235;
+		--th-tx: #E8E8EB;
+		--th-tx-strong: #F2F2F4;
+		--th-gold-rgb: 212, 180, 117;
+		--th-gold: #D4B475;
+		--th-accent-rgb: 212, 180, 117;
+		--th-accent: #D4B475;
 	}
 
 	.page-bg {
@@ -347,9 +359,8 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 18% 8%, rgba(var(--th-gold-rgb), 0.18), transparent 28%),
-			radial-gradient(circle at 88% 24%, rgba(var(--th-accent-rgb), 0.16), transparent 24%),
-			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 48%, var(--th-bg) 100%);
+			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
+			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
 		pointer-events: none;
 	}
 
@@ -365,7 +376,8 @@
 		box-sizing: border-box;
 		height: calc(118rpx + env(safe-area-inset-top));
 		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		background: linear-gradient(180deg, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.55));
+		backdrop-filter: blur(14px);
 	}
 
 	.back-btn {
@@ -397,9 +409,9 @@
 	.header-title {
 		display: block;
 		overflow: hidden;
-		color: rgba(var(--th-ink-rgb), 0.96);
-		font-size: 34rpx;
-		font-weight: 900;
+		color: #E8E8EB;
+		font-size: 30rpx;
+		font-weight: 600;
 		line-height: 1.15;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -408,9 +420,9 @@
 	.header-subtitle {
 		display: block;
 		overflow: hidden;
-		color: rgba(var(--th-tx-rgb), 0.52);
+		color: rgba(232, 232, 235, 0.55);
 		font-size: 22rpx;
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -439,22 +451,13 @@
 		position: relative;
 		overflow: hidden;
 		padding: 34rpx;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
-		border-radius: 28rpx;
-		background:
-			linear-gradient(135deg, rgba(var(--th-gold-rgb), 0.09), rgba(var(--th-gold-rgb), 0.03) 58%, rgba(var(--th-gold-rgb), 0.12)),
-			var(--th-card);
-		box-shadow: 0 24rpx 56rpx rgba(var(--th-shadow-rgb), 0.12);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.hero-glow {
-		position: absolute;
-		top: -80rpx;
-		right: -80rpx;
-		width: 260rpx;
-		height: 260rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(var(--th-gold-rgb), 0.45), transparent 62%);
+		display: none;
 	}
 
 	/* 右侧插图：绝对定位不占位，下移到卡片右下区，让主标题可占满整宽（少一行、卡片更矮） */
@@ -523,14 +526,13 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		height: 72rpx;
-		border-radius: 18rpx;
-		font-size: 25rpx;
-		font-weight: 900;
+		height: 76rpx;
+		border-radius: 12rpx;
+		font-size: 26rpx;
+		font-weight: 700;
 		gap: 8rpx;
-		color: #221500;
-		background: linear-gradient(135deg, #fff1ae, #f2b842 52%, #bd7411);
-		box-shadow: 0 12rpx 30rpx rgba(255, 188, 55, 0.22);
+		color: #1F1706;
+		background: linear-gradient(180deg, #E3C896 0%, #D4B475 100%);
 	}
 
 	.quick-grid {
@@ -546,9 +548,9 @@
 		gap: 16rpx;
 		min-height: 116rpx;
 		padding: 20rpx 18rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 20rpx;
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 		box-sizing: border-box;
 	}
 
@@ -562,7 +564,7 @@
 		height: 66rpx;
 		border-radius: 18rpx;
 		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent-2);
+		color: rgba(232, 232, 235, 0.65);
 	}
 
 	.quick-icon-svg {
@@ -595,9 +597,9 @@
 	.section-card {
 		margin-top: 20rpx;
 		padding: 22rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.15);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 24rpx;
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 		box-sizing: border-box;
 	}
 
@@ -622,7 +624,7 @@
 		height: 28rpx;
 		border-radius: 999rpx;
 		background: var(--th-gold);
-		box-shadow: 0 0 14rpx rgba(var(--th-gold-rgb), 0.32);
+		
 	}
 
 	.section-icon {
@@ -705,7 +707,7 @@
 		z-index: 2;
 		flex-shrink: 0;
 		width: 128rpx;
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 		box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1);
 	}
 
@@ -737,7 +739,7 @@
 	}
 
 	.fixed-body.is-even-row {
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.fixed-body.is-odd-row {
@@ -770,7 +772,7 @@
 
 	/* 表体隔行：白 / 极浅绿（对照设计稿） */
 	.table-row.is-even-row {
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.table-row.is-odd-row {
@@ -827,12 +829,12 @@
 
 	/* 奖励列：深绿强调（对照设计稿） */
 	.gold-text {
-		color: var(--th-accent-2);
+		color: rgba(232, 232, 235, 0.65);
 		font-weight: 900;
 	}
 
 	.claim-card {
-		background: var(--th-card);
+		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
 	}
 
 	.claim-list {
@@ -846,7 +848,7 @@
 		align-items: center;
 		gap: 14rpx;
 		padding: 16rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.12);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 16rpx;
 		background: rgba(var(--th-accent-rgb), 0.05);
 	}
@@ -860,7 +862,7 @@
 		width: 44rpx;
 		height: 44rpx;
 		border-radius: 14rpx;
-		color: var(--th-accent-2);
+		color: rgba(232, 232, 235, 0.65);
 		background: rgba(var(--th-accent-rgb), 0.14);
 		font-size: 22rpx;
 		font-weight: 900;
@@ -906,15 +908,15 @@
 		height: 8rpx;
 		margin-top: 12rpx;
 		border-radius: 50%;
-		background: var(--th-accent-2);
+		background: rgba(232, 232, 235, 0.32);
 	}
 
 	.rule-text {
 		flex: 1;
-		color: rgba(var(--th-tx-rgb), 0.88);
-		font-size: 22rpx;
-		font-weight: 650;
-		line-height: 1.48;
+		color: rgba(232, 232, 235, 0.72);
+		font-size: 23rpx;
+		font-weight: 400;
+		line-height: 1.6;
 	}
 
 	.bottom-pad {

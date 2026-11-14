@@ -6,21 +6,13 @@
 		<scroll-view scroll-y class="content-scroll app-tab-transition-surface" :show-scrollbar="false">
 			<view class="page-content">
 
-				<!-- 顶部标题行（wode.html .top-bar） -->
-				<view class="acct-topbar">
-					<text class="acct-title">{{ $t('drawer.items.account') }}</text>
-					<view class="acct-gear" @tap="goSettings">
-						<uni-icons type="settings-filled" size="17" color="#DFC48C"></uni-icons>
-					</view>
-				</view>
-
 				<!-- 会员卡（wode.html .glass-card.hero-member） -->
 				<view class="acct-card acct-hero">
 					<!-- 游客态 -->
 					<view v-if="!isUserLoggedIn" class="acct-guest">
 						<view class="acct-person">
 							<view class="acct-avatar">
-								<uni-icons type="person" size="22" color="#DFC48C"></uni-icons>
+								<uni-icons type="person" size="22" color="#4A3305"></uni-icons>
 							</view>
 							<view class="acct-person-copy">
 								<view class="acct-name-row">
@@ -121,11 +113,7 @@
 							:class="['acct-row', { 'is-last': index === moreItems.length - 1 }]"
 							@tap="handleMoreTap(item)"
 						>
-							<view
-								class="acct-row-ico"
-								:style="{ color: item.color, background: item.tint }"
-								v-html="item.svg"
-							></view>
+							<view class="acct-row-ico" v-html="item.svg"></view>
 							<text class="acct-row-label">{{ item.label }}</text>
 							<text v-if="item.meta" class="acct-row-meta">{{ item.meta }}</text>
 							<text class="acct-chev">›</text>
@@ -145,24 +133,12 @@
 		<app-tabbar v-if="!embedded" :items="navItems" current="account" />
 
 		<!-- 语言选择底部弹层（wode.html .lang-sheet） -->
-		<view v-if="langModalVisible" class="acct-mask" @tap.stop="langModalVisible = false">
-			<view class="acct-sheet" @tap.stop>
-				<view class="acct-sheet-pill"></view>
-				<text class="acct-sheet-title">{{ $t('drawer.items.language') }}</text>
-				<view
-					v-for="option in localeOptions"
-					:key="option.code"
-					:class="['acct-lang', { 'is-active': option.code === currentLocale }]"
-					@tap="selectLanguage(option.code)"
-				>
-					<view class="acct-lang-left">
-						<image class="acct-lang-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
-						<text class="acct-lang-label">{{ option.label }}</text>
-					</view>
-					<text v-if="option.code === currentLocale" class="acct-lang-check">✓</text>
-				</view>
-			</view>
-		</view>
+		<!-- 语言选择：与首页抽屉共用同一个弹窗组件 -->
+		<language-modal
+			:visible="langModalVisible"
+			@close="langModalVisible = false"
+			@select="selectLanguage"
+		/>
 
 		<!-- 退出登录确认弹窗 -->
 		<view v-if="logoutModalVisible" class="acct-mask" @tap.stop="logoutModalVisible = false">
@@ -191,10 +167,10 @@
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { logoutUser } from '@/api/auth.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
-	import { getLocaleFlag } from '@/utils/locale-flag.js'
 	import { getVipLever } from '@/api/promotions.js'
 	import siteConfig from '@/config/site.js'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
+	import LanguageModal from '@/components/language-modal/language-modal.vue'
 
 	// 功能菜单线性图标（与 wode.html 的 1.8 描边 SVG 同一套视觉）
 	const ROW_ICONS = {
@@ -210,7 +186,8 @@
 	export default {
 		name: 'AccountPage',
 		components: {
-			AppTabbar
+			AppTabbar,
+			LanguageModal
 		},
 		props: {
 			embedded: {
@@ -324,17 +301,17 @@
 				]
 			},
 			// 功能菜单（wode.html .menu-list，图标用 1.8 描边的线性 SVG）
-			// color / tint 给每行不同的品牌色，配玻璃小方块容器（见 .acct-row-ico）
+			// 图标色/文字色统一由 .acct-row-ico / .acct-row-label 决定（对齐首页抽屉：亮金图标 + 米白文字）
 			moreItems() {
 				void this.__localeVersion
 				return [
-					{ key: 'profile', svg: ROW_ICONS.profile, label: this.$t('drawer.items.profile'), url: '/profile', auth: true, color: '#DFC48C', tint: 'rgba(223, 196, 140, 0.12)' },
-					{ key: 'security', svg: ROW_ICONS.security, label: this.$t('drawer.items.security'), url: '/security', auth: true, color: '#8FB7F0', tint: 'rgba(143, 183, 240, 0.12)' },
-					{ key: 'payments', svg: ROW_ICONS.payments, label: this.$t('drawer.items.paymentMethods'), action: 'payments', auth: true, color: '#9FD8A6', tint: 'rgba(159, 216, 166, 0.12)' },
-					{ key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions', color: '#E8A3A3', tint: 'rgba(232, 163, 163, 0.12)' },
-					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('drawer.items.faq'), meta: '24/7', url: '/customer-service', color: '#C7A8F0', tint: 'rgba(199, 168, 240, 0.12)' },
-					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language', color: '#8FD4D8', tint: 'rgba(143, 212, 216, 0.12)' },
-					{ key: 'about', svg: ROW_ICONS.about, label: this.$t('drawer.items.about'), url: '/about', color: '#A8AEC0', tint: 'rgba(168, 174, 192, 0.10)' }
+					{ key: 'profile', svg: ROW_ICONS.profile, label: this.$t('drawer.items.profile'), url: '/profile', auth: true },
+					{ key: 'security', svg: ROW_ICONS.security, label: this.$t('drawer.items.security'), url: '/security', auth: true },
+					{ key: 'payments', svg: ROW_ICONS.payments, label: this.$t('drawer.items.paymentMethods'), action: 'payments', auth: true },
+					{ key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions' },
+					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('drawer.items.faq'), meta: '24/7', url: '/customer-service' },
+					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language' },
+					{ key: 'about', svg: ROW_ICONS.about, label: this.$t('drawer.items.about'), url: '/about' }
 				]
 			},
 		},
@@ -402,7 +379,6 @@
 				}
 			},
 			// ── 语言 ──
-			getLocaleFlag,
 			syncLocale() {
 				this.currentLocale = this.$getLocale()
 			},
@@ -642,13 +618,41 @@
 
 	/* ── 设计变量（wode.html :root） ───────────────────────── */
 	.account-page {
-		--acct-glass: rgba(30, 31, 35, 0.72);
-		--acct-inner: rgba(255, 255, 255, 0.05);
 		--acct-hover: rgba(255, 255, 255, 0.09);
-		--acct-line: rgba(255, 255, 255, 0.08);
 		--acct-gold: #DFC48C;
-		--acct-gold-dim: rgba(223, 196, 140, 0.14);
-		--acct-white: #F4F5F7;
+		--acct-gold-dim: rgba(223, 196, 140, 0.11);
+		/* ── 以下全部取自「首页抽屉」的实测算子值（CDP 读 computed，非源码抄写）── */
+		/* 抽屉用户卡：实心面 + 左上径向高光，描边暖金 22% */
+		--acct-card-bg: #131315;
+		--acct-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+		--acct-card-line: rgba(212, 175, 115, 0.22);
+		/* 抽屉菜单卡：2.4% 白面 + 6% 白线 */
+		--acct-menu-bg: rgba(255, 255, 255, 0.024);
+		--acct-menu-line: rgba(255, 255, 255, 0.06);
+		/* 文字四阶（抽屉实测）：面板字 #F2EAD8 / 菜单行 #E2D4BC / 用户名 #F3E5D0 / 副标 #8C8275 */
+		--acct-panel-tx: #F2EAD8;
+		--acct-label: #E2D4BC;
+		--acct-name-tx: #F3E5D0;
+		--acct-sub-tx: #8C8275;
+		--acct-cap-tx: #8C7E6A;
+		--acct-dim: #6E6559;
+		/* 图标（抽屉 .drawer-menu-icon 实测 #C8B08A，不是亮金） */
+		--acct-ico: #C8B08A;
+		/* 抽屉按钮：次按钮 4% 白面 + 12% 白线 + #D6C5A9 字；主按钮香槟渐变 + #141311 深字 */
+		--acct-btn-ghost-bg: rgba(255, 255, 255, 0.04);
+		--acct-btn-ghost-line: rgba(255, 255, 255, 0.12);
+		--acct-btn-ghost-tx: #D6C5A9;
+		--acct-btn-gold-grad: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		--acct-btn-gold-line: rgba(243, 229, 208, 0.35);
+		--acct-btn-gold-tx: #141311;
+		--acct-btn-gold-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+		/* 圆角/阴影直接用抽屉的 px 值（抽屉不随 rpx 缩放，转 rpx 会差 0.5~0.6px） */
+		--acct-radius-card: 16px;
+		--acct-radius-menu: 14px;
+		--acct-radius-btn: 10px;
+		/* 文字三阶：标题强 / 正文 / 次要，全部走灰白，避免整页“白到顶” */
+		--acct-strong: #F2F2F4;
+		--acct-white: #E7E8EB;
 		--acct-gray: #8E929B;
 		--acct-muted: #5E626B;
 
@@ -680,8 +684,8 @@
 		z-index: 0;
 		background-color: #111214;
 		background-image:
-			radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.16) 0%, transparent 45%),
-			radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.12) 0%, transparent 50%),
+			radial-gradient(circle at 80% 12%, rgba(223, 196, 140, 0.09) 0%, transparent 45%),
+			radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.10) 0%, transparent 50%),
 			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
 	}
@@ -708,66 +712,29 @@
 		max-width: 860rpx;
 		margin: 0 auto;
 		/* 底部留白盖过固定导航 + 中央凸起 Logo */
-		padding: calc(24rpx + env(safe-area-inset-top)) 32rpx calc(208rpx + env(safe-area-inset-bottom));
+		padding: calc(40rpx + env(safe-area-inset-top)) 32rpx calc(208rpx + env(safe-area-inset-bottom));
 		display: flex;
 		flex-direction: column;
 		gap: 28rpx;
 	}
 
-	/* ── 顶部标题行 ─────────────────────────────────────── */
-	.acct-topbar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 8rpx 8rpx 4rpx;
-	}
-
-	.acct-title {
-		color: var(--acct-white);
-		font-size: 36rpx;
-		font-weight: 800;
-		letter-spacing: 0.6rpx;
-		line-height: 1.2;
-	}
-
-	.acct-gear {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 64rpx;
-		height: 64rpx;
-		border: 1rpx solid var(--acct-line);
-		border-radius: 20rpx;
-		background: var(--acct-inner);
-	}
-
-	.acct-gear:active {
-		background: var(--acct-hover);
-	}
-
-	/* ── 通用磨砂玻璃卡 ─────────────────────────────────── */
+	/* ── 通用卡片：对齐抽屉 .drawer-user-card（实心 #131315 + 左上径向高光）───── */
 	.acct-card {
 		position: relative;
 		box-sizing: border-box;
 		padding: 32rpx;
-		border: 1rpx solid var(--acct-line);
-		border-radius: 36rpx;
-		background: var(--acct-glass);
-		backdrop-filter: blur(24px) saturate(135%);
-		-webkit-backdrop-filter: blur(24px) saturate(135%);
-		box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.28);
+		border: 1rpx solid var(--acct-card-line);
+		border-radius: var(--acct-radius-card);
+		background-color: var(--acct-card-bg);
+		background-image: var(--acct-card-grad);
+		color: var(--acct-panel-tx);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.45);
 		overflow: hidden;
 	}
 
-	/* 顶部玻璃高光边 */
+	/* 顶部高光交给卡片的 inset 白边（与抽屉 user-card 一致），此处不再叠一条 */
 	.acct-hero::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 10%;
-		right: 10%;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+		display: none;
 	}
 
 	/* ── 会员卡头部 ─────────────────────────────────────── */
@@ -777,6 +744,7 @@
 		gap: 24rpx;
 	}
 
+	/* 头像：抽屉 .drawer-avatar 实测为香槟渐变实心圆，无描边 */
 	.acct-avatar {
 		display: flex;
 		align-items: center;
@@ -785,10 +753,10 @@
 		width: 104rpx;
 		height: 104rpx;
 		overflow: hidden;
-		border: 1rpx solid rgba(255, 255, 255, 0.16);
+		border: 0;
 		border-radius: 50%;
-		background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
-		color: var(--acct-gold);
+		background: linear-gradient(135deg, #F3E5D0 0%, #9E835C 100%);
+		color: #4A3305;
 	}
 
 	.acct-avatar:active {
@@ -803,7 +771,7 @@
 	}
 
 	.acct-avatar-initial {
-		color: var(--acct-gold);
+		color: #4A3305;
 		font-size: 40rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -824,7 +792,7 @@
 	.acct-name {
 		max-width: 340rpx;
 		overflow: hidden;
-		color: var(--acct-white);
+		color: var(--acct-name-tx);
 		font-size: 32rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -855,8 +823,9 @@
 	.acct-sub {
 		display: block;
 		margin-top: 8rpx;
-		color: var(--acct-gray);
+		color: var(--acct-sub-tx);
 		font-size: 25rpx;
+		font-weight: 850;
 		line-height: 1.35;
 	}
 
@@ -883,6 +852,7 @@
 		margin-top: 32rpx;
 	}
 
+	/* 按钮：尺寸/圆角/配色全部照抄抽屉 .drawer-wallet-btn（实测 36px 高、10px 圆角、13px/700） */
 	.acct-btn-glass,
 	.acct-btn-gold,
 	.acct-btn-danger {
@@ -890,24 +860,24 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: 84rpx;
-		border-radius: 22rpx;
-		font-size: 27rpx;
-		font-weight: 600;
+		height: 72rpx;
+		border-radius: var(--acct-radius-btn);
+		font-size: 26rpx;
+		font-weight: 700;
 		line-height: 1;
 	}
 
 	.acct-btn-glass {
-		border: 1rpx solid var(--acct-line);
-		background: var(--acct-inner);
-		color: var(--acct-white);
+		border: 1rpx solid var(--acct-btn-ghost-line);
+		background: var(--acct-btn-ghost-bg);
+		color: var(--acct-btn-ghost-tx);
 	}
 
 	.acct-btn-gold {
-		border: 0;
-		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
-		color: #161410;
-		font-weight: 700;
+		border: 1rpx solid var(--acct-btn-gold-line);
+		background: var(--acct-btn-gold-grad);
+		color: var(--acct-btn-gold-tx);
+		box-shadow: var(--acct-btn-gold-shadow);
 	}
 
 	.acct-btn-danger {
@@ -980,11 +950,12 @@
 		display: block;
 		margin-top: 6rpx;
 		overflow: hidden;
-		color: var(--acct-white);
+		color: var(--acct-strong);
 		font-size: 44rpx;
 		font-weight: 800;
 		letter-spacing: 0.6rpx;
 		line-height: 1.15;
+		font-variant-numeric: tabular-nums;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -1032,26 +1003,26 @@
 	.acct-btn-sm-gold,
 	.acct-btn-sm-glass {
 		box-sizing: border-box;
-		padding: 0 28rpx;
+		padding: 0 26rpx;
 		height: 64rpx;
 		border-radius: 18rpx;
 		font-size: 25rpx;
-		font-weight: 600;
+		font-weight: 700;
 		line-height: 64rpx;
 		white-space: nowrap;
 	}
 
 	.acct-btn-sm-gold {
-		border: 0;
-		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
-		color: #161410;
-		font-weight: 700;
+		border: 1rpx solid var(--acct-btn-gold-line);
+		background: var(--acct-btn-gold-grad);
+		color: var(--acct-btn-gold-tx);
+		box-shadow: var(--acct-btn-gold-shadow);
 	}
 
 	.acct-btn-sm-glass {
-		border: 1rpx solid var(--acct-line);
-		background: var(--acct-inner);
-		color: var(--acct-white);
+		border: 1rpx solid var(--acct-btn-ghost-line);
+		background: var(--acct-btn-ghost-bg);
+		color: var(--acct-btn-ghost-tx);
 	}
 
 	.acct-btn-sm-gold:active,
@@ -1109,26 +1080,26 @@
 		gap: 16rpx;
 		box-sizing: border-box;
 		padding: 28rpx 14rpx;
-		border: 1rpx solid var(--acct-line);
-		border-radius: 28rpx;
-		background: var(--acct-glass);
-		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
+		border: 1rpx solid var(--acct-menu-line);
+		border-radius: var(--acct-radius-menu);
+		background: var(--acct-menu-bg);
 	}
 
 	.acct-quick:active {
 		background: var(--acct-hover);
 	}
 
+	/* 快捷入口图标：同样按抽屉的裸图标处理，只保留占位尺寸 */
 	.acct-quick-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 72rpx;
 		height: 72rpx;
-		border-radius: 20rpx;
-		background: var(--acct-inner);
-		color: var(--acct-gold);
+		border-radius: 0;
+		background: transparent;
+		/* 抽屉 .drawer-menu-icon 实测 #C8B08A（暖灰金），配 #E2D4BC 菜单文字 */
+		color: var(--acct-ico);
 	}
 
 	.acct-quick-ico :deep(svg) {
@@ -1145,9 +1116,9 @@
 	.acct-quick-name {
 		display: block;
 		max-width: 100%;
-		color: var(--acct-white);
+		color: var(--acct-label);
 		font-size: 24rpx;
-		font-weight: 600;
+		font-weight: 500;
 		line-height: 1.25;
 		text-align: center;
 		word-break: break-word;
@@ -1163,24 +1134,33 @@
 	.acct-cap {
 		display: block;
 		padding-left: 8rpx;
-		color: var(--acct-gray);
+		/* 抽屉 .drawer-section-title 实测 #8C7E6A */
+		color: var(--acct-cap-tx);
 		font-size: 22rpx;
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: 1.6rpx;
 		line-height: 1.2;
 		text-transform: uppercase;
 	}
 
+	/* 菜单卡：对齐抽屉 .drawer-menu-card（2.4% 白面 + 6% 白线 + 14px 圆角，无阴影） */
 	.acct-menu {
 		padding: 8rpx 28rpx;
+		border: 1rpx solid var(--acct-menu-line);
+		border-radius: var(--acct-radius-menu);
+		background: var(--acct-menu-bg);
+		background-image: none;
+		color: var(--acct-panel-tx);
+		box-shadow: none;
 	}
 
+	/* 抽屉菜单卡内各条目之间没有分隔线，这里也去掉 */
 	.acct-row {
 		display: flex;
 		align-items: center;
 		gap: 22rpx;
 		padding: 22rpx 0;
-		border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+		border-bottom: 0;
 	}
 
 	.acct-row.is-last {
@@ -1191,34 +1171,35 @@
 		opacity: 0.72;
 	}
 
-	/* 每行一颗玻璃小方块，底色由行数据里的 tint 决定（每项一色） */
+	/* 行图标：抽屉里是裸 SVG（无底框、无描边），这里保持一致 */
 	.acct-row-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: 0 0 auto;
 		box-sizing: border-box;
-		width: 64rpx;
+		width: 40rpx;
 		height: 64rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.09);
-		border-radius: 18rpx;
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
-		color: var(--acct-gold);
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: var(--acct-ico);
 	}
 
 	.acct-row-ico :deep(svg) {
 		display: block;
-		width: 34rpx;
-		height: 34rpx;
+		width: 36rpx;
+		height: 36rpx;
 	}
 
 	.acct-row-label {
 		flex: 1;
 		min-width: 0;
 		overflow: hidden;
-		color: var(--acct-white);
+		/* 抽屉 .drawer-menu-label 实测 #E2D4BC */
+		color: var(--acct-label);
 		font-size: 28rpx;
-		font-weight: 500;
+		font-weight: 400;
 		line-height: 1.3;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1226,14 +1207,16 @@
 
 	.acct-row-meta {
 		flex: 0 0 auto;
-		color: var(--acct-gray);
+		/* 抽屉里没有 meta，取抽屉"次要文字"色（.drawer-user-id 实测 #8C8275） */
+		color: var(--acct-sub-tx);
 		font-size: 25rpx;
 		line-height: 1.3;
 	}
 
 	.acct-chev {
 		flex: 0 0 auto;
-		color: var(--acct-muted);
+		/* 抽屉 .drawer-menu-arrow 实测 #6E6559 */
+		color: var(--acct-dim);
 		font-size: 32rpx;
 		line-height: 1;
 	}
@@ -1247,10 +1230,10 @@
 		width: 100%;
 		height: 88rpx;
 		margin-top: 4rpx;
-		border: 1rpx solid var(--acct-line);
-		border-radius: 22rpx;
-		background: rgba(255, 255, 255, 0.04);
-		color: rgba(255, 255, 255, 0.62);
+		border: 1rpx solid var(--acct-btn-ghost-line);
+		border-radius: var(--acct-radius-btn);
+		background: var(--acct-btn-ghost-bg);
+		color: var(--acct-btn-ghost-tx);
 		font-size: 27rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -1285,7 +1268,8 @@
 	.acct-sheet {
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 430px;
+		/* 贴底弹层不限宽：PC 手机框 iframe 的宽度就是屏幕宽度，限宽会露出两侧页面 */
+		max-width: 100%;
 		padding: 24rpx 40rpx calc(56rpx + env(safe-area-inset-bottom));
 		border-top: 1rpx solid rgba(255, 255, 255, 0.16);
 		border-radius: 44rpx 44rpx 0 0;
@@ -1320,56 +1304,6 @@
 		font-weight: 700;
 		line-height: 1.3;
 		text-align: center;
-	}
-
-	.acct-lang {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16rpx;
-		box-sizing: border-box;
-		height: 92rpx;
-		margin-bottom: 20rpx;
-		padding: 0 32rpx;
-		border: 1rpx solid var(--acct-line);
-		border-radius: 22rpx;
-		background: var(--acct-inner);
-		color: var(--acct-white);
-		font-size: 28rpx;
-		font-weight: 600;
-	}
-
-	.acct-lang.is-active {
-		border-color: rgba(223, 196, 140, 0.45);
-		background: var(--acct-gold-dim);
-		color: var(--acct-gold);
-	}
-
-	.acct-lang-left {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		min-width: 0;
-	}
-
-	.acct-lang-flag {
-		display: block;
-		flex: 0 0 auto;
-		width: 40rpx;
-		height: 30rpx;
-		border-radius: 4rpx;
-	}
-
-	.acct-lang-label {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.acct-lang-check {
-		flex: 0 0 auto;
-		font-size: 28rpx;
-		font-weight: 700;
 	}
 
 	.acct-confirm-ico {

@@ -214,32 +214,12 @@
 			</view>
 		</view>
 
-		<view v-if="langModalVisible" class="modal-mask lang-modal-mask" @tap.stop="closeLanguageModal">
-			<view class="modal-box lang-modal" @tap.stop>
-				<text class="modal-title">{{ $t('drawer.items.language') }}</text>
-				<view class="lang-list">
-					<view
-						v-for="option in $getLocaleOptions()"
-						:key="option.code"
-						:class="['lang-item', { 'is-active': activeLocale === option.code }]"
-						@tap="selectLanguage(option.code)"
-					>
-						<view class="lang-item-copy">
-							<image class="lang-item-flag" :src="getLocaleFlag(option.code)" mode="aspectFit"></image>
-							<text class="lang-item-label">{{ option.label }}</text>
-						</view>
-						<view class="lang-check">
-							<svg class="lang-check-svg" viewBox="0 0 24 24" aria-hidden="true">
-								<polyline points="20 6 9 17 4 12"></polyline>
-							</svg>
-						</view>
-					</view>
-				</view>
-				<button class="modal-btn is-cancel lang-cancel" @tap="closeLanguageModal">
-					{{ $t('common.cancel') }}
-				</button>
-			</view>
-		</view>
+		<!-- 语言选择：与「我的」页共用同一个弹窗组件 -->
+		<language-modal
+			:visible="langModalVisible"
+			@close="closeLanguageModal"
+			@select="selectLanguage"
+		/>
 	</view>
 </template>
 
@@ -256,9 +236,13 @@
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
 	import { getInstallGuideMode, getInstallGuideImage, isStandalone, hasNativePrompt, showNativePrompt } from '@/utils/pwa-install.js'
+	import LanguageModal from '@/components/language-modal/language-modal.vue'
 
 	export default {
 		name: 'HomeDrawer',
+		components: {
+			LanguageModal
+		},
 		props: {
 			visible: {
 				type: Boolean,
@@ -1668,159 +1652,6 @@
 		line-height: 1.2;
 	}
 
-	.lang-modal-mask {
-		align-items: center;
-		padding: 20px;
-		background: rgba(0, 0, 0, 0.78);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-	}
-
-	.lang-modal {
-		position: relative;
-		width: 100%;
-		max-width: 340px;
-		margin: 0 auto;
-		padding: 22px 18px 18px;
-		border: 0;
-		border-radius: 20px;
-		background: radial-gradient(130% 130% at 20% 10%, #26262A 0%, #121214 100%);
-		box-shadow:
-			inset 0 1px 1px rgba(255, 255, 255, 0.14),
-			0 20px 50px rgba(0, 0, 0, 0.85);
-		animation: langModalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	.lang-modal::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		padding: 1px;
-		background: linear-gradient(135deg, rgba(223, 199, 158, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%);
-		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-		-webkit-mask-composite: xor;
-		mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-		mask-composite: exclude;
-		pointer-events: none;
-	}
-
-	.lang-modal .modal-title {
-		display: block;
-		width: 100%;
-		margin-bottom: 18px;
-		color: #F3E5D0;
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: 1px;
-		text-align: center;
-	}
-
-	.lang-list {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		width: 100%;
-		margin: 0 0 18px;
-		border: 0;
-		border-radius: 0;
-		overflow: visible;
-		background: transparent;
-	}
-
-	.lang-item {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: auto;
-		padding: 13px 16px;
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.025);
-		color: #B5AA99;
-	}
-
-	.lang-item:last-child {
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-	}
-
-	.lang-item:active {
-		background: rgba(255, 255, 255, 0.06);
-	}
-
-	.lang-item.is-active {
-		background: linear-gradient(90deg, rgba(212, 175, 115, 0.12) 0%, rgba(212, 175, 115, 0.03) 100%);
-		border-color: rgba(223, 199, 158, 0.45);
-		color: #F3E5D0;
-	}
-
-	.lang-item-copy {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		min-width: 0;
-	}
-
-	.lang-item-flag {
-		flex-shrink: 0;
-		width: 22px;
-		height: 16px;
-		border-radius: 2px;
-	}
-
-	.lang-item-label {
-		font-size: 14px;
-		font-weight: 500;
-	}
-
-	.lang-item.is-active .lang-item-label {
-		font-weight: 600;
-	}
-
-	.lang-check {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 18px;
-		height: 18px;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		border-radius: 50%;
-		color: transparent;
-	}
-
-	.lang-item.is-active .lang-check {
-		border-color: transparent;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		color: #141311;
-	}
-
-	.lang-check-svg {
-		width: 11px;
-		height: 11px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2.8;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		opacity: 0;
-	}
-
-	.lang-item.is-active .lang-check-svg {
-		opacity: 1;
-	}
-
-	.lang-modal .lang-cancel {
-		height: 42px;
-		margin-top: 0;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #C8B08A;
-		font-size: 14px;
-		font-weight: 600;
-	}
-
 	.modal-btn {
 		display: flex;
 		align-items: center;
@@ -1838,16 +1669,6 @@
 		border: 1rpx solid var(--th-accent);
 		background: var(--th-accent);
 		color: var(--th-white);
-	}
-
-	@keyframes langModalIn {
-		0% {
-			transform: scale(0.94);
-		}
-
-		100% {
-			transform: scale(1);
-		}
 	}
 
 	@keyframes drawerIn {

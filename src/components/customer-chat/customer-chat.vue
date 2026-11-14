@@ -338,7 +338,8 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-width: 480px;
+		/* 贴底弹层不限宽，PC 手机框内铺满整屏 */
+		max-width: 100%;
 		height: 82vh;
 		box-sizing: border-box;
 		border-radius: 22px 22px 0 0;
