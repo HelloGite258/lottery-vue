@@ -730,11 +730,16 @@
 							numberTotal: total,
 							moreGroups: Math.max(0, total - shown.length)
 						}
-						// 金额合计：未开奖求和投注额，已结算求和盈亏
-						prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
-						prev.amountText = prev.amountTone === 'is-stake'
-							? this.formatMoney(Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0))
-							: this.formatSignedMoney(prev.profit)
+					// 金额合计：未开奖求和投注额，已结算求和盈亏。
+					// 必须把 totalAmount 累加回 prev：旧写法每次都是「第一条 + 当前这条」，
+					// 一张卡合并 3 条以上明细时只算了 2 条（3×$1 显示成 $2），与主单金额对不上。
+					prev.totalAmount = Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0)
+					prev.betCount = Number(prev.betCount || 0) + Number(detail.betCount || 0)
+					prev.totalWinAmount = Number(prev.totalWinAmount || 0) + Number(detail.totalWinAmount || 0)
+					prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
+					prev.amountText = prev.amountTone === 'is-stake'
+						? this.formatMoney(prev.totalAmount)
+						: this.formatSignedMoney(prev.profit)
 					} else {
 						merged.push(detail)
 					}

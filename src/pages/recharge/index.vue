@@ -147,7 +147,9 @@
 <script>
 	import { getAuthSession, formatUserBalance, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
-	import { consumeRechargePrefillAmount } from '@/utils/activity-detail-context.js'
+	import { consumeRechargePrefillAmount, findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
+	import { buildRewardTiers, findRewardTier, isPercentTier, isTierAvailableForUser } from '@/utils/deposit-reward.js'
+	import { getGiftList } from '@/api/promotions.js'
 	import { getGameBaseSet, setGameBaseSet } from '@/store/app-store.js'
 	import { getGameBaseSet as fetchGameBaseSet } from '@/api/game-config.js'
 	import { getDepositChannels, submitDepositOrder } from '@/api/wallet-transaction.js'
@@ -163,6 +165,8 @@
 			return {
 				authSession: { token: '', userInfo: null },
 				gameBaseSet: getGameBaseSet({}),
+				// 首充/充值活动的真实档位（含 modelType / termType），为空时回退到 base 上的旧字段
+				rewardTiers: [],
 				amountText: '',
 				channels: [],
 				channelsLoading: false,
@@ -203,18 +207,35 @@
 			isFirstDepositUser() {
 				return this.depositCount === 0
 			},
+			// 活动档位里只保留对「下一次充值」生效的（termType 1=第N次及以上 / 2=仅第N次）
+			activeRewardTiers() {
+				if (!this.rewardTiers.length) return []
+				return this.rewardTiers.filter((tier) => isTierAvailableForUser(tier, this.depositCount))
+			},
+			// 有活动档位时按 modelType 区分固定值/百分比，不再靠「是否首充」猜类型
+			hasRewardTiers() {
+				return this.activeRewardTiers.length > 0
+			},
 			quickAmounts() {
-				const amounts = this.parseNumberList(this.baseConfig.add_list)
-				const rewardField = this.isFirstDepositUser
-					? 'add_reward_firstDepoist_list'
-					: 'add_reward_list'
-				const rewards = this.parseNumberList(this.baseConfig[rewardField])
+				const legacyField = this.isFirstDepositUser ? 'add_reward_firstDepoist_list' : 'add_reward_list'
+				const legacyRewards = this.parseNumberList(this.baseConfig[legacyField])
+				const configuredAmounts = this.parseNumberList(this.baseConfig.add_list)
+				// 未配置 add_list 时用活动档位金额兜底
+				const amounts = configuredAmounts.length
+					? configuredAmounts
+					: this.activeRewardTiers.map((tier) => tier.deposit)
 				return amounts
 					.map((amount, index) => {
+						const tier = this.hasRewardTiers ? findRewardTier(this.activeRewardTiers, amount) : null
+						// 档位命中时 reward 是「配置值」：百分比档就是比例，固定值档才是金额
+						const reward = tier ? Number(tier.reward || 0) : Number(legacyRewards[index] || 0)
+						// 回退路径沿用旧约定：首充列表按固定金额、其余按百分比
+						const isPercent = tier ? isPercentTier(tier) : !this.isFirstDepositUser
 						return {
 							key: `${amount}-${index}`,
 							amount,
-							reward: Number(rewards[index] || 0)
+							reward,
+							isPercent
 						}
 					})
 					.filter((item) => item.amount > 0)
@@ -223,20 +244,35 @@
 				const amount = Number(this.amountText)
 				return Number.isFinite(amount) ? amount : 0
 			},
-			selectedReward() {
-				const matched = this.quickAmounts.find((item) => item.amount === this.selectedAmount)
-				return matched ? Number(matched.reward || 0) : 0
+			selectedRewardInfo() {
+				const amount = this.selectedAmount
+				if (!(amount > 0)) return { reward: 0, isPercent: false }
+				if (this.hasRewardTiers) {
+					const tier = findRewardTier(this.activeRewardTiers, amount)
+					return {
+						reward: tier ? Number(tier.reward || 0) : 0,
+						isPercent: !!tier && isPercentTier(tier)
+					}
+				}
+				const matched = this.quickAmounts.find((item) => item.amount === amount)
+				return {
+					reward: matched ? Number(matched.reward || 0) : 0,
+					isPercent: !!(matched && matched.isPercent)
+				}
 			},
+			selectedReward() {
+				return Number(this.selectedRewardInfo.reward || 0)
+			},
+			// 百分比档位显示 "+8%"，固定值档位显示 "+$8"
 			selectedRewardLabel() {
-				return this.isFirstDepositUser
-					? this.formatCurrency(this.selectedReward)
-					: this.formatReward(this.selectedReward)
+				const info = this.selectedRewardInfo
+				return info.isPercent ? this.formatReward(info.reward) : this.formatCurrency(info.reward)
 			},
 			receiveAmount() {
 				const amount = this.selectedAmount
-				const reward = this.selectedReward
-				if (reward <= 0) return amount
-				return this.isFirstDepositUser ? amount + reward : amount + amount * reward / 100
+				const info = this.selectedRewardInfo
+				if (!(info.reward > 0)) return amount
+				return info.isPercent ? amount + amount * info.reward / 100 : amount + info.reward
 			},
 			depositChannels() {
 				return this.channels.filter((item) => item && item.id)
@@ -276,6 +312,7 @@
 				const prefillAmount = consumeRechargePrefillAmount()
 				if (prefillAmount > 0) this.amountText = String(prefillAmount)
 				this.ensureGameBaseSet()
+				this.ensureRewardTiers()
 				this.loadChannels()
 				this.$nextTick(() => {
 					if (this.quickAmounts.length && !this.amountText) {
@@ -289,9 +326,26 @@
 			quickRewardLabel(item) {
 				const reward = Number(item && item.reward)
 				if (!Number.isFinite(reward) || reward <= 0) return ''
-				return this.isFirstDepositUser
-					? `+${this.formatCurrency(reward)}`
-					: `+${this.formatReward(reward)}`
+				return item && item.isPercent ? `+${this.formatReward(reward)}` : `+${this.formatCurrency(reward)}`
+			},
+			// 活动档位是唯一可信的类型来源（modelType / termType），配置没拉到就保持空、不瞎猜
+			ensureRewardTiers() {
+				if (this.rewardTiers.length) return
+				getGiftList()
+					.then((data) => {
+						const list = this.extractActivityList(data)
+						const activity = findEnabledFirstDepositActivity(list)
+						this.rewardTiers = activity ? buildRewardTiers(activity) : []
+					})
+					.catch(() => {})
+			},
+			extractActivityList(data) {
+				if (Array.isArray(data)) return data
+				if (data && Array.isArray(data.data)) return data.data
+				if (data && Array.isArray(data.records)) return data.records
+				if (data && Array.isArray(data.list)) return data.list
+				if (data && data.page && Array.isArray(data.page.records)) return data.page.records
+				return []
 			},
 			ensureGameBaseSet() {
 				const rewardField = this.isFirstDepositUser
@@ -373,7 +427,8 @@
 			formatReward(value) {
 				const reward = Number(value || 0)
 				if (!Number.isFinite(reward)) return '0%'
-				return `${reward % 1 === 0 ? reward.toFixed(0) : reward.toFixed(2)}%`
+				// 去掉多余的小数位：2.50 -> 2.5，8 -> 8
+				return `${Number(reward.toFixed(2))}%`
 			},
 			submitRecharge() {
 				// GET /user/addOrder 有 @PassToken，页面可以看渠道。PUT 提交没有，必须先登录。
