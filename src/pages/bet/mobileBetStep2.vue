@@ -101,11 +101,10 @@
 								v-for="entry in horizontalModeEntries"
 								:key="'hmode-' + entry.key"
 								:id="modeChipId(entry.key)"
-								:class="['mode-chip', { active: isSheetEntryActive(entry), 'has-art': !!modeChipArt(entry) }]"
+								:class="['mode-chip', { active: isSheetEntryActive(entry), 'is-tile': isTileEntry(entry) }]"
 								@tap="onModeHscrollTap(entry)"
 							>
-								<image v-if="modeChipArt(entry)" class="mode-chip-art" :src="modeChipArt(entry)" mode="aspectFill" />
-								<text v-else class="mode-chip-label">{{ entry.label }}</text>
+								<text class="mode-chip-label">{{ chipLabel(entry) }}</text>
 							</view>
 						</view>
 					</view>
@@ -1084,7 +1083,7 @@ import { clearInviteRegistrationParams } from '@/utils/invite-referral.js'
 import { markFirstDepositPopupAfterAuth } from '@/utils/first-deposit-popup.js'
 import AuthModal from '@/components/auth-modal/auth-modal.vue'
 import { readLiveFollowPrefill, getLiveFollowModeParam } from '@/utils/live-bet-follow.js'
-import { isKeptBasicPlay, keptBasicPlayOrder, isFlexiblePositionPlay, isSelectablePositionPlay, isDirect5Play, isLock120Play, isPositionScaledPrizePlay, direct5PrizeRateForPositions, getSuperPlayArt, mergeMissingSuperPlays, getAnyPickArt, ANY_PICK_COUNTS, ANY_PICK_PERM, NO_POSITION_DAN_ART, SUM_PLAY_ART, playChipRank } from '@/utils/tris-bet-core.js'
+import { isKeptBasicPlay, keptBasicPlayOrder, isFlexiblePositionPlay, isSelectablePositionPlay, isDirect5Play, isLock120Play, isPositionScaledPrizePlay, direct5PrizeRateForPositions, mergeMissingSuperPlays, ANY_PICK_COUNTS, ANY_PICK_PERM, playChipRank } from '@/utils/tris-bet-core.js'
 import fallbackBetConfig from './betJson.json'
 import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
 import FastResultsSheet from '@/components/fast-results-sheet/fast-results-sheet.vue'
@@ -1340,7 +1339,6 @@ export default {
 						key: 'perm-' + n,
 						isPerm: true,
 						label: this.$t('bet.modes.anyPick' + n),
-						art: getAnyPickArt(n),
 						mode
 					}
 				}
@@ -1351,7 +1349,6 @@ export default {
 						key: 'rapido',
 						isRapido: true,
 						label: this.$t('bet.modes.positionDan'),
-						art: getAnyPickArt(1),
 						mode
 					}
 				}
@@ -1363,7 +1360,6 @@ export default {
 					key: 'no-position-dan',
 					isNoPos: true,
 					label: this.$t('bet.modes.noPositionDan'),
-					art: NO_POSITION_DAN_ART,
 					mode: unpos
 				})
 			}
@@ -1373,7 +1369,6 @@ export default {
 					key: 'sum',
 					isSum: true,
 					label: this.$t('bet.modes.sum'),
-					art: SUM_PLAY_ART,
 					mode: sum
 				})
 			}
@@ -3028,13 +3023,42 @@ export default {
 		modeChipId(key) {
 			return 'hmode-' + String(key || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '-')
 		},
-		modeChipArt(entry) {
+		/**
+		 * 玩法快捷块的「编号」：把条目归一到 chip 标签表的键。
+		 * 原来这 10 个玩法用金色大理石位图（super2…suma），现在统一改成文字块，
+		 * 所以这里只负责认出它属于哪一块，不再返回图片地址。
+		 */
+		chipKeyOf(entry) {
 			if (!entry) return ''
-			if (entry.art) return entry.art
-			if (entry.isUnpos) return getAnyPickArt(entry.unposN)
-			if (entry.mode) return getSuperPlayArt(entry.mode)
-			if (entry.children && entry.children[0]) return getSuperPlayArt(entry.children[0])
-			return getSuperPlayArt(entry)
+			if (entry.isNoPos || entry.isUnpos) return 'nofija'
+			if (entry.isSum) return 'suma'
+			if (entry.isRapido) return 'rapido'
+			if (entry.isPerm) return 's' + String(entry.key || '').replace('perm-', '')
+			const mode = entry.mode || (entry.children && entry.children[0]) || entry
+			const code = String(mode && (mode.configKey || mode.key) || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+			const map = {
+				PARINICIAL: 's2',
+				FRONT2: 's2',
+				DIRECTA3: 'd3',
+				DIRECT3: 'd3',
+				DIRECTA4: 'd4',
+				DIRECT4: 'd4',
+				DIRECTA5: 'd5',
+				DIRECT5: 'd5'
+			}
+			return map[code] || ''
+		},
+		isTileEntry(entry) {
+			return !!this.chipKeyOf(entry)
+		},
+		chipLabel(entry) {
+			const key = this.chipKeyOf(entry)
+			if (key) {
+				const text = this.$t('bet.chip.' + key)
+				// 少数语言没配 chip 表时回落到原玩法名，避免出现裸键名
+				if (text && text.indexOf('bet.chip.') !== 0) return text
+			}
+			return (entry && entry.label) || ''
 		},
 		onModeHscrollTap(entry) {
 			if (this._hScrollSuppressTap || this._modeHscrollSuppressTap) return
@@ -7331,43 +7355,6 @@ page,
 .mode-chip-label { color: #f6d98a; font-size: 26rpx; font-weight: 700; line-height: 1; white-space: nowrap; }
 .mode-chip.active { border-color: #f6d98a; background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%); }
 .mode-chip.active .mode-chip-label { color: #1a1408; }
-.mode-chip.has-art {
-	position: relative;
-	width: calc((100% - 112rpx) / 5);
-	height: auto;
-	aspect-ratio: 1 / 1;
-	padding: 0;
-	border: 0;
-	border-radius: 12rpx;
-	background: transparent;
-	overflow: hidden;
-	box-sizing: border-box;
-}
-.mode-chip-art,
-.mode-chip.has-art :deep(img) {
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: 100%;
-	height: 100%;
-	display: block;
-	transform: scale(1.06);
-	transform-origin: center center;
-}
-.mode-chip.has-art.active {
-	border: 0;
-	background: transparent;
-	opacity: 1;
-	filter: none;
-	outline: 4rpx solid #ffe7a3;
-	outline-offset: 0;
-	box-shadow: 0 0 16rpx rgba(246, 217, 138, 0.85);
-}
-.mode-chip.has-art:not(.active) {
-	opacity: 1;
-	filter: none;
-	box-shadow: none;
-}
 /* 玩法切换卡：左侧圆形图标 + 中间标题/小字 + 右侧「Cambiar」胶囊 */
 .mode-select-row { display: flex; align-items: center; gap: 20rpx; min-height: 112rpx; margin: 18rpx 18rpx 24rpx; padding: 20rpx 22rpx; border: 1rpx solid rgba(var(--th-accent-rgb), 0.22); border-radius: 20rpx; background: rgba(var(--th-accent-rgb), 0.06); box-sizing: border-box; }
 .mode-select-icon { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; border-radius: 50%; background: rgba(var(--th-accent-rgb), 0.14); }
@@ -7491,4 +7478,526 @@ page,
 @media (max-width: 370px) {
 	.digit-cell { height: 54rpx; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   首页风格统一层（TRIS / 手动投注）
+   与首页 lobby、CHISPAZO 页同一套语言：纯黑底 + #131315 径向卡面 +
+   6% 白描边 + 香槟金 #DFC79E→#A88B5B 只用于重点，不再用高饱和亮金。
+   放在样式块最后：同特异性下后写覆盖先写；theme.css 里带 !important 的
+   规则用 html .manual-page 前缀 + !important 抬特异性压回去。
+   ══════════════════════════════════════════════════════════════════════ */
+.manual-page {
+	--th-accent: #DFC79E;
+	--th-accent-rgb: 223, 199, 158;
+	--th-accent-13: #DFC79E;
+	--th-accent-14: #F3E5D0;
+	--th-gold: #DFC79E;
+	--th-gold-rgb: 223, 199, 158;
+	--th-gold-deep: #A88B5B;
+	--th-tx: #E2D4BC;
+	--th-tx-strong: #F3E5D0;
+	--bet-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+	--bet-line: rgba(255, 255, 255, 0.06);
+	--bet-line-strong: rgba(255, 255, 255, 0.10);
+	--bet-soft: rgba(255, 255, 255, 0.035);
+	--bet-tx: #F3E5D0;
+	--bet-body: #E2D4BC;
+	--bet-sub: #8C8275;
+	--bet-dim: #6E6559;
+	--bet-gold: #DFC79E;
+	--bet-gold-deep: #A88B5B;
+	--bet-on-gold: #141311;
+	--bet-ico: #C8B08A;
+}
+
+/* ── 场次条 ── */
+html .manual-page .section-title {
+	color: var(--bet-tx);
+	font-size: 14px;
+	font-weight: 800;
+	letter-spacing: 0.2px;
+}
+
+html .manual-page .section-title-line .line {
+	height: 1px;
+	background: var(--bet-line);
+}
+
+html .manual-page .session-tab {
+	border: 1px solid var(--bet-line);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.03);
+	box-shadow: none;
+}
+
+html .manual-page .session-tab.active {
+	border-color: rgba(243, 229, 208, 0.35);
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+}
+
+html .manual-page .session-tab.active .tab-date,
+html .manual-page .session-tab.active .tab-time,
+html .manual-page .session-tab.active .tab-name,
+html .manual-page .session-tab.active .tab-sub {
+	color: var(--bet-on-gold);
+}
+
+html .manual-page .session-tab.closed {
+	background: rgba(255, 255, 255, 0.02);
+	border-color: var(--bet-line);
+	opacity: 0.45;
+}
+
+/* ── 官方开奖条：平卡 + 幽灵胶囊 ── */
+html .manual-page .official-results-bar {
+	margin: 0 0 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--bet-line);
+	border-radius: 12px;
+	background-color: transparent;
+	background-image: var(--bet-card-grad);
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+html .manual-page .official-results-text {
+	color: var(--bet-tx);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+html .manual-page .official-results-go {
+	height: 28px;
+	padding: 0 10px 0 12px;
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.05);
+}
+
+html .manual-page .official-results-go text {
+	color: #D6C5A9;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+/* ── 玩法切换：文字胶囊 + 图案卡片的选中描边 ── */
+html .manual-page .mode-chip {
+	height: 34px;
+	padding: 0 16px;
+	border: 1px solid var(--bet-line);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+html .manual-page .mode-chip-label {
+	color: #D6C5A9;
+	font-size: 12.5px;
+	font-weight: 700;
+}
+
+html .manual-page .mode-chip.active {
+	border-color: rgba(243, 229, 208, 0.35);
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+}
+
+html .manual-page .mode-chip.active .mode-chip-label {
+	color: var(--bet-on-gold);
+}
+
+/* ── 玩法文字块 ────────────────────────────────────────────────
+   原来这 10 个玩法（SUPER 2…SUMA）是金色大理石位图，位图里的字又小又糊、
+   金纹还很吵，现在全部改成纯文字：5 列等宽、暗面细边、香槟字。
+   ⚠️ 选择器必须带 `html .manual-page`：scoped 会给两边都补 [data-v]，
+   光是 `.mode-chip.is-tile`（0,3,0）压不过上面的 `html .manual-page .mode-chip`（0,3,1）。 */
+html .manual-page .mode-chip.is-tile {
+	box-sizing: border-box;
+	/* 4 列：5 列时「DIRECTA 3」在 55px 里放不下（10.5px 要 54.4px），
+	   缩字号到 9px 才勉强塞进去，太小了；4 列内宽 63px，10.5px 有 8px 余量 */
+	width: calc((100% - 84rpx) / 4);
+	height: 38px;
+	padding: 0 4px;
+	border: 1px solid var(--bet-line);
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.03);
+	overflow: hidden;
+}
+
+html .manual-page .mode-chip.is-tile .mode-chip-label {
+	overflow: hidden;
+	color: #D6C5A9;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	line-height: 1.1;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+html .manual-page .mode-chip.is-tile.active {
+	border-color: rgba(223, 199, 158, 0.55);
+	background: rgba(212, 175, 115, 0.14);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html .manual-page .mode-chip.is-tile.active .mode-chip-label {
+	color: #DFC79E;
+}
+
+/* ── 玩法说明卡 ── */
+html .manual-page .mode-info-card {
+	margin: 10px 0 0;
+	padding: 12px 14px;
+	border: 1px solid var(--bet-line);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.028);
+}
+
+html .manual-page .mode-info-title {
+	color: var(--bet-tx);
+	font-size: 13.5px;
+	font-weight: 800;
+}
+
+html .manual-page .mode-info-description {
+	color: var(--bet-sub);
+	font-size: 11.5px;
+	line-height: 1.55;
+}
+
+html .manual-page .mode-info-rate {
+	padding: 3px 10px;
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.04);
+	color: var(--bet-gold);
+	font-size: 11px;
+	font-weight: 800;
+}
+
+/* ── 位置 / 号码格 / 键盘：哑光底 + 香槟字，选中走金色实心 ── */
+html .manual-page .position-cell {
+	height: 34px;
+	border: 1px solid var(--bet-line);
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.04);
+}
+
+html .manual-page .position-cell text {
+	color: #E5D2AE;
+	font-size: 13px;
+	font-weight: 800;
+}
+
+html .manual-page .position-cell.active {
+	border-color: rgba(243, 229, 208, 0.35);
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+}
+
+html .manual-page .position-cell.active text {
+	color: var(--bet-on-gold);
+}
+
+html .manual-page .number-slot {
+	height: 46px;
+	border: 1px solid var(--bet-line);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.04);
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+
+html .manual-page .number-slot text {
+	color: var(--bet-gold);
+	font-size: 21px;
+	font-weight: 800;
+}
+
+html .manual-page .number-slot.active {
+	border-color: rgba(243, 229, 208, 0.45);
+	background: rgba(223, 199, 158, 0.14);
+	box-shadow: none;
+}
+
+html .manual-page .number-slot.filled {
+	border-color: rgba(223, 199, 158, 0.5);
+	background: rgba(223, 199, 158, 0.10);
+}
+
+html .manual-page .number-pad {
+	gap: 8px;
+}
+
+html .manual-page .number-pad-row {
+	gap: 8px;
+}
+
+html .manual-page .number-pad-key {
+	height: 44px;
+	border: 1px solid var(--bet-line);
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.04);
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+
+html .manual-page .number-pad-key text {
+	color: #E5D2AE;
+	font-size: 19px;
+	font-weight: 800;
+}
+
+html .manual-page .number-pad-key:active {
+	border-color: rgba(223, 199, 158, 0.45);
+	background: rgba(223, 199, 158, 0.12);
+}
+
+html .manual-page .number-pad-key.active {
+	border-color: rgba(243, 229, 208, 0.35);
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+}
+
+html .manual-page .number-pad-key.active text {
+	color: var(--bet-on-gold);
+}
+
+/* ── 00-99 快捷网格 / 任一数字格 ── */
+html .manual-page .pair-cell {
+	border: 1px solid var(--bet-line);
+	border-radius: 9px;
+	background: rgba(255, 255, 255, 0.035);
+	color: #E5D2AE;
+	font-weight: 700;
+}
+
+html .manual-page .pair-cell text,
+html .manual-page .pair-cell :deep(uni-text) {
+	color: #E5D2AE;
+}
+
+html .manual-page .pair-cell.active {
+	border-color: rgba(243, 229, 208, 0.35);
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	color: var(--bet-on-gold);
+}
+
+html .manual-page .pair-cell.active text,
+html .manual-page .pair-cell.active :deep(uni-text) {
+	color: var(--bet-on-gold);
+}
+
+html .manual-page .pair-grid-foot {
+	color: var(--bet-sub);
+	font-size: 11.5px;
+}
+
+/* ── 快捷筛选（Todo / Altos / Bajos…）：小胶囊 ── */
+html .manual-page .adv-quick-row {
+	gap: 8px;
+}
+
+html .manual-page .adv-quick-btn {
+	height: 30px;
+	border: 1px solid var(--bet-line);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+html .manual-page .adv-quick-btn text {
+	color: #D6C5A9;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+/* ── 工具行文字按钮 ── */
+html .manual-page .clear-number-btn,
+html .manual-page .random-fill-btn {
+	color: #D6C5A9;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* ── 快捷/传统切换分段器 ── */
+html .manual-page .pair-tab-group {
+	border: 1px solid var(--bet-line);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+html .manual-page .pair-tab {
+	padding: 5px 14px;
+	color: var(--bet-sub);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+html .manual-page .pair-tab.active {
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	color: var(--bet-on-gold);
+}
+
+/* ── 金额卡内部 ── */
+html .manual-page .amount-control {
+	border-bottom: 1px solid var(--bet-line);
+}
+
+html .manual-page .amount-label,
+html .manual-page .mp-label-wrap {
+	color: var(--bet-sub);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+html .manual-page .stepper-btn {
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid var(--bet-line-strong);
+}
+
+html .manual-page .stepper-btn text {
+	color: var(--bet-gold);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+html .manual-page .stepper-btn.disabled {
+	background: rgba(255, 255, 255, 0.03);
+}
+
+html .manual-page .stepper-btn.disabled text {
+	color: var(--bet-dim);
+}
+
+html .manual-page .stepper-value {
+	color: var(--bet-tx);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+html .manual-page .prize-column text {
+	color: var(--bet-sub);
+	font-size: 10.5px;
+}
+
+html .manual-page .prize-column strong {
+	color: var(--bet-tx);
+	font-size: 12px;
+	font-weight: 800;
+}
+
+html .manual-page .prize-column.prize-total strong {
+	color: var(--bet-gold);
+}
+
+html .manual-page .math-sign {
+	color: var(--bet-dim);
+}
+
+/* ── 底部栏：毛玻璃 + 香槟 CTA（theme.css 有 !important，这里抬特异性） ── */
+html .manual-page .bottom-bar {
+	padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px) !important;
+	background: rgba(11, 11, 13, 0.92) !important;
+	border-top: 1px solid var(--bet-line) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+	backdrop-filter: blur(18px) saturate(1.15) !important;
+}
+
+html .manual-page .bottom-bar .play-btn {
+	flex: 0 0 116px !important;
+	border: 1px solid rgba(243, 229, 208, 0.32) !important;
+	border-radius: 12px !important;
+	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	color: var(--bet-on-gold) !important;
+	font-size: 15px !important;
+	font-weight: 800 !important;
+	box-shadow: 0 4px 14px rgba(168, 139, 91, 0.28) !important;
+}
+
+html .manual-page .bottom-bar .play-btn.disabled {
+	border: 1px solid var(--bet-line) !important;
+	background: rgba(255, 255, 255, 0.04) !important;
+	color: var(--bet-dim) !important;
+	box-shadow: none !important;
+}
+
+html .manual-page .bottom-label {
+	color: var(--bet-sub);
+	font-size: 10.5px;
+	font-weight: 600;
+}
+
+html .manual-page .bottom-num {
+	color: var(--bet-tx);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+html .manual-page .bottom-num.is-amount {
+	color: var(--bet-gold);
+}
+
+html .manual-page .bottom-stat-sep {
+	width: 1px;
+	background: var(--bet-line);
+}
+
+/* 页头压到 60px 后，滚动内容让位（原来给 12px 图片边框留的 122rpx 太多） */
+html .manual-page .manual-content {
+	padding-top: calc(env(safe-area-inset-top) + 70px) !important;
+}
+
+html .manual-page .bottom-stats {
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+/* 奖金预览：三列窄卡片，符号不挤压文字 */
+html .manual-page .prize-preview {
+	grid-template-columns: 1fr 14px 1fr 14px 1fr;
+	margin: 2px 0 6px;
+	padding: 10px 8px;
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.028);
+}
+
+html .manual-page .prize-column text {
+	color: var(--bet-sub);
+	font-size: 10px;
+	font-weight: 600;
+}
+
+html .manual-page .prize-column strong {
+	margin-top: 4px;
+	color: var(--bet-tx);
+	font-size: 12.5px;
+	font-weight: 800;
+}
+
+html .manual-page .prize-column.prize-total strong {
+	color: var(--bet-gold);
+	font-size: 13.5px;
+}
+
+html .manual-page .math-sign {
+	color: var(--bet-dim);
+	font-size: 12px;
+}
+
+/* uni-app H5 把 <text> 编译成 <span>（不是 uni-text），上面按 text 写的规则
+   在 H5 上全部落空，这里补一份 span 版本，两端表现一致 */
+html .manual-page .position-cell span { color: #E5D2AE; font-size: 13px; font-weight: 800; }
+html .manual-page .position-cell.active span { color: var(--bet-on-gold); }
+html .manual-page .number-slot span { color: var(--bet-gold); font-size: 21px; font-weight: 800; }
+html .manual-page .number-slot.disabled span { color: var(--bet-dim); font-size: 26px; font-weight: 300; }
+html .manual-page .number-pad-key span { color: #E5D2AE; font-size: 19px; font-weight: 800; }
+html .manual-page .number-pad-key.active span { color: var(--bet-on-gold); }
+html .manual-page .pair-cell span { color: #E5D2AE; }
+html .manual-page .pair-cell.active span { color: var(--bet-on-gold); }
+html .manual-page .adv-quick-btn span { color: #D6C5A9; font-size: 11.5px; font-weight: 600; }
+html .manual-page .official-results-go span { color: #D6C5A9; font-size: 11.5px; font-weight: 600; }
+html .manual-page .stepper-btn span { color: var(--bet-gold); font-size: 15px; font-weight: 700; }
+html .manual-page .stepper-btn.disabled span { color: var(--bet-dim); }
+html .manual-page .prize-column span { color: var(--bet-sub); font-size: 10px; font-weight: 600; }
+html .manual-page .prize-preview { align-items: stretch; }
+html .manual-page .prize-column { display: flex; flex-direction: column; justify-content: center; }
+
+/* 玩法文字块：10 个玩法已不再用金色位图，尺寸与选中态由上面的 .mode-chip.is-tile 统一 */
 </style>

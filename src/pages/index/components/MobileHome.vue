@@ -9012,6 +9012,13 @@
 		width: 148rpx;
 	}
 
+	/* 按压反馈：与「全部游戏」.sg-card:active 完全一致（0.97 + 无 transition，
+	   按下瞬间缩一下、松手立刻弹回）。点封面、点收藏星标都会触发：
+	   :active 会沿祖先链生效，星标在 .lobby-tile 内，所以整块一起缩。 */
+	.lobby-tile:active {
+		transform: scale(0.97);
+	}
+
 	.lobby-tile-thumb {
 		position: relative;
 		display: flex;

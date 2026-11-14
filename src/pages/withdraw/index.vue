@@ -2,17 +2,17 @@
 	<view class="withdraw-page">
 		<view class="page-bg"></view>
 
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<view class="wd-header">
+			<button class="wd-back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#E8DCC8"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('withdraw.title') }}</text>
-				<text class="header-desc">{{ $t('withdraw.desc') }}</text>
+			<view class="wd-head-copy">
+				<text class="wd-title">{{ $t('withdraw.title') }}</text>
+				<text class="wd-sub">{{ $t('withdraw.desc') }}</text>
 			</view>
-			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#f6d98a"></uni-icons>
-				<view v-if="customerChatUnread" class="support-dot"></view>
+			<view class="wd-support" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
+				<uni-icons type="headphones" size="20" color="#C8B08A"></uni-icons>
+				<view v-if="customerChatUnread" class="wd-support-dot"></view>
 			</view>
 		</view>
 
@@ -69,7 +69,7 @@
 								<text class="bank-name">{{ selectedAccount.bankName }}</text>
 								<text class="bank-sub">{{ $t('withdraw.clabeLabel') }} {{ maskClabe(selectedAccount.clabe) }}</text>
 							</view>
-							<uni-icons type="right" size="18" color="rgba(var(--th-tx-rgb), 0.45)"></uni-icons>
+							<uni-icons type="right" size="16" color="#6E6559"></uni-icons>
 						</view>
 						<view v-else class="bank-card is-empty" @tap="goPaymentMethods">
 							<view class="bank-icon">
@@ -79,12 +79,12 @@
 								<text class="bank-name">{{ $t('withdraw.addAccount') }}</text>
 								<text class="bank-sub">{{ $t('withdraw.addAccountDesc') }}</text>
 							</view>
-							<uni-icons type="right" size="18" color="rgba(var(--th-tx-rgb), 0.45)"></uni-icons>
+							<uni-icons type="right" size="16" color="#6E6559"></uni-icons>
 						</view>
 					</view>
 
 					<view v-if="lockedAmount > 0" class="lock-tip" @tap="setActiveTab('tasks')">
-						<uni-icons type="locked" size="16" color="var(--th-gold-deep)"></uni-icons>
+						<uni-icons type="locked" size="16" color="#C8B08A"></uni-icons>
 						<text>{{ $t('withdraw.unlockTip', { amount: formatCurrency(lockedAmount) }) }}</text>
 					</view>
 				</view>
@@ -116,7 +116,7 @@
 						</view>
 					</view>
 					<view v-else class="task-empty">
-						<uni-icons type="list" size="34" color="rgba(var(--th-tx-rgb), 0.38)"></uni-icons>
+						<uni-icons type="list" size="32" color="#6E6559"></uni-icons>
 						<text>{{ taskLoading ? $t('withdraw.taskLoading') : $t('withdraw.taskEmpty') }}</text>
 					</view>
 					<button v-if="taskHasMore" class="task-load-more" @tap="loadTaskHistory(false)">
@@ -126,8 +126,8 @@
 			</view>
 		</scroll-view>
 
-		<view v-if="activeTab === 'withdraw'" class="bottom-bar">
-			<button :class="['submit-btn', { disabled: !canSubmit }]" @tap="confirmWithdraw">
+		<view v-if="activeTab === 'withdraw'" class="wd-bottom">
+			<button :class="['wd-submit', { disabled: !canSubmit }]" @tap="confirmWithdraw">
 				{{ $t('withdraw.submit', { amount: submitAmountText }) }}
 			</button>
 			<text class="bottom-tip">{{ $t('withdraw.bottomTip') }}</text>
@@ -141,7 +141,7 @@
 						<text class="account-modal-sub">{{ $t('withdraw.selectAccountDesc') }}</text>
 					</view>
 					<button class="account-modal-close" @tap="closeAccountModal">
-						<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.72)"></uni-icons>
+						<uni-icons type="closeempty" size="18" color="#8C8275"></uni-icons>
 					</button>
 				</view>
 				<view class="account-options">
@@ -164,12 +164,12 @@
 						<uni-icons
 							v-if="selectedAccount && selectedAccount.id === item.id"
 							type="checkmarkempty"
-							size="22"
-							color="var(--th-accent)"
+							size="20"
+							color="#DFC79E"
 						></uni-icons>
 					</view>
 				</view>
-				<button class="manage-account-btn" @tap="goPaymentMethods">
+				<button class="wd-manage-btn" @tap="goPaymentMethods">
 					<text>{{ $t('withdraw.manageAccount') }}</text>
 					<uni-icons type="right" size="16" color="currentColor"></uni-icons>
 				</button>
@@ -181,7 +181,7 @@
 				<view class="pin-handle"></view>
 				<view class="pin-head">
 					<view class="pin-icon">
-						<uni-icons type="locked" size="28" color="var(--th-accent)"></uni-icons>
+						<uni-icons type="locked" size="26" color="#C8B08A"></uni-icons>
 					</view>
 					<text class="pin-title">{{ $t('withdraw.payPwdTitle') }}</text>
 					<text class="pin-desc">{{ $t('withdraw.payPwdDesc') }}</text>
@@ -194,7 +194,7 @@
 					></view>
 				</view>
 				<view v-if="payPwdError" class="pin-error">
-					<uni-icons type="info" size="13" color="var(--th-danger)"></uni-icons>
+					<uni-icons type="info" size="13" color="#E4695F"></uni-icons>
 					<text>{{ payPwdError }}</text>
 				</view>
 				<view class="pin-numpad">
@@ -210,7 +210,7 @@
 							@tap="tapPayPwdKey(key)"
 						>
 							<text v-if="key !== '' && key !== 'del'" class="pin-key-num">{{ key }}</text>
-							<uni-icons v-else-if="key === 'del'" type="trash" size="24" color="rgba(var(--th-tx-rgb), 0.76)"></uni-icons>
+							<uni-icons v-else-if="key === 'del'" type="trash" size="22" color="#8C8275"></uni-icons>
 						</view>
 					</view>
 				</view>
@@ -220,7 +220,7 @@
 		<view v-if="processingOrderVisible && processingOrder" class="processing-mask" @tap.stop>
 			<view class="processing-modal" @tap.stop>
 				<view class="processing-icon">
-					<uni-icons type="checkmarkempty" size="38" color="var(--th-accent)"></uni-icons>
+					<uni-icons type="checkmarkempty" size="34" color="#DFC79E"></uni-icons>
 				</view>
 				<text class="processing-title">{{ $t('withdraw.processing.title') }}</text>
 				<text class="processing-desc">{{ $t('withdraw.processing.desc') }}</text>
@@ -235,7 +235,7 @@
 								custom-prefix="iconfont"
 								type="icon-copy"
 								size="14"
-								color="var(--th-accent)"
+								color="#C8B08A"
 							></uni-icons>
 						</view>
 					</view>
@@ -273,8 +273,8 @@
 					<text>{{ $t('withdraw.processing.note') }}</text>
 				</view>
 				<view class="processing-actions">
-					<button class="processing-btn secondary" @tap="goWithdrawRecords">{{ $t('withdraw.processing.viewRecords') }}</button>
-					<button class="processing-btn" @tap="processingOrderVisible = false">{{ $t('withdraw.processing.ok') }}</button>
+					<button class="wd-process-btn secondary" @tap="goWithdrawRecords">{{ $t('withdraw.processing.viewRecords') }}</button>
+					<button class="wd-process-btn" @tap="processingOrderVisible = false">{{ $t('withdraw.processing.ok') }}</button>
 				</view>
 			</view>
 		</view>
@@ -808,7 +808,24 @@
 		border: 0;
 	}
 
+	/* ── 首页风格令牌（与「我的」/安全页/客服页同一套实测色值） ───── */
 	.withdraw-page {
+		--wd-gold: #DFC79E;
+		--wd-gold-deep: #A88B5B;
+		--wd-gold-line: rgba(212, 175, 115, 0.24);
+		--wd-gold-soft: rgba(212, 175, 115, 0.12);
+		--wd-card-bg: #131315;
+		--wd-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		--wd-soft-bg: rgba(255, 255, 255, 0.024);
+		--wd-line: rgba(255, 255, 255, 0.06);
+		--wd-row-line: rgba(255, 255, 255, 0.04);
+		--wd-tx: #F3E5D0;
+		--wd-tx-mid: #E2D4BC;
+		--wd-tx-sub: #8C8275;
+		--wd-tx-label: #8C7E6A;
+		--wd-tx-dim: #6E6559;
+		--wd-ico: #C8B08A;
+
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -817,98 +834,117 @@
 		min-height: 0;
 		padding-bottom: calc(170rpx + env(safe-area-inset-bottom));
 		overflow: hidden;
-		color: var(--th-tx-strong);
-		background-color: #0A0A0A;
+		color: var(--wd-tx);
+		background: transparent;
 	}
 
+	/* 底色交给 theme.css 的全站统一样式（#0B0B0D + 首页同款暖金微光） */
 	.page-bg {
 		position: fixed;
 		inset: 0;
-		background-color: #0A0A0A;
-		background-image:
-			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
-			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
-			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
+		z-index: 0;
+		background: transparent;
 		pointer-events: none;
 	}
 
-	.page-header {
-		position: relative;
-		z-index: 1;
+	/* ── 顶部导航：纯平毛玻璃 + 6% 白细分隔线 ───────────────── */
+	.wd-header {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 12;
 		display: flex;
 		align-items: center;
-		gap: 22rpx;
-		padding: calc(var(--status-bar-height, 0px) + 28rpx) 32rpx 18rpx;
+		gap: 20rpx;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 1180px;
+		height: calc(116rpx + env(safe-area-inset-top));
+		margin: 0 auto;
+		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
+		border-bottom: 1px solid var(--wd-line);
+		background: rgba(11, 11, 13, 0.86);
+		backdrop-filter: blur(18px) saturate(1.15);
+		-webkit-backdrop-filter: blur(18px) saturate(1.15);
 	}
 
-	.back-btn {
+	.wd-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 78rpx;
-		height: 78rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.14);
+		width: 68rpx;
+		height: 68rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(255, 255, 255, 0.04);
 	}
 
-	.header-copy {
+	.wd-back:active {
+		background: rgba(255, 255, 255, 0.09);
+	}
+
+	.wd-head-copy {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 4rpx;
+		gap: 6rpx;
 		min-width: 0;
 	}
 
-	/* 实时客服入口：图标和圆圈固定金色，和左侧返回键同一套金环 */
-	.support-btn {
+	/* 实时客服入口：与返回键同一套中性圆环，图标用香槟色 */
+	.wd-support {
 		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 70rpx;
-		height: 70rpx;
-		border: 1.5px solid rgba(246, 217, 138, 0.92);
+		width: 68rpx;
+		height: 68rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 50%;
-		background: transparent;
-		color: #f6d98a;
+		background: rgba(255, 255, 255, 0.04);
+		color: var(--wd-ico);
 		box-shadow: none;
 	}
 
-	.support-dot {
+	.wd-support-dot {
 		position: absolute;
-		top: 8rpx;
-		right: 8rpx;
+		top: 6rpx;
+		right: 6rpx;
 		width: 14rpx;
 		height: 14rpx;
-		border: 3rpx solid #141414;
+		border: 3rpx solid #0B0B0D;
 		border-radius: 50%;
 		background: #ff284f;
 	}
 
-	.support-btn :deep(.uni-icons),
-	.support-btn :deep([class*='uniui-']) {
-		color: #f6d98a !important;
+	.wd-support :deep(.uni-icons),
+	.wd-support :deep([class*='uniui-']) {
+		color: var(--wd-ico) !important;
 	}
 
-	.support-btn:active {
-		opacity: 0.75;
+	.wd-support:active {
+		background: rgba(255, 255, 255, 0.09);
 	}
 
-	.header-title {
-		color: var(--th-tx-strong);
+	.wd-title {
+		color: var(--wd-tx);
 		font-size: 34rpx;
-		font-weight: 900;
+		font-weight: 800;
 		line-height: 1.15;
+		letter-spacing: 0.2px;
 	}
 
-	.header-desc {
-		color: rgba(var(--th-tx-rgb), 0.52);
+	.wd-sub {
+		overflow: hidden;
+		color: var(--wd-tx-sub);
 		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.25;
+		font-weight: 500;
+		line-height: 1.3;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	.content-scroll {
@@ -922,14 +958,18 @@
 
 	.page-content {
 		box-sizing: border-box;
-		padding: 6rpx 32rpx 40rpx;
+		width: 100%;
+		max-width: 1180px;
+		margin: 0 auto;
+		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 40rpx;
 	}
 
+	/* ── 分段器 ──────────────────────────────────────────── */
 	.tabs {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		height: 72rpx;
-		border-bottom: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
+		border-bottom: 1px solid var(--wd-line);
 	}
 
 	.tab {
@@ -937,13 +977,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: var(--wd-tx-sub);
 		font-size: 26rpx;
-		font-weight: 900;
+		font-weight: 600;
 	}
 
 	.tab.active {
-		color: var(--th-accent);
+		color: var(--wd-tx);
+		font-weight: 800;
 	}
 
 	.tab.active::after {
@@ -952,34 +993,49 @@
 		left: 0;
 		right: 0;
 		bottom: -1rpx;
-		height: 4rpx;
+		height: 3rpx;
 		border-radius: 999rpx;
-		background: var(--th-accent);
+		background: linear-gradient(90deg, var(--wd-gold) 0%, var(--wd-gold-deep) 100%);
 	}
 
+	/* ── 可用余额主卡（对齐安全页 hero） ───────────────────── */
 	.balance-card {
-		margin-top: 28rpx;
-		padding: 28rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-radius: 22rpx;
-		background: #0a0a0a;
+		box-sizing: border-box;
+		margin-top: 26rpx;
+		padding: 30rpx 28rpx;
+		border: 1px solid var(--wd-gold-line);
+		border-radius: 32rpx;
+		background-color: var(--wd-card-bg);
+		background-image:
+			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.14), transparent 52%),
+			var(--wd-card-grad);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
 
-	.balance-label,
-	.section-label {
+	.balance-label {
 		display: block;
-		color: #f6d98a;
-		font-size: 24rpx;
-		font-weight: 800;
+		color: var(--wd-tx-sub);
+		font-size: 21rpx;
+		font-weight: 600;
+		letter-spacing: 0.4px;
+		line-height: 1;
+	}
+
+	.section-label {
+		color: var(--wd-tx-label);
+		font-size: 22rpx;
+		font-weight: 600;
+		letter-spacing: 0.4px;
 	}
 
 	.balance-value {
 		display: block;
 		margin-top: 16rpx;
-		color: #ffffff;
+		color: var(--wd-tx);
 		font-size: 56rpx;
-		font-weight: 950;
-		line-height: 1;
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.2px;
 	}
 
 	.balance-meta {
@@ -987,13 +1043,12 @@
 		flex-wrap: wrap;
 		gap: 18rpx;
 		margin-top: 20rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
 		font-size: 22rpx;
-		font-weight: 800;
+		font-weight: 500;
 	}
 
 	.locked-text {
-		color: var(--th-gold-deep);
+		color: var(--wd-ico);
 	}
 
 	.locked-info {
@@ -1009,11 +1064,12 @@
 		justify-content: center;
 		width: 28rpx;
 		height: 28rpx;
-		border: 1rpx solid rgba(var(--th-gold-deep-rgb), 0.5);
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		border-radius: 50%;
-		color: var(--th-gold-deep);
+		background: rgba(255, 255, 255, 0.04);
+		color: var(--wd-tx-sub);
 		font-size: 18rpx;
-		font-weight: 900;
+		font-weight: 700;
 		line-height: 1;
 	}
 
@@ -1023,21 +1079,29 @@
 		top: calc(100% + 12rpx);
 		z-index: 8;
 		width: max-content;
-		max-width: 360rpx;
+		max-width: 380rpx;
 		padding: 14rpx 18rpx;
-		border: 1rpx solid rgba(var(--th-gold-deep-rgb), 0.28);
-		border-radius: 14rpx;
-		background: rgba(var(--th-dk-1c190e-rgb), 0.96);
-		box-shadow: 0 16rpx 34rpx rgba(var(--th-shadow-rgb), 0.28);
-		color: var(--th-gold-deep);
+		border: 1px solid var(--wd-line);
+		border-radius: 16rpx;
+		background: #17171A;
+		box-shadow: 0 16rpx 34rpx rgba(0, 0, 0, 0.45);
+		color: var(--wd-tx-sub);
 		font-size: 21rpx;
-		font-weight: 800;
-		line-height: 1.35;
+		font-weight: 500;
+		line-height: 1.4;
 	}
 
+	/* ── 金额 / 收款账户：独立平卡 ────────────────────────── */
 	.amount-section,
 	.account-section {
-		margin-top: 30rpx;
+		box-sizing: border-box;
+		margin-top: 24rpx;
+		padding: 26rpx 28rpx;
+		border: 1px solid var(--wd-line);
+		border-radius: 28rpx;
+		background-color: var(--wd-card-bg);
+		background-image: var(--wd-card-grad);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
 	.field-head {
@@ -1047,29 +1111,41 @@
 	}
 
 	.all-btn {
-		color: var(--th-accent);
-		font-size: 24rpx;
-		font-weight: 900;
+		height: 40rpx;
+		padding: 0 18rpx;
+		border: 1px solid var(--wd-gold-line);
+		border-radius: 999rpx;
+		background: var(--wd-gold-soft);
+		color: var(--wd-gold);
+		font-size: 21rpx;
+		font-weight: 700;
+		line-height: 38rpx;
+	}
+
+	.all-btn:active {
+		background: rgba(212, 175, 115, 0.2);
 	}
 
 	.amount-input-row {
 		display: flex;
 		align-items: center;
-		margin-top: 16rpx;
-		padding-bottom: 14rpx;
-		border-bottom: 4rpx solid var(--th-accent);
+		margin-top: 18rpx;
+		padding-bottom: 12rpx;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
 	.currency-symbol {
 		margin-right: 8rpx;
-		color: var(--th-accent);
-		font-size: 46rpx;
-		font-weight: 900;
+		color: var(--wd-ico);
+		font-size: 42rpx;
+		font-weight: 800;
 		line-height: 1;
 	}
 
 	.amount-input {
 		flex: 1;
+		min-width: 0;
+		width: 0;
 		height: 66rpx;
 		padding: 0;
 		border: 0;
@@ -1078,38 +1154,43 @@
 		background: transparent;
 		background-color: transparent;
 		box-shadow: none;
-		color: var(--th-tx-strong);
-		font-size: 56rpx;
-		font-weight: 950;
+		color: var(--wd-tx);
+		font-size: 54rpx;
+		font-weight: 800;
 		line-height: 66rpx;
 	}
 
 	.amount-input::placeholder {
-		color: rgba(var(--th-ink-rgb), 0.2);
+		color: rgba(243, 229, 208, 0.2);
 		opacity: 1;
 	}
 
 	.amount-placeholder {
-		color: rgba(var(--th-ink-rgb), 0.2);
+		color: rgba(243, 229, 208, 0.2);
 	}
 
 	.limit-tip {
 		display: block;
 		margin-top: 14rpx;
-		color: rgba(246, 217, 138, 0.78);
-		font-size: 22rpx;
-		font-weight: 700;
+		color: var(--wd-tx-dim);
+		font-size: 21rpx;
+		font-weight: 500;
 	}
 
+	/* 收款账户行：卡内软面行，不再自带金边 */
 	.bank-card {
 		display: flex;
 		align-items: center;
 		gap: 18rpx;
-		margin-top: 16rpx;
-		padding: 22rpx 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-radius: 18rpx;
-		background: #0a0a0a;
+		margin-top: 18rpx;
+		padding: 20rpx 22rpx;
+		border: 1px solid var(--wd-row-line);
+		border-radius: 20rpx;
+		background: var(--wd-soft-bg);
+	}
+
+	.bank-card:active {
+		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.bank-icon {
@@ -1117,16 +1198,16 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 62rpx;
-		height: 62rpx;
-		border-radius: 14rpx;
-		background: rgba(212, 175, 55, 0.16);
-		color: #f6d98a;
+		width: 60rpx;
+		height: 60rpx;
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: var(--wd-ico);
 	}
 
 	.bank-card.is-empty .bank-icon {
-		background: rgba(212, 175, 55, 0.16);
-		color: #f6d98a;
+		background: rgba(255, 255, 255, 0.05);
+		color: var(--wd-ico);
 	}
 
 	.bank-copy {
@@ -1138,33 +1219,41 @@
 	}
 
 	.bank-name {
-		color: #ffffff;
-		font-size: 27rpx;
-		font-weight: 900;
+		color: var(--wd-tx-mid);
+		font-size: 26rpx;
+		font-weight: 700;
 	}
 
 	.bank-sub {
-		color: rgba(246, 217, 138, 0.78);
+		color: var(--wd-tx-sub);
 		font-size: 20rpx;
-		font-weight: 800;
+		font-weight: 500;
+		letter-spacing: 0.2px;
 	}
 
 	.lock-tip {
 		display: flex;
 		align-items: center;
 		gap: 12rpx;
-		margin-top: 28rpx;
-		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
-		border-radius: 16rpx;
-		background: #0a0a0a;
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 900;
+		box-sizing: border-box;
+		margin-top: 24rpx;
+		padding: 18rpx 22rpx;
+		border: 1px solid var(--wd-line);
+		border-radius: 20rpx;
+		background: var(--wd-soft-bg);
+		color: var(--wd-tx-sub);
+		font-size: 21rpx;
+		font-weight: 500;
+		line-height: 1.35;
 	}
 
+	.lock-tip:active {
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	/* ── 打码任务列表 ────────────────────────────────────── */
 	.task-panel {
-		margin-top: 28rpx;
+		margin-top: 26rpx;
 		padding-bottom: 36rpx;
 	}
 
@@ -1175,10 +1264,13 @@
 	}
 
 	.task-card {
-		padding: 22rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
-		border-radius: 18rpx;
-		background: #0a0a0a;
+		box-sizing: border-box;
+		padding: 24rpx;
+		border: 1px solid var(--wd-line);
+		border-radius: 24rpx;
+		background-color: var(--wd-card-bg);
+		background-image: var(--wd-card-grad);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
 	.task-card-head {
@@ -1198,23 +1290,23 @@
 	}
 
 	.task-name {
-		color: var(--th-tx-strong);
-		font-size: 27rpx;
-		font-weight: 900;
+		color: var(--wd-tx-mid);
+		font-size: 26rpx;
+		font-weight: 700;
 	}
 
 	.task-time {
 		margin-top: 6rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: var(--wd-tx-dim);
 		font-size: 20rpx;
-		font-weight: 700;
+		font-weight: 500;
 	}
 
 	.task-value {
 		flex-shrink: 0;
-		color: var(--th-accent);
+		color: var(--wd-gold);
 		font-size: 28rpx;
-		font-weight: 950;
+		font-weight: 800;
 	}
 
 	.task-metrics {
@@ -1226,8 +1318,8 @@
 
 	.task-metric {
 		padding: 14rpx 12rpx;
-		border-radius: 14rpx;
-		background: rgba(var(--th-ink-rgb), 0.05);
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.task-metric-label,
@@ -1236,20 +1328,20 @@
 	}
 
 	.task-metric-label {
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: var(--wd-tx-label);
 		font-size: 19rpx;
-		font-weight: 700;
+		font-weight: 500;
 	}
 
 	.task-metric-value {
 		margin-top: 6rpx;
-		color: rgba(var(--th-tx-rgb), 0.92);
+		color: var(--wd-tx-mid);
 		font-size: 22rpx;
-		font-weight: 900;
+		font-weight: 700;
 	}
 
 	.task-metric-value.is-gift {
-		color: var(--th-gold-deep);
+		color: var(--wd-gold);
 	}
 
 	.task-empty {
@@ -1259,9 +1351,9 @@
 		align-items: center;
 		justify-content: center;
 		gap: 16rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 24rpx;
-		font-weight: 800;
+		color: var(--wd-tx-dim);
+		font-size: 23rpx;
+		font-weight: 500;
 	}
 
 	.task-load-more {
@@ -1269,53 +1361,70 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		height: 72rpx;
+		height: 76rpx;
 		margin-top: 22rpx;
-		border-radius: 16rpx;
-		background: rgba(var(--th-accent-rgb), 0.1);
-		color: var(--th-accent);
-		font-size: 24rpx;
-		font-weight: 900;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 18rpx;
+		background: rgba(255, 255, 255, 0.04);
+		color: #D6C5A9;
+		font-size: 23rpx;
+		font-weight: 600;
 	}
 
-	.bottom-bar {
+	.task-load-more:active {
+		background: rgba(255, 255, 255, 0.07);
+	}
+
+	/* ── 底部确认栏 ───────────────────────────────────────── */
+	.wd-bottom {
 		position: fixed;
 		left: 0;
 		right: 0;
 		bottom: 0;
 		z-index: 5;
 		box-sizing: border-box;
-		padding: 20rpx 32rpx calc(22rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0), var(--th-bg) 18%);
+		padding: 20rpx 28rpx calc(22rpx + env(safe-area-inset-bottom));
+		background: linear-gradient(180deg, rgba(11, 11, 13, 0) 0%, #0B0B0D 22%);
 	}
 
-	.submit-btn {
+	/* 主按钮：安静香槟（10% 底 + 28% 线 + 亮金字），不用实心渐变块 */
+	.wd-submit {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		height: 104rpx;
-		border-radius: 18rpx;
-		background: var(--th-accent);
-		color: var(--th-white);
-		font-size: 31rpx;
-		font-weight: 950;
-		box-shadow: 0 16rpx 30rpx rgba(var(--th-accent-rgb), 0.24);
+		height: 96rpx;
+		border: 1px solid rgba(212, 175, 115, 0.28);
+		border-radius: 20rpx;
+		background: rgba(212, 175, 115, 0.10);
+		color: var(--wd-gold);
+		font-size: 29rpx;
+		font-weight: 800;
+		letter-spacing: 0.2px;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 	}
 
-	.submit-btn.disabled {
-		opacity: 0.45;
+	.wd-submit:active {
+		background: rgba(212, 175, 115, 0.16);
+	}
+
+	.wd-submit.disabled {
+		border-color: rgba(255, 255, 255, 0.06);
+		background: rgba(255, 255, 255, 0.03);
+		color: var(--wd-tx-dim);
+		box-shadow: none;
 	}
 
 	.bottom-tip {
 		display: block;
-		margin-top: 18rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 700;
+		margin-top: 16rpx;
+		color: var(--wd-tx-dim);
+		font-size: 21rpx;
+		font-weight: 500;
 		text-align: center;
 	}
 
+	/* ── 选择收款账户弹层 ─────────────────────────────────── */
 	.account-modal-mask {
 		position: fixed;
 		inset: 0;
@@ -1331,12 +1440,274 @@
 		width: 100%;
 		max-height: 76vh;
 		padding: 30rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--wd-line);
 		border-top-left-radius: 34rpx;
 		border-top-right-radius: 34rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.16);
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e2333-rgb), 0.98), rgba(var(--th-dk-08121c-rgb), 0.98));
+		background: #121214;
 	}
 
+	.account-modal-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20rpx;
+	}
+
+	.account-modal-title,
+	.account-modal-sub {
+		display: block;
+	}
+
+	.account-modal-title {
+		color: var(--wd-tx);
+		font-size: 32rpx;
+		font-weight: 800;
+	}
+
+	.account-modal-sub {
+		margin-top: 8rpx;
+		color: var(--wd-tx-sub);
+		font-size: 21rpx;
+		font-weight: 500;
+	}
+
+	.account-modal-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 62rpx;
+		height: 62rpx;
+		border: 1px solid rgba(255, 255, 255, 0.10);
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	.account-options {
+		display: flex;
+		flex-direction: column;
+		gap: 16rpx;
+		margin-top: 26rpx;
+		max-height: 48vh;
+		overflow-y: auto;
+	}
+
+	.account-option {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
+		padding: 20rpx 22rpx;
+		border: 1px solid var(--wd-line);
+		border-radius: 20rpx;
+		background: var(--wd-soft-bg);
+	}
+
+	.account-option.active {
+		border-color: rgba(212, 175, 115, 0.30);
+		background: rgba(212, 175, 115, 0.10);
+	}
+
+	.account-option-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 58rpx;
+		height: 58rpx;
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: var(--wd-ico);
+	}
+
+	.account-option-copy {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.account-option-title-row {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+	}
+
+	.account-option-title {
+		color: var(--wd-tx-mid);
+		font-size: 26rpx;
+		font-weight: 700;
+	}
+
+	.account-default-chip {
+		padding: 4rpx 12rpx;
+		border: 1px solid var(--wd-gold-line);
+		border-radius: 999rpx;
+		background: var(--wd-gold-soft);
+		color: var(--wd-gold);
+		font-size: 18rpx;
+		font-weight: 700;
+	}
+
+	.account-option-sub {
+		display: block;
+		margin-top: 6rpx;
+		color: var(--wd-tx-sub);
+		font-size: 20rpx;
+		font-weight: 500;
+	}
+
+	.wd-manage-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		width: 100%;
+		height: 82rpx;
+		margin-top: 22rpx;
+		border: 1px dashed rgba(255, 255, 255, 0.14);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.03);
+		color: #D6C5A9;
+		font-size: 24rpx;
+		font-weight: 600;
+	}
+
+	.wd-manage-btn:active {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	/* ── 支付密码键盘 ─────────────────────────────────────── */
+	.pin-mask {
+		position: fixed;
+		inset: 0;
+		z-index: 30;
+		display: flex;
+		align-items: flex-end;
+		background: rgba(0, 0, 0, 0.72);
+		backdrop-filter: blur(10rpx);
+	}
+
+	.pin-sheet {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 18rpx 32rpx calc(26rpx + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--wd-line);
+		border-top-left-radius: 34rpx;
+		border-top-right-radius: 34rpx;
+		background: #121214;
+	}
+
+	.pin-handle {
+		width: 76rpx;
+		height: 8rpx;
+		margin: 0 auto 22rpx;
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.18);
+	}
+
+	.pin-head {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	.pin-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 86rpx;
+		height: 86rpx;
+		border: 1px solid var(--wd-row-line);
+		border-radius: 24rpx;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.pin-title {
+		margin-top: 18rpx;
+		color: var(--wd-tx);
+		font-size: 32rpx;
+		font-weight: 800;
+	}
+
+	.pin-desc {
+		margin-top: 10rpx;
+		color: var(--wd-tx-sub);
+		font-size: 22rpx;
+		font-weight: 500;
+	}
+
+	.pin-box-row {
+		display: flex;
+		justify-content: center;
+		gap: 14rpx;
+		margin-top: 34rpx;
+	}
+
+	.pin-box {
+		width: 62rpx;
+		height: 72rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.pin-box.filled {
+		border-color: rgba(212, 175, 115, 0.34);
+		background: rgba(212, 175, 115, 0.08);
+	}
+
+	.pin-box.filled::after {
+		content: '';
+		display: block;
+		width: 16rpx;
+		height: 16rpx;
+		margin: 28rpx auto 0;
+		border-radius: 50%;
+		background: var(--wd-gold);
+	}
+
+	.pin-error {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		margin-top: 18rpx;
+		color: #E4695F;
+		font-size: 22rpx;
+		font-weight: 600;
+	}
+
+	.pin-numpad {
+		margin-top: 28rpx;
+	}
+
+	.pin-numpad-row {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 14rpx;
+		margin-bottom: 14rpx;
+	}
+
+	.pin-numpad-key {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 92rpx;
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.05);
+		color: var(--wd-tx-mid);
+		font-size: 34rpx;
+		font-weight: 700;
+	}
+
+	.pin-numpad-key:active {
+		background: rgba(255, 255, 255, 0.09);
+	}
+
+	.pin-numpad-key.is-blank {
+		background: transparent;
+	}
+
+	/* ── 提现受理成功弹层 ─────────────────────────────────── */
 	.processing-mask {
 		position: fixed;
 		inset: 0;
@@ -1355,10 +1726,11 @@
 		width: 100%;
 		max-width: 560rpx;
 		padding: 30rpx 26rpx 28rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.18);
-		border-radius: 24rpx;
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e2333-rgb), 0.98), rgba(var(--th-dk-08121c-rgb), 0.98));
-		box-shadow: 0 24rpx 70rpx rgba(var(--th-shadow-rgb), 0.42);
+		border: 1px solid var(--wd-line);
+		border-radius: 28rpx;
+		background-color: var(--wd-card-bg);
+		background-image: var(--wd-card-grad);
+		box-shadow: 0 24rpx 70rpx rgba(0, 0, 0, 0.5);
 	}
 
 	.processing-icon {
@@ -1368,8 +1740,9 @@
 		width: 96rpx;
 		height: 96rpx;
 		margin: 0 auto;
+		border: 1px solid var(--wd-row-line);
 		border-radius: 50%;
-		background: rgba(var(--th-accent-rgb), 0.16);
+		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.processing-title,
@@ -1381,25 +1754,25 @@
 
 	.processing-title {
 		margin-top: 18rpx;
-		color: var(--th-tx-strong);
-		font-size: 32rpx;
-		font-weight: 950;
+		color: var(--wd-tx);
+		font-size: 30rpx;
+		font-weight: 800;
 	}
 
 	.processing-desc {
 		margin-top: 8rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.35;
+		color: var(--wd-tx-sub);
+		font-size: 21rpx;
+		font-weight: 500;
+		line-height: 1.4;
 	}
 
 	.processing-card {
 		margin-top: 24rpx;
 		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.16);
-		border-radius: 18rpx;
-		background: rgba(var(--th-dk-06111a-rgb), 0.5);
+		border: 1px solid var(--wd-row-line);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.024);
 	}
 
 	.processing-row {
@@ -1411,17 +1784,17 @@
 	}
 
 	.processing-label {
-		color: rgba(var(--th-tx-rgb), 0.85);
+		color: var(--wd-tx-sub);
 		font-size: 21rpx;
-		font-weight: 800;
+		font-weight: 500;
 	}
 
 	.processing-value,
 	.processing-status {
 		min-width: 0;
-		color: rgba(var(--th-tx-rgb), 0.94);
+		color: var(--wd-tx-mid);
 		font-size: 22rpx;
-		font-weight: 900;
+		font-weight: 700;
 		text-align: right;
 		word-break: break-all;
 	}
@@ -1440,12 +1813,13 @@
 	}
 
 	.processing-copy-icon {
-		color: var(--th-accent) !important;
+		color: var(--wd-ico) !important;
 	}
 
 	.processing-value.amount {
-		color: var(--th-accent);
+		color: var(--wd-gold);
 		font-size: 30rpx;
+		font-weight: 800;
 	}
 
 	.processing-status {
@@ -1454,16 +1828,17 @@
 		justify-content: center;
 		gap: 6rpx;
 		padding: 6rpx 14rpx;
+		border: 1px solid var(--wd-gold-line);
 		border-radius: 999rpx;
-		background: rgba(var(--th-gold-deep-rgb), 0.14);
-		color: var(--th-gold-deep);
+		background: var(--wd-gold-soft);
+		color: var(--wd-gold);
 		font-size: 20rpx;
 	}
 
 	.processing-divider {
 		height: 1rpx;
 		margin: 12rpx 0;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: var(--wd-row-line);
 	}
 
 	.processing-bank {
@@ -1478,9 +1853,9 @@
 		justify-content: center;
 		gap: 8rpx;
 		margin-top: 18rpx;
-		color: rgba(var(--th-gold-deep-rgb), 0.9);
-		font-size: 21rpx;
-		font-weight: 800;
+		color: var(--wd-tx-dim);
+		font-size: 20rpx;
+		font-weight: 500;
 		line-height: 1.4;
 	}
 
@@ -1502,266 +1877,27 @@
 		margin-top: 24rpx;
 	}
 
-	.processing-btn {
+	.wd-process-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: 1;
 		height: 82rpx;
-		border-radius: 18rpx;
-		background: var(--th-accent);
-		color: var(--th-white);
-		font-size: 27rpx;
-		font-weight: 950;
-	}
-
-	.processing-btn.secondary {
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.3);
-		background: rgba(var(--th-ink-rgb), 0.03);
-		color: var(--th-tx-strong);
-	}
-
-	.account-modal-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 20rpx;
-	}
-
-	.account-modal-title,
-	.account-modal-sub {
-		display: block;
-	}
-
-	.account-modal-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 950;
-	}
-
-	.account-modal-sub {
-		margin-top: 8rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 700;
-	}
-
-	.account-modal-close {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 62rpx;
-		height: 62rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
-	}
-
-	.account-options {
-		display: flex;
-		flex-direction: column;
-		gap: 16rpx;
-		margin-top: 26rpx;
-		max-height: 48vh;
-		overflow-y: auto;
-	}
-
-	.account-option {
-		display: flex;
-		align-items: center;
-		gap: 18rpx;
-		padding: 20rpx 22rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.16);
-		border-radius: 18rpx;
-		background: rgba(var(--th-dk-0f1b26-rgb), 0.82);
-	}
-
-	.account-option.active {
-		border-color: rgba(var(--th-accent-rgb), 0.62);
-		background: rgba(var(--th-accent-rgb), 0.12);
-	}
-
-	.account-option-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 58rpx;
-		height: 58rpx;
-		border-radius: 14rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent-2);
-	}
-
-	.account-option-copy {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.account-option-title-row {
-		display: flex;
-		align-items: center;
-		gap: 12rpx;
-	}
-
-	.account-option-title {
-		color: var(--th-tx-strong);
+		border: 1px solid rgba(212, 175, 115, 0.28);
+		border-radius: 20rpx;
+		background: rgba(212, 175, 115, 0.10);
+		color: var(--wd-gold);
 		font-size: 26rpx;
-		font-weight: 900;
-	}
-
-	.account-default-chip {
-		padding: 4rpx 10rpx;
-		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.16);
-		color: var(--th-accent);
-		font-size: 18rpx;
-		font-weight: 900;
-	}
-
-	.account-option-sub {
-		display: block;
-		margin-top: 6rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 20rpx;
 		font-weight: 800;
 	}
 
-	.manage-account-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		width: 100%;
-		height: 82rpx;
-		margin-top: 22rpx;
-		border: 1rpx dashed rgba(var(--th-accent-rgb), 0.45);
-		border-radius: 18rpx;
-		background: rgba(var(--th-accent-rgb), 0.08);
-		color: var(--th-accent);
-		font-size: 25rpx;
-		font-weight: 900;
+	.wd-process-btn:active {
+		background: rgba(212, 175, 115, 0.16);
 	}
 
-	.pin-mask {
-		position: fixed;
-		inset: 0;
-		z-index: 30;
-		display: flex;
-		align-items: flex-end;
-		background: rgba(0, 0, 0, 0.72);
-		backdrop-filter: blur(10rpx);
-	}
-
-	.pin-sheet {
-		box-sizing: border-box;
-		width: 100%;
-		padding: 18rpx 32rpx calc(26rpx + env(safe-area-inset-bottom));
-		border-top-left-radius: 34rpx;
-		border-top-right-radius: 34rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.16);
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e2333-rgb), 0.98), rgba(var(--th-dk-08121c-rgb), 0.98));
-	}
-
-	.pin-handle {
-		width: 76rpx;
-		height: 8rpx;
-		margin: 0 auto 22rpx;
-		border-radius: 999rpx;
-		background: rgba(var(--th-tx-rgb), 0.22);
-	}
-
-	.pin-head {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		text-align: center;
-	}
-
-	.pin-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 86rpx;
-		height: 86rpx;
-		border-radius: 24rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-	}
-
-	.pin-title {
-		margin-top: 18rpx;
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 950;
-	}
-
-	.pin-desc {
-		margin-top: 10rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 23rpx;
-		font-weight: 700;
-	}
-
-	.pin-box-row {
-		display: flex;
-		justify-content: center;
-		gap: 14rpx;
-		margin-top: 34rpx;
-	}
-
-	.pin-box {
-		width: 62rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.22);
-		border-radius: 14rpx;
-		background: rgba(var(--th-ink-rgb), 0.05);
-	}
-
-	.pin-box.filled::after {
-		content: '';
-		display: block;
-		width: 16rpx;
-		height: 16rpx;
-		margin: 28rpx auto 0;
-		border-radius: 50%;
-		background: var(--th-accent);
-	}
-
-	.pin-error {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		margin-top: 18rpx;
-		color: var(--th-danger);
-		font-size: 22rpx;
-		font-weight: 800;
-	}
-
-	.pin-numpad {
-		margin-top: 28rpx;
-	}
-
-	.pin-numpad-row {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 14rpx;
-		margin-bottom: 14rpx;
-	}
-
-	.pin-numpad-key {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 92rpx;
-		border-radius: 18rpx;
-		background: rgba(var(--th-ink-rgb), 0.07);
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-	}
-
-	.pin-numpad-key.is-blank {
-		background: transparent;
+	.wd-process-btn.secondary {
+		border-color: rgba(255, 255, 255, 0.12);
+		background: rgba(255, 255, 255, 0.04);
+		color: #D6C5A9;
 	}
 </style>

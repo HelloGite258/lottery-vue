@@ -4398,63 +4398,6 @@ html[data-theme='light'] .recharge-page .payment-action.secondary {
 	color: rgba(var(--th-tx-rgb), 0.8);
 }
 
-/* 提现页：黑底金边，不再用半透明绿底 */
-html .withdraw-page .balance-card,
-html .withdraw-page .bank-card,
-html .withdraw-page .lock-tip,
-html .withdraw-page .task-card,
-html[data-theme='light'] .withdraw-page .balance-card,
-html[data-theme='light'] .withdraw-page .bank-card,
-html[data-theme='light'] .withdraw-page .lock-tip,
-html[data-theme='light'] .withdraw-page .task-card {
-	background: #0a0a0a !important;
-	border: 1px solid rgba(212, 175, 55, 0.45) !important;
-	box-shadow: none !important;
-}
-
-html .withdraw-page .balance-label,
-html .withdraw-page .section-label,
-html .withdraw-page .limit-tip,
-html .withdraw-page .bank-sub,
-html .withdraw-page .lock-tip,
-html .withdraw-page .locked-text,
-html[data-theme='light'] .withdraw-page .balance-label,
-html[data-theme='light'] .withdraw-page .section-label,
-html[data-theme='light'] .withdraw-page .limit-tip,
-html[data-theme='light'] .withdraw-page .bank-sub,
-html[data-theme='light'] .withdraw-page .lock-tip,
-html[data-theme='light'] .withdraw-page .locked-text {
-	color: #f6d98a !important;
-}
-
-html .withdraw-page .balance-value,
-html .withdraw-page .bank-name,
-html[data-theme='light'] .withdraw-page .balance-value,
-html[data-theme='light'] .withdraw-page .bank-name {
-	color: #ffffff !important;
-}
-
-html .withdraw-page .bank-icon,
-html[data-theme='light'] .withdraw-page .bank-icon {
-	background: rgba(212, 175, 55, 0.16) !important;
-	color: #f6d98a !important;
-}
-
-/* 选择收款账户：浅色主题把 --th-dk-* 收成深绿，弹层会整片发绿 */
-html .withdraw-page .account-modal,
-html[data-theme='light'] .withdraw-page .account-modal,
-html .withdraw-page .account-option,
-html[data-theme='light'] .withdraw-page .account-option {
-	background: #0a0a0a !important;
-	border-color: rgba(212, 175, 55, 0.45) !important;
-}
-
-html .withdraw-page .account-option.active,
-html[data-theme='light'] .withdraw-page .account-option.active {
-	background: rgba(212, 175, 55, 0.12) !important;
-	border-color: rgba(212, 175, 55, 0.72) !important;
-}
-
 /* 投注页背景跟「我的」一样的黑金 wash，不用赌场底图 */
 html .manual-page,
 html[data-theme='light'] .manual-page {
@@ -6175,95 +6118,6 @@ html .account-sheet.is-guest .menu-row .row-arrow {
 	transform: rotate(45deg) !important;
 }
 
-/* 账户安全菜单行：与「我的」页一样每行铺 zhanghu.webp */
-html .security-page .menu-card,
-html[data-theme='light'] .security-page .menu-card {
-	display: flex !important;
-	flex-direction: column !important;
-	gap: 10px !important;
-	overflow: visible !important;
-	border: 0 !important;
-	background: transparent !important;
-	background-image: none !important;
-	box-shadow: none !important;
-}
-
-html .security-page .menu-row,
-html[data-theme='light'] .security-page .menu-row {
-	display: flex !important;
-	align-items: center !important;
-	box-sizing: border-box !important;
-	height: auto !important;
-	min-height: 74px !important;
-	padding: 10px 26px 10px 18px !important;
-	border-style: none !important;
-	border-width: 0 !important;
-	border-image: none !important;
-	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
-	background-repeat: no-repeat !important;
-	background-position: center center !important;
-	background-size: 100% 100% !important;
-	background-clip: border-box !important;
-}
-
-html .security-page .menu-row .row-icon,
-html[data-theme='light'] .security-page .menu-row .row-icon {
-	position: static !important;
-	left: auto !important;
-	top: auto !important;
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	box-sizing: border-box !important;
-	flex: 0 0 36px !important;
-	width: 36px !important;
-	height: 36px !important;
-	margin: 0 12px 0 0 !important;
-	border: 1.5px solid rgba(212, 175, 55, 0.9) !important;
-	border-radius: 50% !important;
-	background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88)) !important;
-	box-shadow: inset 0 0 0 1px rgba(246, 217, 138, 0.16) !important;
-	transform: none !important;
-	color: #f6d98a !important;
-	overflow: hidden !important;
-}
-
-html .security-page .menu-row .row-copy,
-html[data-theme='light'] .security-page .menu-row .row-copy {
-	flex: 1 !important;
-	min-width: 0 !important;
-	gap: 4px !important;
-}
-
-html .security-page .menu-row .row-title,
-html[data-theme='light'] .security-page .menu-row .row-title {
-	color: #f6d98a !important;
-	font-size: 15px !important;
-	font-weight: 800 !important;
-	line-height: 1.15 !important;
-}
-
-html .security-page .menu-row .row-desc,
-html[data-theme='light'] .security-page .menu-row .row-desc {
-	color: rgba(246, 217, 138, 0.72) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	line-height: 1.2 !important;
-}
-
-html .security-page .menu-row .row-arrow,
-html[data-theme='light'] .security-page .menu-row .row-arrow {
-	display: block !important;
-	flex: 0 0 8px !important;
-	width: 8px !important;
-	height: 8px !important;
-	margin-left: 8px !important;
-	border-top: 2px solid #f6d98a !important;
-	border-right: 2px solid #f6d98a !important;
-	transform: rotate(45deg) !important;
-}
-
 /* 设置页菜单行：与「我的」/账户安全一样每行铺 zhanghu.webp */
 html .settings-page .menu-card,
 html[data-theme='light'] .settings-page .menu-card {
@@ -6361,35 +6215,6 @@ html[data-theme='light'] .settings-page .menu-row .row-arrow {
 html .settings-page .section-title,
 html[data-theme='light'] .settings-page .section-title {
 	color: #f6d98a !important;
-}
-
-html .security-page .status-tag,
-html[data-theme='light'] .security-page .status-tag {
-	height: 22px !important;
-	padding: 0 8px !important;
-	border-radius: 999px !important;
-}
-
-html .security-page .status-tag.is-bound,
-html[data-theme='light'] .security-page .status-tag.is-bound {
-	background: rgba(212, 175, 55, 0.18) !important;
-	border: 1px solid rgba(212, 175, 55, 0.55) !important;
-}
-
-html .security-page .status-tag.is-unbound,
-html[data-theme='light'] .security-page .status-tag.is-unbound {
-	background: rgba(255, 255, 255, 0.06) !important;
-	border: 1px solid rgba(246, 217, 138, 0.22) !important;
-}
-
-html .security-page .status-tag.is-bound .status-tag-text,
-html[data-theme='light'] .security-page .status-tag.is-bound .status-tag-text {
-	color: #f6d98a !important;
-}
-
-html .security-page .status-tag.is-unbound .status-tag-text,
-html[data-theme='light'] .security-page .status-tag.is-unbound .status-tag-text {
-	color: rgba(246, 217, 138, 0.72) !important;
 }
 
 /* 首页开奖卡：简洁深底金边（参考新版布局），不再用 wode.webp 九宫格 */
@@ -8714,10 +8539,11 @@ html [class*='btn'].is-disabled {
 	filter: saturate(0.35) !important;
 }
 
-/* 漏网主按钮（类名不含 btn/submit 关键词）补齐 */
+/* 漏网主按钮（类名不含 btn/submit 关键词）补齐。
+   .hz-play / .hz-official-go 已从这里摘掉：CHISPAZO 底部「投注」钮有
+   未就绪/就绪两种状态、「Consultar」是幽灵胶囊，统一涂成金色实心会把
+   禁用态伪装成可点；这两个改由 hispazoo/index.vue 自己的样式块管理。 */
 html .quick-select-generate.quick-select-generate,
-html .hz-play.hz-play,
-html .hz-official-go.hz-official-go,
 html .rc-fast.rc-fast,
 html .rc-gift.rc-gift {
 	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
@@ -8726,9 +8552,7 @@ html .rc-gift.rc-gift {
 	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25) !important;
 }
 
-html .quick-select-generate .quick-select-generate-text,
-html .hz-play text,
-html .hz-official-go text {
+html .quick-select-generate .quick-select-generate-text {
 	color: #141311 !important;
 }
 
@@ -9448,25 +9272,25 @@ html .customer-page.customer-page .faq-desc {
 	font-weight: 500 !important;
 }
 
+/* 展开只提亮白线，不再加金色描边 + 金色径向底（整页去金） */
 html .customer-page.customer-page .service-card.is-open {
-	border-color: rgba(212, 175, 115, 0.26) !important;
-	background-image:
-		radial-gradient(130% 130% at 15% 0%, rgba(212, 175, 115, 0.08), transparent 52%),
-		radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
+/* 品牌图标退到中性底片里：彩色只剩 18px 的图形本体 */
 html .customer-page.customer-page .service-icon {
 	width: 28px !important;
 	height: 28px !important;
-	border-radius: 0 !important;
-	background: transparent !important;
+	border-radius: 8px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
 	color: var(--sub-ico) !important;
 }
 
 html .customer-page.customer-page .service-icon-img {
-	width: 28px !important;
-	height: 28px !important;
-	border-radius: 8px !important;
+	width: 18px !important;
+	height: 18px !important;
+	border-radius: 5px !important;
+	opacity: 0.9 !important;
 }
 
 html .customer-page.customer-page .service-title {
@@ -10660,4 +10484,129 @@ html .bet-records-page.bet-records-page .cx-row {
 html .bet-records-page.bet-records-page .cx-chip {
 	min-height: 30px !important;
 	padding: 6px 4px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TRIS / CHISPAZO 玩法页 —— 统一成首页 lobby 的深黑金语言
+   · 页头：摘掉 tanchuang.webp 弹窗金框 → 毛玻璃横条（与记录页/客服页同款）
+   · 投注卡：摘掉 chouti/tanchuang 金框 → #131315 径向平卡 + 6% 白描边
+   只作用于 .manual-page（TRIS/手动投注 mobileBetStep2）与 .hz-page（CHISPAZO），
+   赛车、独立落地页等其它玩法页不受影响。
+   ═══════════════════════════════════════════════════════════════════════ */
+html .manual-page,
+html[data-theme='light'] .manual-page {
+	background-color: #0A0A0A !important;
+	background-image: radial-gradient(120% 46% at 50% -6%, rgba(223, 199, 158, 0.06), transparent 62%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center top !important;
+	background-size: 100% 100% !important;
+}
+
+html .manual-page .play-page-header,
+html .hz-page .play-page-header,
+html[data-theme='light'] .manual-page .play-page-header,
+html[data-theme='light'] .hz-page .play-page-header {
+	box-sizing: border-box !important;
+	height: auto !important;
+	border-style: solid !important;
+	border-width: 0 !important;
+	border-color: transparent !important;
+	border-top: 0 !important;
+	border-right: 0 !important;
+	border-left: 0 !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+	border-radius: 0 !important;
+	border-image-source: none !important;
+	border-image-slice: 0 !important;
+	border-image-width: 0 !important;
+	border-image-repeat: stretch !important;
+	background-color: rgba(11, 11, 13, 0.86) !important;
+	background-image: none !important;
+	background-clip: border-box !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	padding: calc(env(safe-area-inset-top) + 12px) 16px 12px !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+	backdrop-filter: blur(18px) saturate(1.15) !important;
+}
+
+html .manual-page .play-page-header .back-btn,
+html .hz-page .play-page-header .back-btn,
+html[data-theme='light'] .manual-page .play-page-header .back-btn,
+html[data-theme='light'] .hz-page .play-page-header .back-btn {
+	width: 36px !important;
+	height: 36px !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	border: 1px solid rgba(255, 255, 255, 0.10) !important;
+	border-radius: 50% !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html .manual-page .play-page-header .back-btn .uni-icons,
+html .manual-page .play-page-header .back-btn [class*='uniui-'],
+html .hz-page .play-page-header .back-btn .uni-icons,
+html .hz-page .play-page-header .back-btn [class*='uniui-'] {
+	color: #C8B08A !important;
+}
+
+html .manual-page .play-page-header .game-name,
+html .hz-page .play-page-header .game-name {
+	color: #F3E5D0 !important;
+	font-size: 17px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.2px !important;
+}
+
+html .manual-page .play-page-header .game-schedule,
+html .hz-page .play-page-header .game-schedule {
+	margin-top: 3px !important;
+	color: #8C8275 !important;
+	font-size: 11.5px !important;
+	font-weight: 500 !important;
+	text-shadow: none !important;
+}
+
+html .manual-page .play-page-header .header-record-btn,
+html .manual-page .play-page-header .header-history-btn,
+html .hz-page .play-page-header .header-record-btn,
+html .hz-page .play-page-header .header-history-btn {
+	padding: 8px 11px !important;
+	border: 1px solid rgba(255, 255, 255, 0.10) !important;
+	border-radius: 999px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html .manual-page .play-page-header .header-record-text,
+html .hz-page .play-page-header .header-record-text {
+	color: #D6C5A9 !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+}
+
+html .manual-page .play-page-header .header-record-btn .uni-icons,
+html .manual-page .play-page-header .header-history-btn .svg-icon,
+html .hz-page .play-page-header .header-record-btn .uni-icons,
+html .hz-page .play-page-header .header-history-btn .svg-icon {
+	color: #C8B08A !important;
+}
+
+/* 投注卡 / 金额卡：金框 → 平卡（同首页卡面配方） */
+html .manual-page .editor-card,
+html .manual-page .amount-card,
+html[data-theme='light'] .manual-page .editor-card,
+html[data-theme='light'] .manual-page .amount-card {
+	box-sizing: border-box !important;
+	overflow: visible !important;
+	border-style: solid !important;
+	border-width: 1px !important;
+	border-color: rgba(255, 255, 255, 0.06) !important;
+	border-radius: 14px !important;
+	border-image-source: none !important;
+	border-image-slice: 0 !important;
+	border-image-width: 0 !important;
+	background-color: transparent !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%) !important;
+	background-clip: border-box !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35) !important;
 }

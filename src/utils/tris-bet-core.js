@@ -195,36 +195,29 @@ function isLast1PlayCode(code) {
 	return code === 'FINAL' || code === 'LAST1'
 }
 
-const SUPER_PLAY_ART = {
-	DIRECTA5: '/static/beijn/anniu/directa5.webp',
-	DIRECT5: '/static/beijn/anniu/directa5.webp',
-	DIRECTA4: '/static/beijn/anniu/directa4.webp',
-	DIRECT4: '/static/beijn/anniu/directa4.webp',
-	DIRECTA3: '/static/beijn/anniu/directa3.webp',
-	DIRECT3: '/static/beijn/anniu/directa3.webp',
-	PARINICIAL: '/static/beijn/anniu/super2.webp',
-	FRONT2: '/static/beijn/anniu/super2.webp'
+/**
+ * 玩法分组键。
+ * 原先是 10 张金色大理石位图（super2…suma）的路径，投注页的玩法快捷块现在改成
+ * 纯文字（见 i18n `bet.chip`），位图已全部弃用；这里只保留「同一玩法的不同写法
+ * 归到同一组」的语义，供 mergeMissingSuperPlays 去重使用。
+ */
+const SUPER_PLAY_GROUP = {
+	DIRECTA5: 'direct5',
+	DIRECT5: 'direct5',
+	DIRECTA4: 'direct4',
+	DIRECT4: 'direct4',
+	DIRECTA3: 'direct3',
+	DIRECT3: 'direct3',
+	PARINICIAL: 'front2',
+	FRONT2: 'front2'
 }
 
 export function getSuperPlayArt(mode) {
-	return SUPER_PLAY_ART[basicPlayCode(mode)] || ''
+	return SUPER_PLAY_GROUP[basicPlayCode(mode)] || ''
 }
-
-const ANY_PICK_ART = {
-	5: '/static/beijn/anniu/super5.webp',
-	4: '/static/beijn/anniu/super4.webp',
-	3: '/static/beijn/anniu/super3.webp',
-	1: '/static/beijn/anniu/rapido.webp'
-}
-
-export function getAnyPickArt(n) {
-	return ANY_PICK_ART[Number(n)] || ''
-}
-
-export const NO_POSITION_DAN_ART = '/static/beijn/anniu/location.webp'
-export const SUM_PLAY_ART = '/static/beijn/anniu/sum.webp'
 
 export const ANY_PICK_COUNTS = [1, 5, 4, 3]
+
 
 /** 任选 5/4/3 走排列：5 位任意排列、4 位排列、3 位组选。任选 1 仍是不定位。 */
 export const ANY_PICK_PERM = {

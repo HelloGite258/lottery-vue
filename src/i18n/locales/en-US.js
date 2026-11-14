@@ -2597,6 +2597,19 @@ export default {
       DAN_TUO_4D: '4D Banker-Drag',
       DAN_TUO_5D: '5D Banker-Drag',
     },
+    // 投注页玩法快捷块的短标签：对应原先 10 张金色位图上的文字
+    chip: {
+      s2: 'SUPER 2',
+      s3: 'SUPER 3',
+      s4: 'SUPER 4',
+      s5: 'SUPER 5',
+      rapido: 'RAPIDO',
+      d3: 'DIRECTA 3',
+      d4: 'DIRECTA 4',
+      d5: 'DIRECTA 5',
+      nofija: 'NO FIJA',
+      suma: 'SUMA',
+    },
     cats: {
       basic: 'Basic',
       combo: 'Combo',

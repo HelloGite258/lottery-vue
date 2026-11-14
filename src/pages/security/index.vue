@@ -2,154 +2,149 @@
 	<view class="security-page">
 		<view class="page-bg"></view>
 
-		<!-- 顶部导航 -->
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<!-- 顶部导航：与首页/客服页一致的纯平磨砂页头，不再用弹窗金框位图 -->
+		<view class="sec-header">
+			<button class="sec-back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#E2D4BC"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('drawer.items.security') }}</text>
-				<text class="header-desc">{{ $t('security.pageDesc') }}</text>
+			<view class="sec-head-copy">
+				<text class="sec-title">{{ $t('drawer.items.security') }}</text>
+				<text class="sec-sub">{{ $t('security.pageDesc') }}</text>
 			</view>
 		</view>
 
 		<scroll-view scroll-y class="content-scroll">
 			<view class="page-content">
 
-				<!-- ── 安全状态卡 ── -->
-				<view class="status-card">
-					<!-- 盾牌装饰 -->
-					<view class="shield-wrap">
-						<view :class="['shield-icon', 'level-' + securityLevel]">
-							<uni-icons  custom-prefix="iconfont" type="icon-anquandengji" size="28" :color="securityLevelColor"></uni-icons>
+				<!-- ── 安全等级主卡 ── -->
+				<view class="sec-hero">
+					<view class="sec-hero-top">
+						<view class="sec-shield">
+							<uni-icons custom-prefix="iconfont" type="icon-anquandengji" size="26" color="#141311"></uni-icons>
+						</view>
+						<view class="sec-hero-copy">
+							<text class="sec-hero-label">{{ $t('security.levelTitle') }}</text>
+							<text class="sec-hero-level">{{ $t('security.level.' + securityLevel) }}</text>
+						</view>
+						<view class="sec-score">
+							<text class="sec-score-val">{{ securityScore }}</text>
+							<text class="sec-score-max">/4</text>
 						</view>
 					</view>
 
-					<view class="status-main">
-						<!-- 安全等级标题 + 等级条 -->
-						<view class="level-row">
-							<text class="level-label">{{ $t('security.levelTitle') }}</text>
-							<view class="level-bar">
-								<view
-									v-for="i in 4"
-									:key="i"
-									:class="['level-dot', { 'is-on': i <= securityScore, ['tone-' + securityLevel]: i <= securityScore }]"
-								></view>
-							</view>
-							<text :class="['level-badge', 'level-' + securityLevel]">
-								{{ $t('security.level.' + securityLevel) }}
-							</text>
-						</view>
+					<view class="sec-bar">
+						<view
+							v-for="i in 4"
+							:key="i"
+							:class="['sec-bar-seg', { 'is-on': i <= securityScore }]"
+						></view>
+					</view>
 
-						<view v-if="securityAdviceItems.length" class="security-advice-list">
-							<view
-								v-for="item in securityAdviceItems"
-								:key="item.key"
-								class="security-advice-item"
-							>
-								<uni-icons type="info-filled" size="13" color="var(--th-gold-amber)"></uni-icons>
-								<text class="security-advice-text">{{ item.text }}</text>
-							</view>
+					<view v-if="securityAdviceItems.length" class="sec-advice">
+						<view
+							v-for="item in securityAdviceItems"
+							:key="item.key"
+							class="sec-advice-row"
+						>
+							<view class="sec-advice-dot"></view>
+							<text class="sec-advice-text">{{ item.text }}</text>
 						</view>
+					</view>
 
-						<!-- 上次登录 -->
-						<view class="status-meta">
-							<view class="meta-row">
-								<uni-icons type="clock" size="14" color="rgba(var(--th-tx-rgb), 0.85)"></uni-icons>
-								<text class="meta-text">{{ $t('security.lastLogin') }} {{ lastLoginTime }}</text>
-							</view>
-						</view>
+					<view class="sec-meta">
+						<uni-icons type="clock" size="13" color="#6E6559"></uni-icons>
+						<text class="sec-meta-text">{{ $t('security.lastLogin') }} {{ lastLoginTime }}</text>
 					</view>
 				</view>
 
 				<!-- ── 密码管理 ── -->
-				<view class="menu-section">
-					<text class="section-title">{{ $t('security.passwords') }}</text>
-					<view class="menu-card">
+				<view class="sec-section">
+					<text class="sec-section-title">{{ $t('security.passwords') }}</text>
+					<view class="sec-card">
 						<view
 							v-for="(item, index) in passwordItems"
 							:key="item.key"
-							:class="['menu-row', { 'is-last': index === passwordItems.length - 1 }]"
+							:class="['sec-row', { 'is-last': index === passwordItems.length - 1 }]"
 							@tap="handleTap(item)"
 						>
-							<view :class="['row-icon', 'is-' + item.tone]">
+							<view class="sec-row-ico">
 								<uni-icons
 									v-if="item.customPrefix"
 									:custom-prefix="item.customPrefix"
 									:type="item.icon"
 									size="20"
-									color="currentColor"
+									color="#C8B08A"
 								></uni-icons>
 								<uni-icons
 									v-else
 									:type="item.icon"
 									size="20"
-									color="currentColor"
+									color="#C8B08A"
 								></uni-icons>
 							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ item.label }}</text>
-								<text v-if="item.desc" class="row-desc">{{ item.desc }}</text>
+							<view class="sec-row-copy">
+								<text class="sec-row-title">{{ item.label }}</text>
+								<text v-if="item.desc" class="sec-row-desc">{{ item.desc }}</text>
 							</view>
-							<view class="row-arrow"></view>
+							<text class="sec-chev">›</text>
 						</view>
 					</view>
 				</view>
 
 				<!-- ── 账号绑定 ── -->
-				<view class="menu-section">
-					<text class="section-title">{{ $t('security.bindings') }}</text>
-					<view class="menu-card">
+				<view class="sec-section">
+					<text class="sec-section-title">{{ $t('security.bindings') }}</text>
+					<view class="sec-card">
 						<view
 							v-for="(item, index) in bindingItems"
 							:key="item.key"
-							:class="['menu-row', { 'is-last': index === bindingItems.length - 1 }]"
+							:class="['sec-row', { 'is-last': index === bindingItems.length - 1 }]"
 							@tap="handleTap(item)"
 						>
-							<view :class="['row-icon', 'is-' + item.tone]">
-								<uni-icons :type="item.icon" size="20" color="currentColor"></uni-icons>
+							<view class="sec-row-ico">
+								<uni-icons :type="item.icon" size="20" color="#C8B08A"></uni-icons>
 							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ item.label }}</text>
-								<text v-if="item.desc" class="row-desc">{{ item.desc }}</text>
+							<view class="sec-row-copy">
+								<text class="sec-row-title">{{ item.label }}</text>
+								<text v-if="item.desc" class="sec-row-desc">{{ item.desc }}</text>
 							</view>
-							<view :class="['status-tag', item.bound ? 'is-bound' : 'is-unbound']">
-								<text class="status-tag-text">
+							<view :class="['sec-tag', item.bound ? 'is-bound' : 'is-unbound']">
+								<text class="sec-tag-text">
 									{{ item.bound ? $t('security.bound') : $t('security.unbound') }}
 								</text>
 							</view>
-							<view class="row-arrow"></view>
+							<text class="sec-chev">›</text>
 						</view>
 					</view>
 				</view>
 
 				<!-- ── 风险与帮助 ── -->
-				<view class="menu-section">
-					<text class="section-title">{{ $t('security.risk') }}</text>
-					<view class="menu-card">
+				<view class="sec-section">
+					<text class="sec-section-title">{{ $t('security.risk') }}</text>
+					<view class="sec-card">
 						<view
 							v-for="(item, index) in riskItems"
 							:key="item.key"
-							:class="['menu-row', { 'is-last': index === riskItems.length - 1 }]"
+							:class="['sec-row', { 'is-last': index === riskItems.length - 1 }]"
 							@tap="handleTap(item)"
 						>
-							<view :class="['row-icon', 'is-' + item.tone]">
-								<uni-icons :type="item.icon" size="20" color="currentColor"></uni-icons>
+							<view class="sec-row-ico">
+								<uni-icons :type="item.icon" size="20" color="#C8B08A"></uni-icons>
 							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ item.label }}</text>
+							<view class="sec-row-copy">
+								<text class="sec-row-title">{{ item.label }}</text>
 							</view>
-							<view class="row-arrow"></view>
+							<text class="sec-chev">›</text>
 						</view>
 					</view>
 				</view>
 
 				<!-- ── 安全提示 ── -->
-				<view class="safety-tip">
-					<view class="tip-icon-wrap">
-						<uni-icons type="info-filled" size="24" color="var(--th-gold)"></uni-icons>
+				<view class="sec-tip">
+					<view class="sec-tip-ico">
+						<uni-icons type="info-filled" size="16" color="#C8B08A"></uni-icons>
 					</view>
-					<text class="tip-text">{{ $t('security.safetyTip') }}</text>
+					<text class="sec-tip-text">{{ $t('security.safetyTip') }}</text>
 				</view>
 
 				<view class="bottom-pad"></view>
@@ -219,16 +214,6 @@
 				if (this.securityScore <= 2) return 'medium'
 				return 'high'
 			},
-			securityLevelIcon() {
-				if (this.securityLevel === 'high')   return 'locked'
-				if (this.securityLevel === 'medium') return 'lock'
-				return 'info'
-			},
-			securityLevelColor() {
-				if (this.securityLevel === 'high')   return 'var(--th-accent)'
-				if (this.securityLevel === 'medium') return 'var(--th-gold-amber)'
-				return 'var(--th-danger)'
-			},
 			securityAdviceItems() {
 				return [
 					{
@@ -258,7 +243,6 @@
 					{
 						key: 'change-login-pwd',
 						icon: 'locked',
-						tone: 'blue',
 						label: this.$t('settings.changeLoginPwd'),
 						desc:  this.$t('settings.changeLoginPwdDesc'),
 						url: '/change-login-pwd'
@@ -266,7 +250,6 @@
 					{
 						key: 'change-pay-pwd',
 						icon: 'icon-meiyuan',
-						tone: 'gold',
 						customPrefix: 'iconfont',
 						label: this.payPwdSet
 							? this.$t('settings.changePayPwd')
@@ -286,7 +269,6 @@
 					{
 						key: 'bind-phone',
 						icon: 'phone-filled',
-						tone: 'blue',
 						label: this.$t('security.bindPhone'),
 						desc: s.mobile
 							? s.mobile
@@ -297,7 +279,6 @@
 					{
 						key: 'bind-email',
 						icon: 'email-filled',
-						tone: 'gold',
 						label: this.$t('security.bindEmail'),
 						desc: s.email
 							? s.email
@@ -308,7 +289,6 @@
 					{
 						key: 'real-name',
 						icon: 'person',
-						tone: 'cyan',
 						label: this.$t('security.realName'),
 						desc: s.realName
 							? s.realName
@@ -320,16 +300,9 @@
 			},
 			riskItems() {
 				return [
-					// {
-					// 	key: 'appeal',
-					// 	icon: 'info',
-					// 	tone: 'orange',
-					// 	label: this.$t('security.appeal')
-					// },
 					{
 						key: 'help',
 						icon: 'help',
-						tone: 'cyan',
 						label: this.$t('security.helpCenter'),
 						url: '/security-faq'
 					}
@@ -412,13 +385,30 @@
 	}
 	button::after { display: none; }
 
-	/* ── 页面结构 ─────────────────────────────── */
+	/* ── 首页风格令牌（与「我的」/客服页同一套实测色值） ───── */
 	.security-page {
+		--sec-gold: #DFC79E;
+		--sec-gold-deep: #A88B5B;
+		--sec-gold-line: rgba(212, 175, 115, 0.24);
+		--sec-gold-soft: rgba(212, 175, 115, 0.12);
+		--sec-card-bg: #131315;
+		--sec-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		--sec-menu-bg: rgba(255, 255, 255, 0.024);
+		--sec-line: rgba(255, 255, 255, 0.06);
+		--sec-row-line: rgba(255, 255, 255, 0.04);
+		--sec-tx: #F3E5D0;
+		--sec-tx-menu: #E2D4BC;
+		--sec-tx-sub: #8C8275;
+		--sec-tx-label: #8C7E6A;
+		--sec-tx-dim: #6E6559;
+		--sec-ico: #C8B08A;
+		--sec-ink: #141311;
+
 		position: relative;
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
 		background: transparent;
-		color: var(--th-tx-strong);
+		color: var(--sec-tx);
 		overflow: hidden;
 	}
 
@@ -426,18 +416,12 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 100% 100%;
+		background: transparent;
 		pointer-events: none;
 	}
 
-	/* ── 顶部导航 ─────────────────────────────── */
-	.page-header {
+	/* ── 顶部导航（纯平 + 毛玻璃 + 6% 白细分隔线） ────────── */
+	.sec-header {
 		position: fixed;
 		left: 0; right: 0; top: 0;
 		z-index: 12;
@@ -450,32 +434,47 @@
 		height: calc(116rpx + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		border-bottom: 1px solid var(--sec-line);
+		background: rgba(11, 11, 13, 0.86);
+		backdrop-filter: blur(18px) saturate(1.15);
+		-webkit-backdrop-filter: blur(18px) saturate(1.15);
 	}
 
-	.back-btn {
+	.sec-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		width: 68rpx;
+		height: 68rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(255, 255, 255, 0.04);
 	}
 
-	.header-copy {
+	.sec-back:active { background: rgba(255, 255, 255, 0.09); }
+
+	.sec-head-copy {
 		display: flex; flex: 1;
-		flex-direction: column; gap: 8rpx; min-width: 0;
+		flex-direction: column; gap: 6rpx; min-width: 0;
 	}
 
-	.header-title {
-		color: var(--th-tx-strong); font-size: 34rpx; font-weight: 900; line-height: 1.1;
+	.sec-title {
+		color: var(--sec-tx);
+		font-size: 34rpx;
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: 0.2px;
 	}
 
-	.header-desc {
-		color: rgba(var(--th-tx-rgb), 0.85); font-size: 22rpx; font-weight: 700; line-height: 1.2;
+	.sec-sub {
+		overflow: hidden;
+		color: var(--sec-tx-sub);
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.3;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	/* ── 内容区域 ─────────────────────────────── */
@@ -490,284 +489,286 @@
 
 	.bottom-pad { height: calc(60rpx + env(safe-area-inset-bottom)); }
 
-	/* ── 安全状态卡 ── */
-	.status-card {
-		display: flex;
-		align-items: center;
-		gap: 24rpx;
-		margin-bottom: 28rpx;
-		padding: 28rpx 28rpx 28rpx 24rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
-		border-radius: 26rpx;
-		background:
-			linear-gradient(135deg, rgba(var(--th-accent-rgb), 0.12), rgba(var(--th-blue-rgb), 0.06) 60%, transparent),
-			rgba(var(--th-panel-rgb), 0.94);
-		overflow: hidden;
-		position: relative;
-	}
-
-	.status-card::after {
-		content: '';
-		position: absolute;
-		right: -60rpx; top: -60rpx;
-		width: 200rpx; height: 200rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.12);
-		border-radius: 50%;
-		background: rgba(var(--th-accent-rgb), 0.04);
-	}
-
-	/* 盾牌图标 */
-	.shield-wrap { flex-shrink: 0; }
-
-	.shield-icon {
-		width: 88rpx; height: 88rpx;
-		border-radius: 24rpx;
-		display: flex; align-items: center; justify-content: center;
-	}
-
-	.shield-icon.level-high   { background: rgba(var(--th-accent-rgb), 0.18); }
-	.shield-icon.level-medium { background: rgba(var(--th-gold-rgb), 0.18); }
-	.shield-icon.level-low    { background: rgba(var(--th-red-2-rgb), 0.18); }
-
-	.shield-body { line-height: 1; }
-
-	.shield-text { font-size: 40rpx; }
-
-	/* 状态主体 */
-	.status-main { flex: 1; min-width: 0; }
-
-	.level-row {
-		display: flex;
-		align-items: center;
-		gap: 12rpx;
-		margin-bottom: 16rpx;
-	}
-
-	.level-label {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 800;
-		flex-shrink: 0;
-	}
-
-	.level-bar {
-		display: flex;
-		align-items: center;
-		gap: 6rpx;
-		flex: 1;
-	}
-
-	.level-dot {
-		flex: 1;
-		height: 8rpx;
-		border-radius: 999rpx;
-		background: rgba(var(--th-ink-rgb), 0.1);
-		transition: background 300ms ease;
-	}
-
-	.level-dot.is-on.tone-high   { background: var(--th-accent); }
-	.level-dot.is-on.tone-medium { background: var(--th-gold-amber); }
-	.level-dot.is-on.tone-low    { background: var(--th-danger); }
-
-	.level-badge {
-		flex-shrink: 0;
-		padding: 5rpx 14rpx;
-		border-radius: 999rpx;
-		font-size: 20rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.level-badge.level-high   { background: rgba(var(--th-accent-rgb), 0.16);  color: var(--th-accent); }
-	.level-badge.level-medium { background: rgba(var(--th-gold-rgb), 0.16);  color: var(--th-gold-amber); }
-	.level-badge.level-low    { background: rgba(var(--th-red-2-rgb), 0.16);   color: var(--th-danger); }
-
-	.security-advice-list {
-		display: flex;
-		flex-direction: column;
-		gap: 8rpx;
-		margin-bottom: 14rpx;
-	}
-
-	.security-advice-item {
-		display: flex;
-		align-items: flex-start;
-		gap: 8rpx;
-		min-width: 0;
-	}
-
-	.security-advice-text {
-		flex: 1;
-		color: rgba(var(--th-tx-rgb), 0.88);
-		font-size: 21rpx;
-		font-weight: 700;
-		line-height: 1.35;
-	}
-
-	.status-meta {
-		display: flex;
-		flex-direction: column;
-		gap: 10rpx;
-	}
-
-	.meta-row {
-		display: flex;
-		align-items: center;
-		gap: 8rpx;
-	}
-
-	.meta-text {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1;
-	}
-
-	/* ── 分区 ─────────────────────────────────── */
-	.menu-section { margin-bottom: 28rpx; }
-
-	.section-title {
-		display: block;
-		margin-bottom: 14rpx;
-		padding-left: 4rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	/* ── 菜单卡片 ─────────────────────────────── */
-	.menu-card {
-		display: flex;
-		flex-direction: column;
-		gap: 18rpx;
-		overflow: visible;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-	}
-
-	.menu-row {
-		display: flex;
-		align-items: center;
-		gap: 14rpx;
-		min-height: 132rpx;
-		padding: 22rpx 48rpx 22rpx 28rpx;
-		border: 0;
-		border-radius: 0;
-		background-color: transparent;
-		background-image: url('/static/beijn/zhanghu.webp');
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 100% 100%;
+	/* ── 安全等级主卡 ─────────────────────────── */
+	.sec-hero {
 		box-sizing: border-box;
+		padding: 28rpx;
+		border: 1px solid var(--sec-gold-line);
+		border-radius: 32rpx;
+		background-color: var(--sec-card-bg);
+		background-image:
+			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.14), transparent 52%),
+			var(--sec-card-grad);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
 
-	.menu-row:active { opacity: 0.88; }
-	.menu-row.is-last { border-bottom: 0; }
+	.sec-hero-top {
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+	}
 
-	.row-icon {
+	/* 盾牌：香槟渐变实心圆 + 深色字，替代原来的金色圆环图标 */
+	.sec-shield {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 52rpx;
-		height: 52rpx;
-		border: 3rpx solid rgba(212, 175, 55, 0.9);
+		width: 76rpx;
+		height: 76rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88));
-		color: #f6d98a;
+		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
 	}
 
-	.row-copy {
-		display: flex; flex: 1;
-		flex-direction: column; gap: 4rpx; min-width: 0;
+	.sec-hero-copy {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 6rpx;
+		min-width: 0;
 	}
 
-	.row-title {
-		color: #f6d98a;
-		font-size: 30rpx;
+	.sec-hero-label {
+		color: var(--sec-tx-sub);
+		font-size: 21rpx;
+		font-weight: 600;
+		letter-spacing: 0.4px;
+		line-height: 1;
+	}
+
+	.sec-hero-level {
+		color: var(--sec-tx);
+		font-size: 32rpx;
 		font-weight: 800;
 		line-height: 1.15;
 	}
 
-	.row-desc {
-		color: rgba(246, 217, 138, 0.72);
-		font-size: 21rpx;
+	.sec-score {
+		display: flex;
+		align-items: baseline;
+		gap: 2rpx;
+		flex-shrink: 0;
+		height: 44rpx;
+		padding: 0 16rpx;
+		border: 1px solid var(--sec-gold-line);
+		border-radius: 999rpx;
+		background: var(--sec-gold-soft);
+	}
+
+	.sec-score-val {
+		color: var(--sec-gold);
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 44rpx;
+	}
+
+	.sec-score-max {
+		color: rgba(223, 199, 158, 0.6);
+		font-size: 20rpx;
 		font-weight: 700;
-		line-height: 1.32;
+		line-height: 44rpx;
+	}
+
+	.sec-bar {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		margin-top: 22rpx;
+	}
+
+	.sec-bar-seg {
+		flex: 1;
+		height: 8rpx;
+		border-radius: 999rpx;
+		background: rgba(255, 255, 255, 0.08);
+		transition: background 300ms ease;
+	}
+
+	/* 竖向渐变：每段色相一致，连起来读作一条进度条，而不是四段各自明暗 */
+	.sec-bar-seg.is-on {
+		background: linear-gradient(180deg, #EBD6B2 0%, #C8A97A 100%);
+	}
+
+	.sec-advice {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+		margin-top: 22rpx;
+	}
+
+	.sec-advice-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 12rpx;
+		min-width: 0;
+	}
+
+	.sec-advice-dot {
+		flex-shrink: 0;
+		width: 8rpx;
+		height: 8rpx;
+		margin-top: 12rpx;
+		border-radius: 50%;
+		background: var(--sec-gold);
+		opacity: 0.75;
+	}
+
+	.sec-advice-text {
+		flex: 1;
+		min-width: 0;
+		color: #C8B08A;
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.45;
+	}
+
+	.sec-meta {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		margin-top: 22rpx;
+		padding-top: 22rpx;
+		border-top: 1px solid var(--sec-row-line);
+	}
+
+	.sec-meta-text {
+		color: var(--sec-tx-sub);
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	/* ── 分区标题 ─────────────────────────────── */
+	.sec-section { margin-top: 36rpx; }
+
+	.sec-section-title {
+		display: block;
+		margin: 0 0 16rpx;
+		padding-left: 4rpx;
+		color: var(--sec-tx-label);
+		font-size: 22rpx;
+		font-weight: 600;
+		letter-spacing: 1rpx;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	/* ── 菜单卡（2.4% 白面 + 6% 白线，行间 4% 白分隔线） ──── */
+	.sec-card {
+		overflow: hidden;
+		border: 1px solid var(--sec-line);
+		border-radius: 28rpx;
+		background: var(--sec-menu-bg);
+	}
+
+	.sec-row {
+		display: flex;
+		align-items: center;
+		gap: 22rpx;
+		padding: 26rpx 28rpx;
+		border-bottom: 1px solid var(--sec-row-line);
+	}
+
+	.sec-row.is-last { border-bottom: 0; }
+
+	.sec-row:active { background: rgba(255, 255, 255, 0.04); }
+
+	/* 图标回到首页抽屉的裸图标：无金环、无底框 */
+	.sec-row-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 40rpx;
+		height: 40rpx;
+		color: var(--sec-ico);
+	}
+
+	.sec-row-copy {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 6rpx;
+		min-width: 0;
+	}
+
+	.sec-row-title {
+		color: var(--sec-tx-menu);
+		font-size: 28rpx;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	.sec-row-desc {
+		color: var(--sec-tx-sub);
+		font-size: 22rpx;
+		font-weight: 500;
+		line-height: 1.4;
 		white-space: normal;
 		word-break: break-word;
 	}
 
-	.row-arrow {
-		position: relative;
+	.sec-chev {
 		flex-shrink: 0;
-		width: 14rpx;
-		height: 14rpx;
-		margin-left: 12rpx;
-		border-top: 3rpx solid #f6d98a;
-		border-right: 3rpx solid #f6d98a;
-		transform: rotate(45deg);
+		color: var(--sec-tx-dim);
+		font-size: 34rpx;
+		font-weight: 400;
+		line-height: 1;
 	}
 
 	/* 绑定状态标签 */
-	.status-tag {
+	.sec-tag {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
 		box-sizing: border-box;
-		height: 40rpx;
+		height: 38rpx;
 		padding: 0 14rpx;
 		border-radius: 999rpx;
-		margin-right: 0;
 	}
 
-	.status-tag.is-bound {
-		background: rgba(var(--th-accent-rgb), 0.14);
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.28);
+	.sec-tag.is-bound {
+		border: 1px solid var(--sec-gold-line);
+		background: var(--sec-gold-soft);
 	}
 
-	.status-tag.is-unbound {
-		background: rgba(var(--th-ink-rgb), 0.06);
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
+	.sec-tag.is-unbound {
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: rgba(255, 255, 255, 0.05);
 	}
 
-	.status-tag-text {
-		font-size: 20rpx; font-weight: 900; line-height: 1;
+	.sec-tag-text {
+		font-size: 19rpx;
+		font-weight: 700;
+		line-height: 1;
 	}
 
-	.status-tag.is-bound   .status-tag-text { color: var(--th-accent); }
-	.status-tag.is-unbound .status-tag-text { color: rgba(var(--th-tx-rgb), 0.75); }
-
-	/* ── 色调 ─────────────────────────────────── */
-	.is-blue   { background: rgba(var(--th-blue-rgb), 0.16);  color: var(--th-blue); }
-	.is-gold   { background: rgba(var(--th-amber-rgb), 0.18);  color: #a87b00; }
-	.is-cyan   { background: rgba(var(--th-cyan-rgb), 0.16);  color: #0b7c93; }
-	.is-orange { background: rgba(198, 93, 8, 0.14);  color: #c65d08; }
-	.is-green  { background: rgba(var(--th-accent-rgb), 0.16);   color: var(--th-accent-2); }
+	.sec-tag.is-bound   .sec-tag-text { color: var(--sec-gold); }
+	.sec-tag.is-unbound .sec-tag-text { color: var(--sec-tx-sub); }
 
 	/* ── 底部安全提示 ─────────────────────────── */
-	.safety-tip {
+	.sec-tip {
 		display: flex;
 		align-items: flex-start;
 		gap: 16rpx;
-		padding: 24rpx 22rpx;
-		margin-bottom: 28rpx;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
-		border-radius: 18rpx;
-		background: rgba(var(--th-gold-rgb), 0.08);
+		margin-top: 32rpx;
+		padding: 24rpx 26rpx;
+		border: 1px solid var(--sec-line);
+		border-radius: 24rpx;
+		background: var(--sec-menu-bg);
 	}
 
-	.tip-icon-wrap { flex-shrink: 0; padding-top: 2rpx; }
+	.sec-tip-ico { flex-shrink: 0; padding-top: 2rpx; }
 
-	.tip-text {
+	.sec-tip-text {
 		flex: 1;
-		color: rgba(var(--th-tx-rgb), 0.88);
+		min-width: 0;
+		color: var(--sec-tx-sub);
 		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.65;
+		font-weight: 500;
+		line-height: 1.6;
 	}
 
 	@media screen and (min-width: 99999px) {

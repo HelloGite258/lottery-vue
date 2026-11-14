@@ -4,7 +4,7 @@
 
 		<view class="page-header">
 			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+				<uni-icons type="left" size="18" color="#E2D4BC"></uni-icons>
 			</button>
 			<view class="header-copy">
 				<text class="header-title">{{ $t('customerService.title') }}</text>
@@ -35,7 +35,7 @@
 					</view>
 					<button class="hero-btn" @tap="openLiveChat">
 						<text class="hero-btn-text">{{ $t('customerService.heroCta') }}</text>
-						<uni-icons type="right" size="12" color="#141311"></uni-icons>
+						<uni-icons type="right" size="12" color="#DFC79E"></uni-icons>
 					</button>
 				</view>
 
@@ -68,7 +68,7 @@
 								:class="['service-arrow', { 'is-open': expandedType === section.type }]"
 								type="bottom"
 								size="15"
-								color="rgba(var(--th-tx-rgb), 0.72)"
+								color="#6E6559"
 							></uni-icons>
 						</view>
 
@@ -436,14 +436,14 @@
 		overflow: hidden;
 	}
 
+	/* 底：只留一层极淡的暖光，不再叠青蓝紫多色径向 */
 	.page-bg {
 		position: fixed;
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 18% 6%, rgba(var(--th-accent-rgb), 0.18), transparent 27%),
-			radial-gradient(circle at 92% 18%, rgba(var(--th-blue-rgb), 0.13), transparent 28%),
-			linear-gradient(180deg, var(--th-bg-top) 0%, var(--th-bg) 52%, var(--th-bg) 100%);
+			radial-gradient(85% 32% at 50% 0%, rgba(212, 175, 115, 0.05), transparent 100%),
+			linear-gradient(180deg, #161514 0%, #0B0B0D 55%, #0B0B0D 100%);
 		pointer-events: none;
 	}
 
@@ -477,7 +477,7 @@
 		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
 	}
 
-	/* 右上角在线客服入口，尺寸与左侧返回键对齐 */
+	/* 右上角在线客服入口：白系幽灵圆，不再金框发光 */
 	.support-btn {
 		position: relative;
 		display: flex;
@@ -487,9 +487,8 @@
 		width: 68rpx;
 		height: 68rpx;
 		border-radius: 50%;
-		background: rgba(212, 175, 55, 0.12);
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
-		box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.10);
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		color: #C8B08A;
 	}
 
@@ -527,16 +526,17 @@
 
 	.header-title {
 		font-size: 34rpx;
-		font-weight: 900;
-		color: var(--th-tx-strong);
-		line-height: 1.1;
+		font-weight: 800;
+		color: #F3E5D0;
+		line-height: 1.15;
+		letter-spacing: 0.2px;
 	}
 
 	.header-desc {
 		font-size: 22rpx;
-		font-weight: 700;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		line-height: 1.2;
+		font-weight: 500;
+		color: #8C8275;
+		line-height: 1.3;
 	}
 
 	.content-scroll {
@@ -555,18 +555,18 @@
 		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 0;
 	}
 
-	/* ── 在线客服主卡 ─────────────────────────────────────── */
+	/* ── 在线客服主卡：与安全页同一张平卡，金只留在小徽标上 ───── */
 
 	.help-hero {
 		box-sizing: border-box;
-		padding: 20rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.26);
+		padding: 24rpx;
+		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 32rpx;
 		background-color: #131315;
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.16), transparent 52%),
+			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.07), transparent 52%),
 			radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
-		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10);
 	}
 
 	.hero-head {
@@ -575,16 +575,17 @@
 		gap: 20rpx;
 	}
 
+	/* 全页唯一的金色实心元素：小圆徽标 */
 	.hero-badge {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
+		width: 64rpx;
+		height: 64rpx;
 		border-radius: 50%;
 		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.40);
 	}
 
 	.hero-badge :deep(svg),
@@ -603,16 +604,16 @@
 
 	.hero-title {
 		color: #F3E5D0;
-		font-size: 30rpx;
-		font-weight: 800;
-		line-height: 1.15;
+		font-size: 28rpx;
+		font-weight: 700;
+		line-height: 1.2;
 	}
 
 	.hero-desc {
 		color: #8C8275;
 		font-size: 22rpx;
 		font-weight: 500;
-		line-height: 1.3;
+		line-height: 1.35;
 	}
 
 	.hero-live {
@@ -623,49 +624,55 @@
 		height: 40rpx;
 		padding: 0 14rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.24);
-		background: rgba(212, 175, 115, 0.10);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: rgba(255, 255, 255, 0.04);
 	}
 
 	.hero-live-dot {
-		width: 10rpx;
-		height: 10rpx;
+		width: 8rpx;
+		height: 8rpx;
 		border-radius: 50%;
 		background: #46C08A;
-		box-shadow: 0 0 0 3rpx rgba(70, 192, 138, 0.18);
+		box-shadow: 0 0 0 3rpx rgba(70, 192, 138, 0.16);
 	}
 
 	.hero-live-text {
-		color: #DFC79E;
+		color: #C8B08A;
 		font-size: 20rpx;
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1;
 	}
 
+	/* 主按钮从「满gold渐变块」降级为「金线 + 10% 金底」的安静主按钮 */
 	.hero-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8rpx;
 		width: 100%;
-		height: 76rpx;
-		margin-top: 20rpx;
-		border-radius: 22rpx;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.40), 0 8rpx 20rpx rgba(0, 0, 0, 0.28);
+		height: 72rpx;
+		margin-top: 22rpx;
+		border: 1px solid rgba(212, 175, 115, 0.28);
+		border-radius: 20rpx;
+		background: rgba(212, 175, 115, 0.10);
+		box-shadow: none;
+	}
+
+	.hero-btn:active {
+		background: rgba(212, 175, 115, 0.16);
 	}
 
 	.hero-btn-text {
-		color: #141311;
+		color: #DFC79E;
 		font-size: 26rpx;
-		font-weight: 800;
+		font-weight: 700;
 		letter-spacing: 0.2px;
 	}
 
 	.hero-btn :deep(svg),
 	.hero-btn :deep(path) {
-		fill: #141311 !important;
-		color: #141311 !important;
+		fill: #DFC79E !important;
+		color: #DFC79E !important;
 	}
 
 	/* ── 分组小标题 ───────────────────────────────────────── */
@@ -684,37 +691,40 @@
 
 	.section-title {
 		color: #8C7E6A;
-		font-size: 24rpx;
-		font-weight: 700;
-		letter-spacing: 0.4px;
+		font-size: 22rpx;
+		font-weight: 600;
+		letter-spacing: 1rpx;
+		line-height: 1;
+		text-transform: uppercase;
 	}
 
 	.section-note {
 		color: #6E6559;
 		font-size: 21rpx;
-		font-weight: 600;
+		font-weight: 500;
 	}
 
 	/* ── 联系方式 ─────────────────────────────────────────── */
 
 	.service-card,
 	.empty-inline {
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
-		background: var(--th-card);
-		box-shadow: 0 18rpx 50rpx rgba(var(--th-shadow-rgb), 0.1);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
 	.skeleton-list,
 	.service-list {
 		display: flex;
 		flex-direction: column;
-		gap: 20rpx;
+		gap: 16rpx;
 	}
 
 	.skeleton-card {
 		height: 132rpx;
-		border-radius: 16rpx;
-		background: linear-gradient(90deg, rgba(var(--th-ink-rgb), 0.04), rgba(var(--th-ink-rgb), 0.08), rgba(var(--th-ink-rgb), 0.04));
+		border-radius: 28rpx;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
 		background-size: 220% 100%;
 	}
 
@@ -724,20 +734,20 @@
 
 	.service-card {
 		overflow: hidden;
-		border-radius: 16rpx;
+		border-radius: 28rpx;
 		transition: border-color 180ms ease, background 180ms ease;
 	}
 
+	/* 展开只提亮 6% 白线，不再用金色描边 + 金色底 */
 	.service-card.is-open {
-		border-color: rgba(212, 175, 55, 0.55);
-		background: rgba(212, 175, 55, 0.08);
+		border-color: rgba(255, 255, 255, 0.12);
 	}
 
 	.service-head {
 		display: flex;
 		align-items: center;
-		gap: 18rpx;
-		padding: 22rpx 22rpx 18rpx;
+		gap: 20rpx;
+		padding: 26rpx 26rpx 24rpx;
 	}
 
 	.service-arrow {
@@ -751,20 +761,26 @@
 		transform: rotate(180deg);
 	}
 
-	.service-icon {
+	/* 品牌图标退到中性底片里，彩色只保留在 32rpx 的图形本身 */
+	.service-icon,
+	.service-icon.is-telegram,
+	.service-icon.is-whatsapp,
+	.service-icon.is-instagram {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: 0 0 auto;
-		width: 64rpx;
-		height: 64rpx;
-		border-radius: 18rpx;
+		width: 56rpx;
+		height: 56rpx;
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.service-icon-img {
 		display: block;
-		width: 40rpx;
-		height: 40rpx;
+		width: 34rpx;
+		height: 34rpx;
+		opacity: 0.92;
 	}
 
 	.service-title-wrap,
@@ -772,33 +788,33 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: 6rpx;
 		min-width: 0;
 	}
 
 	.service-title,
 	.contact-name {
 		font-size: 28rpx;
-		font-weight: 900;
-		color: var(--th-tx-strong);
+		font-weight: 600;
+		color: #E2D4BC;
 	}
 
 	.service-subtitle,
 	.contact-link {
-		margin-top: 6rpx;
-		font-size: 22rpx;
-		font-weight: 700;
-		color: rgba(var(--th-tx-rgb), 0.85);
+		font-size: 21rpx;
+		font-weight: 500;
+		color: #8C8275;
 		line-height: 1.35;
 	}
 
 	.service-count {
-		font-size: 22rpx;
-		font-weight: 800;
-		color: rgba(var(--th-tx-rgb), 0.82);
+		font-size: 21rpx;
+		font-weight: 500;
+		color: #6E6559;
 	}
 
 	.contact-list {
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
 		animation: contactFoldIn 180ms ease both;
 		/* 单个渠道展开约 5 条，再多在这一段内部滚动，避免把下面的其它渠道顶出屏幕 */
 		max-height: 620rpx;
@@ -812,40 +828,34 @@
 		gap: 18rpx;
 		box-sizing: border-box;
 		min-height: 88rpx;
-		padding: 18rpx 22rpx;
+		padding: 20rpx 26rpx;
 	}
 
 	.contact-row + .contact-row {
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.06);
+		border-top: 1px solid rgba(255, 255, 255, 0.04);
 	}
 
-	.contact-btn {
+	/* 三个渠道统一幽灵按钮，靠文字区分渠道，不再蓝/绿/粉各一色 */
+	.contact-btn,
+	.contact-btn.is-telegram,
+	.contact-btn.is-whatsapp,
+	.contact-btn.is-instagram {
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		flex-shrink: 0;
 		height: 48rpx;
 		padding: 0 22rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
-		font-size: 22rpx;
-		font-weight: 900;
+		background: rgba(255, 255, 255, 0.04);
+		color: #D6C5A9;
+		font-size: 21rpx;
+		font-weight: 600;
 	}
 
-	.contact-btn.is-telegram {
-		color: var(--th-blue);
-		border: 1rpx solid rgba(31, 111, 208, 0.5);
-		background: rgba(31, 111, 208, 0.08);
-	}
-
-	.contact-btn.is-whatsapp {
-		color: #128a5c;
-		border: 1rpx solid rgba(18, 138, 92, 0.5);
-		background: rgba(18, 138, 92, 0.08);
-	}
-
-	.contact-btn.is-instagram {
-		color: #c2185b;
-		border: 1rpx solid rgba(194, 24, 91, 0.45);
-		background: rgba(194, 24, 91, 0.07);
+	.contact-btn:active {
+		background: rgba(255, 255, 255, 0.08);
 	}
 
 	/* 没有可用渠道时的紧凑提示条 */
@@ -853,8 +863,8 @@
 		display: flex;
 		align-items: center;
 		gap: 14rpx;
-		padding: 20rpx 22rpx;
-		border-radius: 16rpx;
+		padding: 22rpx 26rpx;
+		border-radius: 28rpx;
 	}
 
 	.empty-inline-text {
@@ -863,19 +873,19 @@
 		color: #8C8275;
 		font-size: 22rpx;
 		font-weight: 500;
-		line-height: 1.35;
+		line-height: 1.4;
 	}
 
 	.empty-inline-btn {
 		flex-shrink: 0;
 		height: 48rpx;
 		padding: 0 20rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.34);
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
-		background: rgba(212, 175, 115, 0.10);
+		background: rgba(255, 255, 255, 0.04);
 		color: #D6C5A9;
 		font-size: 21rpx;
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	/* ── 常见问题：搜索 ───────────────────────────────────── */
@@ -934,12 +944,12 @@
 	.qa-card {
 		box-sizing: border-box;
 		margin-top: 20rpx;
-		padding: 4rpx 32rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 32rpx;
+		padding: 4rpx 28rpx;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 28rpx;
 		background-color: #131315;
 		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
-		box-shadow: inset 0 1rpx 1rpx rgba(255, 255, 255, 0.10), 0 12rpx 36rpx rgba(0, 0, 0, 0.35);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
 	.qa-row {
@@ -964,10 +974,10 @@
 		flex-shrink: 0;
 		width: 44rpx;
 		height: 44rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.22);
+		border: 0;
 		border-radius: 50%;
-		background: rgba(212, 175, 115, 0.14);
-		color: #C8B08A;
+		background: rgba(255, 255, 255, 0.05);
+		color: #8C8275;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -992,12 +1002,12 @@
 		height: 44rpx;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.05);
-		color: #C8B08A;
+		color: #8C8275;
 		transition: background-color 220ms ease, color 220ms ease;
 	}
 
 	.qa-row.is-open .qa-toggle {
-		background: rgba(212, 175, 115, 0.16);
+		background: rgba(255, 255, 255, 0.10);
 		color: #DFC79E;
 	}
 
@@ -1039,7 +1049,7 @@
 	.qa-answer {
 		display: block;
 		margin: 18rpx 0 0 62rpx;
-		color: rgba(232, 232, 235, 0.62);
+		color: rgba(226, 212, 188, 0.60);
 		font-size: 24rpx;
 		font-weight: 500;
 		line-height: 1.7;
@@ -1063,8 +1073,8 @@
 		box-sizing: border-box;
 		margin-top: 20rpx;
 		padding: 48rpx 28rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 32rpx;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 28rpx;
 		background-color: #131315;
 		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
 		text-align: center;
@@ -1091,11 +1101,12 @@
 		height: 64rpx;
 		margin-top: 24rpx;
 		padding: 0 32rpx;
+		border: 1px solid rgba(212, 175, 115, 0.28);
 		border-radius: 18rpx;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		color: #141311;
+		background: rgba(212, 175, 115, 0.10);
+		color: #DFC79E;
 		font-size: 23rpx;
-		font-weight: 800;
+		font-weight: 700;
 	}
 
 	.bottom-pad {
