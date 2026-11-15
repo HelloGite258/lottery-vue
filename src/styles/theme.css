@@ -1309,29 +1309,8 @@ html .bottom-nav .nav-item.active:not(.featured)::before {
 	display: none !important;
 }
 
-/* 中央圆钮（.center-disc）：深炭径向渐变 + 克金细边，不再是实心金币 */
-html .bottom-nav .featured-icon-wrap,
-html[data-theme='light'] .bottom-nav .featured-icon-wrap,
-html .bottom-nav .nav-item.featured.active .featured-icon-wrap {
-	background: radial-gradient(120% 120% at 30% 20%, #2C2A27 0%, #121214 100%) !important;
-	border: 1px solid rgba(223, 199, 158, 0.45) !important;
-	width: 84rpx !important;
-	height: 84rpx !important;
-	top: -31rpx !important;
-	box-shadow:
-		0 6px 16px rgba(0, 0, 0, 0.85),
-		inset 0 1px 2px rgba(255, 240, 210, 0.25) !important;
-	backdrop-filter: none !important;
-	-webkit-backdrop-filter: none !important;
-}
-
-html .bottom-nav .nav-item.featured::after {
-	display: none !important;
-}
-
-html .bottom-nav .featured-icon-wrap::after {
-	display: none !important;
-}
+/* 中央圆钮的尺寸/圆盘质感由 app-tabbar 组件自己维护（深色圆盘 + 细金环），
+   这里不再用 !important 覆盖宽高，避免两处各写一套。 */
 
 html .bottom-nav .nav-item.featured,
 html .bottom-nav .nav-item.featured.active,

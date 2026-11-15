@@ -267,67 +267,49 @@
 	.featured-icon-wrap {
 		position: absolute;
 		left: 50%;
-		/* 参考 .center-disc top:-20px */
-		top: -40rpx;
+		top: -36rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 108rpx;
-		height: 108rpx;
+		box-sizing: border-box;
+		width: 96rpx;
+		height: 96rpx;
 		border-radius: 50%;
-		border: 1rpx solid rgba(212, 175, 55, 0.72);
-		/* 还原金属金币质感；中心略压暗让 logo 浮起 */
-		background:
-			radial-gradient(circle at 50% 50%, rgba(18, 14, 8, 0.55) 0%, rgba(18, 14, 8, 0.2) 38%, transparent 52%),
-			radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.28), transparent 32%),
-			linear-gradient(145deg, #f0d78c, #D4AF37 46%, #8a6e22);
+		/* 深色圆盘 + 细金环：金色只留给图标本身 */
+		border: 2rpx solid rgba(212, 175, 55, 0.55);
+		background: radial-gradient(circle at 50% 40%, #292520 0%, #171512 58%, #0E0D0B 100%);
 		box-shadow:
-			0 18rpx 42rpx rgba(212, 175, 55, 0.32),
-			0 0 0 12rpx rgba(212, 175, 55, 0.06),
-			0 0 24rpx rgba(255, 196, 79, 0.18),
-			inset 0 2rpx 0 rgba(255, 255, 255, 0.28),
-			inset 0 -3rpx 6rpx rgba(90, 60, 10, 0.35);
+			0 6rpx 16rpx rgba(0, 0, 0, 0.45),
+			0 0 0 5rpx rgba(212, 175, 55, 0.04),
+			inset 0 1rpx 2rpx rgba(255, 240, 210, 0.16);
 		transform: translateX(-50%);
-		transition: transform 160ms ease, box-shadow 180ms ease;
+		transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease;
 	}
 
 	.featured-icon-wrap::after {
-		content: '';
-		position: absolute;
-		inset: 12rpx;
-		border-radius: 50%;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.16);
-		pointer-events: none;
+		content: none;
 	}
 
 	.featured-icon-wrap::before {
 		content: none;
 	}
 
+	/* 图标本体是透明底 SVG（金色钱包 + 加号徽章）：
+	   70rpx 的绘制内容约占 96rpx 圆盘的 52%，四周留出呼吸位 */
 	.featured-icon {
 		position: relative;
 		z-index: 1;
-		width: 48rpx;
-		height: 28rpx;
-		border-radius: 0;
-		filter: drop-shadow(0 2rpx 3rpx rgba(0, 0, 0, 0.45));
-	}
-
-	/* logo 兜底：金币自带的深色底渐变在 logo 之下，lighten 让
-	   不透明深底融进金币、亮金 logo 保留（不支持该属性的浏览器回退原样） */
-	@supports (mix-blend-mode: lighten) {
-		.featured-icon {
-			mix-blend-mode: lighten;
-		}
+		width: 70rpx !important;
+		height: 70rpx !important;
 	}
 
 	.nav-item.featured.active .featured-icon-wrap {
+		border-color: rgba(255, 232, 178, 0.72);
 		box-shadow:
-			0 20rpx 52rpx rgba(212, 175, 55, 0.44),
-			0 0 0 14rpx rgba(212, 175, 55, 0.09),
-			0 0 30rpx rgba(255, 196, 79, 0.26),
-			inset 0 2rpx 0 rgba(255, 255, 255, 0.32),
-			inset 0 -3rpx 6rpx rgba(90, 60, 10, 0.38);
+			0 8rpx 20rpx rgba(0, 0, 0, 0.5),
+			0 0 0 5rpx rgba(212, 175, 55, 0.08),
+			0 0 18rpx rgba(255, 196, 79, 0.18),
+			inset 0 1rpx 2rpx rgba(255, 240, 210, 0.2);
 	}
 
 	.nav-item.featured .nav-label {
@@ -349,29 +331,9 @@
 
 	/* 呼吸光晕：挂在金币之下、栏体之上（nav-item.featured 自成 stacking context，
 	   z-index:-1 落在其内容之下；只动 opacity，不改 box-shadow/transform） */
+	/* 圆钮不要再叠呼吸光晕：深盘 + 金环本身已经够醒目（参考稿也没有光晕） */
 	.nav-item.featured::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: -48rpx;
-		width: 150rpx;
-		height: 150rpx;
-		transform: translateX(-50%);
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(255, 209, 106, 0.28) 0%, transparent 65%);
-		pointer-events: none;
-		z-index: -1;
-		animation: coinBreath 3.6s ease-in-out infinite alternate;
-	}
-
-	@keyframes coinBreath {
-		from {
-			opacity: 0.35;
-		}
-
-		to {
-			opacity: 0.7;
-		}
+		content: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

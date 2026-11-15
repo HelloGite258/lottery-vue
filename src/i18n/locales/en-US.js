@@ -520,7 +520,6 @@ export default {
     heroCta: 'Start chat',
     sectionContact: 'Contact channels',
     sectionFaq: 'FAQ',
-    faqSecurityGroup: 'Account & security',
     faqSearch: 'Search questions',
     faqEmpty: 'No matching question',
     faqEmptyHint: 'Try another keyword or start a live chat'

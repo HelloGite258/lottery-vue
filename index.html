@@ -45,12 +45,13 @@
       })()
     </script>
     <style>
-      /* 刷新/冷启动：F78 黑金加载层（对齐 lottery-uniapp index.html） */
+      /* 刷新/冷启动：F78 黑金启动动画（参考 splash.html）
+         深底 + 中心暖金微光 + 圆盘徽章（流光环 + 皇冠 + F78 渐变字）+ 底部细进度条 */
       html, body, #app {
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #0a0a0a;
+        background: #09090b;
       }
       #boot-loader {
         position: fixed;
@@ -60,25 +61,23 @@
         left: 0;
         z-index: 2147483646;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-        overflow: hidden;
         flex-direction: column;
-        gap: 22px;
-        box-sizing: content-box;
-        line-height: normal;
-        font-size: 16px;
-        font-family: Georgia, "Times New Roman", serif;
-        background: #050504;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        padding: 0 24px calc(48px + env(safe-area-inset-bottom));
+        overflow: hidden;
+        pointer-events: none;
+        background: #09090b;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        transition: opacity 280ms ease;
       }
       #boot-loader *,
       #boot-loader *::before,
       #boot-loader *::after {
-        box-sizing: content-box;
-        line-height: inherit;
+        box-sizing: border-box;
       }
-      /* 电脑外层手机框是 width:56vh 居中。加载层从第一帧就占这块，避免快结束时整窗居中再跳进框里 */
+      /* 电脑外层手机框是 width:56vh 居中。启动层从第一帧就占这块，避免快结束时整窗居中再跳进框里 */
       html.pc-boot-frame #boot-loader {
         left: 50%;
         right: auto;
@@ -86,89 +85,143 @@
         max-width: 100%;
         transform: translateX(-50%);
       }
+      /* 背景极克制的中心暖金微光 */
       #boot-loader::before {
         content: '';
         position: absolute;
+        top: 40%;
         left: 50%;
-        top: 46%;
-        width: 220px;
-        height: 220px;
+        width: 240px;
+        height: 240px;
         border-radius: 50%;
         transform: translate(-50%, -50%);
-        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.06) 42%, transparent 70%);
+        background: radial-gradient(circle, rgba(207, 163, 70, 0.14) 0%, rgba(9, 9, 11, 0) 70%);
       }
-      .boot-core img {
-        width: 54px;
-        height: 54px;
-        object-fit: contain;
-        border-radius: 12px;
-      }
-      .boot-mark {
+
+      /* 黄金分割居中主品牌区（略偏上方） */
+      .boot-brand {
         position: relative;
-        z-index: 1;
-        width: 108px;
-        height: 108px;
-      }
-      .boot-ring,
-      .boot-ring-inner {
-        position: absolute;
-        border-radius: 50%;
-        border: 1.5px solid rgba(212, 175, 55, 0.22);
-      }
-      .boot-ring {
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        border-top-color: #ffe7a3;
-        box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
-        animation: boot-spin 1.15s linear infinite;
-      }
-      .boot-ring-inner {
-        top: 14px;
-        right: 14px;
-        bottom: 14px;
-        left: 14px;
-        border-bottom-color: #d4af37;
-        animation: boot-spin 0.85s linear infinite reverse;
-      }
-      .boot-core {
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
+        z-index: 2;
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 34vh;
+        animation: boot-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .boot-badge {
+        position: relative;
+        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        border: 1px solid rgba(207, 163, 70, 0.28);
+        background: radial-gradient(circle at 35% 30%, #1c1c20 0%, #0e0e11 75%, #09090b 100%);
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.85),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08);
       }
-      .boot-name {
-        position: relative;
-        z-index: 1;
-        color: #f6d98a;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 22px;
-        font-weight: 700;
+      /* 平滑旋转的流光外环：只亮上、右两条边，形成一段扫光 */
+      .boot-ring {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        bottom: -6px;
+        left: -6px;
+        border-radius: 50%;
+        border: 1.5px solid transparent;
+        border-top-color: rgba(232, 199, 118, 0.75);
+        border-right-color: rgba(207, 163, 70, 0.2);
+        animation: boot-spin 2.8s linear infinite;
+      }
+      /* 极简几何线条皇冠 */
+      .boot-crown {
+        display: block;
+        width: 24px;
+        height: 16px;
+        margin-bottom: 4px;
+        color: #cfa346;
+      }
+      /* 现代无衬线粗体 F78 标识（渐变字） */
+      .boot-mark {
+        font-size: 32px;
+        font-weight: 800;
         line-height: 1;
-        letter-spacing: 0.42em;
-        text-indent: 0.42em;
+        letter-spacing: 1px;
+        color: #cfa346;
+        background: linear-gradient(135deg, #f3d78a 0%, #cfa346 55%, #a87e28 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
-      .boot-name span {
-        display: inline-block;
-        animation: boot-letter 0.9s ease-in-out infinite;
+      /* 克制的宽字距品牌副标题 */
+      .boot-tagline {
+        margin-top: 20px;
+        color: rgba(207, 163, 70, 0.72);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 4.5px;
+        text-indent: 4.5px;
+        text-transform: uppercase;
       }
-      .boot-name span:nth-child(2) { animation-delay: 0.15s; }
-      .boot-name span:nth-child(3) { animation-delay: 0.3s; }
+
+      /* 底部加载进度与状态提示 */
+      .boot-loader-bar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .boot-track {
+        width: 140px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .boot-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #9c7524 0%, #e8c776 100%);
+        transition: width 0.2s ease-out;
+      }
+      .boot-loading-text {
+        color: #6e6e73;
+        font-size: 11px;
+        letter-spacing: 0.8px;
+        font-variant-numeric: tabular-nums;
+      }
+
       @keyframes boot-spin {
-        to { transform: rotate(360deg); }
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
       }
-      @keyframes boot-letter {
-        0%, 100% { transform: translateY(0); }
-        35% { transform: translateY(-14px); }
-        55% { transform: translateY(0); }
+      @keyframes boot-fade-up {
+        0% {
+          opacity: 0;
+          transform: translateY(12px) scale(0.96);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
       }
-      html.app-ready #boot-loader {
+      /* 淡出由 JS 补 boot-done：先让进度走满、状态变 Ready，再整体退场 */
+      #boot-loader.boot-done {
+        opacity: 0;
+      }
+      #boot-loader.boot-gone {
         display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-brand { animation: none; }
+        .boot-ring { animation: none; }
       }
     </style>
     <script>
@@ -204,6 +257,71 @@
           revealAppBackground()
         }
 
+        /*
+          启动进度条：参考 splash.html 的模拟加载。
+          真实首屏就绪前按随机步进爬到 92%，就绪时由 finishBoot 补到 100% 并显示 Ready。
+          封顶 92% 而不是 100%，是为了让「Ready」只在真正就绪时出现。
+
+          注意：这段脚本在 <head> 里，跑的时候 #boot-fill 还没被解析，
+          所以元素一律在用到时现查，计时器等 DOMContentLoaded 再挂。
+        */
+        var bootProgress = 0
+        var bootTimer = null
+        var bootReady = false
+        var bootFinishing = false
+        var bootStart = Date.now()
+        // 首屏往往 500ms 内就好了，动画来不及看清；不足这个时长时让进度条继续爬，
+        // 到点了再收尾（遮罩 pointer-events 是 none，早一点也能点穿，不阻塞操作）
+        var BOOT_MIN_MS = 900
+
+        function paintBoot() {
+          var fill = document.getElementById('boot-fill')
+          var text = document.getElementById('boot-text')
+          if (fill) fill.style.width = bootProgress + '%'
+          if (text) text.textContent = 'Loading ' + bootProgress + '%'
+        }
+
+        function startBootProgress() {
+          if (bootTimer || bootReady) return
+          paintBoot()
+          bootTimer = setInterval(function () {
+            if (bootReady) return
+            bootProgress = Math.min(92, bootProgress + Math.floor(Math.random() * 12) + 6)
+            paintBoot()
+          }, 180)
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', startBootProgress)
+        } else {
+          startBootProgress()
+        }
+
+        // 就绪：进度补满 -> 短暂停留展示 Ready -> 淡出 -> 摘除节点（停掉环的旋转动画）
+        function finishBoot() {
+          if (bootFinishing) return
+          bootFinishing = true
+          setTimeout(completeBoot, Math.max(0, BOOT_MIN_MS - (Date.now() - bootStart)))
+        }
+
+        function completeBoot() {
+          if (bootReady) return
+          bootReady = true
+          if (bootTimer) clearInterval(bootTimer)
+          bootProgress = 100
+          paintBoot()
+          var text = document.getElementById('boot-text')
+          if (text) text.textContent = 'Ready'
+          var loader = document.getElementById('boot-loader')
+          if (!loader) return
+          setTimeout(function () {
+            loader.className += ' boot-done'
+            setTimeout(function () {
+              loader.className += ' boot-gone'
+            }, 300)
+          }, 220)
+        }
+
         function hasRealPageContent() {
           if (document.querySelector('.div-iframe, .main-container, .app-shell, .lobby-topbar, .page-header, .page-view, .about-page, .auth-page')) {
             return true
@@ -219,6 +337,7 @@
           function tick() {
             if (hasRealPageContent() || Date.now() - start > 8000) {
               root.className += (root.className ? ' ' : '') + 'app-ready'
+              finishBoot()
               return
             }
             if (window.requestAnimationFrame) requestAnimationFrame(tick)
@@ -233,13 +352,20 @@
   <body>
     <div id="app"></div>
     <div id="boot-loader" aria-hidden="true">
-      <div class="boot-name"><span>F</span><span>7</span><span>8</span></div>
-      <div class="boot-mark">
-        <div class="boot-ring"></div>
-        <div class="boot-ring-inner"></div>
-        <div class="boot-core">
-          <img src="/static/beijn/favicon.webp" alt="" />
+      <div class="boot-brand">
+        <div class="boot-badge">
+          <div class="boot-ring"></div>
+          <svg class="boot-crown" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 13L4 4L9 8.5L12 2.5L15 8.5L20 4L22 13H2Z"></path>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+          </svg>
+          <div class="boot-mark">F78</div>
         </div>
+        <div class="boot-tagline">Official platform</div>
+      </div>
+      <div class="boot-loader-bar">
+        <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+        <div class="boot-loading-text" id="boot-text">Loading 0%</div>
       </div>
     </div>
     <script type="module" src="/src/main.js"></script>

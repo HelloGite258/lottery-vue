@@ -119,11 +119,6 @@
 
 				<view v-if="faqGroups.length" class="qa-card">
 					<template v-for="group in faqGroups" :key="group.key">
-						<view v-if="group.key === 'security'" class="qa-split">
-							<text class="qa-split-text">{{ $t('customerService.faqSecurityGroup') }}</text>
-							<text class="qa-split-rule"></text>
-							<text class="qa-split-note">{{ group.items.length }}</text>
-						</view>
 						<view
 							v-for="item in group.items"
 							:key="item.key"
@@ -988,36 +983,6 @@
 
 	.qa-row:last-child {
 		border-bottom: 0;
-	}
-
-	/* 卡片内的第二组标题（账户与安全）：小字 + 细线 + 条数，
-	   不再另起一张卡片，保持「一条问题清单」的阅读节奏。 */
-	.qa-split {
-		display: flex;
-		align-items: center;
-		gap: 14rpx;
-		padding: 26rpx 0 20rpx;
-	}
-
-	.qa-split-text {
-		flex-shrink: 0;
-		color: #8A7E6C;
-		font-size: 22rpx;
-		font-weight: 700;
-		letter-spacing: 0.6rpx;
-	}
-
-	.qa-split-rule {
-		flex: 1;
-		height: 1rpx;
-		background: rgba(255, 255, 255, 0.07);
-	}
-
-	.qa-split-note {
-		flex-shrink: 0;
-		color: #6B6256;
-		font-size: 20rpx;
-		font-weight: 600;
 	}
 
 	.qa-top {

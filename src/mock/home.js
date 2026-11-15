@@ -116,8 +116,9 @@ export const homeMock = {
       key: 'recharge',
       label: 'Recargar',
       labelKey: 'nav.recharge',
-      iconPath: '/static/beijn/dailitubiao.png',
-      activeIconPath: '/static/beijn/dailitubiao.png',
+      // 居中「充值」按钮：金色钱包 + 加号（透明底 SVG），外圈深色圆盘由底栏样式绘制
+      iconPath: '/static/tabbar/recharge-wallet.svg',
+      activeIconPath: '/static/tabbar/recharge-wallet.svg',
       featured: true
     },
     {

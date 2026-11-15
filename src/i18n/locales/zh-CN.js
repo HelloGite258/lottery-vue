@@ -520,7 +520,6 @@ export default {
     heroCta: '立即对话',
     sectionContact: '联系方式',
     sectionFaq: '常见问题',
-    faqSecurityGroup: '账户与安全',
     faqSearch: '搜索问题关键词',
     faqEmpty: '没有找到相关问题',
     faqEmptyHint: '换个关键词，或直接联系在线客服'
