@@ -5,7 +5,7 @@
 		<!-- 顶部导航：与首页/客服页一致的纯平磨砂页头，不再用弹窗金框位图 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E2D4BC"></uni-icons>
+				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
 			</button>
 			<view class="sec-head-copy">
 				<text class="sec-title">{{ $t('drawer.items.security') }}</text>
@@ -73,13 +73,13 @@
 									:custom-prefix="item.customPrefix"
 									:type="item.icon"
 									size="20"
-									color="#C8B08A"
+									color="#A08D6F"
 								></uni-icons>
 								<uni-icons
 									v-else
 									:type="item.icon"
 									size="20"
-									color="#C8B08A"
+									color="#A08D6F"
 								></uni-icons>
 							</view>
 							<view class="sec-row-copy">
@@ -102,7 +102,7 @@
 							@tap="handleTap(item)"
 						>
 							<view class="sec-row-ico">
-								<uni-icons :type="item.icon" size="20" color="#C8B08A"></uni-icons>
+								<uni-icons :type="item.icon" size="20" color="#A08D6F"></uni-icons>
 							</view>
 							<view class="sec-row-copy">
 								<text class="sec-row-title">{{ item.label }}</text>
@@ -118,31 +118,10 @@
 					</view>
 				</view>
 
-				<!-- ── 风险与帮助 ── -->
-				<view class="sec-section">
-					<text class="sec-section-title">{{ $t('security.risk') }}</text>
-					<view class="sec-card">
-						<view
-							v-for="(item, index) in riskItems"
-							:key="item.key"
-							:class="['sec-row', { 'is-last': index === riskItems.length - 1 }]"
-							@tap="handleTap(item)"
-						>
-							<view class="sec-row-ico">
-								<uni-icons :type="item.icon" size="20" color="#C8B08A"></uni-icons>
-							</view>
-							<view class="sec-row-copy">
-								<text class="sec-row-title">{{ item.label }}</text>
-							</view>
-							<text class="sec-chev">›</text>
-						</view>
-					</view>
-				</view>
-
 				<!-- ── 安全提示 ── -->
 				<view class="sec-tip">
 					<view class="sec-tip-ico">
-						<uni-icons type="info-filled" size="16" color="#C8B08A"></uni-icons>
+						<uni-icons type="info-filled" size="16" color="#A08D6F"></uni-icons>
 					</view>
 					<text class="sec-tip-text">{{ $t('security.safetyTip') }}</text>
 				</view>
@@ -297,16 +276,6 @@
 						url: '/realname'
 					}
 				]
-			},
-			riskItems() {
-				return [
-					{
-						key: 'help',
-						icon: 'help',
-						label: this.$t('security.helpCenter'),
-						url: '/security-faq'
-					}
-				]
 			}
 		},
 		created() {
@@ -387,21 +356,21 @@
 
 	/* ── 首页风格令牌（与「我的」/客服页同一套实测色值） ───── */
 	.security-page {
-		--sec-gold: #DFC79E;
-		--sec-gold-deep: #A88B5B;
-		--sec-gold-line: rgba(212, 175, 115, 0.24);
-		--sec-gold-soft: rgba(212, 175, 115, 0.12);
+		--sec-gold: #BFA478;
+		--sec-gold-deep: #8A7148;
+		--sec-gold-line: rgba(212, 175, 115, 0.18);
+		--sec-gold-soft: rgba(212, 175, 115, 0.09);
 		--sec-card-bg: #131315;
 		--sec-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
 		--sec-menu-bg: rgba(255, 255, 255, 0.024);
 		--sec-line: rgba(255, 255, 255, 0.06);
 		--sec-row-line: rgba(255, 255, 255, 0.04);
-		--sec-tx: #F3E5D0;
-		--sec-tx-menu: #E2D4BC;
-		--sec-tx-sub: #8C8275;
-		--sec-tx-label: #8C7E6A;
-		--sec-tx-dim: #6E6559;
-		--sec-ico: #C8B08A;
+		--sec-tx: #C0B199;
+		--sec-tx-menu: #A2957F;
+		--sec-tx-sub: #83796B;
+		--sec-tx-label: #7E7466;
+		--sec-tx-dim: #635B50;
+		--sec-ico: #A08D6F;
 		--sec-ink: #141311;
 
 		position: relative;
@@ -420,24 +389,28 @@
 		pointer-events: none;
 	}
 
-	/* ── 顶部导航（纯平 + 毛玻璃 + 6% 白细分隔线） ────────── */
+	/* ── 顶部导航：与首页 topbar 同规格（58px + 安全区、#0B0B0D + 金线） ────────── */
 	.sec-header {
 		position: fixed;
 		left: 0; right: 0; top: 0;
 		z-index: 12;
 		display: flex;
 		align-items: center;
-		gap: 20rpx;
+		gap: 12px;
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 1180px;
-		height: calc(116rpx + env(safe-area-inset-top));
+		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
-		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		border-bottom: 1px solid var(--sec-line);
-		background: rgba(11, 11, 13, 0.86);
-		backdrop-filter: blur(18px) saturate(1.15);
-		-webkit-backdrop-filter: blur(18px) saturate(1.15);
+		padding: env(safe-area-inset-top) 16px 0;
+		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		background-color: #0B0B0D;
+		background-image:
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
 	}
 
 	.sec-back {
@@ -445,34 +418,39 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 68rpx;
-		height: 68rpx;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.04);
+		box-sizing: border-box;
+		width: 28px;
+		height: 28px;
+		padding: 4px;
+		border: 0;
+		border-radius: 10px;
+		background: transparent;
+		color: #C8B08A;
 	}
 
-	.sec-back:active { background: rgba(255, 255, 255, 0.09); }
+	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 
 	.sec-head-copy {
 		display: flex; flex: 1;
-		flex-direction: column; gap: 6rpx; min-width: 0;
+		flex-direction: column; gap: 2px; min-width: 0;
 	}
 
 	.sec-title {
-		color: var(--sec-tx);
-		font-size: 34rpx;
-		font-weight: 800;
+		display: block;
+		color: #E2D4BC;
+		font-size: 17px;
+		font-weight: 700;
 		line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
 
 	.sec-sub {
+		display: block;
 		overflow: hidden;
-		color: var(--sec-tx-sub);
-		font-size: 22rpx;
+		color: #8C8275;
+		font-size: 11px;
 		font-weight: 500;
-		line-height: 1.3;
+		line-height: 1.2;
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
@@ -484,7 +462,7 @@
 		box-sizing: border-box;
 		width: 100%; max-width: 1180px;
 		margin: 0 auto;
-		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 0;
+		padding: calc(58px + env(safe-area-inset-top) + 14px) 16px 0;
 	}
 
 	.bottom-pad { height: calc(60rpx + env(safe-area-inset-bottom)); }
@@ -493,13 +471,13 @@
 	.sec-hero {
 		box-sizing: border-box;
 		padding: 28rpx;
-		border: 1px solid var(--sec-gold-line);
+		border: 1px solid rgba(255, 255, 255, 0.07);
 		border-radius: 32rpx;
 		background-color: var(--sec-card-bg);
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.14), transparent 52%),
+			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.07), transparent 52%),
 			var(--sec-card-grad);
-		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
 
 	.sec-hero-top {
@@ -517,8 +495,8 @@
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
+		background: linear-gradient(135deg, #BFA478 0%, #8A7148 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 	}
 
 	.sec-hero-copy {
@@ -540,7 +518,7 @@
 	.sec-hero-level {
 		color: var(--sec-tx);
 		font-size: 32rpx;
-		font-weight: 800;
+		font-weight: 700;
 		line-height: 1.15;
 	}
 
@@ -564,7 +542,7 @@
 	}
 
 	.sec-score-max {
-		color: rgba(223, 199, 158, 0.6);
+		color: rgba(191, 164, 120, 0.55);
 		font-size: 20rpx;
 		font-weight: 700;
 		line-height: 44rpx;
@@ -587,7 +565,7 @@
 
 	/* 竖向渐变：每段色相一致，连起来读作一条进度条，而不是四段各自明暗 */
 	.sec-bar-seg.is-on {
-		background: linear-gradient(180deg, #EBD6B2 0%, #C8A97A 100%);
+		background: linear-gradient(180deg, #C7B08A 0%, #A98B60 100%);
 	}
 
 	.sec-advice {
@@ -611,13 +589,13 @@
 		margin-top: 12rpx;
 		border-radius: 50%;
 		background: var(--sec-gold);
-		opacity: 0.75;
+		opacity: 0.6;
 	}
 
 	.sec-advice-text {
 		flex: 1;
 		min-width: 0;
-		color: #C8B08A;
+		color: #A08D6F;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.45;

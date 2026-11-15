@@ -96,10 +96,10 @@
 					<button class="empty-inline-btn" @tap="loadContacts">{{ $t('customerService.reload') }}</button>
 				</view>
 
-				<!-- ── 常见问题 ─────────────────────────────────── -->
+				<!-- ── 常见问题（含原「常见安全问题」问答组） ────── -->
 				<view class="section-head is-faq">
 					<text class="section-title">{{ $t('customerService.sectionFaq') }}</text>
-					<text v-if="filteredFaqs.length" class="section-note">{{ $t('customerService.count', { count: filteredFaqs.length }) }}</text>
+					<text v-if="faqHitCount" class="section-note">{{ $t('customerService.count', { count: faqHitCount }) }}</text>
 				</view>
 
 				<view class="qa-search">
@@ -117,25 +117,32 @@
 					</view>
 				</view>
 
-				<view v-if="filteredFaqs.length" class="qa-card">
-					<view
-						v-for="item in filteredFaqs"
-						:key="item.key"
-						:class="['qa-row', { 'is-open': activeKey === item.key }]"
-						@tap="toggleFaq(item.key)"
-					>
-						<view class="qa-top">
-							<text class="qa-badge">?</text>
-							<text class="qa-question">{{ item.question }}</text>
-							<view class="qa-toggle" aria-hidden="true">
-								<text class="qa-toggle-line"></text>
-								<text class="qa-toggle-line is-vertical"></text>
+				<view v-if="faqGroups.length" class="qa-card">
+					<template v-for="group in faqGroups" :key="group.key">
+						<view v-if="group.key === 'security'" class="qa-split">
+							<text class="qa-split-text">{{ $t('customerService.faqSecurityGroup') }}</text>
+							<text class="qa-split-rule"></text>
+							<text class="qa-split-note">{{ group.items.length }}</text>
+						</view>
+						<view
+							v-for="item in group.items"
+							:key="item.key"
+							:class="['qa-row', { 'is-open': activeKey === item.key }]"
+							@tap="toggleFaq(item.key)"
+						>
+							<view class="qa-top">
+								<text class="qa-badge">?</text>
+								<text class="qa-question">{{ item.question }}</text>
+								<view class="qa-toggle" aria-hidden="true">
+									<text class="qa-toggle-line"></text>
+									<text class="qa-toggle-line is-vertical"></text>
+								</view>
+							</view>
+							<view :class="['qa-answer-wrap', { 'is-open': activeKey === item.key }]">
+								<rich-text class="qa-answer" :nodes="item.answerHtml || emptyAnswerText"></rich-text>
 							</view>
 						</view>
-						<view :class="['qa-answer-wrap', { 'is-open': activeKey === item.key }]">
-							<rich-text class="qa-answer" :nodes="item.answerHtml || emptyAnswerText"></rich-text>
-						</view>
-					</view>
+					</template>
 				</view>
 
 				<view v-else class="qa-empty">
@@ -153,7 +160,7 @@
 <script>
 	import siteConfig from '@/config/site.js'
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
-	import { getFaqPageContent } from '@/mock/faq-page.js'
+	import { getFaqPageContent, getFaqSecurityContent } from '@/mock/faq-page.js'
 	import { getLocale, onLocaleChange } from '@/i18n/index.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
@@ -231,13 +238,24 @@
 				return getFaqPageContent(this.currentLocale, siteConfig.name)
 			},
 			filteredFaqs() {
-				const keyword = String(this.faqQuery || '').trim().toLowerCase()
-				const items = this.faqContent.items || []
-				if (!keyword) return items
-				return items.filter(item => {
-					const haystack = `${item.question || ''} ${item.answer || ''}`.toLowerCase()
-					return haystack.indexOf(keyword) !== -1
-				})
+				return this.filterFaqItems(this.faqContent.items || [])
+			},
+			securityFaqs() {
+				return getFaqSecurityContent(this.currentLocale, siteConfig.name)
+			},
+			filteredSecurityFaqs() {
+				return this.filterFaqItems(this.securityFaqs)
+			},
+			// 卡片内分两组渲染：先运营指定的常见问题，再接账户与安全问答组；
+			// 搜索时某一组被过滤空就不再占位，也不显示分组标题。
+			faqGroups() {
+				return [
+					{ key: 'general', items: this.filteredFaqs },
+					{ key: 'security', items: this.filteredSecurityFaqs }
+				].filter(group => group.items.length > 0)
+			},
+			faqHitCount() {
+				return this.filteredFaqs.length + this.filteredSecurityFaqs.length
 			},
 			emptyAnswerText() {
 				if (this.currentLocale === 'es-MX') return 'Respuesta pendiente.'
@@ -252,8 +270,9 @@
 					this.openFirstFaq()
 					return
 				}
-				if (this.filteredFaqs.length === 1) {
-					this.activeKey = this.filteredFaqs[0].key
+				if (this.faqHitCount === 1) {
+					const only = this.faqGroups[0]
+					this.activeKey = only && only.items[0] ? only.items[0].key : ''
 				}
 			}
 		},
@@ -299,8 +318,17 @@
 				}
 			},
 			openFirstFaq() {
-				const firstItem = this.filteredFaqs[0]
+				const firstGroup = this.faqGroups[0]
+				const firstItem = firstGroup && firstGroup.items[0]
 				this.activeKey = firstItem ? firstItem.key : ''
+			},
+			filterFaqItems(items) {
+				const keyword = String(this.faqQuery || '').trim().toLowerCase()
+				if (!keyword) return items
+				return items.filter(item => {
+					const haystack = `${item.question || ''} ${item.answer || ''}`.toLowerCase()
+					return haystack.indexOf(keyword) !== -1
+				})
 			},
 			toggleFaq(key) {
 				this.activeKey = this.activeKey === key ? '' : key
@@ -489,7 +517,7 @@
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid rgba(255, 255, 255, 0.12);
-		color: #C8B08A;
+		color: #A08D6F;
 	}
 
 	.support-dot {
@@ -507,13 +535,13 @@
 	.support-btn :deep(.uni-icons),
 	.support-btn :deep([class*='uniui-']),
 	.support-btn :deep(text) {
-		color: #C8B08A !important;
+		color: #A08D6F !important;
 	}
 
 	.support-btn :deep(svg),
 	.support-btn :deep(path) {
-		fill: #C8B08A !important;
-		color: #C8B08A !important;
+		fill: #A08D6F !important;
+		color: #A08D6F !important;
 	}
 
 	.header-copy {
@@ -526,8 +554,8 @@
 
 	.header-title {
 		font-size: 34rpx;
-		font-weight: 800;
-		color: #F3E5D0;
+		font-weight: 700;
+		color: #C0B199;
 		line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
@@ -535,7 +563,7 @@
 	.header-desc {
 		font-size: 22rpx;
 		font-weight: 500;
-		color: #8C8275;
+		color: #83796B;
 		line-height: 1.3;
 	}
 
@@ -584,8 +612,8 @@
 		width: 64rpx;
 		height: 64rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.40);
+		background: linear-gradient(135deg, #BFA478 0%, #8A7148 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 	}
 
 	.hero-badge :deep(svg),
@@ -603,14 +631,14 @@
 	}
 
 	.hero-title {
-		color: #F3E5D0;
+		color: #C0B199;
 		font-size: 28rpx;
 		font-weight: 700;
 		line-height: 1.2;
 	}
 
 	.hero-desc {
-		color: #8C8275;
+		color: #83796B;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.35;
@@ -632,12 +660,12 @@
 		width: 8rpx;
 		height: 8rpx;
 		border-radius: 50%;
-		background: #46C08A;
-		box-shadow: 0 0 0 3rpx rgba(70, 192, 138, 0.16);
+		background: #4E9C79;
+		box-shadow: 0 0 0 3rpx rgba(78, 156, 121, 0.12);
 	}
 
 	.hero-live-text {
-		color: #C8B08A;
+		color: #A08D6F;
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -652,18 +680,18 @@
 		width: 100%;
 		height: 72rpx;
 		margin-top: 22rpx;
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		border: 1px solid rgba(212, 175, 115, 0.22);
 		border-radius: 20rpx;
-		background: rgba(212, 175, 115, 0.10);
+		background: rgba(212, 175, 115, 0.08);
 		box-shadow: none;
 	}
 
 	.hero-btn:active {
-		background: rgba(212, 175, 115, 0.16);
+		background: rgba(212, 175, 115, 0.14);
 	}
 
 	.hero-btn-text {
-		color: #DFC79E;
+		color: #BFA478;
 		font-size: 26rpx;
 		font-weight: 700;
 		letter-spacing: 0.2px;
@@ -671,8 +699,8 @@
 
 	.hero-btn :deep(svg),
 	.hero-btn :deep(path) {
-		fill: #DFC79E !important;
-		color: #DFC79E !important;
+		fill: #BFA478 !important;
+		color: #BFA478 !important;
 	}
 
 	/* ── 分组小标题 ───────────────────────────────────────── */
@@ -773,14 +801,15 @@
 		width: 56rpx;
 		height: 56rpx;
 		border-radius: 16rpx;
-		background: rgba(255, 255, 255, 0.05);
+		background: rgba(255, 255, 255, 0.04);
 	}
 
 	.service-icon-img {
 		display: block;
 		width: 34rpx;
 		height: 34rpx;
-		opacity: 0.92;
+		opacity: 0.82;
+		filter: saturate(0.72) brightness(0.9);
 	}
 
 	.service-title-wrap,
@@ -796,14 +825,14 @@
 	.contact-name {
 		font-size: 28rpx;
 		font-weight: 600;
-		color: #E2D4BC;
+		color: #A2957F;
 	}
 
 	.service-subtitle,
 	.contact-link {
 		font-size: 21rpx;
 		font-weight: 500;
-		color: #8C8275;
+		color: #83796B;
 		line-height: 1.35;
 	}
 
@@ -849,7 +878,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #D6C5A9;
+		color: #A2957F;
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -870,7 +899,7 @@
 	.empty-inline-text {
 		flex: 1;
 		min-width: 0;
-		color: #8C8275;
+		color: #83796B;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.4;
@@ -883,7 +912,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #D6C5A9;
+		color: #A2957F;
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -914,16 +943,16 @@
 		border: 0;
 		outline: none;
 		background: transparent;
-		color: #E2D4BC;
+		color: #B3A78E;
 		font-size: 24rpx;
 		font-weight: 500;
-		caret-color: #DFC79E;
+		caret-color: #BFA478;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
 	.qa-search-input::placeholder {
-		color: #6E6559;
+		color: #655D52;
 		font-size: 24rpx;
 		font-weight: 500;
 	}
@@ -961,6 +990,36 @@
 		border-bottom: 0;
 	}
 
+	/* 卡片内的第二组标题（账户与安全）：小字 + 细线 + 条数，
+	   不再另起一张卡片，保持「一条问题清单」的阅读节奏。 */
+	.qa-split {
+		display: flex;
+		align-items: center;
+		gap: 14rpx;
+		padding: 26rpx 0 20rpx;
+	}
+
+	.qa-split-text {
+		flex-shrink: 0;
+		color: #8A7E6C;
+		font-size: 22rpx;
+		font-weight: 700;
+		letter-spacing: 0.6rpx;
+	}
+
+	.qa-split-rule {
+		flex: 1;
+		height: 1rpx;
+		background: rgba(255, 255, 255, 0.07);
+	}
+
+	.qa-split-note {
+		flex-shrink: 0;
+		color: #6B6256;
+		font-size: 20rpx;
+		font-weight: 600;
+	}
+
 	.qa-top {
 		display: flex;
 		align-items: center;
@@ -976,8 +1035,8 @@
 		height: 44rpx;
 		border: 0;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.05);
-		color: #8C8275;
+		background: rgba(255, 255, 255, 0.04);
+		color: #756B5E;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -986,7 +1045,7 @@
 	.qa-question {
 		flex: 1;
 		min-width: 0;
-		color: #E2D4BC;
+		color: #A2957F;
 		font-size: 26rpx;
 		font-weight: 600;
 		line-height: 1.45;
@@ -1001,14 +1060,14 @@
 		width: 44rpx;
 		height: 44rpx;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.05);
-		color: #8C8275;
+		background: rgba(255, 255, 255, 0.04);
+		color: #756B5E;
 		transition: background-color 220ms ease, color 220ms ease;
 	}
 
 	.qa-row.is-open .qa-toggle {
-		background: rgba(255, 255, 255, 0.10);
-		color: #DFC79E;
+		background: rgba(255, 255, 255, 0.07);
+		color: #BFA478;
 	}
 
 	.qa-toggle-line {
@@ -1049,7 +1108,7 @@
 	.qa-answer {
 		display: block;
 		margin: 18rpx 0 0 62rpx;
-		color: rgba(226, 212, 188, 0.60);
+		color: rgba(206, 194, 174, 0.58);
 		font-size: 24rpx;
 		font-weight: 500;
 		line-height: 1.7;
@@ -1057,7 +1116,7 @@
 
 	.qa-answer :deep(b),
 	.qa-answer :deep(strong) {
-		color: #E2D4BC;
+		color: #B5A78D;
 		font-weight: 700;
 	}
 
@@ -1081,14 +1140,14 @@
 	}
 
 	.qa-empty-title {
-		color: #F3E5D0;
+		color: #C0B199;
 		font-size: 26rpx;
 		font-weight: 700;
 	}
 
 	.qa-empty-desc {
 		margin-top: 10rpx;
-		color: #8C8275;
+		color: #83796B;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.4;
@@ -1101,10 +1160,10 @@
 		height: 64rpx;
 		margin-top: 24rpx;
 		padding: 0 32rpx;
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		border: 1px solid rgba(212, 175, 115, 0.22);
 		border-radius: 18rpx;
-		background: rgba(212, 175, 115, 0.10);
-		color: #DFC79E;
+		background: rgba(212, 175, 115, 0.08);
+		color: #BFA478;
 		font-size: 23rpx;
 		font-weight: 700;
 	}

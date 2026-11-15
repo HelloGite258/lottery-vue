@@ -164,6 +164,7 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { navigateToLogin, showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { logoutUser } from '@/api/auth.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
@@ -440,7 +441,7 @@
 			handleWalletAction(type) {
 				this.guardLogin(() => {
 					if (type === 'deposit') {
-						navigateToWithProgress({ url: '/recharge' })
+						openRecharge()
 						return
 					}
 					navigateToWithProgress({ url: '/withdraw' })

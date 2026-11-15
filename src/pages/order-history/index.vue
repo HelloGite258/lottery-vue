@@ -2,13 +2,16 @@
 	<view class="records-page order-history-page">
 		<view class="page-bg"></view>
 
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<!-- 顶部导航：与首页 topbar 同一套（58px 高 / 左右 16px / 深黑金渐层 + 1px 金线）。
+		     类名走 rec-* 命名空间：theme.css 里 html .page-header 会给页头套 tanchuang.webp 金框，
+		     那几条带 !important，scoped 样式压不过，换类名是最稳的隔离方式。 -->
+		<view class="rec-header">
+			<button class="rec-back" @tap="goBack">
+				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('orderHistory.title') }}</text>
-				<text class="header-desc">{{ $t('orderHistory.desc') }}</text>
+			<view class="rec-copy">
+				<text class="rec-title">{{ $t('orderHistory.title') }}</text>
+				<text class="rec-sub">{{ $t('orderHistory.desc') }}</text>
 			</view>
 		</view>
 
@@ -405,7 +408,10 @@
 		pointer-events: none;
 	}
 
-	.page-header {
+	/* 顶部导航：与首页 .lobby-topbar 完全对齐 —— 58px 高、左右 16px、深黑金渐层 + 底部 1px 金线。
+	   左侧返回键按首页菜单键的尺寸做成 28×28 纯图标（20px 图标 + 4px padding），
+	   所以标题的 x 也是 16 + 28 + 12 = 56，跟首页 logo 的左边界同一条竖线。 */
+	.rec-header {
 		position: absolute;
 		left: 0;
 		right: 0;
@@ -413,48 +419,68 @@
 		z-index: 12;
 		display: flex;
 		align-items: center;
-		gap: 20rpx;
+		gap: 12px;
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 1180px;
-		height: calc(116rpx + env(safe-area-inset-top));
+		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
-		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		padding: env(safe-area-inset-top) 16px 0;
+		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		background-color: #0B0B0D;
+		background-image:
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
 	}
 
-	.back-btn {
+	.rec-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		box-sizing: border-box;
+		width: 28px;
+		height: 28px;
+		padding: 4px;
+		border: 0;
+		border-radius: 10px;
+		background: transparent;
+		color: #C8B08A;
 	}
 
-	.header-copy {
+	.rec-back:active {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.rec-copy {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 8rpx;
+		gap: 2px;
 		min-width: 0;
 	}
 
-	.header-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.1;
+	.rec-title {
+		display: block;
+		color: #E2D4BC;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: 0.2px;
 	}
 
-	.header-desc {
-		color: rgba(var(--th-tx-rgb), 0.52);
-		font-size: 22rpx;
-		font-weight: 700;
+	.rec-sub {
+		display: block;
+		overflow: hidden;
+		color: #8C8275;
+		font-size: 11px;
+		font-weight: 500;
 		line-height: 1.2;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	.content-scroll {
@@ -469,7 +495,7 @@
 		width: 100%;
 		max-width: 860rpx;
 		margin: 0 auto;
-		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 0;
+		padding: calc(140rpx + env(safe-area-inset-top)) 16px 0;
 	}
 
 	.filter-scroll {

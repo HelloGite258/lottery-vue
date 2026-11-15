@@ -1,5 +1,6 @@
 import { getHomeLotteryDrawSchedule } from '@/api/draw-schedule.js'
 import { navigateToWithProgress } from '@/utils/route-progress.js'
+import { openRecharge } from '@/utils/recharge-sheet.js'
 import { getAuthSession } from '@/utils/auth-storage.js'
 import { emitOpenPcTab, emitOpenPcWallet, isPcViewport } from '@/utils/auth-navigation.js'
 import { APP_EVENTS, emitAppEvent } from '@/utils/app-events.js'
@@ -118,6 +119,11 @@ function runNoticeAction(copy) {
 	if (isPcViewport()) {
 		if (copy.action === 'recharge' && emitOpenPcWallet('deposit')) return
 		if (copy.action === 'bet' && emitOpenPcTab('tris')) return
+	}
+	// 充值跟其他入口保持一致：就地底部弹层，不跳整页
+	if (copy.action === 'recharge') {
+		openRecharge()
+		return
 	}
 	if (copy.url) navigateToWithProgress({ url: copy.url })
 }

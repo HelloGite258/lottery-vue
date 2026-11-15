@@ -102,6 +102,7 @@
 	import { getGiftList } from '@/api/promotions.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
 	import { navigateBackWithProgress, navigateToWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { getActivityDetailContext, isFirstDepositActivity, parseActivityParams, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 
 	export default {
@@ -281,7 +282,7 @@
 				const session = getAuthSession()
 				if (session && session.token) {
 					if (this.selectedTier) saveRechargePrefillAmount(this.selectedTier.depositAmountLimit)
-					navigateToWithProgress({ url: '/recharge' })
+					openRecharge()
 					return
 				}
 				navigateToWithProgress({ url: '/auth?mode=register' })

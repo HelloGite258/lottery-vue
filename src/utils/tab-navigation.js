@@ -1,4 +1,5 @@
-import { navigateToWithProgress, redirectTabWithProgress } from '@/utils/route-progress.js'
+import { redirectTabWithProgress } from '@/utils/route-progress.js'
+import { openRecharge } from '@/utils/recharge-sheet.js'
 import { SHELL_TAB_PATHS } from '@/utils/route-map.js'
 
 export const HOME_ACTIVE_TAB_KEY = 'homeActiveTab'
@@ -63,7 +64,7 @@ export function navigateAppTab(key, currentKey = '', query = '') {
 	if (!key || (key === currentKey && !query)) return { type: 'noop', key }
 
 	if (key === 'recharge') {
-		navigateToWithProgress({ url: APP_TAB_ROUTES.recharge })
+		openRecharge()
 		return { type: 'route', key }
 	}
 

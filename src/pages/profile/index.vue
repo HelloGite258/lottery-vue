@@ -48,7 +48,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-blue">
-									<uni-icons type="phone-filled" size="20" color="#C8B08A"></uni-icons>
+									<uni-icons type="phone-filled" size="20" color="#A08D6F"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.mobile') }}</text>
 								<text class="required-mark">*</text>
@@ -80,7 +80,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-gold">
-									<uni-icons type="email-filled" size="20" color="#C8B08A"></uni-icons>
+									<uni-icons type="email-filled" size="20" color="#A08D6F"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.email') }}</text>
 							</view>

@@ -1,12 +1,21 @@
 <template>
-	<view class="rc-page">
-		<view class="rc-bg"></view>
+	<view :class="['rc-page', { 'is-sheet': sheetMode }]">
+		<view v-if="!sheetMode" class="rc-bg"></view>
+
+		<!-- 底部弹层模式的小握把（整页模式不渲染） -->
+		<view v-if="sheetMode" class="rc-grab">
+			<view class="rc-grab-bar"></view>
+		</view>
 
 		<!-- 顶部吸顶栏（chongzhi.html .top-bar） -->
 		<view class="rc-topbar">
 			<view class="rc-nav-left">
-				<button class="rc-circle" :aria-label="$t('common.back')" @tap="goBack">
-					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+				<button class="rc-circle" :aria-label="sheetMode ? $t('common.close') : $t('common.back')" @tap="goBack">
+					<svg v-if="sheetMode" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+					</svg>
+					<svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 						<polyline points="15 18 9 12 15 6"></polyline>
 					</svg>
 				</button>
@@ -181,7 +190,7 @@
 		</view>
 
 		<!-- 未登录时就地底部弹出登录/注册 sheet（不再用 showModal 提示框，也不跳 /auth 整页） -->
-		<AuthSheetHost />
+		<AuthSheetHost v-if="!sheetMode" />
 	</view>
 </template>
 
@@ -205,6 +214,10 @@
 	export default {
 		name: 'RechargePage',
 		components: { AuthSheetHost },
+		props: {
+			// true = 由 recharge-sheet 宿主挂载，以底部弹层形态出现，不占整页
+			sheetMode: { type: Boolean, default: false }
+		},
 		data() {
 			return {
 				authSession: { token: '', userInfo: null },
@@ -363,6 +376,8 @@
 			this.bootRecharge()
 		},
 		onLoad() {
+			// 弹层模式下兼容层仍会把这里当成路由页触发一次，created 已经 boot 过，跳过避免重复消费预填金额
+			if (this.sheetMode) return
 			this.bootRecharge()
 		},
 		methods: {
@@ -567,6 +582,10 @@
 				})
 			},
 			goBack() {
+				if (this.sheetMode) {
+					this.$emit('close')
+					return
+				}
 				navigateBackWithProgress()
 			}
 		}
@@ -1250,4 +1269,67 @@
 		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
 		color: #16130D;
 	}
+
+	/* ── 底部弹层模式（首页 / 我的 / 游戏内就地弹出，不跳整页） ── */
+
+	.rc-page.is-sheet {
+		/* 高度由内容决定，最高 88vh；超出后由 .rc-scroll 内部滚动 */
+		height: auto;
+		max-height: 88vh;
+		border-radius: 22px 22px 0 0;
+		background: #131316;
+		background-image:
+			radial-gradient(circle at 80% 0%, rgba(212, 180, 117, 0.10) 0%, transparent 46%),
+			linear-gradient(180deg, #1C1C20 0%, #131316 30%);
+	}
+
+	.rc-grab {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		padding: 8px 0 2px;
+	}
+
+	.rc-grab-bar {
+		width: 38px;
+		height: 4px;
+		border-radius: 2px;
+		background: rgba(255, 255, 255, 0.18);
+	}
+
+	.rc-page.is-sheet .rc-topbar {
+		/* 弹层里不再需要状态栏留白，去掉吸顶磨砂，改成面板内的普通标题栏 */
+		padding: 8px 16px 12px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+
+	/* 内容滚到标题栏下方时用一层渐变收口，避免卡片被硬切一刀 */
+	.rc-page.is-sheet .rc-topbar::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -14px;
+		height: 14px;
+		background: linear-gradient(180deg, rgba(24, 24, 28, 0.96) 0%, rgba(24, 24, 28, 0) 100%);
+		pointer-events: none;
+	}
+
+	.rc-page.is-sheet .rc-scroll {
+		/* basis auto 才能让面板跟着内容长高，超过 88vh 再收缩滚动 */
+		flex: 1 1 auto;
+	}
+
+	.rc-page.is-sheet .rc-body {
+		padding: 14px 16px 18px;
+	}
+
+	.rc-page.is-sheet .rc-dock {
+		background: rgba(19, 19, 22, 0.94);
+	}
+
 </style>

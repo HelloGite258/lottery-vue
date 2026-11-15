@@ -49,7 +49,7 @@
 					</view>
 				</view>
 				<!-- 独立落地页(solo):期次条隐藏,自动锁定最近开放一期(applyScheduleData 的 solo 分支) -->
-				<view v-if="!isFastGame && !soloMode" class="session-strip">
+				<view v-if="!isFastGame && !soloMode && sessions.length" class="session-strip">
 					<view class="section-title-line session-title-line">
 						<view class="line"></view>
 						<text class="section-title">{{ $t('bet.mobileStep.selectDraws') }}</text>
@@ -65,7 +65,7 @@
 								@tap="selectSession(s)"
 							>
 								<view v-if="selectedKeys.indexOf(s.key) !== -1 && !isSessionClosed(s)" class="session-check-corner">
-									<uni-icons type="checkmarkempty" size="11" color="#f6d98a"></uni-icons>
+									<uni-icons type="checkmarkempty" size="11" color="#cfa346"></uni-icons>
 								</view>
 								<text v-if="isSessionClosed(s)" class="session-closed-label">{{ $t('bet.mobileStep.closed') }}</text>
 								<text class="tab-date">{{ s.date }}</text>
@@ -73,7 +73,7 @@
 								<text class="tab-name">{{ s.label }}</text>
 								<text class="tab-sub">#{{ s.sublabel }}</text>
 							</view>
-							<view class="session-tab-arrow">
+							<view v-if="sessions.length" class="session-tab-arrow">
 								<uni-icons type="right" size="16" color="rgba(var(--th-tx-rgb), 0.35)"></uni-icons>
 							</view>
 						</view>
@@ -89,19 +89,20 @@
 					<text class="official-results-text">{{ $t('resultsPage.officialSourceTitle') }}</text>
 					<view class="official-results-go">
 						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
-						<uni-icons type="right" size="12" color="#f6d98a"></uni-icons>
+						<uni-icons type="right" size="12" color="#cfa346"></uni-icons>
 					</view>
 				</view>
 				<view ref="ticketTransitionViewport" class="ticket-transition-viewport">
 				<view ref="ticketEditorStage" :key="ticketTransitionKey" :class="['ticket-editor-stage', ticketTransitionClass]" :style="ticketEditorStyle">
 				<view class="editor-card">
 					<view v-if="!soloMode" class="mode-hscroll">
-						<view class="mode-hscroll-row">
+						<view :class="['mode-hscroll-row', { 'is-tile-grid': allTileEntries }]">
 							<view
-								v-for="entry in horizontalModeEntries"
+								v-for="(entry, entryIndex) in horizontalModeEntries"
 								:key="'hmode-' + entry.key"
 								:id="modeChipId(entry.key)"
 								:class="['mode-chip', { active: isSheetEntryActive(entry), 'is-tile': isTileEntry(entry) }]"
+								:style="modeChipSpanStyle(entryIndex)"
 								@tap="onModeHscrollTap(entry)"
 							>
 								<text class="mode-chip-label">{{ chipLabel(entry) }}</text>
@@ -294,7 +295,7 @@
 							<view class="adv-select-all-row">
 								<view class="adv-select-all" @tap="toggleSelectAllSum">
 									<view :class="['adv-check', { checked: isAllSumSelected }]">
-										<uni-icons v-if="isAllSumSelected" type="checkmarkempty" size="13" color="var(--th-accent)"></uni-icons>
+										<uni-icons v-if="isAllSumSelected" type="checkmarkempty" size="13" color="var(--bet-on-gold)"></uni-icons>
 									</view>
 									<text>{{ $t('bet.selectAllBetItems') }}</text>
 								</view>
@@ -550,7 +551,7 @@
 							<view class="adv-select-all-row">
 								<view class="adv-select-all" @tap="toggleSelectAllBetItems">
 									<view :class="['adv-check', { checked: isAllBetItemsSelected }]">
-										<uni-icons v-if="isAllBetItemsSelected" type="checkmarkempty" size="13" color="var(--th-accent)"></uni-icons>
+										<uni-icons v-if="isAllBetItemsSelected" type="checkmarkempty" size="13" color="var(--bet-on-gold)"></uni-icons>
 									</view>
 									<text>{{ $t('bet.selectAllBetItems') }}</text>
 								</view>
@@ -613,7 +614,7 @@
 							<view class="adv-select-all-row">
 								<view class="adv-select-all" @tap="toggleSelectAllBetItems">
 									<view :class="['adv-check', { checked: isAllBetItemsSelected }]">
-										<uni-icons v-if="isAllBetItemsSelected" type="checkmarkempty" size="13" color="var(--th-accent)"></uni-icons>
+										<uni-icons v-if="isAllBetItemsSelected" type="checkmarkempty" size="13" color="var(--bet-on-gold)"></uni-icons>
 									</view>
 									<text>{{ $t('bet.selectAllBetItems') }}</text>
 								</view>
@@ -723,7 +724,7 @@
 					</view>
 					<view :class="['amount-control', 'mp-control', { disabled: !mpEnabled }]">
 						<view class="mp-label-wrap">
-							<image class="mp-logo" src="/static/game/multiplier-simple.png" mode="aspectFit"></image>
+							<text class="mp-tag">MP</text>
 							<text>{{ $t('bet.mobileStep.mpPerBet') }}</text>
 							<uni-icons type="help" size="16" color="var(--th-accent)" @tap="mpInfoVisible = true"></uni-icons>
 						</view>
@@ -775,7 +776,7 @@
 		<!-- 提交成功轻反馈：顶部提示（2s） -->
 		<view v-if="successToastVisible" class="success-toast">
 			<view class="success-toast-badge">
-				<uni-icons type="checkmarkempty" size="16" color="#0A0A0A"></uni-icons>
+				<uni-icons type="checkmarkempty" size="16" color="#09090B"></uni-icons>
 			</view>
 			<view class="success-toast-copy">
 				<text class="success-toast-title">{{ $t('bet.betSuccess') }}</text>
@@ -1062,6 +1063,7 @@
 import { refreshGameBetConfig, subscribeGameBetConfig } from '@/store/app-store.js'
 import { refreshGlobalUserInfo, subscribeGlobalState } from '@/store/global-state.js'
 import { navigateToWithProgress } from '@/utils/route-progress.js'
+import { openRecharge } from '@/utils/recharge-sheet.js'
 import { openLoginPage } from '@/utils/auth-navigation.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { playerLotteryBet } from '@/api/bet.js'
@@ -1527,6 +1529,11 @@ export default {
 			// 未登记的 key（dantuo/compound 聚合组、solo 的 pack）排在末尾并保持原相对顺序。
 			entries.sort((a, b) => playChipRank(a.key) - playChipRank(b.key))
 			return entries
+		},
+		// 整行都是玩法文字块（没有 dantuo/compound 之类的胶囊入口）时才启用等宽网格
+		allTileEntries() {
+			const entries = this.horizontalModeEntries
+			return entries.length > 0 && entries.every(entry => this.isTileEntry(entry))
 		},
 		modeChipIntoView() {
 			const entry = this.horizontalModeEntries.find(item => this.isSheetEntryActive(item))
@@ -3050,6 +3057,25 @@ export default {
 		},
 		isTileEntry(entry) {
 			return !!this.chipKeyOf(entry)
+		},
+		/**
+		 * 玩法文字块走 12 栅格、每行 4 个（每块 span 3）。
+		 * 块数除不尽 4 时，末行剩下的块保持同样大小、整体居中排（10 个玩法 = 4/4/2），
+		 * 不再像 flex-wrap + justify-content:center 那样把单块甩到中间，也不会出现
+		 * 末行两块被拉成双倍宽、选中时变成一条金条。
+		 */
+		modeChipSpanStyle(entryIndex) {
+			if (!this.allTileEntries) return null
+			const COLS = 4
+			const total = this.horizontalModeEntries.length
+			const rest = total % COLS
+			if (!rest) return { gridColumn: 'span 3' }
+			const tailStart = total - rest
+			if (entryIndex < tailStart) return { gridColumn: 'span 3' }
+			const startCol = 1 + Math.floor((COLS - rest) / 2)
+			// 每块占 3 个栅格单元，起始栅格线 = (列号 - 1) * 3 + 1
+			const line = (startCol + (entryIndex - tailStart) - 1) * 3 + 1
+			return { gridColumn: line + ' / span 3' }
 		},
 		chipLabel(entry) {
 			const key = this.chipKeyOf(entry)
@@ -5559,7 +5585,7 @@ export default {
 					this.quickAuthVisible = false
 					this.refreshCachedBalance()
 					// 注册完成 → 0.5s 后直接进充值页(充值完返回,选号仍保留)
-					setTimeout(() => navigateToWithProgress({ url: '/recharge' }), 500)
+					setTimeout(() => openRecharge(), 500)
 				})
 				.catch((error) => {
 					uni.showToast({
@@ -5677,7 +5703,7 @@ export default {
 				cancelText: this.$t('common.cancel'),
 				success: (res) => {
 					if (res.confirm) {
-						navigateToWithProgress({ url: '/recharge' })
+						openRecharge()
 					}
 				}
 			})
@@ -5976,7 +6002,7 @@ export default {
 page,
 .manual-page {
 	min-height: 100%;
-	background-color: #0a0a0a;
+	background-color: #09090b;
 	background-image:
 		radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
 		radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
@@ -6004,13 +6030,13 @@ page,
 	justify-content: center;
 	padding: 13rpx 22rpx;
 	border-radius: 10rpx;
-	background: linear-gradient(180deg, #11b558, #0a8f46);
+	background: linear-gradient(180deg, #2E2E31, #1B1B1D);
 	box-shadow: 0 10rpx 26rpx rgba(var(--th-shadow-rgb), 0.4), 0 0 18rpx rgba(var(--th-accent-rgb), 0.28);
 	pointer-events: none;
 	animation: completionHintIn 180ms ease-out;
 }
 .completion-tooltip text { color: rgba(var(--th-ink-rgb), 0.95);  font-size: 23rpx; font-weight: 600; line-height: 1; white-space: nowrap; text-align: center; }
-.completion-tooltip::before { content: ''; position: absolute; top: -12rpx; width: 0; height: 0; border-left: 12rpx solid transparent; border-right: 12rpx solid transparent; border-bottom: 13rpx solid #11b558; }
+.completion-tooltip::before { content: ''; position: absolute; top: -12rpx; width: 0; height: 0; border-left: 12rpx solid transparent; border-right: 12rpx solid transparent; border-bottom: 13rpx solid #2E2E31; }
 .completion-tooltip--finish { top: 72rpx; left: 0; }
 .completion-tooltip--finish::before { left: 20rpx; }
 .completion-tooltip--continue { top: 72rpx; right: 0; }
@@ -6027,7 +6053,7 @@ page,
 	padding: 4rpx;
 	border: 1rpx solid rgba(var(--th-accent-rgb), 0.28);
 	border-radius: 999rpx;
-	background: rgba(var(--th-dk-06131c-rgb), 0.9);
+	background: rgba(255, 255, 255, 0.04);
 }
 
 .pick-mode-opt {
@@ -6158,7 +6184,7 @@ page,
 	gap: 10rpx;
 	padding: 17rpx 40rpx;
 	border-radius: 999rpx;
-	background: linear-gradient(180deg, var(--th-dk-0e2b1c) 0%, var(--th-dk-081810) 100%);
+	background: rgba(255, 255, 255, 0.05);
 	box-shadow: inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.07);
 }
 
@@ -6205,7 +6231,7 @@ page,
 	padding: 24rpx 26rpx 22rpx;
 	border: 1rpx solid rgba(var(--th-accent-rgb), 0.3);
 	border-radius: 18rpx;
-	background: var(--th-dk-0a1c2a);
+	background: #17171A;
 	box-shadow: 0 14rpx 40rpx rgba(var(--th-shadow-rgb), 0.5);
 }
 
@@ -6407,7 +6433,7 @@ page,
 	font-weight: 900;
 	color: #fff;
 }
-.fast-mp-mark.win { background: #16b566; }
+.fast-mp-mark.win { background: rgba(207, 163, 70, 0.9); color: #111111; }
 .fast-mp-mark.lose { background: rgba(var(--th-tx-rgb), 0.28); }
 .fast-mp-mark.pending { background: rgba(var(--th-tx-rgb), 0.18); }
 /* 正在开奖中:卡片轻微金色底提示状态切换 */
@@ -6471,13 +6497,13 @@ page,
 
 .session-tab.active {
 	box-shadow: 0 8rpx 18rpx rgba(212, 175, 55, 0.22);
-	background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%);
-	border-color: #f6d98a;
+	background: #cfa346;
+	border-color: #cfa346;
 }
 
 .session-tab.closed,
 .session-tab.active.closed {
-	background: rgba(var(--th-dk-141b22-rgb), 0.72);
+	background: rgba(255, 255, 255, 0.03);
 	border-color: rgba(var(--th-tx-rgb), 0.08);
 	box-shadow: none;
 	opacity: 0.5;
@@ -6503,7 +6529,7 @@ page,
 	width: 30rpx;
 	height: 30rpx;
 	border-radius: 0 10rpx 0 18rpx;
-	background: #1a1408;
+	background: #111111;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -6522,28 +6548,28 @@ page,
 }
 
 .tab-date {
-	color: rgba(246, 217, 138, 0.72);
+	color: rgba(207, 163, 70, 0.72);
 	font-size: 19rpx;
 	font-weight: 600;
 	line-height: 1.2;
 }
 
 .tab-time {
-	color: #f6d98a;
+	color: #cfa346;
 	font-size: 26rpx;
 	font-weight: 850;
 	line-height: 1.2;
 }
 
 .tab-name {
-	color: rgba(246, 217, 138, 0.86);
+	color: rgba(207, 163, 70, 0.86);
 	font-size: 18rpx;
 	font-weight: 700;
 	line-height: 1.2;
 }
 
 .tab-sub {
-	color: rgba(246, 217, 138, 0.62);
+	color: rgba(207, 163, 70, 0.62);
 	font-size: 16rpx;
 	font-weight: 600;
 }
@@ -6552,7 +6578,7 @@ page,
 .session-tab.active .tab-time,
 .session-tab.active .tab-name,
 .session-tab.active .tab-sub {
-	color: #1a1408;
+	color: #111111;
 }
 
 .session-tab-arrow {
@@ -6572,7 +6598,7 @@ page,
 	align-items: center;
 	justify-content: center;
 	padding: 9rpx 82rpx 8rpx;
-	background: var(--th-dk-07151e);
+	background: #121215;
 	border-bottom: 1px solid rgba(var(--th-tx-rgb), 0.09);
 	box-sizing: border-box;
 }
@@ -6644,7 +6670,7 @@ page,
 
 .official-results-text {
 	min-width: 0;
-	color: #f6d98a;
+	color: #cfa346;
 	font-size: 26rpx;
 	font-weight: 800;
 }
@@ -6656,13 +6682,13 @@ page,
 	gap: 2rpx;
 	height: 48rpx;
 	padding: 0 10rpx 0 18rpx;
-	border: 1rpx solid rgba(246, 217, 138, 0.7);
+	border: 1rpx solid rgba(207, 163, 70, 0.7);
 	border-radius: 999rpx;
 	background: rgba(212, 175, 55, 0.12);
 }
 
 .official-results-go text {
-	color: #f6d98a;
+	color: #cfa346;
 	font-size: 22rpx;
 	font-weight: 800;
 	line-height: 1;
@@ -6803,7 +6829,7 @@ page,
 .packs-multi-win-hint { display: flex; align-items: flex-start; gap: 9rpx; margin: -8rpx 18rpx 18rpx; padding: 12rpx 14rpx; border-radius: 9rpx; background: rgba(var(--th-tx-rgb), 0.035); color: rgba(var(--th-tx-rgb), 0.7); font-size: 21rpx; font-weight: 650; line-height: 1.45; }
 .packs-multi-win-icon { flex: 0 0 auto; margin-top: 2rpx; }
 .packs-multi-win-copy { display: block; flex: 1 1 auto; min-width: 0; }
-.number-panel { margin: 0 18rpx 18rpx; padding: 16rpx; border: 1px solid rgba(148,179,194,0.18); border-radius: 10rpx; background: rgba(var(--th-dk-020b12-rgb), 0.28); }
+.number-panel { margin: 0 18rpx 18rpx; padding: 16rpx; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10rpx; background: rgba(255, 255, 255, 0.022); }
 .number-panel-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 14rpx;padding: 3rpx 0; }
 .position-title-wrap { display: flex; align-items: center; gap: 7rpx; min-width: 0; }
 .editor-title { display: block; font-size: 25rpx; color: rgba(var(--th-tx-rgb), 0.95); transition: color 160ms ease; }
@@ -6851,25 +6877,25 @@ page,
 	margin: 3rpx;
 	height: auto;
 	aspect-ratio: 1 / 1;
-	border: 2rpx solid #e3c56a;
+	border: 2rpx solid #cfa346;
 	border-radius: 12rpx;
-	background: #141210;
-	color: #f6d98a;
+	background: #09090b;
+	color: #cfa346;
 	font-size: 26rpx;
 	font-weight: 700;
 }
 .pair-cell text,
 .pair-cell :deep(uni-text) {
-	color: #f6d98a;
+	color: #cfa346;
 }
 .pair-cell.active {
-	border-color: #ffe7a3;
-	background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%);
-	color: #1a1408;
+	border-color: #cfa346;
+	background: #cfa346;
+	color: #111111;
 }
 .pair-cell.active text,
 .pair-cell.active :deep(uni-text) {
-	color: #1a1408;
+	color: #111111;
 }
 .pair-grid--single {
 	margin-top: 22rpx;
@@ -6932,10 +6958,10 @@ page,
 	to { transform: rotate(360deg); }
 }
 .position-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10rpx; }
-.position-cell { min-width: 0; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 12rpx; border: 2rpx solid rgba(212, 175, 55, 0.55); background: #141210; box-sizing: border-box; transition: border-color 160ms ease, background 160ms ease; }
-.position-cell text { color: #f6d98a; font-size: 26rpx; font-weight: 800; }
-.position-cell.active { border-color: #ffe7a3; background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%); }
-.position-cell.active text { color: #1a1408; }
+.position-cell { min-width: 0; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 12rpx; border: 2rpx solid rgba(212, 175, 55, 0.55); background: #09090b; box-sizing: border-box; transition: border-color 160ms ease, background 160ms ease; }
+.position-cell text { color: #cfa346; font-size: 26rpx; font-weight: 800; }
+.position-cell.active { border-color: #cfa346; background: #cfa346; }
+.position-cell.active text { color: #111111; }
 .position-cell.locked { opacity: 0.82; }
 
 .number-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16rpx; margin: 28rpx 0 24rpx; }
@@ -6962,9 +6988,9 @@ page,
 .quick-select-current-pill { max-width: 58%; min-height: 44rpx; padding: 0 14rpx 0 18rpx; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; border: 1rpx solid rgba(var(--th-accent-rgb), 0.45); border-radius: 9rpx; background: rgba(var(--th-accent-rgb), 0.16); box-sizing: border-box; }
 .quick-select-current-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--th-accent); font-size: 22rpx; font-weight: 750; line-height: 1; }
 .quick-select-entry-desc { color: rgba(var(--th-tx-rgb), 0.78); font-size: 20rpx; font-weight: 650; line-height: 1.25; }
-.quick-select-generate { width: 100%; height: 62rpx; padding: 0 22rpx; display: flex; align-items: center; justify-content: center; border: 1rpx solid rgba(55,255,141,0.42); border-radius: 14rpx; background: linear-gradient(180deg, #18d96c, #0ebf59); box-shadow: 0 10rpx 22rpx rgba(var(--th-accent-rgb), 0.18); box-sizing: border-box; }
+.quick-select-generate { width: 100%; height: 62rpx; padding: 0 22rpx; display: flex; align-items: center; justify-content: center; border: 1rpx solid rgba(207, 163, 70, 0.42); border-radius: 14rpx; background: rgba(207, 163, 70, 0.16); box-shadow: 0 10rpx 22rpx rgba(var(--th-accent-rgb), 0.18); box-sizing: border-box; }
 .quick-select-generate:active { transform: translateY(1rpx); box-shadow: 0 6rpx 16rpx rgba(var(--th-accent-rgb), 0.16); }
-.quick-select-generate text { color: #052011; font-size: 25rpx; font-weight: 600; line-height: 1; }
+.quick-select-generate text { color: #CFA346; font-size: 25rpx; font-weight: 600; line-height: 1; }
 
 .position-warning { display: flex; align-items: center; gap: 8rpx; padding: 0 18rpx 18rpx; color: #fa1d32; font-size: 23rpx; font-weight: 600; }
 .position-warning.shake { animation: warningShake 420ms ease; }
@@ -6977,7 +7003,7 @@ page,
 	83% { transform: translate3d(-3rpx, 0, 0); }
 }
 
-.advanced-panel { margin: 0 18rpx 18rpx; padding: 16rpx; border: 1px solid rgba(148,179,194,0.18); border-radius: 10rpx; background: rgba(var(--th-dk-020b12-rgb), 0.28); }
+.advanced-panel { margin: 0 18rpx 18rpx; padding: 16rpx; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10rpx; background: rgba(255, 255, 255, 0.022); }
 .adv-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 14rpx; }
 .adv-head--gap { margin-top: 20rpx; }
 .adv-hint-wrap { display: flex; align-items: center; gap: 8rpx; min-width: 0; }
@@ -6991,10 +7017,10 @@ page,
 .adv-hint.shake { animation: warningShake 420ms ease; }
 .adv-badge { color: var(--th-accent-14); font-size: 22rpx; font-weight: 800; white-space: nowrap; }
 .adv-pos-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12rpx; margin-bottom: 16rpx; }
-.adv-pos-cell { min-width: 0; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 12rpx; border: 2rpx solid rgba(212, 175, 55, 0.55); background: #141210; box-sizing: border-box; transition: border-color 160ms ease, background 160ms ease; }
-.adv-pos-cell text { color: #f6d98a; font-size: 26rpx; font-weight: 800; }
-.adv-pos-cell.active { border-color: #ffe7a3; background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%); }
-.adv-pos-cell.active text { color: #1a1408; }
+.adv-pos-cell { min-width: 0; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 12rpx; border: 2rpx solid rgba(212, 175, 55, 0.55); background: #09090b; box-sizing: border-box; transition: border-color 160ms ease, background 160ms ease; }
+.adv-pos-cell text { color: #cfa346; font-size: 26rpx; font-weight: 800; }
+.adv-pos-cell.active { border-color: #cfa346; background: #cfa346; }
+.adv-pos-cell.active text { color: #111111; }
 .adv-pos-cell.disabled { opacity: 0.32; pointer-events: none; }
 .adv-pos-cell.locked { opacity: 0.82; pointer-events: none; }
 .dt-pos-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -7148,7 +7174,7 @@ page,
 .combo-count text { color: var(--th-accent); font-size: 22rpx; font-weight: 900; line-height: 1; }
 .combo-info-panel { margin: 4rpx 0 10rpx; padding: 14rpx 16rpx; border-radius: 10rpx; border: 1rpx solid rgba(11,161,70,0.24); background: rgba(8,97,43,0.08); color: rgba(var(--th-tx-rgb), 0.78); font-size: 22rpx; line-height: 1.45; }
 .combo-body { display: flex; flex-direction: column; gap: 10rpx; padding: 8rpx 0 4rpx; }
-.combo-row { display: flex; align-items: center; justify-content: space-between; min-height: 58rpx; padding: 0 12rpx; border: 1rpx solid rgba(var(--th-steel-rgb), 0.12); border-radius: 10rpx; background: rgba(var(--th-dk-091622-rgb), 0.72); }
+.combo-row { display: flex; align-items: center; justify-content: space-between; min-height: 58rpx; padding: 0 12rpx; border: 1rpx solid rgba(var(--th-steel-rgb), 0.12); border-radius: 10rpx; background: rgba(255, 255, 255, 0.03); }
 .combo-row-name { min-width: 0; color: rgba(var(--th-tx-rgb), 0.82); font-size: 23rpx;  }
 .combo-stepper { display: flex; align-items: center; gap: 14rpx; flex-shrink: 0; }
 .combo-btn,
@@ -7197,7 +7223,7 @@ page,
 	bottom: 0;
 	z-index: 30;
 	padding: 16rpx 20rpx calc(env(safe-area-inset-bottom) + 16rpx);
-	background: #0a0a0a;
+	background: #09090b;
 	border-top: 1rpx solid rgba(212, 175, 55, 0.28);
 }
 
@@ -7237,21 +7263,21 @@ page,
 }
 
 .bottom-label {
-	color: rgba(246, 217, 138, 0.62);
+	color: rgba(207, 163, 70, 0.62);
 	font-size: 20rpx;
 	font-weight: 700;
 	line-height: 1;
 }
 
 .bottom-num {
-	color: #f6d98a;
+	color: #cfa346;
 	font-size: 32rpx;
 	font-weight: 800;
 	line-height: 1.1;
 }
 
 .bottom-num.is-amount {
-	color: #fff6d8;
+	color: #cfa346;
 }
 
 .play-btn {
@@ -7260,8 +7286,8 @@ page,
 	justify-content: center;
 	flex: 0 0 220rpx;
 	border-radius: 16rpx;
-	background: linear-gradient(180deg, #f0d27a 0%, #d4af37 52%, #b8922b 100%);
-	color: #1a1408;
+	background: linear-gradient(180deg, #cfa346 0%, #cfa346 52%, #cfa346 100%);
+	color: #111111;
 	font-size: 32rpx;
 	font-weight: 900;
 	box-shadow: 0 8rpx 20rpx rgba(212, 175, 55, 0.22);
@@ -7270,7 +7296,7 @@ page,
 .play-btn.disabled {
 	border: 1rpx solid rgba(212, 175, 55, 0.28);
 	background: linear-gradient(180deg, rgba(240, 210, 122, 0.22), rgba(184, 146, 43, 0.16));
-	color: rgba(246, 217, 138, 0.55);
+	color: rgba(207, 163, 70, 0.55);
 	box-shadow: none;
 }
 
@@ -7322,7 +7348,7 @@ page,
 }
 
 .adv-quick-btn text {
-	color: #f6d98a;
+	color: #cfa346;
 	font-size: 22rpx;
 	font-weight: 700;
 	line-height: 1;
@@ -7333,7 +7359,7 @@ page,
 .sheet-mask { position: fixed; z-index: 100; inset: 0; display: flex; align-items: flex-end; background: rgba(0,0,0,0.72); animation: sheetMaskIn 200ms ease both; /* 遮罩/面板非滚动区域的滑动手势不传导给底下页面 */ touch-action: none; }
 /* 面板内的 scroll-view 独立滚动，滚到边界也不外传 */
 .sheet-mask :deep(.uni-scroll-view) { overscroll-behavior-y: contain; }
-.info-sheet { width: 100%; padding: 18rpx 28rpx calc(40rpx + env(safe-area-inset-bottom)); border-radius: 22rpx 22rpx 0 0; background: var(--th-dk-102534); border-top: 1px solid rgba(var(--th-accent-rgb), 0.28); box-sizing: border-box; animation: sheetUp 220ms ease both; }
+.info-sheet { width: 100%; padding: 18rpx 28rpx calc(40rpx + env(safe-area-inset-bottom)); border-radius: 22rpx 22rpx 0 0; background: #17171A; border-top: 1px solid rgba(var(--th-accent-rgb), 0.28); box-sizing: border-box; animation: sheetUp 220ms ease both; }
 @keyframes sheetMaskIn {
 	from { background: rgba(0,0,0,0); }
 	to { background: rgba(0,0,0,0.72); }
@@ -7352,9 +7378,9 @@ page,
 .mode-hscroll { width: 100%; }
 .mode-hscroll-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; width: 100%; gap: 22rpx 28rpx; padding: 12rpx 32rpx 16rpx; box-sizing: border-box; }
 .mode-chip { flex: none; display: flex; align-items: center; justify-content: center; height: 64rpx; padding: 0 28rpx; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 999rpx; background: rgba(0, 0, 0, 0.28); box-sizing: border-box; }
-.mode-chip-label { color: #f6d98a; font-size: 26rpx; font-weight: 700; line-height: 1; white-space: nowrap; }
-.mode-chip.active { border-color: #f6d98a; background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 46%, #c9962e 100%); }
-.mode-chip.active .mode-chip-label { color: #1a1408; }
+.mode-chip-label { color: #cfa346; font-size: 26rpx; font-weight: 700; line-height: 1; white-space: nowrap; }
+.mode-chip.active { border-color: #cfa346; background: #cfa346; }
+.mode-chip.active .mode-chip-label { color: #111111; }
 /* 玩法切换卡：左侧圆形图标 + 中间标题/小字 + 右侧「Cambiar」胶囊 */
 .mode-select-row { display: flex; align-items: center; gap: 20rpx; min-height: 112rpx; margin: 18rpx 18rpx 24rpx; padding: 20rpx 22rpx; border: 1rpx solid rgba(var(--th-accent-rgb), 0.22); border-radius: 20rpx; background: rgba(var(--th-accent-rgb), 0.06); box-sizing: border-box; }
 .mode-select-icon { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; border-radius: 50%; background: rgba(var(--th-accent-rgb), 0.14); }
@@ -7371,7 +7397,7 @@ page,
 }
 .mode-select-action { flex: 0 0 auto; display: flex; align-items: center; gap: 4rpx; height: 60rpx; padding: 0 20rpx; border: 1rpx solid rgba(var(--th-accent-rgb), 0.6); border-radius: 999rpx; color: var(--th-accent); font-size: 26rpx; font-weight: 700; }
 
-.mode-sheet { position: relative; box-sizing: border-box; width: 100%; max-height: 86vh; overflow: visible; padding: 12px; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
+.mode-sheet { position: relative; box-sizing: border-box; width: 100%; max-height: 86vh; overflow: visible; padding: 12px; border: 1px solid rgba(207, 163, 70, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #121215; background-image: #121215; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .mode-sheet .sheet-handle { margin-bottom: 62rpx; }
 .mode-sheet-close { position: absolute; top: 8rpx; right: 24rpx; z-index: 3; padding: 8rpx; }
 .sheet-title-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10rpx; padding: 0 20rpx; margin-bottom: 28rpx; }
@@ -7409,14 +7435,14 @@ page,
 .info-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 29rpx; font-weight: 800; }
 .info-sheet-text { display: block; margin-top: 22rpx; color: rgba(var(--th-tx-rgb), 0.82); font-size: 23rpx; line-height: 1.65; }
 
-.position-help-sheet { width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px calc(28rpx + 12px) calc(env(safe-area-inset-bottom) + 28rpx + 12px); overflow: visible; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
+.position-help-sheet { width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px calc(28rpx + 12px) calc(env(safe-area-inset-bottom) + 28rpx + 12px); overflow: visible; border: 1px solid rgba(207, 163, 70, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #121215; background-image: #121215; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .position-help-sheet .sheet-handle { margin: 20rpx auto 0; flex-shrink: 0; }
 .position-help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx; padding: 22rpx 0 18rpx; flex-shrink: 0; }
 .position-help-title, .position-help-desc { display: block; }
 .position-help-title { color: var(--th-tx-strong); font-size: 32rpx; font-weight: 950; line-height: 1.2; }
 .position-help-desc { margin-top: 6rpx; color: rgba(var(--th-tx-rgb), 0.68); font-size: 22rpx; font-weight: 650; line-height: 1.35; }
 .position-help-close { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border-radius: 50%; background: rgba(var(--th-ink-rgb), 0.08); border: 1rpx solid rgba(var(--th-ink-rgb), 0.1); flex-shrink: 0; }
-.position-help-tip { display: flex; align-items: center; gap: 16rpx; margin: 0 0 16rpx; padding: 18rpx 20rpx; border-radius: 16rpx; background: linear-gradient(90deg, rgba(var(--th-accent-rgb), 0.11), rgba(var(--th-dk-07181e-rgb), 0.72)); border: 1rpx solid rgba(var(--th-accent-rgb), 0.26); box-shadow: inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.04); flex-shrink: 0; }
+.position-help-tip { display: flex; align-items: center; gap: 16rpx; margin: 0 0 16rpx; padding: 18rpx 20rpx; border-radius: 16rpx; background: linear-gradient(90deg, rgba(207, 163, 70, 0.07), rgba(255, 255, 255, 0.02)); border: 1rpx solid rgba(var(--th-accent-rgb), 0.26); box-shadow: inset 0 1rpx 0 rgba(var(--th-ink-rgb), 0.04); flex-shrink: 0; }
 .position-help-tip-icon { display: flex; align-items: center; justify-content: center; width: 42rpx; height: 42rpx; border-radius: 50%; flex-shrink: 0; }
 .position-help-tip-emoji { font-size: 35rpx; line-height: 1; }
 .position-help-tip-copy { display: flex; flex-direction: column; gap: 2rpx; min-width: 0; }
@@ -7434,7 +7460,7 @@ page,
 .position-help-eg-digit { display: flex; align-items: center; justify-content: center; width: 40rpx; height: 44rpx; border-radius: 8rpx; background: rgba(var(--th-ink-rgb), 0.04); border: 1rpx solid rgba(var(--th-ink-rgb), 0.08); color: rgba(var(--th-tx-rgb), 0.4); font-size: 26rpx; font-weight: 800; }
 .position-help-eg-digit.hi { background: rgba(var(--th-accent-rgb), 0.16); border-color: rgba(var(--th-accent-rgb), 0.55); color: var(--th-accent); }
 
-.mp-info-sheet { position: relative; box-sizing: border-box; width: 100%; height: 86vh; display: flex; flex-direction: column; overflow: visible; padding: 12px; border: 1px solid rgba(212, 175, 115, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #131315; background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
+.mp-info-sheet { position: relative; box-sizing: border-box; width: 100%; height: 86vh; display: flex; flex-direction: column; overflow: visible; padding: 12px; border: 1px solid rgba(207, 163, 70, 0.22); border-bottom: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #121215; background-image: #121215; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5); animation: sheetUp 220ms ease both; }
 .mp-info-handle { margin: 20rpx auto 0; flex-shrink: 0; }
 .mp-info-close { position: absolute; top: 20rpx; right: 24rpx; padding: 8rpx; z-index: 2; }
 .mp-info-header { display: flex; flex-direction: column; align-items: center; gap: 18rpx; padding: 24rpx 32rpx 20rpx; flex-shrink: 0; }
@@ -7457,7 +7483,7 @@ page,
 .mp-table-legend { display: block; margin-top: 14rpx; margin-bottom: 8rpx; color: rgba(var(--th-tx-rgb), 0.6); font-size: 21rpx; line-height: 1.6; }
 .mp-info-footer { display: block; padding: 24rpx 0 8rpx; color: rgba(var(--th-tx-rgb), 0.58); font-size: 21rpx; line-height: 1.7; }
 
-.quick-select-sheet { width: 100%; max-height: 82vh; padding-bottom: calc(env(safe-area-inset-bottom) + 18rpx); border-radius: 24rpx 24rpx 0 0; background: linear-gradient(180deg, var(--th-dk-122131), var(--th-dk-081622)); border: 1px solid rgba(var(--th-steel-rgb), 0.16); border-bottom: none; box-shadow: 0 28rpx 70rpx rgba(var(--th-shadow-rgb), 0.48); overflow: hidden; box-sizing: border-box; animation: sheetUp 220ms ease both; }
+.quick-select-sheet { width: 100%; max-height: 82vh; padding-bottom: calc(env(safe-area-inset-bottom) + 18rpx); border-radius: 24rpx 24rpx 0 0; background: linear-gradient(180deg, #1B1B1E, #121215); border: 1px solid rgba(var(--th-steel-rgb), 0.16); border-bottom: none; box-shadow: 0 28rpx 70rpx rgba(var(--th-shadow-rgb), 0.48); overflow: hidden; box-sizing: border-box; animation: sheetUp 220ms ease both; }
 .quick-select-head { display: flex; align-items: center; justify-content: space-between; padding: 18rpx 24rpx; border-bottom: 1px solid rgba(var(--th-ink-rgb), 0.07); }
 .quick-select-title { color: rgba(var(--th-tx-rgb), 0.92); font-size: 27rpx; font-weight: 900; }
 .quick-select-close { width: 44rpx; height: 44rpx; display: flex; align-items: center; justify-content: center; }
@@ -7480,41 +7506,63 @@ page,
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   首页风格统一层（TRIS / 手动投注）
-   与首页 lobby、CHISPAZO 页同一套语言：纯黑底 + #131315 径向卡面 +
-   6% 白描边 + 香槟金 #DFC79E→#A88B5B 只用于重点，不再用高饱和亮金。
+   玩法页皮肤层（按 tris-bet.html 参考稿）
+   参考稿把「暖香槟 + 径向渐变卡」换成了冷黑 + 哑光金：
+     · 页底 #09090B，卡面 #121215 平色，无投影
+     · 描边两级：白 12%（按钮/号码球）/ 白 6%（卡与分隔）
+     · 金色只有 #CFA346 一种，选中态＝实心金 + #111 字
+     · 文字：#F2F2F7 主 / #8E8E93 次 / #636366 最弱
    放在样式块最后：同特异性下后写覆盖先写；theme.css 里带 !important 的
-   规则用 html .manual-page 前缀 + !important 抬特异性压回去。
+   规则用 html .manual-page 前缀抬特异性压回去。
    ══════════════════════════════════════════════════════════════════════ */
 .manual-page {
-	--th-accent: #DFC79E;
-	--th-accent-rgb: 223, 199, 158;
-	--th-accent-13: #DFC79E;
-	--th-accent-14: #F3E5D0;
-	--th-gold: #DFC79E;
-	--th-gold-rgb: 223, 199, 158;
-	--th-gold-deep: #A88B5B;
-	--th-tx: #E2D4BC;
-	--th-tx-strong: #F3E5D0;
-	--bet-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+	--th-accent: #CFA346;
+	--th-accent-rgb: 207, 163, 70;
+	--th-accent-13: #CFA346;
+	--th-accent-14: #F2F2F7;
+	--th-gold: #CFA346;
+	--th-gold-rgb: 207, 163, 70;
+	--th-gold-deep: #B5892E;
+	--th-tx: #8E8E93;
+	--th-tx-strong: #F2F2F7;
+	--bet-card-grad: #121215;
 	--bet-line: rgba(255, 255, 255, 0.06);
-	--bet-line-strong: rgba(255, 255, 255, 0.10);
-	--bet-soft: rgba(255, 255, 255, 0.035);
-	--bet-tx: #F3E5D0;
-	--bet-body: #E2D4BC;
-	--bet-sub: #8C8275;
-	--bet-dim: #6E6559;
-	--bet-gold: #DFC79E;
-	--bet-gold-deep: #A88B5B;
-	--bet-on-gold: #141311;
-	--bet-ico: #C8B08A;
+	--bet-line-strong: rgba(255, 255, 255, 0.12);
+	--bet-soft: rgba(255, 255, 255, 0.04);
+	--bet-tx: #F2F2F7;
+	--bet-body: #8E8E93;
+	--bet-sub: #8E8E93;
+	--bet-dim: #636366;
+	--bet-gold: #CFA346;
+	--bet-gold-deep: #B5892E;
+	--bet-on-gold: #111111;
+	--bet-ico: #CFA346;
+	/* 高级玩法网格沿用 --th-tx-7 / --th-accent-9 等旧令牌（全局值是白字/品牌绿），
+	   在页面级统一改成参考稿的浅灰字与深色「金底上的字」 */
+	--th-tx-7: #E5E5EA;
+	--th-tx-5: #E5E5EA;
+	--th-accent-9: #111111;
+	--th-accent-2: #B5892E;
+	--th-on-accent: #111111;
+	--th-icon-primary: #09090B;
+	--th-chrome: #09090B;
+	--th-chrome-deep: #121215;
+	/* 参考稿专用令牌 */
+	--rb-ctl: #09090B;
+	--rb-panel: #121215;
+	--rb-gold: #CFA346;
+	--rb-gold-soft: rgba(207, 163, 70, 0.12);
+	--rb-gold-line: rgba(207, 163, 70, 0.35);
+	--rb-ball-line: rgba(255, 255, 255, 0.14);
+	--rb-ball-tx: #E5E5EA;
+	--rb-cta: linear-gradient(135deg, #DFB654 0%, #B5892E 100%);
 }
 
-/* ── 场次条 ── */
+/* ── 场次条：未选=页底黑 + 12% 白描边；选中=12% 金底 + 金描边 + 金字 ── */
 html .manual-page .section-title {
 	color: var(--bet-tx);
-	font-size: 14px;
-	font-weight: 800;
+	font-size: 12px;
+	font-weight: 600;
 	letter-spacing: 0.2px;
 }
 
@@ -7524,40 +7572,56 @@ html .manual-page .section-title-line .line {
 }
 
 html .manual-page .session-tab {
-	border: 1px solid var(--bet-line);
+	border: 1px solid var(--bet-line-strong);
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.03);
+	background: var(--rb-ctl);
 	box-shadow: none;
 }
 
+html .manual-page .session-tab .tab-date,
+html .manual-page .session-tab .tab-name {
+	color: var(--bet-sub);
+	font-weight: 600;
+}
+
+html .manual-page .session-tab .tab-time {
+	color: var(--bet-tx);
+	font-weight: 700;
+}
+
+html .manual-page .session-tab .tab-sub {
+	color: var(--bet-dim);
+	font-weight: 600;
+}
+
 html .manual-page .session-tab.active {
-	border-color: rgba(243, 229, 208, 0.35);
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-	box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold-soft);
+	box-shadow: none;
 }
 
 html .manual-page .session-tab.active .tab-date,
 html .manual-page .session-tab.active .tab-time,
 html .manual-page .session-tab.active .tab-name,
 html .manual-page .session-tab.active .tab-sub {
-	color: var(--bet-on-gold);
+	color: var(--bet-gold);
 }
 
 html .manual-page .session-tab.closed {
-	background: rgba(255, 255, 255, 0.02);
+	background: var(--rb-ctl);
 	border-color: var(--bet-line);
 	opacity: 0.45;
 }
 
-/* ── 官方开奖条：平卡 + 幽灵胶囊 ── */
+/* ── 官方开奖条 ── */
 html .manual-page .official-results-bar {
 	margin: 0 0 12px;
 	padding: 12px 14px;
 	border: 1px solid var(--bet-line);
-	border-radius: 12px;
-	background-color: transparent;
-	background-image: var(--bet-card-grad);
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 8px 20px rgba(0, 0, 0, 0.35);
+	border-radius: 16px;
+	background-color: var(--rb-panel);
+	background-image: none;
+	box-shadow: none;
 }
 
 html .manual-page .official-results-text {
@@ -7570,63 +7634,62 @@ html .manual-page .official-results-go {
 	height: 28px;
 	padding: 0 10px 0 12px;
 	border: 1px solid var(--bet-line-strong);
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.05);
+	border-radius: 16px;
+	background: var(--rb-ctl);
 }
 
-html .manual-page .official-results-go text {
-	color: #D6C5A9;
+html .manual-page .official-results-go text,
+html .manual-page .official-results-go span {
+	color: var(--bet-tx);
 	font-size: 11.5px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
-/* ── 玩法切换：文字胶囊 + 图案卡片的选中描边 ── */
+/* ── 玩法胶囊：未选=暗底次级字，选中=哑光金实心 + #111 字 ── */
 html .manual-page .mode-chip {
-	height: 34px;
-	padding: 0 16px;
-	border: 1px solid var(--bet-line);
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.03);
+	height: 32px;
+	padding: 0 14px;
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 18px;
+	background: var(--rb-ctl);
 }
 
 html .manual-page .mode-chip-label {
-	color: #D6C5A9;
+	color: var(--bet-sub);
 	font-size: 12.5px;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 html .manual-page .mode-chip.active {
-	border-color: rgba(243, 229, 208, 0.35);
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
 }
 
 html .manual-page .mode-chip.active .mode-chip-label {
 	color: var(--bet-on-gold);
+	font-weight: 700;
 }
 
-/* ── 玩法文字块 ────────────────────────────────────────────────
-   原来这 10 个玩法（SUPER 2…SUMA）是金色大理石位图，位图里的字又小又糊、
-   金纹还很吵，现在全部改成纯文字：5 列等宽、暗面细边、香槟字。
+/* ── 玩法文字块（SUPER 2…SUMA）：等宽卡片 ──
    ⚠️ 选择器必须带 `html .manual-page`：scoped 会给两边都补 [data-v]，
    光是 `.mode-chip.is-tile`（0,3,0）压不过上面的 `html .manual-page .mode-chip`（0,3,1）。 */
 html .manual-page .mode-chip.is-tile {
 	box-sizing: border-box;
-	/* 4 列：5 列时「DIRECTA 3」在 55px 里放不下（10.5px 要 54.4px），
-	   缩字号到 9px 才勉强塞进去，太小了；4 列内宽 63px，10.5px 有 8px 余量 */
-	width: calc((100% - 84rpx) / 4);
-	height: 38px;
+	/* 兜底宽度（非网格场景）：3 列 */
+	width: calc((100% - 56rpx) / 3);
+	height: 40px;
 	padding: 0 4px;
-	border: 1px solid var(--bet-line);
-	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 12px;
+	background: var(--rb-ctl);
 	overflow: hidden;
 }
 
 html .manual-page .mode-chip.is-tile .mode-chip-label {
 	overflow: hidden;
-	color: #D6C5A9;
-	font-size: 10.5px;
-	font-weight: 700;
+	color: var(--bet-sub);
+	font-size: 12px;
+	font-weight: 600;
 	letter-spacing: 0.2px;
 	line-height: 1.1;
 	white-space: nowrap;
@@ -7634,13 +7697,37 @@ html .manual-page .mode-chip.is-tile .mode-chip-label {
 }
 
 html .manual-page .mode-chip.is-tile.active {
-	border-color: rgba(223, 199, 158, 0.55);
-	background: rgba(212, 175, 115, 0.14);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
+	box-shadow: none;
 }
 
 html .manual-page .mode-chip.is-tile.active .mode-chip-label {
-	color: #DFC79E;
+	color: var(--bet-on-gold);
+	font-weight: 700;
+}
+
+/* ── 玩法文字块的等宽网格（每行 4 块）──
+   flex-wrap 下 `justify-content: center` 会把末行剩余的块居中：10 个玩法排成 3/3/3
+   再加一个孤零零的「SUMA」，行列都对不上，看着很散。
+   这里换成 12 栅格：每块 span 3（正好 4 列），末行不足 4 个时由 modeChipSpanStyle()
+   把剩下的块放到居中的列号上，块宽保持一致，不会出现双倍宽的金色长条。 */
+html .manual-page .mode-hscroll-row.is-tile-grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	align-items: stretch;
+	justify-content: stretch;
+	gap: 8px;
+}
+
+html .manual-page .mode-hscroll-row.is-tile-grid .mode-chip.is-tile {
+	width: auto;
+	padding: 0 2px;
+}
+
+html .manual-page .mode-hscroll-row.is-tile-grid .mode-chip.is-tile .mode-chip-label {
+	font-size: 11.5px;
+	letter-spacing: 0;
 }
 
 /* ── 玩法说明卡 ── */
@@ -7648,14 +7735,14 @@ html .manual-page .mode-info-card {
 	margin: 10px 0 0;
 	padding: 12px 14px;
 	border: 1px solid var(--bet-line);
-	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.028);
+	border-radius: 16px;
+	background: var(--rb-panel);
 }
 
 html .manual-page .mode-info-title {
 	color: var(--bet-tx);
 	font-size: 13.5px;
-	font-weight: 800;
+	font-weight: 700;
 }
 
 html .manual-page .mode-info-description {
@@ -7665,61 +7752,64 @@ html .manual-page .mode-info-description {
 }
 
 html .manual-page .mode-info-rate {
-	padding: 3px 10px;
-	border: 1px solid var(--bet-line-strong);
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.04);
+	padding: 3px 8px;
+	border: 1px solid var(--rb-gold-line);
+	border-radius: 8px;
+	background: var(--rb-gold-soft);
 	color: var(--bet-gold);
 	font-size: 11px;
-	font-weight: 800;
+	font-weight: 700;
 }
 
-/* ── 位置 / 号码格 / 键盘：哑光底 + 香槟字，选中走金色实心 ── */
+/* ── 位置 / 号码格 / 键盘：暗底控件 + #E5E5EA 字，选中走哑光金实心 ── */
 html .manual-page .position-cell {
-	height: 34px;
-	border: 1px solid var(--bet-line);
-	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.04);
+	height: 32px;
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 16px;
+	background: var(--rb-ctl);
 }
 
-html .manual-page .position-cell text {
-	color: #E5D2AE;
-	font-size: 13px;
-	font-weight: 800;
+html .manual-page .position-cell text,
+html .manual-page .position-cell span {
+	color: var(--bet-tx);
+	font-size: 12.5px;
+	font-weight: 700;
 }
 
 html .manual-page .position-cell.active {
-	border-color: rgba(243, 229, 208, 0.35);
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
 }
 
-html .manual-page .position-cell.active text {
+html .manual-page .position-cell.active text,
+html .manual-page .position-cell.active span {
 	color: var(--bet-on-gold);
 }
 
 html .manual-page .number-slot {
 	height: 46px;
-	border: 1px solid var(--bet-line);
+	border: 1px solid var(--bet-line-strong);
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.04);
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+	background: var(--rb-ctl);
+	box-shadow: none;
 }
 
-html .manual-page .number-slot text {
-	color: var(--bet-gold);
+html .manual-page .number-slot text,
+html .manual-page .number-slot span {
+	color: var(--rb-ball-tx);
 	font-size: 21px;
-	font-weight: 800;
+	font-weight: 700;
 }
 
 html .manual-page .number-slot.active {
-	border-color: rgba(243, 229, 208, 0.45);
-	background: rgba(223, 199, 158, 0.14);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold-soft);
 	box-shadow: none;
 }
 
 html .manual-page .number-slot.filled {
-	border-color: rgba(223, 199, 158, 0.5);
-	background: rgba(223, 199, 158, 0.10);
+	border-color: var(--rb-gold-line);
+	background: var(--rb-gold-soft);
 }
 
 html .manual-page .number-pad {
@@ -7732,60 +7822,82 @@ html .manual-page .number-pad-row {
 
 html .manual-page .number-pad-key {
 	height: 44px;
-	border: 1px solid var(--bet-line);
+	border: 1px solid var(--rb-ball-line);
 	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.04);
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+	background: var(--rb-ctl);
+	box-shadow: none;
 }
 
-html .manual-page .number-pad-key text {
-	color: #E5D2AE;
+html .manual-page .number-pad-key text,
+html .manual-page .number-pad-key span {
+	color: var(--rb-ball-tx);
 	font-size: 19px;
-	font-weight: 800;
+	font-weight: 600;
 }
 
 html .manual-page .number-pad-key:active {
-	border-color: rgba(223, 199, 158, 0.45);
-	background: rgba(223, 199, 158, 0.12);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold-soft);
 }
 
 html .manual-page .number-pad-key.active {
-	border-color: rgba(243, 229, 208, 0.35);
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
 }
 
-html .manual-page .number-pad-key.active text {
+html .manual-page .number-pad-key.active text,
+html .manual-page .number-pad-key.active span {
 	color: var(--bet-on-gold);
+	font-weight: 800;
 }
 
-/* ── 00-99 快捷网格 / 任一数字格 ── */
+/* ── 00-99 号码球：31px 圆形格，10 列 ── */
 html .manual-page .pair-cell {
-	border: 1px solid var(--bet-line);
-	border-radius: 9px;
-	background: rgba(255, 255, 255, 0.035);
-	color: #E5D2AE;
-	font-weight: 700;
+	border: 1px solid var(--rb-ball-line);
+	border-radius: 50%;
+	background: var(--rb-ctl);
+	color: var(--rb-ball-tx);
+	font-size: 12px;
+	font-weight: 600;
 }
 
 html .manual-page .pair-cell text,
+html .manual-page .pair-cell span,
 html .manual-page .pair-cell :deep(uni-text) {
-	color: #E5D2AE;
+	color: var(--rb-ball-tx);
+	font-size: 12px;
+	font-weight: 600;
 }
 
 html .manual-page .pair-cell.active {
-	border-color: rgba(243, 229, 208, 0.35);
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
 	color: var(--bet-on-gold);
 }
 
 html .manual-page .pair-cell.active text,
+html .manual-page .pair-cell.active span,
 html .manual-page .pair-cell.active :deep(uni-text) {
 	color: var(--bet-on-gold);
+	font-weight: 800;
+}
+
+/* 一位数玩法的放大格（前一/后一）：保持圆形，字号略大 */
+html .manual-page .pair-cell--single {
+	border-radius: 50%;
+	font-size: 18px;
+	font-weight: 700;
 }
 
 html .manual-page .pair-grid-foot {
 	color: var(--bet-sub);
 	font-size: 11.5px;
+	font-weight: 500;
+}
+
+/* 「已选 N 个」里的数字走金色，同参考稿 .selected-summary */
+html .manual-page .pair-grid-foot span {
+	color: var(--bet-sub);
 }
 
 /* ── 快捷筛选（Todo / Altos / Bajos…）：小胶囊 ── */
@@ -7795,29 +7907,30 @@ html .manual-page .adv-quick-row {
 
 html .manual-page .adv-quick-btn {
 	height: 30px;
-	border: 1px solid var(--bet-line);
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 12px;
+	background: var(--rb-ctl);
 }
 
-html .manual-page .adv-quick-btn text {
-	color: #D6C5A9;
+html .manual-page .adv-quick-btn text,
+html .manual-page .adv-quick-btn span {
+	color: var(--bet-sub);
 	font-size: 11.5px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
-/* ── 工具行文字按钮 ── */
+/* ── 工具行文字按钮（Limpiar / Automático） ── */
 html .manual-page .clear-number-btn,
 html .manual-page .random-fill-btn {
-	color: #D6C5A9;
-	font-size: 13px;
-	font-weight: 600;
+	color: var(--bet-sub);
+	font-size: 12px;
+	font-weight: 500;
 }
 
 /* ── 快捷/传统切换分段器 ── */
 html .manual-page .pair-tab-group {
-	border: 1px solid var(--bet-line);
-	border-radius: 999px;
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 16px;
 	overflow: hidden;
 }
 
@@ -7825,11 +7938,11 @@ html .manual-page .pair-tab {
 	padding: 5px 14px;
 	color: var(--bet-sub);
 	font-size: 12px;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 html .manual-page .pair-tab.active {
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+	background: var(--rb-gold);
 	color: var(--bet-on-gold);
 }
 
@@ -7842,43 +7955,48 @@ html .manual-page .amount-label,
 html .manual-page .mp-label-wrap {
 	color: var(--bet-sub);
 	font-size: 12px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 html .manual-page .stepper-btn {
-	background: rgba(255, 255, 255, 0.05);
+	background: var(--rb-ctl);
 	border: 1px solid var(--bet-line-strong);
 }
 
-html .manual-page .stepper-btn text {
-	color: var(--bet-gold);
+html .manual-page .stepper-btn text,
+html .manual-page .stepper-btn span {
+	color: var(--bet-tx);
 	font-size: 15px;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 html .manual-page .stepper-btn.disabled {
-	background: rgba(255, 255, 255, 0.03);
+	background: var(--rb-ctl);
 }
 
-html .manual-page .stepper-btn.disabled text {
+html .manual-page .stepper-btn.disabled text,
+html .manual-page .stepper-btn.disabled span {
 	color: var(--bet-dim);
 }
 
 html .manual-page .stepper-value {
 	color: var(--bet-tx);
 	font-size: 16px;
-	font-weight: 800;
+	font-weight: 700;
 }
 
-html .manual-page .prize-column text {
+html .manual-page .prize-column text,
+html .manual-page .prize-column span {
 	color: var(--bet-sub);
-	font-size: 10.5px;
+	font-size: 11px;
+	font-weight: 500;
 }
 
 html .manual-page .prize-column strong {
+	margin-top: 3px;
 	color: var(--bet-tx);
-	font-size: 12px;
-	font-weight: 800;
+	font-size: 13.5px;
+	font-weight: 700;
 }
 
 html .manual-page .prize-column.prize-total strong {
@@ -7887,26 +8005,43 @@ html .manual-page .prize-column.prize-total strong {
 
 html .manual-page .math-sign {
 	color: var(--bet-dim);
+	font-size: 12px;
 }
 
-/* ── 底部栏：毛玻璃 + 香槟 CTA（theme.css 有 !important，这里抬特异性） ── */
+/* 奖金预览：三列窄卡片，符号不挤压文字 */
+html .manual-page .prize-preview {
+	grid-template-columns: 1fr 14px 1fr 14px 1fr;
+	align-items: stretch;
+	margin: 2px 0 6px;
+	padding: 10px 8px;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+html .manual-page .prize-column {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* ── 底部投注栏：深底 + 顶部细线 + 金色 CTA ── */
 html .manual-page .bottom-bar {
-	padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px) !important;
-	background: rgba(11, 11, 13, 0.92) !important;
-	border-top: 1px solid var(--bet-line) !important;
+	padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px) !important;
+	background: rgba(14, 14, 17, 0.94) !important;
+	border-top: 1px solid var(--bet-line-strong) !important;
 	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 	backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 html .manual-page .bottom-bar .play-btn {
 	flex: 0 0 116px !important;
-	border: 1px solid rgba(243, 229, 208, 0.32) !important;
-	border-radius: 12px !important;
-	background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%) !important;
+	border: 0 !important;
+	border-radius: 22px !important;
+	background: var(--rb-cta) !important;
 	color: var(--bet-on-gold) !important;
-	font-size: 15px !important;
-	font-weight: 800 !important;
-	box-shadow: 0 4px 14px rgba(168, 139, 91, 0.28) !important;
+	font-size: 14.5px !important;
+	font-weight: 700 !important;
+	box-shadow: none !important;
 }
 
 html .manual-page .bottom-bar .play-btn.disabled {
@@ -7918,14 +8053,14 @@ html .manual-page .bottom-bar .play-btn.disabled {
 
 html .manual-page .bottom-label {
 	color: var(--bet-sub);
-	font-size: 10.5px;
-	font-weight: 600;
+	font-size: 11px;
+	font-weight: 500;
 }
 
 html .manual-page .bottom-num {
 	color: var(--bet-tx);
-	font-size: 16px;
-	font-weight: 800;
+	font-size: 14px;
+	font-weight: 700;
 }
 
 html .manual-page .bottom-num.is-amount {
@@ -7937,7 +8072,7 @@ html .manual-page .bottom-stat-sep {
 	background: var(--bet-line);
 }
 
-/* 页头压到 60px 后，滚动内容让位（原来给 12px 图片边框留的 122rpx 太多） */
+/* 页头 60px 后，滚动内容让位 */
 html .manual-page .manual-content {
 	padding-top: calc(env(safe-area-inset-top) + 70px) !important;
 }
@@ -7949,55 +8084,121 @@ html .manual-page .bottom-stats {
 	background: transparent !important;
 }
 
-/* 奖金预览：三列窄卡片，符号不挤压文字 */
-html .manual-page .prize-preview {
-	grid-template-columns: 1fr 14px 1fr 14px 1fr;
-	margin: 2px 0 6px;
-	padding: 10px 8px;
-	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.028);
+/* 底部弹层（玩法抽屉 / 位置说明 / MP 说明）：平卡 + 细边。
+   theme.css 里这几条是双类名 + !important 的金框皮肤，这里同样抬特异性压回去 */
+html .manual-page .mode-sheet.mode-sheet,
+html .manual-page .position-help-sheet.position-help-sheet,
+html .manual-page .mp-info-sheet.mp-info-sheet {
+	border-style: solid !important;
+	border-width: 1px !important;
+	border-color: var(--bet-line) !important;
+	border-bottom: 0 !important;
+	border-image: none !important;
+	border-radius: 20px 20px 0 0 !important;
+	background-color: var(--rb-panel) !important;
+	background-image: none !important;
+	background-clip: border-box !important;
+	box-shadow: none !important;
 }
 
-html .manual-page .prize-column text {
+html .manual-page .sheet-title,
+html .manual-page .mode-sheet-title {
+	color: var(--bet-tx);
+	font-weight: 700;
+}
+
+/* 金色「MULTIPLICADOR」位图与参考稿的纯文字语言冲突：行内换成文字徽标 MP，
+   说明页大图直接下线（下面本来就有文字标题） */
+html .manual-page .mp-logo,
+html .manual-page .mp-info-hero {
+	display: none !important;
+}
+
+/* 工具行（Limpiar / Automático）的图标跟文字同级，别单独发金 */
+html .manual-page .panel-tools .uni-icons {
+	color: var(--bet-sub) !important;
+}
+
+/* 全选方框 / 和值格 / 高级格子：暗底 + 12% 白描边，选中走哑光金实心 */
+html .manual-page .adv-check {
+	border: 1px solid var(--bet-line-strong);
+	border-radius: 5px;
+	background: var(--rb-ctl);
+}
+
+html .manual-page .adv-check.checked {
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
+}
+
+html .manual-page .adv-select-all text,
+html .manual-page .adv-select-all span {
 	color: var(--bet-sub);
-	font-size: 10px;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+html .manual-page .adv-num-cell,
+html .manual-page .adv-chip,
+html .manual-page .adv-tier {
+	border-radius: 12px;
+}
+
+html .manual-page .adv-num-cell-num,
+html .manual-page .adv-chip-key,
+html .manual-page .adv-tier-n {
+	color: var(--rb-ball-tx);
+	font-weight: 700;
+}
+
+html .manual-page .adv-num-cell-prize,
+html .manual-page .adv-chip-prize,
+html .manual-page .adv-tier-rate {
+	color: var(--bet-sub);
 	font-weight: 600;
 }
 
-html .manual-page .prize-column strong {
-	margin-top: 4px;
+html .manual-page .adv-chip-hint {
+	color: var(--bet-sub);
+}
+
+/* 定位胆的列头：未选暗底，选中实心金 + 深字（原来是 12% 金底 + 金字） */
+html .manual-page .dan-col-label {
+	border: 1px solid var(--bet-line-strong);
+	background: var(--rb-ctl);
+}
+
+html .manual-page .dan-col-label text,
+html .manual-page .dan-col-label span {
 	color: var(--bet-tx);
-	font-size: 12.5px;
-	font-weight: 800;
 }
 
-html .manual-page .prize-column.prize-total strong {
+html .manual-page .dan-col-label.active {
+	border-color: var(--rb-gold);
+	background: var(--rb-gold);
+}
+
+html .manual-page .dan-col-label.active text,
+html .manual-page .dan-col-label.active span {
+	color: var(--bet-on-gold);
+}
+
+html .manual-page .mp-tag {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	height: 17px;
+	padding: 0 6px;
+	border: 1px solid var(--rb-gold-line);
+	border-radius: 6px;
+	background: var(--rb-gold-soft);
 	color: var(--bet-gold);
-	font-size: 13.5px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	line-height: 1;
 }
-
-html .manual-page .math-sign {
-	color: var(--bet-dim);
-	font-size: 12px;
-}
-
-/* uni-app H5 把 <text> 编译成 <span>（不是 uni-text），上面按 text 写的规则
-   在 H5 上全部落空，这里补一份 span 版本，两端表现一致 */
-html .manual-page .position-cell span { color: #E5D2AE; font-size: 13px; font-weight: 800; }
-html .manual-page .position-cell.active span { color: var(--bet-on-gold); }
-html .manual-page .number-slot span { color: var(--bet-gold); font-size: 21px; font-weight: 800; }
-html .manual-page .number-slot.disabled span { color: var(--bet-dim); font-size: 26px; font-weight: 300; }
-html .manual-page .number-pad-key span { color: #E5D2AE; font-size: 19px; font-weight: 800; }
-html .manual-page .number-pad-key.active span { color: var(--bet-on-gold); }
-html .manual-page .pair-cell span { color: #E5D2AE; }
-html .manual-page .pair-cell.active span { color: var(--bet-on-gold); }
-html .manual-page .adv-quick-btn span { color: #D6C5A9; font-size: 11.5px; font-weight: 600; }
-html .manual-page .official-results-go span { color: #D6C5A9; font-size: 11.5px; font-weight: 600; }
-html .manual-page .stepper-btn span { color: var(--bet-gold); font-size: 15px; font-weight: 700; }
-html .manual-page .stepper-btn.disabled span { color: var(--bet-dim); }
-html .manual-page .prize-column span { color: var(--bet-sub); font-size: 10px; font-weight: 600; }
-html .manual-page .prize-preview { align-items: stretch; }
-html .manual-page .prize-column { display: flex; flex-direction: column; justify-content: center; }
 
 /* 玩法文字块：10 个玩法已不再用金色位图，尺寸与选中态由上面的 .mode-chip.is-tile 统一 */
 </style>

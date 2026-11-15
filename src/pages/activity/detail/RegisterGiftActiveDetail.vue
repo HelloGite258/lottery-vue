@@ -93,6 +93,7 @@
 	import { getGiftList } from '@/api/promotions.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
 	import { navigateToWithProgress, reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { getActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 
 	const REGISTER_ACTIVITY_ID = 12
@@ -312,7 +313,7 @@
 				const session = getAuthSession()
 				if (session && session.token) {
 					saveRechargePrefillAmount(this.needDeposit)
-					navigateToWithProgress({ url: '/recharge' })
+					openRecharge()
 					return
 				}
 				this.goRegister()

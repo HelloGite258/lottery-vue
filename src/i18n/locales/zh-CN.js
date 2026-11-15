@@ -520,6 +520,7 @@ export default {
     heroCta: '立即对话',
     sectionContact: '联系方式',
     sectionFaq: '常见问题',
+    faqSecurityGroup: '账户与安全',
     faqSearch: '搜索问题关键词',
     faqEmpty: '没有找到相关问题',
     faqEmptyHint: '换个关键词，或直接联系在线客服'
@@ -2450,6 +2451,9 @@ export default {
     cardTitle: '兑换奖励',
     cardDesc: '输入官方活动兑换码，领取奖金、优惠券或免费投注机会',
     placeholder: '请输入兑换码',
+    paste: '粘贴',
+    pasteSuccess: '已粘贴兑换码',
+    pasteTip: '请长按输入框粘贴',
     submitBtn: '立即兑换',
     submitting: '兑换中...',
     successMsg: '兑换成功！奖励已发放至您的账户',
@@ -3954,7 +3958,7 @@ export default {
     ERROR4014: '支付通道未配置'
   },
   hispazoo: {
-    pageTitle: '玩 CHISPAZO',
+    pageTitle: 'CHISPAZO',
     heroIssue: 'CHISPAZO 第 {issue} 期',
     winUpTo: '最高可赢',
     sub: '选择号码参与 · 现场开奖 · 今天 {time}',

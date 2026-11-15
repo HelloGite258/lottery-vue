@@ -243,6 +243,7 @@
 	import { getVipLever, vipLeverUp, getVipReward } from '@/api/promotions.js'
 	import { homeMock } from '@/mock/home.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { navigateToLogin } from '@/utils/auth-navigation.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
@@ -461,7 +462,7 @@
 				navigateToLogin({ mode: 'login' })
 			},
 			goRecharge() {
-				navigateToWithProgress({ url: '/recharge' })
+				openRecharge()
 			},
 			goBet() {
 				navigateToWithProgress({ url: '/tris' })

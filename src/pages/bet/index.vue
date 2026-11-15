@@ -1479,6 +1479,7 @@
 	} from '@/store/draw-schedule-cache.js'
 	import { subscribeGameBetConfig } from '@/store/app-store.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
 	import { isKeptBasicPlay, keptBasicPlayOrder, isFlexiblePositionPlay, isSelectablePositionPlay, isDirect5Play, isLock120Play, isPositionScaledPrizePlay, direct5PrizeRateForPositions } from '@/utils/tris-bet-core.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
@@ -4118,7 +4119,7 @@
 					cancelText: this.$t('common.cancel'),
 					success: (res) => {
 						if (res.confirm) {
-							navigateToWithProgress({ url: '/recharge' })
+							openRecharge()
 						}
 					}
 				})

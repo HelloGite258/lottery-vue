@@ -481,16 +481,35 @@
 					</view>
 
 					<view class="side-column">
-						<!-- 版权声明：底部法律文案（整段换行，不拆行） -->
 						<view class="copyright">
-							<text class="copyright-p">f78.mx es una marca operada por GAMEWIZ MÉXICO LTDA CNPJ nº 56.195.099/0001-89, debidamente autorizada por el Ministerio de Hacienda bajo la Autorización SPA/MF nº 2.104-10.</text>
-							<text class="copyright-p">Este producto está destinado a usuarios de 18 años o más y es solo para fines de entretenimiento. Este f78.mx incluye compras dentro de la aplicación. La participación o el éxito de un jugador en los juegos de apuestas sociales de f78.mx no garantiza el éxito futuro en apuestas con dinero real o juegos relacionados.</text>
+							<!-- 【仅第 1 小节临时下线，代码保留勿删除】
+							     Operador y Licencias（SAFEPLAY TECHNOLOGY LTD / Anjouan / ALSI-152496042-F14）
+							     恢复时取消这一处注释即可；下面三节保持正常显示。
+							<view class="copyright-block">
+								<text class="copyright-title">Operador y Licencias</text>
+								<text class="copyright-p">Este sitio web es operado por SAFEPLAY TECHNOLOGY LTD, una empresa constituida en Belice con número de registro 000041280 y domicilio social registrado en Sea Urchin Street, San Pedro, Ambergris Caye, Belice (la “Empresa”). La Empresa cuenta con la debida licencia y está sujeta a la regulación del Estado de Anjouan, de conformidad con la Ley de Licencias de Juegos por Computadora de 2005 (Computer Gaming Licensing Act 007 of 2005). La Empresa es titular de la Licencia N.° ALSI-152496042-F14, que la autoriza a prestar servicios de juegos en línea.</text>
+							</view>
+							-->
+							<view class="copyright-block">
+								<text class="copyright-title">Elegibilidad y Jurisdicción</text>
+								<text class="copyright-p">El acceso a este sitio web y su uso están restringidos a personas de 18 años de edad o más, o a quienes tengan la edad legal mínima exigida en su jurisdicción, si esta fuera superior.</text>
+								<text class="copyright-p">Es responsabilidad del usuario asegurarse de que su participación en actividades de juegos en línea sea legal en la jurisdicción donde se encuentre.</text>
+								<text class="copyright-p">La Empresa no acepta jugadores de jurisdicciones en las que los juegos en línea estén prohibidos o sujetos a restricciones conforme a la legislación aplicable.</text>
+							</view>
+							<view class="copyright-block">
+								<text class="copyright-title">Juego Responsable</text>
+								<text class="copyright-p">La Empresa está comprometida con la promoción del juego responsable e invita a los usuarios a jugar de manera responsable.</text>
+								<text class="copyright-p">Los juegos deben realizarse exclusivamente con fines de entretenimiento y no como un medio para generar ingresos.</text>
+							</view>
+							<view class="copyright-block">
+								<text class="copyright-title">Divulgación de Riesgos</text>
+								<text class="copyright-p">Si considera que podría tener un problema relacionado con el juego, busque ayuda en organizaciones de apoyo especializadas.</text>
+								<text class="copyright-p">La participación en juegos en línea implica riesgos financieros.</text>
+								<text class="copyright-p">Los jugadores pueden perder los fondos que utilicen para jugar. Los resultados dependen del azar o de la habilidad, según la naturaleza del juego.</text>
+								<text class="copyright-p">No se garantiza la obtención de ganancias.</text>
+							</view>
 						</view>
 					</view>
-					</view>
-					<view class="home-copy">
-						<text class="home-copy-line">Copyright 2015-{{ copyYear }} {{ copyBrand }}. All rights reserved.</text>
-						<text class="home-copy-ver">{{ appVersionText }}</text>
 					</view>
 				</view>
 			</scroll-view>
@@ -655,6 +674,7 @@
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
@@ -895,19 +915,6 @@
 		computed: {
 			siteName() {
 				return siteConfig.name
-			},
-			copyYear() {
-				return new Date().getFullYear()
-			},
-			copyBrand() {
-				if (typeof window !== 'undefined' && window.location) {
-					const host = String(window.location.hostname || '').replace(/^www\./, '')
-					if (host && host !== 'localhost' && host !== '127.0.0.1') return host
-				}
-				return this.siteName || 'F78'
-			},
-			appVersionText() {
-				return 'v1.0.0'
 			},
 			siteLogo() {
 				return siteConfig.logo
@@ -1661,7 +1668,7 @@
 				}
 				this.firstDepositPopupVisible = false
 				saveRechargePrefillAmount(tier.deposit)
-				navigateToWithProgress({ url: '/recharge' })
+				openRecharge()
 			},
 			formatFirstDepositAmount(value) {
 				const amount = Number(value || 0)
@@ -1831,8 +1838,10 @@
 			},
 			handleTopWalletNavigate(type) {
 				this.topWalletOpen = false
+				// 抽屉点充值时先把抽屉收掉，否则弹层会被 400 层级的抽屉压住
+				this.drawerVisible = false
 				if (type === 'deposit') {
-					navigateToWithProgress({ url: '/recharge' })
+					openRecharge()
 					return
 				}
 				navigateToWithProgress({ url: '/withdraw' })
@@ -6940,59 +6949,56 @@
 		box-sizing: border-box;
 		width: 100%;
 		margin-top: 12rpx;
+		/* 仅第 1 小节（Operador y Licencias）注释下线，其余三节正常显示。
+		   tabbar 留白统一挂在父容器 .lobby-legacy，注释/恢复都不用再动样式。 */
 		padding: 0;
 		border: 0;
 		border-radius: 0;
 		background: transparent !important;
 		background-color: transparent !important;
 		background-image: none !important;
-		gap: 18rpx;
+		/* 4 个法律小节之间要明显大于小节内的段落间距，否则整片读成一坨 */
+		gap: 26rpx;
 	}
 
 	.copyright-p {
 		display: block;
 		width: 100%;
-		color: rgba(246, 217, 138, 0.92);
+		color: #8C8275;
 		font-size: 22rpx;
-		font-weight: 650;
-		line-height: 1.55;
+		/* 650 太粗：这么长一段法律文案用粗体整片压下来像广告语。
+		   降到 500 + 1.6 行高，读起来安静。 */
+		font-weight: 500;
+		line-height: 1.6;
 		text-align: left;
 		white-space: normal;
 		word-break: break-word;
 	}
 
-	.home-copy {
+	/* 各法律小节：小标题 + 若干段。段落间距 12rpx，比整段正文的行高留白更紧一点，
+	   靠小标题本身分隔，不加卡片不加底色，保持页脚干净。 */
+	.copyright-block {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 8rpx;
-		width: 100%;
-		margin-top: 18rpx;
-		/*
-			底部留白 = tabbar(143rpx) + safe + 88rpx 呼吸空间（与活动页 bottom-pad 同规范）。
-			以前是 168rpx，满滚到底只剩 ~25rpx，实际机型上 v1.0.0 会被 tabbar 压住。
-		*/
-		padding: 22rpx 24rpx calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
-		border-top: 1rpx solid rgba(212, 175, 55, 0.45);
-		box-sizing: border-box;
+		gap: 16rpx;
 	}
 
-	.home-copy-line,
-	.home-copy-ver {
+	/* 小节之间一条细线：纯黑底上 4% 白等于看不见，提到 6% 才有个"这一节结束了"的锚点 */
+	.copyright-block + .copyright-block {
+		padding-top: 22rpx;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.copyright-title {
 		display: block;
-		color: #ffffff;
-		text-align: center;
-		font-weight: 650;
-		line-height: 1.45;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-	}
-
-	.home-copy-line {
-		font-size: 22rpx;
-	}
-
-	.home-copy-ver {
-		font-size: 20rpx;
+		color: #8C7E6A;
+		font-size: 19rpx;
+		font-weight: 700;
+		letter-spacing: 1.2px;
+		line-height: 1.3;
+		text-transform: uppercase;
+		/* 标题到首段 12+4=16rpx，比段落之间（12rpx）稍松，标题才像"罩着下面这段" */
+		margin-bottom: 4rpx;
 	}
 
 	.home-red-hang {
@@ -9221,7 +9227,9 @@
 		flex-direction: column;
 		gap: 28rpx;
 		margin: 8rpx -28rpx 0;
-		padding: 32rpx 28rpx 8rpx;
+		/* 页面末尾的 tabbar 留白统一挂在这一层：法务区目前显示三节，
+		   留白仍要留着，否则最后一屏内容会被底部导航压住。恢复/注释小节都无需改这里。 */
+		padding: 32rpx 28rpx calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
 		border-radius: 36rpx 36rpx 0 0;
 		background: transparent;
 		color: #ffffff;

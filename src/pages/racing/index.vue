@@ -604,6 +604,7 @@
 <script>
 import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
 import { navigateToWithProgress } from '@/utils/route-progress.js'
+import { openRecharge } from '@/utils/recharge-sheet.js'
 import { openLoginPage } from '@/utils/auth-navigation.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { getRacingCurrentRound, getRacingRoundScript, placeRacingBet } from '@/api/racing.js'
@@ -2214,7 +2215,7 @@ export default {
 				cancelText: this.$t('common.cancel'),
 				success: (res) => {
 					if (res.confirm) {
-						navigateToWithProgress({ url: '/recharge' })
+						openRecharge()
 					}
 				}
 			})

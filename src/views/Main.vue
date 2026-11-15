@@ -28,6 +28,9 @@
 
     <!-- 登录/注册就地底部弹出：首页等 tab 页点登录不再跳 /auth 整页 -->
     <AuthSheetHost />
+
+    <!-- 充值就地底部弹出：各页面点「充值」不再跳 /recharge 整页 -->
+    <RechargeSheetHost />
   </div>
 </template>
 
@@ -46,6 +49,7 @@ import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedul
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
+import RechargeSheetHost from '@/components/recharge-sheet/recharge-sheet.vue'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { consumePopNavigation } from '@/utils/pop-navigation.js'
@@ -59,7 +63,8 @@ export default {
   components: {
     AppTabbar,
     MoneyRainHost,
-    AuthSheetHost
+    AuthSheetHost,
+    RechargeSheetHost
   },
   data() {
     return {

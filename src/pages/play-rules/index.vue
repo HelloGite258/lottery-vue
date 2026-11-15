@@ -3,13 +3,13 @@
 		<view class="page-bg"></view>
 
 		<!-- 顶部导航栏 -->
-		<view class="page-header">
-			<view class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<view class="sec-header">
+			<view class="sec-back" @tap="goBack">
+				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
 			</view>
-			<view class="header-copy">
-				<text class="header-title">{{ content.title }}</text>
-				<text class="header-sub">{{ content.desc }}</text>
+			<view class="sec-copy">
+				<text class="sec-title">{{ content.title }}</text>
+				<text class="sec-sub">{{ content.desc }}</text>
 			</view>
 			<view class="guide-badge">
 				<text class="guide-badge-text">{{ fmtCount(content.items.length) }}</text>
@@ -518,7 +518,7 @@
 					this.$nextTick(() => {
 						const q = uni.createSelectorQuery().in(this)
 						q.select('.rules-scroll').boundingClientRect()
-						q.select('.page-header').boundingClientRect()
+						q.select('.sec-header').boundingClientRect()
 						q.select('#rule-' + key).boundingClientRect()
 						q.exec((res) => {
 							const scrollRect = res && res[0]
@@ -568,32 +568,42 @@
 		pointer-events: none;
 	}
 
-	/* 顶部导航栏 */
-	.page-header {
+	/* 顶部导航栏：与首页 topbar 同规格（58px + 安全区、#0B0B0D + 金线） */
+	.sec-header {
 		position: absolute; left: 0; right: 0; top: 0; z-index: 13;
-		display: flex; align-items: center; gap: 18rpx;
-		box-sizing: border-box; width: 100%; max-width: 760rpx;
-		height: calc(110rpx + env(safe-area-inset-top));
+		display: flex; align-items: center; gap: 12px;
+		box-sizing: border-box; width: 100%; max-width: 1180px;
+		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
-		padding: calc(20rpx + env(safe-area-inset-top)) 28rpx 16rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		padding: env(safe-area-inset-top) 16px 0;
+		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		background-color: #0B0B0D;
+		background-image:
+			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
 	}
-	.back-btn {
+	.sec-back {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-		width: 72rpx; height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12); border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		box-sizing: border-box;
+		width: 28px; height: 28px; padding: 4px;
+		border: 0; border-radius: 10px;
+		background: transparent;
+		color: #C8B08A;
 	}
-	.header-copy { display: flex; flex: 1; flex-direction: column; gap: 4rpx; min-width: 0; }
-	.header-title { color: var(--th-tx-strong); font-size: 32rpx; font-weight: 900; line-height: 1.1; }
-	.header-sub { color: rgba(var(--th-tx-rgb), 0.4); font-size: 17rpx; font-weight: 700; letter-spacing: 1rpx; }
-	.guide-badge { display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; height: 48rpx; padding: 0 18rpx; border-radius: 999rpx; border: 1px solid rgba(212, 175, 55, 0.7); background: #0a0a0a; }
-	.guide-badge-text { color: #f6d98a; font-size: 21rpx; font-weight: 900; line-height: 1; }
+	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
+	.sec-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+	.sec-title { display: block; color: #E2D4BC; font-size: 17px; font-weight: 700; line-height: 1.15; letter-spacing: 0.2px; }
+	.sec-sub { display: block; overflow: hidden; color: #8C8275; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+	.guide-badge { display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; height: 24px; padding: 0 9px; border-radius: 999rpx; border: 1px solid rgba(212, 175, 115, 0.28); background: #09090B; }
+	.guide-badge-text { color: #C8B08A; font-size: 11px; font-weight: 700; line-height: 1; }
 
 	.rules-scroll { position: relative; z-index: 1; height: 100%; background: transparent; }
 	.rules-shell {
-		box-sizing: border-box; width: 100%; max-width: 760rpx; margin: 0 auto;
-		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
+		box-sizing: border-box; width: 100%; max-width: 1180px; margin: 0 auto;
+		padding: calc(58px + env(safe-area-inset-top) + 14px) 16px 0;
 	}
 
 	/* 搜索 */

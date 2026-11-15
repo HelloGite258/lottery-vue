@@ -494,10 +494,11 @@
 		padding: 16px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: rgba(30, 31, 35, 0.72);
+		/* 熔砂感不能放在卡片本身：backdrop-filter 会给 position: fixed 的后代
+		   （日期筛选弹层 .tf-mask）创建 containing block，弹层会被裁进这张卡片里。
+		   改用半透明面 + 描边承担质感，弹层才能正常铺满全屏。 */
+		background: rgba(30, 31, 35, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-		backdrop-filter: blur(24px) saturate(130%);
-		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-tm-head {

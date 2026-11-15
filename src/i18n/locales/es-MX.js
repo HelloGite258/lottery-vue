@@ -78,7 +78,7 @@ export default {
     recharge: 'Recargar',
     threeD: '3D',
     results: 'Resultados',
-    agent: 'Agente',
+    agent: 'Afiliados',
     promotions: 'Promos',
     vip: 'VIP',
     help: 'Soporte y ayuda',
@@ -520,6 +520,7 @@ export default {
     heroCta: 'Iniciar chat',
     sectionContact: 'Canales de contacto',
     sectionFaq: 'Preguntas frecuentes',
+    faqSecurityGroup: 'Cuenta y seguridad',
     faqSearch: 'Buscar preguntas',
     faqEmpty: 'Sin coincidencias',
     faqEmptyHint: 'Prueba otra palabra o inicia el chat en vivo'
@@ -2450,6 +2451,9 @@ export default {
     cardTitle: 'Reclamar premio',
     cardDesc: 'Ingresa un código de promoción para reclamar bonos, cupones o apuestas gratuitas',
     placeholder: 'Ingresa el código de canje',
+    paste: 'Pegar',
+    pasteSuccess: 'Código pegado',
+    pasteTip: 'Mantén pulsado el campo para pegar',
     submitBtn: 'Canjear ahora',
     submitting: 'Canjeando...',
     successMsg: '¡Canjeado! El premio se ha acreditado a tu cuenta',
@@ -3954,7 +3958,7 @@ export default {
     ERROR4014: 'Canal de pago no configurado'
   },
   hispazoo: {
-    pageTitle: 'Juega CHISPAZO',
+    pageTitle: 'CHISPAZO',
     heroIssue: 'CHISPAZO {issue}',
     winUpTo: 'Gana hasta',
     sub: 'Selecciona números · Sorteo en vivo · Hoy {time}',

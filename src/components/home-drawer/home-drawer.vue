@@ -170,9 +170,39 @@
 			</view>
 
 			<view class="drawer-tool-row">
-				<view class="drawer-tool-item" @tap="openLanguageModal">
+				<view class="drawer-tool-item is-language" @tap="openLanguageModal">
 					<image class="drawer-tool-language-flag" :src="getLocaleFlag(activeLocale)" mode="aspectFit"></image>
-					<text>{{ currentLocaleLabel || $t('common.language') }}</text>
+					<text class="drawer-tool-label">{{ currentLocaleLabel || $t('common.language') }}</text>
+					<svg class="drawer-tool-chevron" viewBox="0 0 24 24" aria-hidden="true">
+						<polyline points="6 9 12 15 18 9"></polyline>
+					</svg>
+				</view>
+				<view v-if="drawerLoggedIn" class="drawer-tool-item is-logout" @tap="openLogoutConfirm">
+					<svg class="drawer-tool-logout-ico" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+						<polyline points="16 17 21 12 16 7"></polyline>
+						<line x1="21" y1="12" x2="9" y2="12"></line>
+					</svg>
+					<text class="drawer-tool-label">{{ $t('account.logout') }}</text>
+				</view>
+			</view>
+		</view>
+
+		<!-- 退出登录确认：文案与「我的」页同源，版式压到首页的深黑金语言 -->
+		<view v-if="logoutModalVisible" class="drawer-logout-mask" @tap.stop="logoutModalVisible = false">
+			<view class="drawer-logout-card" @tap.stop>
+				<view class="drawer-logout-ico">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+						<polyline points="16 17 21 12 16 7"></polyline>
+						<line x1="21" y1="12" x2="9" y2="12"></line>
+					</svg>
+				</view>
+				<text class="drawer-logout-title">{{ $t('account.logout') }}</text>
+				<text class="drawer-logout-desc">{{ $t('account.logoutConfirm') }}</text>
+				<view class="drawer-logout-actions">
+					<button class="drawer-logout-btn is-cancel" @tap="logoutModalVisible = false">{{ $t('common.cancel') }}</button>
+					<button class="drawer-logout-btn is-confirm" @tap="confirmLogout">{{ $t('account.logout') }}</button>
 				</view>
 			</view>
 		</view>
@@ -224,7 +254,8 @@
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
-	import { formatUserBalance, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+	import { clearAuthSession, formatUserBalance, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+	import { logoutUser } from '@/api/auth.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
@@ -271,6 +302,7 @@
 				balanceRefreshing: false,
 				localUserInfo: {},
 				langModalVisible: false,
+				logoutModalVisible: false,
 				installModalVisible: false,
 				installMode: 'iosSafari',
 				installImageFailed: false,
@@ -533,6 +565,29 @@
 			},
 			closeLanguageModal() {
 				this.langModalVisible = false
+			},
+			openLogoutConfirm() {
+				if (!this.drawerLoggedIn) return
+				this.logoutModalVisible = true
+			},
+			// 与「我的」页同一套退出流程：先请求后端登出（失败也不阻塞），再清本地会话。
+			// 清会话会广播 AUTH_CHANGED，父级收到 session-updated 后刷新 props，
+			// 抽屉里的头像/昵称/充值提现按钮会跟着回到游客态。
+			async confirmLogout() {
+				if (!this.drawerLoggedIn) {
+					this.logoutModalVisible = false
+					return
+				}
+				this.logoutModalVisible = false
+				try {
+					await logoutUser()
+				} catch (error) {
+					// 网络异常也要能退出本地登录
+				}
+				clearAuthSession()
+				this.localUserInfo = {}
+				this.closeDrawer()
+				this.$emit('session-updated')
 			},
 			// 加入群组：跳转逻辑与首页社群入口一致（H5 新窗口 / App 内开 URL / 兜底复制）
 			openSocialChannel(item) {
@@ -1484,6 +1539,9 @@
 		border-radius: 8px;
 	}
 
+	/* 工具行：语言 / 退出登录两枚等宽按钮。
+	   具体皮肤（高度、底色、描边、字色）在 theme.css 的 .drawer-layer 段统一钉死，
+	   这里只负责 flex 布局与图标尺寸，避免 scoped 被全局 !important 压过去。 */
 	.drawer-tool-row {
 		display: flex;
 		align-items: center;
@@ -1493,27 +1551,168 @@
 		margin-top: 0;
 		padding-top: 14px;
 		border-top: 1px solid rgba(255, 255, 255, 0.06);
-		color: #C8B08A;
-		font-size: 13px;
-		font-weight: 400;
 	}
 
 	.drawer-tool-item {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 4rpx;
+		flex: 1 1 0;
+		min-width: 0;
+		gap: 6px;
+		padding: 0 8px;
 		overflow: hidden;
 		text-align: center;
 		white-space: nowrap;
+	}
+
+	.drawer-tool-label {
+		min-width: 0;
+		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.drawer-tool-chevron,
+	.drawer-tool-logout-ico {
+		display: block;
+		flex-shrink: 0;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.drawer-tool-chevron {
+		width: 12px;
+		height: 12px;
+		color: #8C8275;
+	}
+
+	.drawer-tool-logout-ico {
+		width: 14px;
+		height: 14px;
 	}
 
 	.drawer-tool-language-flag {
 		flex-shrink: 0;
-		width: 24rpx;
-		height: 18rpx;
-		border-radius: 3rpx;
+		width: 16px;
+		height: 12px;
+		border-radius: 2px;
+	}
+
+	/* ── 退出登录确认弹窗：居中深黑卡，与首页玻璃态同一套色 ── */
+	.drawer-logout-mask {
+		position: fixed;
+		inset: 0;
+		z-index: 999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		padding: 0 24px;
+		background: rgba(0, 0, 0, 0.68);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+
+	.drawer-logout-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 320px;
+		padding: 26px 22px 22px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #131315);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
+	}
+
+	.drawer-logout-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 46px;
+		height: 46px;
+		margin-bottom: 14px;
+		border: 1px solid rgba(201, 138, 138, 0.28);
+		border-radius: 50%;
+		background: rgba(201, 138, 138, 0.08);
+		color: #C98A8A;
+	}
+
+	.drawer-logout-ico svg {
+		display: block;
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.drawer-logout-title {
+		color: #F3E5D0;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.3;
+		text-align: center;
+	}
+
+	.drawer-logout-desc {
+		margin-top: 10px;
+		color: #8C8275;
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.55;
+		text-align: center;
+	}
+
+	.drawer-logout-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		margin-top: 22px;
+	}
+
+	.drawer-logout-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 1 1 0;
+		min-width: 0;
+		box-sizing: border-box;
+		height: 42px;
+		padding: 0;
+		margin: 0;
+		border-radius: 10px;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1;
+		appearance: none;
+		-webkit-appearance: none;
+	}
+
+	.drawer-logout-btn::after {
+		border: 0;
+	}
+
+	/* theme.css 的 html .page.lobby-page button 会用 !important 把所有按钮字色锁成米金，
+	   香槟实心的确认钮会变成浅字压浅底；这里用同等 !important + 更高特异性夺回来。 */
+	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-cancel {
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: rgba(255, 255, 255, 0.04);
+		color: #E2D4BC !important;
+	}
+
+	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-confirm {
+		border: 0;
+		background: linear-gradient(135deg, #DFC79E, #A88B5B);
+		color: #141311 !important;
 	}
 
 	.install-modal-head {

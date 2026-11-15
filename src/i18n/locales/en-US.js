@@ -520,6 +520,7 @@ export default {
     heroCta: 'Start chat',
     sectionContact: 'Contact channels',
     sectionFaq: 'FAQ',
+    faqSecurityGroup: 'Account & security',
     faqSearch: 'Search questions',
     faqEmpty: 'No matching question',
     faqEmptyHint: 'Try another keyword or start a live chat'
@@ -2450,6 +2451,9 @@ export default {
     cardTitle: 'Claim Reward',
     cardDesc: 'Enter an official promo code to claim bonus cash, coupons or free bets',
     placeholder: 'Enter redeem code',
+    paste: 'Paste',
+    pasteSuccess: 'Code pasted',
+    pasteTip: 'Long-press the field to paste',
     submitBtn: 'Redeem Now',
     submitting: 'Redeeming...',
     successMsg: 'Redeemed! Your reward has been credited to your account',
@@ -3954,7 +3958,7 @@ export default {
     ERROR4014: 'Pay channel not configured'
   },
   hispazoo: {
-    pageTitle: 'Play CHISPAZO',
+    pageTitle: 'CHISPAZO',
     heroIssue: 'CHISPAZO {issue}',
     winUpTo: 'Win up to',
     sub: 'Pick numbers · Live draw · Today {time}',

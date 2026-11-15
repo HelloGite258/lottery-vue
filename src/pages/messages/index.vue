@@ -1,112 +1,109 @@
 <template>
 	<view class="messages-page">
-		<view class="page-bg"></view>
-
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<!-- 参考 messages.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #e5b84b。
+		     类名统一用 ms-* 命名空间：theme.css 里 html .page-header 会套 tanchuang.webp
+		     金框、.back-btn 会刷金环，.retry-btn / .read-all-btn 会命中全站按钮皮肤，
+		     那些规则带 !important，scoped 样式压不过。 -->
+		<view class="ms-header">
+			<button class="ms-back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#e5b84b"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('messages.title') }}</text>
-				<text class="header-desc">{{ $t('messages.desc', { count: safeUnreadCount }) }}</text>
+			<view class="ms-header-copy">
+				<text class="ms-title">{{ $t('messages.title') }}</text>
+				<text class="ms-sub">{{ $t('messages.desc', { count: safeUnreadCount }) }}</text>
 			</view>
-			<button v-if="unreadCount > 0" class="read-all-btn" @tap="readAll">
-				{{ $t('messages.readAll') }}
-			</button>
+			<button v-if="unreadCount > 0" class="ms-read-all" @tap="readAll">{{ $t('messages.readAll') }}</button>
 		</view>
 
 		<scroll-view
 			scroll-y
-			class="content-scroll"
+			class="ms-scroll"
 			lower-threshold="120"
 			@scrolltolower="loadMore"
 		>
-			<view class="page-content">
-				<scroll-view scroll-x class="tab-scroll" :show-scrollbar="false">
-					<view class="tab-row">
-						<view
-							v-for="tab in tabs"
-							:key="tab.key"
-							:class="['tab-chip', { active: activeType === tab.value }]"
-							@tap="changeType(tab.value)"
-						>
-							<text>{{ tab.label }}</text>
-						</view>
+			<view class="ms-content">
+				<!-- 分类筛选：设计稿为 4 等分胶囊栅格 -->
+				<view class="ms-tabs">
+					<view
+						v-for="tab in tabs"
+						:key="tab.key"
+						:class="['ms-tab', { active: activeType === tab.value }]"
+						@tap="changeType(tab.value)"
+					>
+						<text>{{ tab.label }}</text>
 					</view>
-				</scroll-view>
-
-				<view v-if="loading && list.length === 0" class="skeleton-list">
-					<view v-for="i in 6" :key="i" class="skeleton-card shimmer"></view>
 				</view>
 
-				<view v-else-if="list.length === 0" class="empty-wrap">
-					<view class="empty-icon">
-						<uni-icons type="notification" size="34" color="var(--th-accent)"></uni-icons>
-					</view>
-					<text class="empty-title">{{ $t('messages.empty') }}</text>
-					<text class="empty-desc">{{ $t('messages.emptyDesc') }}</text>
-					<button class="retry-btn" @tap="refreshList">{{ $t('common.retry') }}</button>
+				<view v-if="loading && list.length === 0" class="ms-skeleton-list">
+					<view v-for="i in 6" :key="i" class="ms-skeleton-card shimmer"></view>
 				</view>
 
-				<view v-else class="message-list">
+				<view v-else-if="list.length === 0" class="ms-empty">
+					<view class="ms-bell">
+						<uni-icons type="notification" size="26" color="#e5b84b"></uni-icons>
+					</view>
+					<text class="ms-empty-title">{{ $t('messages.empty') }}</text>
+					<text class="ms-empty-desc">{{ $t('messages.emptyDesc') }}</text>
+					<button class="ms-retry" @tap="refreshList">{{ $t('common.retry') }}</button>
+				</view>
+
+				<view v-else class="ms-list">
 					<view
 						v-for="(item, index) in displayList"
 						:key="item.id || index"
-						:class="['message-card', { unread: !item.read }]"
+						:class="['ms-card', { 'is-read': item.read }]"
 						:style="getEnterStyle(index)"
 						@tap="openNotice(item)"
 					>
-						<view :class="['message-icon', 'is-' + item.typeKey]">
-							<uni-icons :type="item.icon" size="19" color="currentColor"></uni-icons>
+						<view class="ms-card-icon">
+							<uni-icons :type="item.icon" size="17" color="#e5b84b"></uni-icons>
 						</view>
-						<view class="message-main">
-							<view class="message-top">
-								<view class="message-title-wrap">
-									<text class="message-title">{{ item.title }}</text>
-									<text v-if="!item.read" class="unread-dot"></text>
+						<view class="ms-card-main">
+							<view class="ms-card-top">
+								<view class="ms-card-title-wrap">
+									<text v-if="!item.read" class="ms-dot"></text>
+									<text class="ms-card-title">{{ item.title }}</text>
 								</view>
-								<text class="message-time">{{ item.timeText }}</text>
+								<text class="ms-time">{{ item.timeText }}</text>
 							</view>
-							<view class="message-meta">
-								<text :class="['type-tag', 'is-' + item.typeKey]">{{ item.typeLabel }}</text>
-								<text class="read-state">{{ item.read ? $t('messages.read') : $t('messages.unread') }}</text>
-							</view>
-							<text class="message-preview">{{ item.preview }}</text>
+							<text class="ms-preview">{{ item.preview }}</text>
 						</view>
 					</view>
 
-					<view class="load-state">
+					<view class="ms-load-state">
 						<text v-if="loading">{{ $t('messages.loading') }}</text>
 						<text v-else-if="finished">{{ $t('messages.noMore') }}</text>
 						<text v-else>{{ $t('messages.pullMore') }}</text>
 					</view>
 				</view>
 
-				<view class="bottom-pad"></view>
+				<view class="ms-bottom-pad"></view>
 			</view>
 		</scroll-view>
 
-		<view v-if="detailVisible" class="detail-mask" @tap.stop="closeDetail">
-			<view class="detail-modal" @tap.stop>
-				<view class="detail-head">
-					<view>
-						<text class="detail-title">{{ activeNotice.title }}</text>
-						<view class="detail-sub">
-							<text :class="['type-tag', 'is-' + activeNotice.typeKey]">{{ activeNotice.typeLabel }}</text>
+		<!-- 详情弹窗沿用同一套深灰平卡语言 -->
+		<view v-if="detailVisible" class="ms-mask" @tap.stop="closeDetail">
+			<view class="ms-modal" @tap.stop>
+				<view class="ms-modal-head">
+					<view class="ms-modal-head-copy">
+						<text class="ms-modal-title">{{ activeNotice.title }}</text>
+						<view class="ms-modal-sub">
+							<text class="ms-modal-type">{{ activeNotice.typeLabel }}</text>
+							<text class="ms-modal-sep">·</text>
 							<text>{{ activeNotice.timeText }}</text>
 						</view>
 					</view>
-					<button class="detail-close" @tap="closeDetail">
-						<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.72)"></uni-icons>
+					<button class="ms-modal-close" @tap="closeDetail">
+						<uni-icons type="closeempty" size="18" color="#8e8e93"></uni-icons>
 					</button>
 				</view>
-				<scroll-view scroll-y class="detail-body" :show-scrollbar="false">
+				<scroll-view scroll-y class="ms-modal-body" :show-scrollbar="false">
 					<rich-text
 						v-if="activeNotice.contentHtml"
-						class="detail-content"
+						class="ms-modal-content"
 						:nodes="activeNotice.contentHtml"
 					></rich-text>
-					<text v-else class="detail-content is-empty">{{ $t('messages.noContent') }}</text>
+					<text v-else class="ms-modal-content is-empty">{{ $t('messages.noContent') }}</text>
 				</scroll-view>
 			</view>
 		</view>
@@ -364,477 +361,454 @@
 	}
 </script>
 
+<style>
+	page { background: transparent; }
+
+	/* 参考 messages.html：纯 #111111 页面底，去掉旧的黑金径向光晕。
+	   theme.css 的 html .page-bg.page-bg / html[data-theme='light'] .messages-page
+	   会用 !important 给页面铺金色渐变，这里用双写类名把特异性抬上去。 */
+	html .messages-page.messages-page,
+	html[data-theme='light'] .messages-page.messages-page {
+		background-color: #111111 !important;
+		background-image: none !important;
+		background-repeat: no-repeat !important;
+		background-position: center center !important;
+		background-size: 100% 100% !important;
+	}
+
+	/* rich-text 渲染出的子节点不带 scoped 属性，正文颜色只能在这里兜底 */
+	html .ms-modal-content,
+	html .ms-modal-content p,
+	html .ms-modal-content div,
+	html .ms-modal-content span {
+		color: #d1d1d6;
+	}
+</style>
+
 <style scoped>
+	/* =====================================================================
+	 * 参考 messages.html：#111111 底 / #1c1c1e 平卡 / 6% 细白边 / 圆角 / 柔金 #e5b84b
+	 * 尺寸直接沿用设计稿 px，不用 rpx，避免在 390 屏上整体放大走形。
+	 * ms-* 命名空间绕开 theme.css 中 .page-header 金框、.back-btn 金环、
+	 * .retry-btn / .read-all-btn 全站按钮皮肤等 !important 规则。
+	 * ===================================================================== */
 	.messages-page {
 		position: relative;
-		min-height: 100vh;
-		min-height: var(--real-vh, 100lvh);
-		color: var(--th-tx-strong);
-		background: var(--th-bg);
+		height: 100%;
+		min-height: 0;
 		overflow: hidden;
+		background-color: #111111;
+		color: #ffffff;
 	}
 
-	.page-bg {
-		position: fixed;
-		inset: 0;
-		background:
-			radial-gradient(circle at 14% 7%, rgba(var(--th-accent-rgb), 0.16), transparent 30%),
-			radial-gradient(circle at 92% 1%, rgba(var(--th-blue-rgb), 0.13), transparent 28%),
-			var(--th-bg);
-		pointer-events: none;
+	/* uni-app H5 的 button 自带 UA 样式与 ::after 边框，先清干净 */
+	button {
+		padding: 0;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: normal;
 	}
+	button::after { display: none; }
 
-	.page-header {
-		position: relative;
-		z-index: 1;
+	/* ─── 固定顶部 header：36px 圆键 + 18px 白标题 + 12px 灰副标题 ─── */
+	.ms-header {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 12;
 		display: flex;
 		align-items: center;
-		gap: 22rpx;
-		padding: 30rpx 30rpx 18rpx;
+		gap: 12px;
+		box-sizing: border-box;
+		width: 100%;
+		padding: calc(env(safe-area-inset-top) + 16px) 14px 14px;
+		background-color: #111111;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
-	.back-btn {
+	.ms-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.14);
+		width: 36px;
+		height: 36px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background-color: #1c1c1e;
+		color: #e5b84b;
+		transition: transform 0.15s ease;
 	}
 
-	.header-copy {
+	.ms-back:active { transform: scale(0.92); }
+
+	.ms-header-copy {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
 		min-width: 0;
 	}
 
-	.header-title,
-	.header-desc {
+	.ms-title {
 		display: block;
+		color: #ffffff;
+		font-size: 18px;
+		font-weight: 700;
+		line-height: 1.25;
 	}
 
-	.header-title {
-		color: var(--th-tx-strong);
-		font-size: 36rpx;
-		font-weight: 950;
-		line-height: 1.2;
+	.ms-sub {
+		display: block;
+		margin-top: 2px;
+		color: #8e8e93;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 1.3;
 	}
 
-	.header-desc {
-		margin-top: 5rpx;
-		color: rgba(var(--th-steel-7-rgb), 0.72);
-		font-size: 22rpx;
-		font-weight: 800;
+	.ms-read-all {
+		flex-shrink: 0;
+		padding: 6px 8px;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: #8e8e93;
+		font-size: 12px;
+		font-weight: 400;
 	}
 
-	.read-all-btn {
-		height: 58rpx;
-		padding: 0 22rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.5);
-		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent);
-		font-size: 22rpx;
-		font-weight: 900;
-		line-height: 58rpx;
-	}
+	.ms-read-all:active { color: #e5b84b; }
 
-	.content-scroll {
+	/* ─── 滚动区域 ─── */
+	.ms-scroll {
 		position: relative;
 		z-index: 1;
-		height: calc(100vh - 120rpx);
-		height: calc(var(--real-vh, 100lvh) - 120rpx);
+		height: 100%;
+		background: transparent;
 	}
 
-	.page-content {
+	.ms-content {
 		box-sizing: border-box;
-		padding: 0 28rpx 28rpx;
-	}
-
-	.tab-scroll {
 		width: 100%;
-		white-space: nowrap;
+		max-width: 430px;
+		margin: 0 auto;
+		padding: calc(env(safe-area-inset-top) + 78px) 14px 32px;
 	}
 
-	.tab-row {
-		display: inline-flex;
-		gap: 14rpx;
-		padding: 10rpx 0 18rpx;
+	/* ─── 分类胶囊：4 等分栅格 ─── */
+	.ms-tabs {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 8px;
+		margin-bottom: 16px;
 	}
 
-	.tab-chip {
+	.ms-tab {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 132rpx;
-		height: 58rpx;
-		padding: 0 12rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.22);
-		border-radius: 999rpx;
-		background: rgba(var(--th-dk-0e1c2a-rgb), 0.9);
-		color: rgba(var(--th-steel-7-rgb), 0.82);
-		font-size: 24rpx;
-		font-weight: 900;
+		box-sizing: border-box;
+		height: 34px;
+		padding: 0 4px;
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 17px;
+		background-color: #1c1c1e;
+		color: #8e8e93;
+		font-size: 13px;
+		font-weight: 600;
+		text-align: center;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		transition: all 0.2s ease;
 	}
 
-	.tab-chip.active {
-		border-color: rgba(var(--th-accent-rgb), 0.75);
-		background: rgba(var(--th-accent-rgb), 0.22);
-		color: var(--th-accent);
+	.ms-tab text,
+	.ms-tab span {
+		overflow: hidden;
+		color: inherit;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.skeleton-list,
-	.message-list {
+	.ms-tab.active {
+		border-color: #e5b84b;
+		background: linear-gradient(180deg, #2b2518 0%, #1d1a14 100%);
+		color: #e5b84b;
+		box-shadow: 0 0 10px rgba(229, 184, 75, 0.14);
+	}
+
+	/* ─── 骨架屏 ─── */
+	.ms-skeleton-list,
+	.ms-list {
 		display: flex;
 		flex-direction: column;
-		gap: 18rpx;
+		gap: 10px;
 	}
 
-	.skeleton-card {
-		height: 148rpx;
-		border-radius: 22rpx;
-		background: rgba(var(--th-dk-122333-rgb), 0.9);
+	.ms-skeleton-card {
+		box-sizing: border-box;
+		height: 76px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background-color: #1c1c1e;
 	}
 
-	.shimmer {
-		position: relative;
-		overflow: hidden;
-	}
+	.shimmer { position: relative; overflow: hidden; }
 
 	.shimmer::after {
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(90deg, transparent, rgba(var(--th-ink-rgb), 0.08), transparent);
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
 		transform: translateX(-100%);
-		animation: shimmer 1.35s infinite;
+		animation: msShimmer 1.35s infinite;
 	}
 
-	.message-card {
-		display: flex;
-		gap: 18rpx;
-		padding: 22rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.14);
-		border-radius: 22rpx;
-		background: linear-gradient(135deg, rgba(var(--th-dk-0e1f2f-rgb), 0.95), rgba(var(--th-dk-07111b-rgb), 0.96));
-		box-shadow: 0 14rpx 32rpx rgba(var(--th-shadow-rgb), 0.18);
-		opacity: 0;
-		transform: translateY(18rpx);
-		animation: cardIn 360ms cubic-bezier(.2,.9,.2,1) forwards;
-	}
-
-	.message-card.unread {
-		border-color: rgba(var(--th-accent-rgb), 0.42);
-		background:
-			linear-gradient(90deg, rgba(var(--th-accent-rgb), 0.08), transparent 34%),
-			linear-gradient(135deg, rgba(var(--th-dk-0e1f2f-rgb), 0.96), rgba(var(--th-dk-07111b-rgb), 0.96));
-	}
-
-	.message-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 62rpx;
-		height: 62rpx;
-		border-radius: 18rpx;
-	}
-
-	.message-icon.is-announcement {
-		background: rgba(var(--th-gold-deep-rgb), 0.13);
-		color: var(--th-gold-deep);
-	}
-
-	.message-icon.is-system {
-		background: rgba(var(--th-blue-5-rgb), 0.13);
-		color: var(--th-blue);
-	}
-
-	.message-icon.is-mail {
-		background: rgba(var(--th-purple-rgb), 0.14);
-		color: var(--th-purple);
-	}
-
-	.message-main {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.message-top {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16rpx;
-	}
-
-	.message-title-wrap {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		min-width: 0;
-	}
-
-	.message-title {
-		overflow: hidden;
-		color: var(--th-tx-bright);
-		font-size: 27rpx;
-		font-weight: 950;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.unread-dot {
-		flex-shrink: 0;
-		width: 12rpx;
-		height: 12rpx;
-		border-radius: 50%;
-		background: var(--th-accent);
-		box-shadow: 0 0 12rpx rgba(var(--th-accent-rgb), 0.72);
-	}
-
-	.message-time {
-		flex-shrink: 0;
-		color: rgba(var(--th-steel-5-rgb), 0.68);
-		font-size: 20rpx;
-		font-weight: 800;
-	}
-
-	.message-meta {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		margin-top: 12rpx;
-	}
-
-	.type-tag,
-	.read-state {
-		padding: 4rpx 10rpx;
-		border-radius: 999rpx;
-		font-size: 18rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.type-tag.is-announcement {
-		background: rgba(var(--th-gold-deep-rgb), 0.14);
-		color: var(--th-gold-deep);
-	}
-
-	.type-tag.is-system {
-		background: rgba(var(--th-blue-5-rgb), 0.14);
-		color: var(--th-blue);
-	}
-
-	.type-tag.is-mail {
-		background: rgba(var(--th-purple-rgb), 0.14);
-		color: var(--th-purple);
-	}
-
-	.read-state {
-		background: rgba(var(--th-ink-rgb), 0.06);
-		color: rgba(var(--th-steel-7-rgb), 0.74);
-	}
-
-	.message-preview {
-		display: -webkit-box;
-		margin-top: 12rpx;
-		overflow: hidden;
-		color: rgba(var(--th-steel-7-rgb), 0.74);
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 1.45;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-	}
-
-	.empty-wrap {
+	/* ─── 空状态 ─── */
+	.ms-empty {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-height: 480rpx;
-		margin-top: 8rpx;
-		padding: 50rpx 40rpx;
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.18);
-		border-radius: 26rpx;
-		/* 暗色玻璃面板：保证标题/描述压在任何背景上都可读 */
-		background: linear-gradient(180deg, rgba(var(--th-accent-rgb), 0.05), rgba(var(--th-accent-rgb), 0.01)), rgba(0, 0, 0, 0.4);
+		box-sizing: border-box;
+		padding: 64px 20px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background-color: #1c1c1e;
 		text-align: center;
 	}
 
-	.empty-icon {
+	.ms-bell {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 96rpx;
-		height: 96rpx;
-		border-radius: 28rpx;
-		background: rgba(var(--th-accent-rgb), 0.14);
+		width: 60px;
+		height: 60px;
+		margin-bottom: 16px;
+		border-radius: 50%;
+		background-color: rgba(229, 184, 75, 0.14);
+		color: #e5b84b;
 	}
 
-	.empty-title {
-		margin-top: 22rpx;
-		color: var(--th-tx-strong);
-		font-size: 28rpx;
-		font-weight: 950;
+	.ms-empty-title {
+		margin-bottom: 6px;
+		color: #ffffff;
+		font-size: 15.5px;
+		font-weight: 700;
 	}
 
-	.empty-desc {
-		margin-top: 8rpx;
-		color: rgba(var(--th-tx-rgb), 0.62);
-		font-size: 22rpx;
-		font-weight: 750;
+	.ms-empty-desc {
+		margin-bottom: 22px;
+		color: #8e8e93;
+		font-size: 12.5px;
 	}
 
-	.retry-btn {
-		margin-top: 24rpx;
-		height: 62rpx;
-		padding: 0 32rpx;
-		border-radius: 999rpx;
-		background: rgba(var(--th-accent-rgb), 0.18);
-		color: var(--th-accent);
-		font-size: 23rpx;
-		font-weight: 900;
-		line-height: 62rpx;
+	.ms-retry {
+		padding: 9px 28px;
+		border: 0;
+		border-radius: 20px;
+		background: linear-gradient(135deg, #f3ce6c 0%, #d49e2a 100%);
+		color: #16130c;
+		font-size: 13.5px;
+		font-weight: 700;
+		box-shadow: 0 4px 12px rgba(229, 184, 75, 0.22);
+		transition: transform 0.15s ease;
 	}
 
-	.load-state {
-		padding: 22rpx 0 4rpx;
-		color: rgba(var(--th-steel-5-rgb), 0.62);
-		font-size: 22rpx;
-		font-weight: 850;
+	.ms-retry:active { transform: scale(0.95); }
+
+	/* ─── 消息卡片 ─── */
+	.ms-card {
+		display: flex;
+		gap: 12px;
+		box-sizing: border-box;
+		padding: 14px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background-color: #1c1c1e;
+		transition: opacity 0.2s;
+		animation: msCardIn 320ms cubic-bezier(.2, .9, .2, 1) both;
+	}
+
+	.ms-card.is-read { opacity: 0.72; }
+	.ms-card:active { transform: scale(0.99); }
+
+	.ms-card-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background-color: rgba(229, 184, 75, 0.14);
+		color: #e5b84b;
+	}
+
+	.ms-card-main { flex: 1; min-width: 0; }
+
+	.ms-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 5px;
+	}
+
+	.ms-card-title-wrap {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.ms-dot {
+		display: block;
+		flex-shrink: 0;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background-color: #e5b84b;
+	}
+
+	.ms-card-title {
+		min-width: 0;
+		overflow: hidden;
+		color: #ffffff;
+		font-size: 14px;
+		font-weight: 700;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.ms-time {
+		flex-shrink: 0;
+		color: #8e8e93;
+		font-size: 11px;
+	}
+
+	.ms-preview {
+		display: block;
+		color: #8e8e93;
+		font-size: 12.5px;
+		line-height: 1.45;
+		word-break: break-word;
+	}
+
+	.ms-load-state {
+		padding: 14px 0 4px;
+		color: #8e8e93;
+		font-size: 12px;
 		text-align: center;
 	}
 
-	.bottom-pad {
-		height: 52rpx;
-	}
+	.ms-bottom-pad { height: 16px; }
 
-	.detail-mask {
+	/* ─── 详情弹窗 ─── */
+	.ms-mask {
 		position: fixed;
 		z-index: 50;
 		inset: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 24rpx;
-		background: rgba(0, 0, 0, 0.64);
-		backdrop-filter: blur(10rpx);
+		padding: 24px;
+		background: rgba(0, 0, 0, 0.72);
+		backdrop-filter: blur(8px);
 	}
 
-	.detail-modal {
-		position: relative;
+	.ms-modal {
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 720rpx;
-		min-height: 520rpx;
+		max-width: 400px;
 		max-height: 76vh;
-		padding: 30rpx;
-		border: 1rpx solid rgba(var(--th-steel-rgb), 0.18);
-		border-radius: 28rpx;
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e2333-rgb), 0.98), rgba(var(--th-dk-08121c-rgb), 0.99));
-		box-shadow: 0 26rpx 70rpx rgba(var(--th-shadow-rgb), 0.42);
-		animation: modalIn 220ms ease-out;
+		padding: 20px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		background-color: #1c1c1e;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+		animation: msModalIn 220ms ease-out;
 	}
 
-	.detail-head {
+	.ms-modal-head {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 18rpx;
-		padding-right: 74rpx;
+		gap: 12px;
 	}
 
-	.detail-title {
+	.ms-modal-head-copy { flex: 1; min-width: 0; }
+
+	.ms-modal-title {
 		display: block;
-		color: var(--th-tx-strong);
-		font-size: 31rpx;
-		font-weight: 950;
-		line-height: 1.25;
+		color: #ffffff;
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1.35;
 	}
 
-	.detail-sub {
+	.ms-modal-sub {
 		display: flex;
 		align-items: center;
-		gap: 12rpx;
-		margin-top: 12rpx;
-		color: rgba(var(--th-steel-5-rgb), 0.72);
-		font-size: 21rpx;
-		font-weight: 800;
+		gap: 6px;
+		margin-top: 6px;
+		color: #8e8e93;
+		font-size: 12px;
 	}
 
-	.detail-close {
-		position: absolute;
-		top: 24rpx;
-		right: 24rpx;
+	.ms-modal-type { color: #e5b84b; }
+
+	.ms-modal-close {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 58rpx;
-		height: 58rpx;
+		width: 32px;
+		height: 32px;
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background-color: rgba(255, 255, 255, 0.05);
 	}
 
-	.detail-body {
+	.ms-modal-body {
+		display: block;
 		box-sizing: border-box;
-		display: block;
 		max-height: 52vh;
-		min-height: 300rpx;
-		margin-top: 24rpx;
-		padding: 22rpx 18rpx;
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
-		border-radius: 16rpx;
-		background: rgba(var(--th-ink-rgb), 0.035);
+		min-height: 120px;
+		margin-top: 16px;
+		padding-top: 16px;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
-	.detail-content {
+	.ms-modal-content {
 		display: block;
-		color: rgba(var(--th-tx-rgb), 0.86);
-		font-size: 25rpx;
-		font-weight: 700;
+		color: #d1d1d6;
+		font-size: 13.5px;
 		line-height: 1.65;
 		white-space: pre-wrap;
 	}
 
-	.detail-content.is-empty {
-		color: rgba(var(--th-steel-5-rgb), 0.65);
+	.ms-modal-content.is-empty {
+		color: #8e8e93;
 		text-align: center;
-		line-height: 126rpx;
 	}
 
-	@keyframes cardIn {
-		0% {
-			opacity: 0;
-			transform: translateY(18rpx) scale(0.99);
-		}
-		70% {
-			opacity: 1;
-			transform: translateY(-3rpx) scale(1);
-		}
-		100% {
-			opacity: 1;
-			transform: translateY(0) scale(1);
-		}
+	@keyframes msCardIn {
+		from { transform: translateY(8px) scale(0.99); }
+		to { transform: translateY(0) scale(1); }
 	}
 
-	@keyframes modalIn {
-		from {
-			opacity: 0;
-			transform: translateY(24rpx) scale(0.98);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0) scale(1);
-		}
+	@keyframes msModalIn {
+		from { opacity: 0; transform: translateY(12px) scale(0.98); }
+		to { opacity: 1; transform: translateY(0) scale(1); }
 	}
 
-	@keyframes shimmer {
-		to {
-			transform: translateX(100%);
-		}
+	@keyframes msShimmer {
+		to { transform: translateX(100%); }
 	}
 </style>

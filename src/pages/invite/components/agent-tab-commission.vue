@@ -302,10 +302,9 @@
 		padding: 16px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: rgba(30, 31, 35, 0.72);
+		/* 同上：卡片不能用 backdrop-filter，否则会给 fixed 弹层创建 containing block */
+		background: rgba(30, 31, 35, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-		backdrop-filter: blur(24px) saturate(130%);
-		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-cm-metric {
@@ -349,10 +348,9 @@
 		padding: 16px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: rgba(30, 31, 35, 0.72);
+		/* 同上：卡片不能用 backdrop-filter，否则会给 fixed 弹层创建 containing block */
+		background: rgba(30, 31, 35, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-		backdrop-filter: blur(24px) saturate(130%);
-		-webkit-backdrop-filter: blur(24px) saturate(130%);
 	}
 
 	.ag-cm-head {

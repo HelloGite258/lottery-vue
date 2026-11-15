@@ -2,14 +2,17 @@
 	<view class="redeem-page">
 		<view class="page-bg"></view>
 
-		<!-- ── 固定顶部 header ── -->
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.9)"></uni-icons>
+		<!-- ── 固定顶部 header ──
+		     类名用 rd-* 命名空间：theme.css 的 html .page-header 会给所有同名页头套
+		     tanchuang.webp 金框，html .page-header .back-btn 还会把返回键刷成金环，
+		     和设计稿的 36px 深灰圆键冲突。 -->
+		<view class="rd-header">
+			<button class="rd-back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#e5b84b"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ $t('redeem.title') }}</text>
-				<text class="header-sub">{{ $t('redeem.subtitle') }}</text>
+			<view class="rd-header-copy">
+				<text class="rd-title">{{ $t('redeem.title') }}</text>
+				<text class="rd-sub">{{ $t('redeem.subtitle') }}</text>
 			</view>
 		</view>
 
@@ -24,7 +27,7 @@
 				<!-- ── 兑换卡片 ── -->
 				<view class="redeem-card">
 					<view class="card-head">
-						<text class="card-icon">🎁</text>
+						<view class="gift-badge"><text class="card-icon">🎁</text></view>
 						<text class="card-title">{{ $t('redeem.cardTitle') }}</text>
 					</view>
 					<text class="card-desc">{{ $t('redeem.cardDesc') }}</text>
@@ -34,19 +37,20 @@
 							class="code-input"
 							v-model="code"
 							:placeholder="$t('redeem.placeholder')"
-							placeholder-style="color: rgba(var(--th-tx-rgb), 0.6); font-size: 28rpx; letter-spacing: 0.08em;"
+							placeholder-style="color: #636366; font-size: 14.5px; font-weight: 400;"
 							:maxlength="32"
 							@confirm="submitCode"
 							@keydown.enter="submitCode"
 						/>
+						<button class="paste-btn" @tap="pasteCode">{{ $t('redeem.paste') }}</button>
 					</view>
 
 					<button
-						:class="['submit-btn', submitting && 'is-loading']"
+						:class="['rd-submit', submitting && 'is-loading']"
 						:disabled="submitting"
 						@tap="submitCode"
 					>
-						<text class="submit-text">{{ submitting ? $t('redeem.submitting') : $t('redeem.submitBtn') }}</text>
+						<text class="rd-submit-text">{{ submitting ? $t('redeem.submitting') : $t('redeem.submitBtn') }}</text>
 					</button>
 				</view>
 
@@ -76,27 +80,29 @@
 
 					<!-- 空状态 -->
 					<view v-else-if="records.length === 0" class="empty-wrap">
-						<text class="empty-icon">🎫</text>
+						<view class="ticket-circle"><text class="empty-icon">🎫</text></view>
 						<text class="empty-text">{{ $t('redeem.empty') }}</text>
 						<text class="empty-sub">{{ $t('redeem.emptySub') }}</text>
 					</view>
 
 					<!-- 记录列表 -->
 					<template v-else>
-						<view
-							v-for="item in records"
-							:key="item.recordKey"
-							class="record-card"
-						>
-							<view class="record-top">
-								<text class="record-code">{{ item.code }}</text>
+						<view class="record-list">
+							<view
+								v-for="item in records"
+								:key="item.recordKey"
+								class="record-card"
+							>
+								<view class="record-left">
+									<text class="record-code">{{ item.code }}</text>
+									<view class="record-meta">
+										<view :class="['status-dot', 'dot-' + item.statusColor]"></view>
+										<text :class="['record-status', 'status-' + item.statusColor]">{{ item.statusText }}</text>
+										<text class="record-sep">·</text>
+										<text class="record-time">{{ item.createTime }}</text>
+									</view>
+								</view>
 								<text class="record-amount">{{ item.rewardDesc }}</text>
-							</view>
-							<view class="record-bottom">
-								<view :class="['status-dot', 'dot-' + item.statusColor]"></view>
-								<text :class="['record-status', 'status-' + item.statusColor]">{{ item.statusText }}</text>
-								<text class="record-sep">·</text>
-								<text class="record-time">{{ item.createTime }}</text>
 							</view>
 						</view>
 
@@ -167,6 +173,28 @@
 				} else {
 					reLaunchWithProgress({ url: '/account' })
 				}
+			},
+
+			/* ── 粘贴兑换码（redeem.html 的 paste-btn） ── */
+			pasteCode() {
+				const apply = (text) => {
+					const value = String(text || '').trim()
+					if (!value) return false
+					this.code = value.slice(0, 32)
+					uni.showToast({ title: this.$t('redeem.pasteSuccess'), icon: 'none' })
+					return true
+				}
+				const fallback = () => {
+					uni.showToast({ title: this.$t('redeem.pasteTip'), icon: 'none' })
+				}
+				if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+					navigator.clipboard.readText().then(apply).catch(fallback)
+					return
+				}
+				uni.getClipboardData({
+					success: (res) => { if (!apply(res && res.data)) fallback() },
+					fail: fallback
+				})
 			},
 
 			/* ── 提交兑换码 ── */
@@ -253,14 +281,18 @@
 				let statusText, statusColor
 
 				const normalizedStatus = String(status == null ? '' : status).toLowerCase()
+				// 后端可能回数字状态码（1 / -1），不能直接当状态文字渲染，否则记录里会显示「1」。
+				const statusLabel = (typeof status === 'string' && status.trim() && Number.isNaN(Number(status)))
+					? status
+					: (item.statusText || '')
 				if (status === 1 || normalizedStatus === 'success' || normalizedStatus === 'done' || normalizedStatus.indexOf('成功') !== -1 || normalizedStatus.indexOf('已领取') !== -1) {
-					statusText  = item.status || this.$t('redeem.statusDone')
+					statusText  = statusLabel || this.$t('redeem.statusDone')
 					statusColor = 'green'
 				} else if (status === -1 || normalizedStatus === 'failed' || normalizedStatus === 'fail' || normalizedStatus.indexOf('失败') !== -1 || normalizedStatus.indexOf('无效') !== -1) {
-					statusText  = item.status || this.$t('redeem.statusFail')
+					statusText  = statusLabel || this.$t('redeem.statusFail')
 					statusColor = 'red'
 				} else {
-					statusText  = item.status || this.$t('redeem.statusPending')
+					statusText  = statusLabel || this.$t('redeem.statusPending')
 					statusColor = 'gold'
 				}
 
@@ -280,14 +312,13 @@
 </style>
 
 <style>
+	/* 参考 redeem.html：纯 #111111 页面底，去掉旧的金色径向光晕 */
 	html .redeem-page.redeem-page,
 	html .redeem-page.redeem-page .page-bg,
 	html[data-theme='light'] .redeem-page.redeem-page,
 	html[data-theme='light'] .redeem-page.redeem-page .page-bg {
-		background-color: #0B0B0D !important;
-		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+		background-color: #111111 !important;
+		background-image: none !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -295,6 +326,12 @@
 </style>
 
 <style scoped>
+	/* =====================================================================
+	 * 参考 redeem.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #e5b84b
+	 * 尺寸直接沿用设计稿 px，不用 rpx，避免在 390 屏上整体放大走形。
+	 * header 用 rd-* 命名空间，绕开 theme.css 里 html .page-header 的
+	 * tanchuang.webp 金框和 .back-btn 金环（那两条带 !important，scoped 压不过）。
+	 * ===================================================================== */
 	button {
 		padding: 0; margin: 0; border: 0;
 		border-radius: 0; background: transparent;
@@ -307,13 +344,7 @@
 		position: relative;
 		height: 100%;
 		min-height: 0;
-		background-color: #0a0a0a;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 100% 100%;
+		background-color: #111111;
 		color: #ffffff;
 		overflow: hidden;
 	}
@@ -322,59 +353,59 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #0a0a0a;
-		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: 100% 100%;
+		background-color: #111111;
 		pointer-events: none;
 	}
 
-	/* ─── 固定顶部 header ── */
-	.page-header {
+	/* ─── 固定顶部 header（设计稿：36px 圆键 + 18px 白标题 + 12px 灰副标题） ── */
+	.rd-header {
 		position: absolute;
 		left: 0; right: 0; top: 0;
 		z-index: 12;
 		display: flex;
 		align-items: center;
-		gap: 20rpx;
+		gap: 12px;
 		box-sizing: border-box;
 		width: 100%;
-		padding: calc(env(safe-area-inset-top) + 18rpx) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.98) 60%, rgba(var(--th-bg-rgb), 0));
+		padding: calc(env(safe-area-inset-top) + 16px) 14px 14px;
+		background-color: #111111;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
-	.back-btn {
+	.rd-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		width: 36px;
+		height: 36px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background-color: #1c1c1e;
+		color: #e5b84b;
 	}
 
-	.header-copy {
+	.rd-header-copy {
 		display: flex;
 		flex-direction: column;
-		gap: 4rpx;
+		min-width: 0;
 	}
 
-	.header-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
+	.rd-title {
+		display: block;
+		color: #ffffff;
+		font-size: 18px;
+		font-weight: 700;
+		line-height: 1.25;
 	}
 
-	.header-sub {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 600;
+	.rd-sub {
+		display: block;
+		color: #8e8e93;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 1.3;
+		margin-top: 2px;
 	}
 
 	/* ─── 滚动区域 ── */
@@ -388,181 +419,222 @@
 	.page-content {
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 860rpx;
+		max-width: 430px;
 		margin: 0 auto;
-		padding: calc(env(safe-area-inset-top) + 56px + 68rpx) 28rpx 0;
+		padding: calc(env(safe-area-inset-top) + 78px) 14px 32px;
 	}
 
 	/* ─── 兑换卡片 ── */
 	.redeem-card {
-		padding: 36rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		border-radius: 0;
-		background: #0a0a0a;
-		box-shadow: none;
-		margin-bottom: 28rpx;
+		box-sizing: border-box;
+		padding: 18px 16px;
+		margin-bottom: 18px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 16px;
+		background-color: #1c1c1e;
 	}
 
 	.card-head {
 		display: flex;
 		align-items: center;
-		gap: 14rpx;
-		margin-bottom: 14rpx;
+		gap: 10px;
+		margin-bottom: 8px;
+	}
+
+	.gift-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background-color: rgba(229, 184, 75, 0.14);
+		color: #e5b84b;
 	}
 
 	.card-icon {
-		font-size: 36rpx;
+		font-size: 17px;
+		line-height: 1;
 	}
 
 	.card-title {
-		font-size: 32rpx;
-		font-weight: 900;
-		color: #f6d98a;
+		color: #ffffff;
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
 	.card-desc {
-		color: rgba(255, 255, 255, 0.78);
-		font-size: 24rpx;
-		font-weight: 600;
-		line-height: 1.6;
-		margin-bottom: 28rpx;
+		display: block;
+		color: #8e8e93;
+		font-size: 12.5px;
+		font-weight: 400;
+		line-height: 1.45;
+		margin-bottom: 14px;
 	}
 
-	/* ─── 输入框 ── */
+	/* ─── 输入框 + 粘贴按钮 ── */
 	.input-wrap {
-		margin-bottom: 20rpx;
+		position: relative;
+		margin-bottom: 14px;
 	}
 
 	.code-input {
 		box-sizing: border-box;
 		width: 100%;
-		height: 88rpx;
-		padding: 0 28rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		border-radius: 0;
-		background: #111111;
+		height: 46px;
+		padding: 0 64px 0 14px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 12px;
+		background-color: #131315;
 		color: #ffffff;
-		font-size: 28rpx;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+		font-size: 14.5px;
+		font-weight: 600;
 		outline: none;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
 	.code-input::placeholder {
-		color: rgba(var(--th-tx-rgb), 0.6);
-		font-size: 28rpx;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+		color: #636366;
+		font-size: 14.5px;
+		font-weight: 400;
 		opacity: 1;
 	}
 
 	.code-input:focus {
-		border-color: #f6d98a;
-		background: #14120c;
+		border-color: rgba(229, 184, 75, 0.55);
 	}
 
-	/* ─── 提交按钮 ── */
-	.submit-btn {
+	.paste-btn {
+		position: absolute;
+		right: 10px;
+		top: 50%;
+		transform: translateY(-50%);
+		padding: 5px 10px;
+		border: 0;
+		border-radius: 8px;
+		background-color: rgba(229, 184, 75, 0.12);
+		color: #e5b84b;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	.paste-btn:active {
+		background-color: rgba(229, 184, 75, 0.22);
+	}
+
+	/* ─── 提交按钮（全圆角渐变金 + 柔光阴影） ── */
+	.rd-submit {
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		box-sizing: border-box;
 		width: 100%;
-		height: 92rpx;
-		border-radius: 0;
-		background: #d4af37;
-		box-shadow: none;
-		transition: opacity 180ms;
+		height: 44px;
+		border: 0;
+		border-radius: 22px;
+		background: linear-gradient(135deg, #f3ce6c 0%, #d49e2a 100%);
+		box-shadow: 0 4px 14px rgba(229, 184, 75, 0.24);
+		transition: opacity 180ms, transform 180ms;
 	}
 
-	.submit-btn.is-loading,
-	.submit-btn[disabled] {
+	.rd-submit.is-loading,
+	.rd-submit[disabled] {
 		opacity: 0.6;
 	}
 
-	.submit-btn:active:not([disabled]) {
-		opacity: 0.88;
+	.rd-submit:active:not([disabled]) {
+		opacity: 0.9;
 		transform: scale(0.99);
 	}
 
-	.submit-text {
-		color: #1a1408;
-		font-size: 30rpx;
-		font-weight: 900;
+	.rd-submit-text {
+		color: #16130c;
+		font-size: 15px;
+		font-weight: 700;
+		line-height: 1;
 	}
 
-	/* ─── 兑换说明 / 记录 区块 ── */
+	/* ─── 区块标题 / 兑换说明 ── */
 	.section-block {
-		margin-bottom: 28rpx;
+		margin-bottom: 18px;
 	}
 
 	.section-title {
 		display: block;
-		color: #f6d98a;
-		font-size: 22rpx;
-		font-weight: 900;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		margin-bottom: 14rpx;
+		padding-left: 2px;
+		margin-bottom: 10px;
+		color: #ffffff;
+		font-size: 13.5px;
+		font-weight: 700;
+		line-height: 1.3;
 	}
 
-	/* ─── 说明卡片 ── */
 	.rules-card {
-		padding: 28rpx 32rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		border-radius: 0;
-		background: #0a0a0a;
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: 18rpx;
+		gap: 10px;
+		padding: 14px 16px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background-color: #1c1c1e;
 	}
 
 	.rule-row {
 		display: flex;
 		align-items: flex-start;
-		gap: 14rpx;
+		gap: 9px;
 	}
 
 	.rule-dot {
 		flex-shrink: 0;
-		width: 8rpx;
-		height: 8rpx;
-		margin-top: 10rpx;
+		width: 5px;
+		height: 5px;
+		margin-top: 6px;
 		border-radius: 50%;
-		background: #d4af37;
+		background-color: #e5b84b;
 	}
 
 	.rule-text {
 		flex: 1;
-		color: rgba(255, 255, 255, 0.82);
-		font-size: 24rpx;
-		font-weight: 600;
-		line-height: 1.65;
+		min-width: 0;
+		color: #8e8e93;
+		font-size: 12.5px;
+		font-weight: 400;
+		line-height: 1.45;
 	}
 
 	/* ─── 骨架屏 ── */
 	@keyframes shimmer {
-		0%   { background-position: -600rpx 0; }
-		100% { background-position:  600rpx 0; }
+		0%   { background-position: -300px 0; }
+		100% { background-position:  300px 0; }
 	}
 
 	.shimmer {
-		background: linear-gradient(
+		background-image: linear-gradient(
 			90deg,
-			rgba(var(--th-ink-rgb), 0.04) 0%,
-			rgba(var(--th-ink-rgb), 0.09) 50%,
-			rgba(var(--th-ink-rgb), 0.04) 100%
+			rgba(255, 255, 255, 0.03) 0%,
+			rgba(255, 255, 255, 0.07) 50%,
+			rgba(255, 255, 255, 0.03) 100%
 		);
-		background-size: 1200rpx 100%;
+		background-size: 600px 100%;
 		animation: shimmer 1.4s infinite;
 	}
 
-	.skeleton-list { display: flex; flex-direction: column; gap: 16rpx; }
+	.skeleton-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
 
 	.skeleton-card {
-		height: 110rpx;
-		border-radius: 18rpx;
+		height: 64px;
+		border-radius: 14px;
+		background-color: #1c1c1e;
 	}
 
 	/* ─── 空状态 ── */
@@ -570,108 +642,140 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 72rpx 40rpx;
-		gap: 14rpx;
-	}
-
-	.empty-icon {
-		font-size: 64rpx;
-		margin-bottom: 8rpx;
-	}
-
-	.empty-text {
-		color: #f6d98a;
-		font-size: 28rpx;
-		font-weight: 800;
-	}
-
-	.empty-sub {
-		color: rgba(255, 255, 255, 0.72);
-		font-size: 23rpx;
-		font-weight: 600;
+		box-sizing: border-box;
+		padding: 36px 20px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background-color: #1c1c1e;
 		text-align: center;
 	}
 
-	/* ─── 兑换记录卡片 ── */
-	.record-card {
-		padding: 24rpx 28rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
-		border-radius: 0;
-		background: #0a0a0a;
-		margin-bottom: 14rpx;
+	.ticket-circle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 52px;
+		height: 52px;
+		margin-bottom: 12px;
+		border-radius: 50%;
+		background-color: rgba(229, 184, 75, 0.14);
+		color: #e5b84b;
 	}
 
-	.record-top {
+	.empty-icon {
+		font-size: 26px;
+		line-height: 1;
+	}
+
+	.empty-text {
+		color: #ffffff;
+		font-size: 14px;
+		font-weight: 700;
+		margin-bottom: 4px;
+	}
+
+	.empty-sub {
+		color: #8e8e93;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 1.45;
+	}
+
+	/* ─── 兑换记录：设计稿的左列两行 + 右侧金色奖励 ── */
+	.record-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.record-card {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 10rpx;
+		gap: 12px;
+		box-sizing: border-box;
+		padding: 14px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 14px;
+		background-color: #1c1c1e;
+	}
+
+	.record-left {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
 	}
 
 	.record-code {
 		color: #ffffff;
-		font-size: 28rpx;
-		font-weight: 900;
-		letter-spacing: 0.06em;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: 0.02em;
 		font-family: monospace, sans-serif;
 	}
 
-	.record-amount {
-		color: #f6d98a;
-		font-size: 28rpx;
-		font-weight: 900;
-	}
-
-	.record-bottom {
+	.record-meta {
 		display: flex;
 		align-items: center;
-		gap: 8rpx;
+		gap: 6px;
+		min-width: 0;
 	}
 
 	.status-dot {
 		flex-shrink: 0;
-		width: 10rpx;
-		height: 10rpx;
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
 	}
-	.dot-green { background: var(--th-accent); }
-	.dot-gold  { background: var(--th-gold); }
-	.dot-red   { background: #ff5252; }
+	.dot-green { background-color: #4CAF7D; }
+	.dot-gold  { background-color: #e5b84b; }
+	.dot-red   { background-color: #E06C6C; }
 
 	.record-status {
-		font-size: 22rpx;
-		font-weight: 700;
+		font-size: 11.5px;
+		font-weight: 600;
+		line-height: 1.3;
 	}
-	.status-green { color: var(--th-accent-14); }
-	.status-gold  { color: var(--th-gold); }
-	.status-red   { color: var(--th-red-4); }
+	.status-green { color: #6FBF94; }
+	.status-gold  { color: #e5b84b; }
+	.status-red   { color: #E08A8A; }
 
 	.record-sep {
-		color: rgba(var(--th-tx-rgb), 0.6);
-		font-size: 22rpx;
+		color: #636366;
+		font-size: 11.5px;
 	}
 
 	.record-time {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 600;
+		color: #8e8e93;
+		font-size: 11.5px;
+		font-weight: 400;
+		line-height: 1.3;
 	}
 
-	/* ─── 分页底部 ── */
+	.record-amount {
+		flex-shrink: 0;
+		color: #e5b84b;
+		font-size: 15px;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	/* ─── 分页底部 / 安全距离 ── */
 	.records-footer {
-		padding: 24rpx 0;
 		display: flex;
 		justify-content: center;
+		padding: 18px 0;
 	}
 
 	.footer-text {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 600;
+		color: #8e8e93;
+		font-size: 12px;
+		font-weight: 400;
 	}
 
-	/* ─── 底部安全距离 ── */
 	.bottom-pad {
-		height: calc(40rpx + env(safe-area-inset-bottom));
+		height: calc(16px + env(safe-area-inset-bottom));
 	}
 </style>

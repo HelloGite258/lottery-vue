@@ -92,7 +92,7 @@
 	import { queuePcAuthModal, clearPcAuthPendingMode, stripPcAuthQueryFromUrl, navigateToLogin } from '@/utils/auth-navigation.js'
 	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
-	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { SHELL_TAB_PATHS, tabFromRoute } from '@/utils/route-map.js'
 
 	export default {
@@ -442,7 +442,7 @@
 				const key = item && item.key
 				if (!key || key === this.activeMobileTab) return
 				if (key === 'recharge') {
-					navigateToWithProgress({ url: '/recharge' })
+					openRecharge()
 					return
 				}
 				const previousKey = (result && result.previousKey) || this.activeMobileTab

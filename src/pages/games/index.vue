@@ -100,6 +100,7 @@
 	import { getGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { findLiveBetConfig } from '@/utils/live-bet-generator.js'
 	import { navigateToWithProgress, redirectTabWithProgress } from '@/utils/route-progress.js'
+import { openRecharge } from '@/utils/recharge-sheet.js'
 
 	export default {
 		name: 'GamesPage',
@@ -261,7 +262,11 @@
 			},
 			handleWalletAction(type) {
 				this.drawerVisible = false
-				navigateToWithProgress({ url: type === 'deposit' ? '/recharge' : '/withdraw' })
+				if (type === 'deposit') {
+					openRecharge()
+					return
+				}
+				navigateToWithProgress({ url: '/withdraw' })
 			}
 		}
 	}

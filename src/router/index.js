@@ -47,7 +47,8 @@ const stackChildren = [
   { path: 'realname', name: 'Realname', component: page('realname/index'), meta: { hideTabbar: true } },
   { path: 'redeem', name: 'Redeem', component: page('redeem/index'), meta: { hideTabbar: true } },
   { path: 'security', name: 'Security', component: page('security/index'), meta: { hideTabbar: true } },
-  { path: 'security-faq', name: 'SecurityFaq', component: page('security-faq/index'), meta: { hideTabbar: true } },
+  // 常见安全问题已并入「客服与帮助」页的常见问题，旧路径保留重定向，避免历史链接 404
+  { path: 'security-faq', name: 'SecurityFaq', redirect: '/customer-service', meta: { hideTabbar: true } },
   { path: 'change-login-pwd', name: 'ChangeLoginPwd', component: page('change-login-pwd/index'), meta: { hideTabbar: true } },
   { path: 'change-pay-pwd', name: 'ChangePayPwd', component: page('change-pay-pwd/index'), meta: { hideTabbar: true } },
   { path: 'results-history', name: 'ResultsHistory', component: page('results-history/index'), meta: { hideTabbar: true } },
