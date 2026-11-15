@@ -359,7 +359,7 @@
 											<image class="tw-avatar" :src="row.avatar" mode="aspectFill"></image>
 											<view class="tw-copy">
 												<text class="tw-user">{{ row.user }}</text>
-												<text class="tw-meta">{{ $t('bet.betItem.' + row.playKey) }} · {{ row.period }}</text>
+												<text class="tw-meta">{{ $t('bet.chip.' + row.chipKey) }} · {{ row.period }}</text>
 											</view>
 											<text class="tw-amount">{{ row.amountText }}</text>
 										</view>

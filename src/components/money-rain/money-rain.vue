@@ -787,14 +787,13 @@
 		max-width: 88vw;
 		padding: 44rpx 40rpx 40rpx;
 		box-sizing: border-box;
-		border-radius: 32rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.72);
-		background:
-			radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.28), transparent 62%),
-			linear-gradient(180deg, #1a1305 0%, #0b0a09 58%, #080807 100%);
+		border-radius: 40rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		background-color: #141416;
+		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
 		box-shadow:
-			0 24rpx 64rpx rgba(0, 0, 0, 0.6),
-			inset 0 1rpx 0 rgba(255, 232, 178, 0.28);
+			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
 		overflow: hidden;
 	}
 
@@ -812,14 +811,13 @@
 		gap: 16rpx;
 		padding: 20rpx 22rpx 20rpx 26rpx;
 		box-sizing: border-box;
-		border-radius: 24rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.72);
-		background:
-			radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.28), transparent 62%),
-			linear-gradient(180deg, #1a1305 0%, #0b0a09 58%, #080807 100%);
+		border-radius: 28rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		background-color: #141416;
+		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
 		box-shadow:
-			0 24rpx 64rpx rgba(0, 0, 0, 0.6),
-			inset 0 1rpx 0 rgba(255, 232, 178, 0.28);
+			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
 		overflow: hidden;
 		/* 只有横条本身接收点击，横条外的触摸全部穿透到首页 */
 		pointer-events: auto;
@@ -847,8 +845,7 @@
 		line-height: 1;
 		letter-spacing: 0.5rpx;
 		font-variant-numeric: tabular-nums;
-		color: #ffd76b;
-		text-shadow: 0 2rpx 10rpx rgba(255, 191, 82, 0.32);
+		color: #E9C87E;
 	}
 
 	.mr-bar-note {
@@ -857,7 +854,7 @@
 		overflow: hidden;
 		font-size: 20rpx;
 		line-height: 1.3;
-		color: rgba(255, 236, 196, 0.62);
+		color: #636366;
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
@@ -869,7 +866,7 @@
 		width: 420rpx;
 		height: 260rpx;
 		transform: translateX(-50%);
-		background: radial-gradient(circle, rgba(255, 209, 106, 0.34) 0%, transparent 68%);
+		background: radial-gradient(circle, rgba(207, 163, 70, 0.16) 0%, transparent 68%);
 		pointer-events: none;
 	}
 
@@ -877,15 +874,16 @@
 		position: absolute;
 		top: 14rpx;
 		right: 14rpx;
-		width: 56rpx;
-		height: 56rpx;
+		width: 52rpx;
+		height: 52rpx;
 		padding: 0;
 		margin: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: none;
-		background: transparent;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
+		border-radius: 18rpx;
+		background: rgba(255, 255, 255, 0.06);
 		line-height: 1;
 		z-index: 2;
 	}
@@ -916,10 +914,9 @@
 		display: block;
 		text-align: center;
 		font-size: 40rpx;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 1rpx;
-		color: #ffe8b2;
-		text-shadow: 0 4rpx 16rpx rgba(255, 191, 82, 0.4);
+		color: #E2D4BC;
 	}
 
 	/* 横条标题：左对齐小字号，占满标题行剩余宽度，超宽省略 */
@@ -930,10 +927,9 @@
 		display: block;
 		text-align: left;
 		font-size: 28rpx;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 1rpx;
-		color: #ffe8b2;
-		text-shadow: 0 4rpx 16rpx rgba(255, 191, 82, 0.4);
+		color: #E2D4BC;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -945,7 +941,7 @@
 		margin-top: 12rpx;
 		text-align: center;
 		font-size: 24rpx;
-		color: rgba(255, 236, 196, 0.62);
+		color: #8C8275;
 	}
 
 	.mr-lines {
@@ -967,14 +963,14 @@
 		margin-top: 2rpx;
 		font-size: 22rpx;
 		line-height: 1.5;
-		color: #ffd16a;
+		color: #CFA346;
 	}
 
 	.mr-line-text {
 		flex: 1;
 		font-size: 26rpx;
 		line-height: 1.5;
-		color: rgba(255, 255, 255, 0.82);
+		color: #8C8275;
 	}
 
 	.mr-amount-box {
@@ -982,8 +978,8 @@
 		margin-top: 32rpx;
 		padding: 26rpx 20rpx;
 		border-radius: 24rpx;
-		border: 1rpx dashed rgba(212, 175, 55, 0.5);
-		background: rgba(255, 203, 92, 0.07);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		background: rgba(255, 255, 255, 0.03);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -992,19 +988,16 @@
 
 	.mr-amount {
 		font-size: 64rpx;
-		font-weight: 700;
+		font-weight: 800;
 		line-height: 1.1;
 		letter-spacing: 1rpx;
-		color: #ffd76b;
-		background: linear-gradient(180deg, #fff3c9 0%, #ffd05c 52%, #e0a429 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
+		color: #E9C87E;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.mr-amount-note {
 		font-size: 22rpx;
-		color: rgba(255, 236, 196, 0.6);
+		color: #636366;
 	}
 
 	.mr-action {
@@ -1013,13 +1006,13 @@
 		width: 100%;
 		height: 92rpx;
 		line-height: 92rpx;
-		border-radius: 46rpx;
-		border: 2rpx solid rgba(255, 232, 178, 0.9);
-		background: linear-gradient(180deg, #ffe6a5 0%, #ffc94f 46%, #d99b1f 100%);
-		box-shadow: 0 12rpx 28rpx rgba(217, 155, 31, 0.34);
-		color: #4a2c00;
+		border-radius: 26rpx;
+		border: 0;
+		background: linear-gradient(135deg, #DFB654, #B5892E);
+		box-shadow: 0 12rpx 28rpx rgba(207, 163, 70, 0.22);
+		color: #17130A;
 		font-size: 30rpx;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 2rpx;
 	}
 
@@ -1031,13 +1024,13 @@
 		padding: 0 24rpx;
 		height: 64rpx;
 		line-height: 64rpx;
-		border-radius: 999rpx;
-		border: 2rpx solid rgba(255, 232, 178, 0.9);
-		background: linear-gradient(180deg, #ffe6a5 0%, #ffc94f 46%, #d99b1f 100%);
-		box-shadow: 0 12rpx 28rpx rgba(217, 155, 31, 0.34);
-		color: #4a2c00;
+		border-radius: 18rpx;
+		border: 0;
+		background: linear-gradient(135deg, #DFB654, #B5892E);
+		box-shadow: 0 10rpx 22rpx rgba(207, 163, 70, 0.2);
+		color: #17130A;
 		font-size: 22rpx;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 0.5rpx;
 		white-space: nowrap;
 		pointer-events: auto;
@@ -1059,10 +1052,10 @@
 	/* 已领取：不再用实心金按钮，避免用户以为还能再点 */
 	.mr-action-done,
 	.mr-bar-action-done {
-		background: rgba(255, 213, 116, 0.12);
-		border-color: rgba(255, 232, 178, 0.42);
+		background: rgba(255, 255, 255, 0.06);
+		border-color: rgba(255, 255, 255, 0.12);
 		box-shadow: none;
-		color: #ffd76b;
+		color: #8C8275;
 	}
 
 	.mr-action[disabled],

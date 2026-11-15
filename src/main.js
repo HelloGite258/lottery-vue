@@ -136,6 +136,15 @@ try {
   }
 } catch (e) {}
 
+// PWA：注册 sw.js，让 Chrome 认定本站「可安装」，点「安装」才会弹浏览器原生的
+// 「安装应用」窗口（电脑）／一键安装（安卓）。失败静默降级，不影响业务。
+// 只在外层业务窗注册一次，PC 外壳不重复注册。
+if (!isShell) {
+  import('@/utils/pwa-install.js')
+    .then(({ initPwaInstall }) => initPwaInstall())
+    .catch(() => {})
+}
+
 // ── 全局中奖弹窗（对齐 uniapp App.vue onLaunch / onShow / onHide）────────
 // 「自己中奖/未中奖」= draw-notice；「别人中奖播报」= win-notice-poller
 // 只在 iframe 业务窗启动，PC 外层壳不跑，避免双开

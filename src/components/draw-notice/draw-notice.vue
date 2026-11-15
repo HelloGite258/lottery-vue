@@ -33,7 +33,6 @@
 				<view
 					class="dnl-card"
 					:class="win ? 'is-win' : 'is-lose'"
-					:style="{ backgroundImage: 'url(/static/noticeBackground/lose.webp)' }"
 					@tap.stop
 				>
 					<button class="dnl-dismiss" type="button" aria-label="Close" @tap="close">
@@ -122,9 +121,9 @@
 	const CONFETTI_COLOR_COUNT = 6
 	const CONFETTI_VOLLEY_MS = 220
 	const CONFETTI_LIFE_MS = 1900
-	// 原来是每侧 13~20 片，这里加到 24~32
-	const CONFETTI_MIN = 24
-	const CONFETTI_MAX = 32
+	// 每侧片数：太密会糊住标题和金额，18~26 片刚好有气氛又不挡字
+	const CONFETTI_MIN = 18
+	const CONFETTI_MAX = 26
 	/*
 		四个喷口：下方两角 + 左右边中部，全部朝上喷。
 		不要改成上方两角往下掉 —— 那样纸片是「落下来」，而这里要的是从侧边中段
@@ -429,9 +428,9 @@
 		justify-content: center;
 		padding: 32rpx;
 		box-sizing: border-box;
-		background: rgba(0, 0, 0, 0.45);
-		backdrop-filter: blur(6rpx);
-		-webkit-backdrop-filter: blur(6rpx);
+		background: rgba(6, 6, 8, 0.8);
+		backdrop-filter: blur(10rpx);
+		-webkit-backdrop-filter: blur(10rpx);
 		pointer-events: auto;
 		animation: dnw-fade-in 200ms ease-out both;
 	}
@@ -457,6 +456,7 @@
 		height: var(--h);
 		border-radius: 2px;
 		background: var(--c);
+		opacity: 0.88;
 		transform: translate3d(0, 0, 0) rotate(var(--r));
 		animation: dnw-confetti-spray var(--dur) cubic-bezier(.13, .78, .28, 1) both;
 		animation-delay: var(--d);
@@ -934,7 +934,7 @@
 		width: 100%;
 	}
 
-	/* 未中奖：整卡 lose.webp，轻罩 + 居中玻璃内容，贴合光效气质 */
+	/* 冷黑底 + 顶部哑光金光晕，和安装弹窗同一套卡面语言 */
 	.dnl-card {
 		z-index: 2;
 		position: relative;
@@ -943,13 +943,13 @@
 		max-width: 640rpx;
 		padding: 48rpx 28rpx 32rpx;
 		overflow: hidden;
-		border-radius: 36rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.28);
-		background-color: #050504;
-		background-repeat: no-repeat;
-		background-size: cover;
-		background-position: center top;
-		box-shadow: 0 28rpx 72rpx rgba(0, 0, 0, 0.5);
+		border-radius: 40rpx;
+		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		background-color: #141416;
+		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+		box-shadow:
+			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
 		animation: dnw-pop-in 360ms cubic-bezier(.2, 1.06, .34, 1) both;
 	}
 
@@ -958,12 +958,7 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
-		background: linear-gradient(
-			180deg,
-			rgba(5, 5, 4, 0.12) 0%,
-			rgba(5, 5, 4, 0.28) 38%,
-			rgba(5, 5, 4, 0.62) 100%
-		);
+		background: radial-gradient(86% 58% at 50% -12%, rgba(207, 163, 70, 0.16), transparent 64%);
 	}
 
 	.dnl-card > * {
@@ -983,10 +978,10 @@
 		height: 56rpx;
 		margin: 0;
 		padding: 0;
-		border: 1rpx solid rgba(246, 217, 138, 0.78);
-		border-radius: 50%;
-		background: rgba(10, 10, 10, 0.46);
-		color: #f6d98a;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.06);
+		color: #EFE9DD;
 		line-height: 0;
 		box-shadow: none;
 		cursor: pointer;
@@ -1015,7 +1010,7 @@
 
 	.dnl-kicker {
 		margin-top: 6rpx;
-		color: rgba(246, 217, 138, 0.78);
+		color: #8C8275;
 		font-size: 22rpx;
 		font-weight: 700;
 		letter-spacing: 3rpx;
@@ -1041,13 +1036,13 @@
 		width: 92rpx;
 		height: 92rpx;
 		border-radius: 50%;
-		border: 2rpx solid rgba(246, 217, 138, 0.55);
+		border: 1rpx solid rgba(207, 163, 70, 0.42);
 		background:
-			radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.34), transparent 52%),
-			linear-gradient(160deg, #e8c56a, #b8922f);
+			radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.08), transparent 58%),
+			#17171A;
 		box-shadow:
-			inset 0 -6rpx 12rpx rgba(0, 0, 0, 0.18),
-			0 10rpx 22rpx rgba(184, 146, 47, 0.28);
+			inset 0 1rpx 0 rgba(255, 255, 255, 0.08),
+			0 8rpx 18rpx rgba(0, 0, 0, 0.35);
 		box-sizing: border-box;
 	}
 
@@ -1057,7 +1052,7 @@
 	}
 
 	.dnl-digit-text {
-		color: #ffffff;
+		color: #E9C87E;
 		font-size: 40rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1067,22 +1062,21 @@
 
 	.dnl-headline {
 		margin-top: 8rpx;
-		color: #ffe7a3;
+		color: #E2D4BC;
 		font-size: 38rpx;
-		font-weight: 900;
+		font-weight: 800;
 		line-height: 1.25;
 		text-align: center;
-		text-shadow: 0 4rpx 18rpx rgba(0, 0, 0, 0.45);
 	}
 
 	.dnl-card.is-win .dnl-headline {
-		color: #fff4c8;
+		color: #EFE3CC;
 	}
 
 	.dnl-support {
 		white-space: pre-line;
 		max-width: 520rpx;
-		color: rgba(255, 255, 255, 0.78);
+		color: #8C8275;
 		font-size: 24rpx;
 		font-weight: 600;
 		line-height: 1.45;
@@ -1092,13 +1086,12 @@
 
 	.dnl-amount {
 		margin-top: 4rpx;
-		color: #ffe7a3;
+		color: #E9C87E;
 		font-size: 84rpx;
-		font-weight: 900;
+		font-weight: 800;
 		line-height: 1.05;
 		letter-spacing: -1rpx;
 		text-align: center;
-		text-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.4);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -1110,9 +1103,8 @@
 		margin-top: 4rpx;
 		padding: 14rpx 28rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.35);
-		background: rgba(212, 175, 55, 0.18);
-		backdrop-filter: blur(10px);
+		border: 1rpx solid rgba(207, 163, 70, 0.28);
+		background: rgba(207, 163, 70, 0.1);
 	}
 
 	.dnl-badge-check {
@@ -1123,7 +1115,7 @@
 		width: 36rpx;
 		height: 36rpx;
 		border-radius: 50%;
-		background: #d4af37;
+		background: linear-gradient(135deg, #DFB654, #B5892E);
 	}
 
 	.dnl-badge-mark {
@@ -1134,7 +1126,7 @@
 	}
 
 	.dnl-badge-text {
-		color: #f6d98a;
+		color: #CFA346;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -1150,13 +1142,12 @@
 		margin-top: 8rpx;
 		padding: 22rpx 24rpx;
 		border-radius: 22rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.28);
-		background: rgba(8, 8, 8, 0.42);
-		backdrop-filter: blur(12px);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		background: rgba(255, 255, 255, 0.03);
 	}
 
 	.dnl-sheet-game {
-		color: #f6d98a;
+		color: #E2D4BC;
 		font-size: 28rpx;
 		font-weight: 850;
 		line-height: 1.3;
@@ -1164,7 +1155,7 @@
 	}
 
 	.dnl-sheet-line {
-		color: rgba(255, 255, 255, 0.78);
+		color: #8C8275;
 		font-size: 24rpx;
 		font-weight: 650;
 		line-height: 1.35;
@@ -1192,16 +1183,16 @@
 	}
 
 	.dnl-btn--ghost {
-		border: 2rpx solid rgba(246, 217, 138, 0.65);
-		background: rgba(0, 0, 0, 0.28);
-		color: #f6d98a;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
+		background: rgba(255, 255, 255, 0.06);
+		color: #E2D4BC;
 	}
 
 	.dnl-btn--gold {
 		border: 0;
-		background: linear-gradient(180deg, #f0d078, #d4af37);
-		color: #2a1f0a;
-		box-shadow: 0 10rpx 24rpx rgba(212, 175, 55, 0.32);
+		background: linear-gradient(135deg, #DFB654, #B5892E);
+		color: #17130A;
+		box-shadow: 0 10rpx 24rpx rgba(207, 163, 70, 0.22);
 	}
 
 	@keyframes dnw-fade-in {

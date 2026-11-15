@@ -193,22 +193,16 @@ function ensureDom() {
 			.global-win-notice-card {
 				position: relative;
 				box-sizing: border-box;
-				width: min(74vw, 320px);
+				width: min(82vw, 336px);
 				overflow: visible;
-				border-style: solid;
-				border-width: 14px;
-				border-color: transparent;
-				border-radius: 0;
-				border-image-source: url('/static/beijn/tanchuang.webp');
-				border-image-slice: 12 fill;
-				border-image-width: 14px;
-				border-image-outset: 0;
-				border-image-repeat: stretch;
-				background-color: transparent;
-				background-image: none;
-				background-clip: padding-box;
-				box-shadow: none;
-				color: #f4efe2;
+				border: 1px solid rgba(212, 175, 115, 0.18);
+				border-radius: 20px;
+				background-color: #141416;
+				background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+				box-shadow:
+					0 24px 60px rgba(0, 0, 0, 0.62),
+					inset 0 1px 0 rgba(255, 255, 255, 0.06);
+				color: #E2D4BC;
 				transform-origin: center;
 				animation: gwn-card-in 420ms cubic-bezier(.2, 1.12, .38, 1) both;
 			}
@@ -237,23 +231,23 @@ function ensureDom() {
 			.gwn-body {
 				position: relative;
 				z-index: 2;
-				padding: 40px 22px 52px;
+				padding: 34px 20px 26px;
 				text-align: center;
 			}
 			.gwn-trophy {
 				display: block;
-				width: 112px;
+				width: 104px;
 				height: auto;
-				margin: 0 auto 4px;
+				margin: 0 auto 2px;
+				filter: drop-shadow(0 10px 22px rgba(207, 163, 70, 0.22));
 			}
 			.gwn-title {
 				display: block;
-				margin: 0 0 8px;
-				color: #f6d98a;
-				font-size: 28px;
-				font-weight: 950;
-				line-height: 1.15;
-				text-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+				margin: 0 0 10px;
+				color: #E2D4BC;
+				font-size: 22px;
+				font-weight: 800;
+				line-height: 1.25;
 			}
 			.gwn-divider {
 				display: flex;
@@ -262,7 +256,7 @@ function ensureDom() {
 				gap: 12px;
 				width: min(86%, 300px);
 				margin: 0 auto 14px;
-				color: #f6d98a;
+				color: rgba(207, 163, 70, 0.55);
 			}
 			.gwn-divider::before,
 			.gwn-divider::after {
@@ -272,82 +266,82 @@ function ensureDom() {
 				border-radius: 1px;
 			}
 			.gwn-divider::before {
-				background: linear-gradient(90deg, rgba(246, 217, 138, 0) 0%, rgba(246, 217, 138, 0.95) 28%, rgba(246, 217, 138, 0.95) 100%);
+				background: linear-gradient(90deg, rgba(207, 163, 70, 0) 0%, rgba(207, 163, 70, 0.5) 30%, rgba(207, 163, 70, 0.5) 100%);
 			}
 			.gwn-divider::after {
-				background: linear-gradient(270deg, rgba(246, 217, 138, 0) 0%, rgba(246, 217, 138, 0.95) 28%, rgba(246, 217, 138, 0.95) 100%);
+				background: linear-gradient(270deg, rgba(207, 163, 70, 0) 0%, rgba(207, 163, 70, 0.5) 30%, rgba(207, 163, 70, 0.5) 100%);
 			}
 			.gwn-divider-mark {
 				flex: none;
-				font-size: 12px;
+				font-size: 11px;
 				line-height: 1;
 			}
 			.gwn-amount {
 				display: inline;
 				margin: 0;
-				color: #f6d98a;
+				color: #E9C87E;
 				font-size: inherit;
-				font-weight: 950;
-				text-shadow: 0 2px 10px rgba(212, 175, 55, 0.28);
+				font-weight: 800;
+				font-variant-numeric: tabular-nums;
 			}
 			.gwn-info {
-				margin: 0 0 16px;
+				margin: 0 0 20px;
 				padding: 0 2px;
-				color: rgba(255, 255, 255, 0.92);
-				font-size: 14px;
-				font-weight: 700;
-				line-height: 1.5;
+				color: #8C8275;
+				font-size: 13px;
+				font-weight: 600;
+				line-height: 1.55;
 			}
 			.gwn-actions {
 				display: flex;
 				justify-content: center;
 			}
 			.gwn-floating-close {
+				position: absolute;
+				top: 10px;
+				right: 10px;
+				z-index: 3;
 				display: grid;
 				place-items: center;
-				flex: none;
 				box-sizing: border-box;
-				width: 46px;
-				height: 46px;
+				width: 30px;
+				height: 30px;
 				margin: 0;
 				padding: 0;
-				border: 2px solid #e3c56a;
-				border-radius: 50%;
-				background: radial-gradient(circle at 50% 38%, #3a3118, #0c0c0c 72%);
-				color: #f6d98a;
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				border-radius: 10px;
+				background: rgba(255, 255, 255, 0.06);
+				color: #EFE9DD;
 				line-height: 0;
-				box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
 				cursor: pointer;
 				appearance: none;
 				-webkit-appearance: none;
 			}
 			.gwn-floating-close svg {
 				display: block;
-				width: 22px;
-				height: 22px;
+				width: 13px;
+				height: 13px;
 			}
 			.gwn-btn {
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				gap: 8px;
+				gap: 6px;
 				box-sizing: border-box;
-				width: 86%;
-				height: 44px;
-				border-radius: 999px;
-				border: 1px solid #f6d98a;
-				background: linear-gradient(180deg, #f8e3a6 0%, #e3c56a 42%, #c9962e 100%);
-				color: #1a1408;
-				font-size: 17px;
-				font-weight: 900;
-				box-shadow:
-					inset 0 1px 0 rgba(255, 255, 255, 0.55),
-					0 8px 18px rgba(0, 0, 0, 0.32);
+				width: 100%;
+				height: 46px;
+				border-radius: 13px;
+				border: 0;
+				background: linear-gradient(135deg, #DFB654, #B5892E);
+				color: #17130A;
+				font-size: 15px;
+				font-weight: 800;
+				box-shadow: 0 10px 22px rgba(207, 163, 70, 0.2);
 				cursor: pointer;
 				user-select: none;
 			}
 			.gwn-btn-arrow {
-				font-size: 20px;
+				font-size: 16px;
 				font-weight: 700;
 				line-height: 1;
 			}
@@ -373,7 +367,7 @@ function ensureDom() {
 	overlayEl = document.createElement('div')
 	overlayEl.className = 'global-win-notice-mask'
 	// 卡片和关闭按钮放在同一列容器里，关闭按钮跟着卡片高度走，文案换行也不会错位
-	overlayEl.innerHTML = '<div class="gwn-confetti-layer"></div><div class="gwn-stack"><div class="global-win-notice-card"></div><button class="gwn-floating-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg></button></div>'
+	overlayEl.innerHTML = '<div class="gwn-confetti-layer"></div><div class="gwn-stack"><div class="global-win-notice-card"></div></div>'
 	cardEl = overlayEl.querySelector('.global-win-notice-card')
 	document.body.appendChild(overlayEl)
 	domReady = true
@@ -482,6 +476,7 @@ function showDomNotice(notice) {
 	const confettiLayer = overlayEl.querySelector('.gwn-confetti-layer')
 	if (confettiLayer) confettiLayer.innerHTML = ''
 	cardEl.innerHTML = `
+		<button class="gwn-floating-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
 		<div class="gwn-body">
 			<img class="gwn-trophy" src="${WIN_TROPHY}" alt="" aria-hidden="true" />
 			<h3 class="gwn-title">${escapeHtml(copy.title)}</h3>

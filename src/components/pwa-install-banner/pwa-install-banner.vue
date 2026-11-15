@@ -10,7 +10,7 @@
 			</view>
 			<view class="pib-copy">
 				<text class="pib-title">{{ $t('home.pwaInstall.bannerTitle') }}</text>
-				<text class="pib-sub">{{ $t('home.pwaInstall.bannerSub') }}</text>
+				<text class="pib-sub" :class="{ 'is-hint': hintActive }">{{ hintActive ? $t('home.pwaInstall.deskManualHint') : $t('home.pwaInstall.bannerSub') }}</text>
 			</view>
 		</view>
 
@@ -46,7 +46,11 @@
 			return {
 				visible: false,
 				guideVisible: false,
-				mode: 'iosSafari'
+				mode: 'iosSafari',
+				// 电脑端拿不到浏览器原生安装事件时，把副标题临时换成「点地址栏安装图标」，
+				// 不弹浮层也不弹图文步骤，指示就落在用户刚点的这条横幅上
+				hintActive: false,
+				hintTimer: null
 			}
 		},
 		mounted() {
@@ -57,20 +61,42 @@
 			this.visible = true
 			// #endif
 		},
+		beforeDestroy() {
+			if (this.hintTimer) clearTimeout(this.hintTimer)
+		},
 		methods: {
 			async openGuide() {
-				// 已装 / 已唤起系统弹窗 / 需要图文步骤，三种结果统一在 utils 里判定
+				// 已装 / 已弹原生安装窗 / 需要图文步骤 / 电脑端只能提示地址栏，四种结果统一在 utils 里判定
 				const result = await requestInstall()
 				if (result === 'already') {
 					this.visible = false
 					return
 				}
 				if (result === 'native') {
+					// 用户在浏览器原生窗口里确认安装：横幅收掉
 					this.visible = false
+					return
+				}
+				// 原生窗口弹过了但用户取消：保持原样，别收横幅（他可能还想再装）
+				if (result === 'cancelled') return
+				// 电脑端浏览器没给出原生安装事件（老版本 Chrome / 已装过 / 非 HTTPS）：
+				// 桌面根本没有「分享 → 添加到主屏幕」，弹三步图文只会更迷惑，
+				// 改成把横幅副标题临时换成「点地址栏的安装图标」
+				if (result === 'manual') {
+					this.flashHint()
 					return
 				}
 				this.mode = getInstallGuideMode()
 				this.guideVisible = true
+			},
+			// 电脑端浏览器给不出原生安装窗口时，用横幅副标题提示地址栏的安装图标
+			flashHint() {
+				if (this.hintTimer) clearTimeout(this.hintTimer)
+				this.hintActive = true
+				this.hintTimer = setTimeout(() => {
+					this.hintActive = false
+					this.hintTimer = null
+				}, 6000)
 			},
 			closeGuide() {
 				this.guideVisible = false
@@ -153,6 +179,11 @@
 		line-height: 1.2;
 		white-space: nowrap;
 		text-overflow: ellipsis;
+	}
+
+	.pib-sub.is-hint {
+		color: #E9C87E;
+		font-weight: 700;
 	}
 
 	.pib-cta {

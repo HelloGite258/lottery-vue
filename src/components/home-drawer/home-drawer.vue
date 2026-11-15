@@ -240,6 +240,7 @@
 	import { getInstallGuideMode, requestInstall } from '@/utils/pwa-install.js'
 	import LanguageModal from '@/components/language-modal/language-modal.vue'
 	import PwaInstallSteps from '@/components/pwa-install-steps/pwa-install-steps.vue'
+	import { showToast } from '@/utils/toast.js'
 
 	export default {
 		name: 'HomeDrawer',
@@ -502,13 +503,18 @@
 				this.balanceVisible = !this.balanceVisible
 			},
 			async openInstallGuide() {
-				// 已装 / 原生弹窗 / 图文步骤，判定与首页横幅共用一份逻辑
+				// 已装 / 原生弹窗 / 图文步骤 / 电脑端只能提示地址栏，判定与首页横幅共用一份逻辑
 				const result = await requestInstall()
 				if (result === 'already') {
 					uni.showToast({ title: this.$t('home.pwaInstall.alreadyAdded'), icon: 'success' })
 					return
 				}
-				if (result === 'native') return
+				if (result === 'native' || result === 'cancelled') return
+				// 电脑端没有「分享 → 添加到主屏幕」，弹图文步骤没有意义，改成一句轻提示
+				if (result === 'manual') {
+					showToast({ message: this.$t('home.pwaInstall.deskManualHint'), type: 'info', duration: 3800 })
+					return
+				}
 				this.installMode = getInstallGuideMode()
 				this.installGuideVisible = true
 			},

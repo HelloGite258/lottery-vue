@@ -7,6 +7,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="theme-color" content="#0A0A0A" />
+    <!-- PWA 可安装性：没有这个 manifest + sw.js，Chrome 不会认本站「可安装」，
+         beforeinstallprompt 永远不触发，点「安装」就只能弹图文步骤（2026-11 补上） -->
+    <link rel="manifest" href="/static/manifest.json" />
+    <link rel="apple-touch-icon" href="/static/pwa-icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="F78" />
     <title>F78</title>
     <meta name="description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
     <!-- Open Graph：Facebook / WhatsApp / Telegram 分享卡片（爬虫不执行 JS，必须写在原始 HTML）
@@ -42,6 +47,47 @@
           if (mode === 'light') document.documentElement.setAttribute('data-theme', 'light')
           else document.documentElement.removeAttribute('data-theme')
         } catch (e) {}
+      })()
+    </script>
+    <script>
+      // PWA 安装事件只在「可安装」时触发一次，错过就没有第二次：必须在 Vue 起来之前接住，
+      // 存到 window.__pwaPromptEvent 交给 pwa-install.js 用。
+      //
+      // 电脑端是两层 index.html（外层手机框 + iframe 业务窗）：beforeinstallprompt 只在顶层
+      // 窗口触发，而「安装」按钮在 iframe 里。所以顶层这份还要做转发 ——
+      // iframe 点按钮 → postMessage f78:install-request → 顶层拿事件调 prompt()。
+      // 点击产生的用户激活会冒泡到祖先窗口，顶层调 prompt() 不会被当成「无手势调用」。
+      (function () {
+        window.__pwaPromptEvent = null
+        window.addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault()
+          window.__pwaPromptEvent = event
+        })
+
+        var inFrame = false
+        try { inFrame = window.self !== window.top } catch (e) { inFrame = true }
+        if (inFrame) return
+
+        window.addEventListener('message', function (event) {
+          var data = event && event.data
+          if (!data || data.type !== 'f78:install-request') return
+          var reply = function (outcome) {
+            try {
+              event.source.postMessage({ type: 'f78:install-result', id: data.id, outcome: outcome }, '*')
+            } catch (e) {}
+          }
+          var promptEvent = window.__pwaPromptEvent
+          if (!promptEvent) { reply('unavailable'); return }
+          window.__pwaPromptEvent = null
+          try {
+            promptEvent.prompt()
+            promptEvent.userChoice.then(function (choice) {
+              reply(choice && choice.outcome === 'accepted' ? 'accepted' : 'dismissed')
+            }, function () { reply('failed') })
+          } catch (err) {
+            reply('failed')
+          }
+        })
       })()
     </script>
     <style>

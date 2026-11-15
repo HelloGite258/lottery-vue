@@ -8,8 +8,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#02070d",
-  "theme_color": "#02070d",
+  "background_color": "#09090B",
+  "theme_color": "#0A0A0A",
   "icons": [
     {
       "src": "/static/pwa-icon-192.png",

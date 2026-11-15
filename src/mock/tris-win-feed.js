@@ -2,63 +2,54 @@
  * 首页「TRIS 中奖播报」演示数据。
  *
  * 真实环境这里应该是后端「最近中奖」列表（目前没有对应接口）。
- * 接上接口后不用改模板：把服务端返回的 list 按同样字段（avatar / user / playKey / period / amountText）
+ * 接上接口后不用改模板：把服务端返回的 list 按同样字段（avatar / user / chipKey / period / amountText）
  * 塞进 MobileHome 的 trisWinFeed 即可，字段对不上就在 map 里转一层。
+ *
+ * 玩法口径（2026-11 修正）：
+ * TRIS 实际只有 10 个玩法块 —— SUPER 2/3/4/5、RAPIDO、DIRECTA 3/4/5、NO FIJA、SUMA，
+ * 就是投注页 type-bet-item-chip 那 10 块（见 mobileBetStep2.chipKeyOf）。
+ * 所以这里只列这 10 个 chipKey，展示名走 i18n 的 bet.chip.*，和投注页用的是同一套词条：
+ * 西语 SUPER 2 / RAPIDO / NO FIJA / SUMA，中文 超级2 / 定位胆 / 不定位胆 / 和值。
+ * 之前用 bet.betItem.* 里的 LOCK 12、Cualquier orden、Dragón Tigre 等，都是后台配置里存在、
+ * 但首页快捷块并不展示的玩法，播报里出现会让人找不到对应入口，已剔除。
  */
 
 /**
- * 玩法一律用 i18n key（bet.betItem.*），不写死展示字符串：
- * 1) 三语自动跟投注页保持一致，不会出现某个语言下没有的玩法；
- * 2) 只挑 src/pages/bet/betJson.json 里真实存在的配置项，
- *    已剔除 TRIS EXPRESS / TRIS PICK 3 / SUPER SUMA 这类本平台没有的玩法。
+ * 玩法池 + 出现权重。真实播报里小额玩法远比「直选5」常见，
+ * 所以按投注热度给权重，避免 12 条里冒出三个 DIRECTA 5 这种一眼假的列表。
+ *
+ * weight 依据投注页默认选中的块（SUPER 2 / DIRECTA 3 / SUMA 最常用）大致给。
  */
-const PLAY_KEYS = [
-	'DIRECTA_5',
-	'DIRECTA_4',
-	'DIRECTA_3',
-	'DIRECTA_3D',
-	'PACK',
-	'GRAN_3',
-	'GRAN_6',
-	'LOCK_120',
-	'LOCK_24',
-	'LOCK_12',
-	'LOCK_6',
-	'LOCK_4',
-	'PAR_INICIAL',
-	'PAR_FINAL',
-	'INICIAL',
-	'FINAL',
-	'SUM',
-	'SPAN',
-	'PAIR',
-	'STRAIGHT',
-	'DRAGON_TIGER'
-]
+const CHIP_WEIGHTS = {
+	s2: 4,
+	s3: 2,
+	s4: 2,
+	s5: 1,
+	rapido: 3,
+	d3: 4,
+	d4: 3,
+	d5: 1,
+	nofija: 3,
+	suma: 3
+}
 
-// 派彩区间按玩法赔率梯度给，避免「和值中 8 千」「直选 5 中 120」这种一眼假的组合
+/**
+ * 派彩区间：按 betJson.json 的 prizeRate 量级给，保持难度越高金额越大的关系。
+ * DIRECTA_5 50000 / DIRECTA_4 5000 / DIRECTA_3 500 / PAR_INICIAL 50，
+ * UNPOS 2.3~99、POSITION_DAN 9.5、SUM 10~1000。
+ * 金额只是「别人中了多少」，不等于赔率，所以做成年化后的合理区间即可。
+ */
 const PRIZE_RANGE = {
-	DIRECTA_5: [6200, 16800],
-	DIRECTA_4: [2400, 7600],
-	DIRECTA_3: [600, 3200],
-	DIRECTA_3D: [500, 2800],
-	PACK: [420, 2600],
-	GRAN_3: [300, 1800],
-	GRAN_6: [220, 1300],
-	LOCK_120: [1600, 5200],
-	LOCK_24: [1200, 4200],
-	LOCK_12: [800, 3000],
-	LOCK_6: [600, 2200],
-	LOCK_4: [500, 1900],
-	PAR_INICIAL: [180, 1100],
-	PAR_FINAL: [180, 1100],
-	INICIAL: [140, 900],
-	FINAL: [140, 900],
-	SUM: [110, 760],
-	SPAN: [110, 700],
-	PAIR: [150, 980],
-	STRAIGHT: [160, 1000],
-	DRAGON_TIGER: [150, 950]
+	d5: [6800, 32000],
+	d4: [2600, 14000],
+	d3: [520, 3200],
+	s5: [2400, 11000],
+	s4: [900, 4600],
+	s3: [320, 1600],
+	s2: [180, 1100],
+	rapido: [60, 520],
+	nofija: [70, 680],
+	suma: [80, 900]
 }
 
 const AVATAR_TOTAL = 19
@@ -76,6 +67,16 @@ function shuffle(list) {
 	return out
 }
 
+// 按权重摊平成一个池，洗牌后逐个取，取完再洗
+function buildPool() {
+	const pool = []
+	Object.keys(CHIP_WEIGHTS).forEach((key) => {
+		const weight = CHIP_WEIGHTS[key]
+		for (let i = 0; i < weight; i += 1) pool.push(key)
+	})
+	return shuffle(pool)
+}
+
 function maskUser() {
 	// 参考稿那种掩码：两位数字 + **** + 两位数字
 	const head = String(Math.floor(Math.random() * 90) + 10).slice(0, 2)
@@ -83,8 +84,8 @@ function maskUser() {
 	return `${head}****${tail}`
 }
 
-function prizeAmount(playKey) {
-	const range = PRIZE_RANGE[playKey] || [120, 1200]
+function prizeAmount(chipKey) {
+	const range = PRIZE_RANGE[chipKey] || [100, 1000]
 	const raw = range[0] + Math.random() * (range[1] - range[0])
 	// 大额按 50 取整、小额按 10 取整，像真实派彩
 	const step = raw > 3000 ? 50 : 10
@@ -100,7 +101,7 @@ function formatAmount(value) {
 
 export function buildTrisWinFeed(count = 12) {
 	// 玩法池洗牌后再取，同一屏不会出现相邻重复；用尽后重新洗
-	let pool = shuffle(PLAY_KEYS)
+	let pool = buildPool()
 	// 头像同样洗牌取，避免两行同一个人
 	let avatarPool = shuffle(
 		Array.from({ length: AVATAR_TOTAL }, (_, i) => i + 1)
@@ -108,10 +109,18 @@ export function buildTrisWinFeed(count = 12) {
 
 	const list = []
 	let period = BASE_PERIOD
+	let lastChip = ''
 
 	for (let i = 0; i < count; i += 1) {
-		if (!pool.length) pool = shuffle(PLAY_KEYS)
-		const playKey = pool.pop()
+		if (!pool.length) pool = buildPool()
+		let chipKey = pool.pop()
+		// 池子里恰好排到同一个玩法时，和上一条换一下，避免相邻两条一样
+		if (chipKey === lastChip && pool.length) {
+			const alt = pool.pop()
+			pool.push(chipKey)
+			chipKey = alt
+		}
+		lastChip = chipKey
 
 		if (!avatarPool.length) {
 			avatarPool = shuffle(Array.from({ length: AVATAR_TOTAL }, (_, k) => k + 1))
@@ -121,12 +130,12 @@ export function buildTrisWinFeed(count = 12) {
 		// 最近一期（最新）在最上面，往下期号递减，两条共用一期
 		if (i > 0 && i % 2 === 0) period -= 1
 
-		const amount = prizeAmount(playKey)
+		const amount = prizeAmount(chipKey)
 		list.push({
-			id: `tris-win-${i}-${playKey}-${period}`,
+			id: `tris-win-${i}-${chipKey}-${period}`,
 			avatar: `/static/userAvatar/avatar${avatarIndex}.webp`,
 			user: maskUser(),
-			playKey,
+			chipKey,
 			period: `#${period}`,
 			amountText: formatAmount(amount)
 		})

@@ -1,14 +1,19 @@
 // PWA「添加到主屏幕」引导的判定与状态。
 //
-// 为什么需要引导：iOS 完全不提供安装提示，只能用户自己走 分享 → 添加到主屏幕，
-// 不教用户就几乎没人会装；Android 的原生安装横幅要求注册了 Service Worker，
-// 阶段一还没有，所以两端都先用手动引导，等阶段二有了 SW 再自动切到原生弹窗。
+// 现在的策略（2026-11）：
+//   电脑 / 安卓 Chrome —— 已经能装（manifest + sw.js 就位），点「安装」直接弹浏览器
+//     自己的「安装应用」窗口，不弹我们自己的图文步骤；
+//   iOS —— 系统压根不给安装 API，只能 分享 → 添加到主屏幕，继续用图文步骤；
+//   电脑拿不到原生事件（已装过 / 非 HTTPS / 浏览器不支持）—— 只提示地址栏的安装图标。
+// 原生事件的接住在 index.html 内联脚本里（早于 Vue，事件只触发一次，错过就没有）。
 const DISMISS_KEY = 'pwaInstallGuideDismissedAt'
 // 用户关掉后的静默期，避免反复骚扰
 const DISMISS_QUIET_DAYS = 14
 
-// Android 的原生安装事件（有 SW 时才会触发），提前接住备用
-let deferredPrompt = null
+// 原生安装事件（beforeinstallprompt）在 index.html 的内联脚本里接住 ——
+// 它早于 Vue，且这类事件只触发一次，错过就再也没有了。
+// 这里只读写这个槽位，不再自己注册监听，否则同一个事件被取两次，第二次 prompt() 会抛错。
+const PROMPT_EVENT_KEY = '__pwaPromptEvent'
 
 /**
  * 注册 Service Worker。
@@ -23,10 +28,14 @@ function registerServiceWorker() {
 		const host = window.location.hostname
 		const secure = window.location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1'
 		if (!secure) return
-		// 等首屏加载完再注册，别和首屏资源抢带宽
-		window.addEventListener('load', () => {
+		const register = () => {
 			navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
-		})
+		}
+		// 等首屏资源加载完再注册，别和首屏抢带宽。
+		// 注意：这个模块是 main.js 里异步 import 进来的，执行时 load 可能已经过了，
+		// 那时再挂 load 监听会永远等不到 —— readyState 已是 complete 就直接注册。
+		if (document.readyState === 'complete') register()
+		else window.addEventListener('load', register, { once: true })
 	} catch (error) {}
 	// #endif
 }
@@ -35,13 +44,8 @@ export function initPwaInstall() {
 	// #ifdef H5
 	if (typeof window === 'undefined') return
 	registerServiceWorker()
-	window.addEventListener('beforeinstallprompt', (event) => {
-		// 拦掉浏览器自带的横幅，改由我们的引导层在合适时机唤起
-		event.preventDefault()
-		deferredPrompt = event
-	})
 	window.addEventListener('appinstalled', () => {
-		deferredPrompt = null
+		window[PROMPT_EVENT_KEY] = null
 		markInstallGuideDismissed()
 	})
 	// #endif
@@ -146,49 +150,129 @@ export function getInstallGuideImage(mode) {
 	return ''
 }
 
-/** 是否有 Android 原生安装弹窗可用（阶段二注册 SW 后才会有） */
+/** 当前窗口是否握着一个还没用掉的原生安装事件 */
 export function hasNativePrompt() {
-	return !!deferredPrompt
+	try {
+		return !!(typeof window !== 'undefined' && window[PROMPT_EVENT_KEY])
+	} catch (error) {
+		return false
+	}
+}
+
+/** 取出本窗的安装事件。事件是一次性的，取完即作废，避免重复 prompt */
+function takePromptEvent() {
+	try {
+		const event = window[PROMPT_EVENT_KEY]
+		if (!event) return null
+		window[PROMPT_EVENT_KEY] = null
+		return event
+	} catch (error) {
+		return null
+	}
+}
+
+/** 把事件交给浏览器：弹它自己的「安装应用」窗口（电脑端就是这个原生对话框） */
+async function promptWithEvent(event) {
+	try {
+		event.prompt()
+		const choice = await event.userChoice
+		if (choice && choice.outcome === 'accepted') {
+			markInstallGuideDismissed()
+			return 'native'
+		}
+		// 用户在原生弹窗里点了取消：什么都没装，横幅别收，下次还能再点
+		return 'cancelled'
+	} catch (error) {
+		return ''
+	}
 }
 
 /**
- * 唤起 Android 原生安装弹窗。
+ * 唤起浏览器原生安装弹窗。
  * 返回 true = 已唤起（无论用户最终是否同意），false = 当前不可用，需要走手动引导。
  */
 export async function showNativePrompt() {
-	if (!deferredPrompt) return false
-	try {
-		deferredPrompt.prompt()
-		const result = await deferredPrompt.userChoice
-		deferredPrompt = null
-		if (result && result.outcome === 'accepted') {
-			markInstallGuideDismissed()
+	const event = takePromptEvent()
+	if (!event) return false
+	const result = await promptWithEvent(event)
+	return result === 'native'
+}
+
+/**
+ * 电脑端是两层 index.html：业务跑在 iframe 里，安装按钮也在 iframe 里，
+ * 但 beforeinstallprompt 只发给顶层文档。所以把点击转发给父窗，由父窗拿事件调 prompt()。
+ * 点击产生的用户激活会冒泡到祖先窗口，顶层调 prompt() 不算无手势调用。
+ * 返回 'native' 表示父窗已弹窗，空串表示父窗拿不到事件（老版本外层 / 跨域嵌入）。
+ */
+function promptThroughParent() {
+	return new Promise((resolve) => {
+		let parent = null
+		try {
+			if (typeof window === 'undefined' || window.self === window.top) {
+				resolve('')
+				return
+			}
+			parent = window.parent
+		} catch (error) {
+			resolve('')
+			return
 		}
-		return true
-	} catch (error) {
-		deferredPrompt = null
-		return false
-	}
+		if (!parent) {
+			resolve('')
+			return
+		}
+
+		let settled = false
+		const finish = (outcome) => {
+			if (settled) return
+			settled = true
+			window.removeEventListener('message', onMessage)
+			resolve(outcome)
+		}
+		const onMessage = (event) => {
+			const data = event && event.data
+			if (!data || data.type !== 'f78:install-result' || data.id !== id) return
+			if (data.outcome === 'accepted') markInstallGuideDismissed()
+			finish(data.outcome === 'accepted' ? 'native' : (data.outcome === 'dismissed' ? 'cancelled' : ''))
+		}
+		const id = `pwa-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+
+		window.addEventListener('message', onMessage)
+		try {
+			parent.postMessage({ type: 'f78:install-request', id }, '*')
+		} catch (error) {
+			finish('')
+			return
+		}
+		// 父窗没接住（老外层、跨域嵌入）就别让按钮一直等着
+		setTimeout(() => finish(''), 4000)
+	})
 }
 
 /**
  * 统一的安装入口动作，首页横幅与侧边抽屉共用，避免两处各写一套。
  * 返回：
  *   'already' 已在独立应用里打开（装过了），调用方给个已添加提示即可
- *   'native'  已唤起系统安装弹窗，不用再展示图文步骤
- *   'guide'   需要展示图文步骤，调用方用 getInstallGuideMode() 取形态再打开弹窗
+ *   'native'  已弹出浏览器原生安装窗口并确认安装，不用再展示图文步骤
+ *   'cancelled' 原生安装窗口弹过但用户取消了，调用方什么都不用做
+ *   'guide'   需要展示图文步骤（iOS / 安卓没有原生安装事件时）
+ *   'manual'  电脑端拿不到原生安装事件，只能提示用户点地址栏的安装图标（不要弹图文步骤）
  */
 export async function requestInstall() {
-	// #ifdef H5
 	if (isStandalone()) return 'already'
-	const mode = getInstallGuideMode()
-	// 安卓有原生安装弹窗就直接用系统的，用户取消或失败再退回图文步骤
-	if (mode === 'native') {
-		const prompted = await showNativePrompt()
-		if (prompted) return 'native'
+	// ① 本窗握着事件（手机浏览器、电脑未套壳）
+	const localEvent = takePromptEvent()
+	if (localEvent) {
+		const prompted = await promptWithEvent(localEvent)
+		if (prompted) return prompted
 	}
-	// #endif
-	return 'guide'
+	// ② 电脑套壳：事件在顶层窗口，转发过去由父窗调 prompt()
+	const throughParent = await promptThroughParent()
+	if (throughParent) return throughParent
+	// ③ 浏览器给不出原生安装：iOS / 安卓只能图文步骤；电脑端只提示地址栏安装图标
+	const platform = getPwaPlatform()
+	if (platform === 'ios' || platform === 'android') return 'guide'
+	return 'manual'
 }
 
 export function markInstallGuideDismissed() {
