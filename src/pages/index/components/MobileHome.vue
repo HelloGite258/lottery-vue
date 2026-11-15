@@ -1,6 +1,9 @@
 <template>
 	<view :class="['page', 'lobby-page', { 'is-embedded': embedded }]">
 		<view class="app-shell app-tab-transition-surface">
+			<!-- 安装引导横幅：最顶部一条，可关闭；已从主屏幕启动/静默期内不显示 -->
+			<pwa-install-banner />
+
 			<view class="topbar lobby-topbar">
 				<view class="lobby-header-left">
 					<view class="lobby-menu" @tap="openDrawer">
@@ -335,6 +338,36 @@
 							<view v-if="lobbyBrandSections.length" class="lobby-divider" aria-hidden="true"><view class="lobby-divider-gem"></view></view>
 						</view>
 
+						<!-- TRIS 中奖播报：夹在「热门游戏」与第一个品牌游戏分区之间，竖向无缝滚动。
+						     两份数据首尾相接（v-for copy 0/1 + translateY -50%），滚到底不会露白 -->
+						<view v-if="trisWinFeed.length" class="tw-card">
+							<view class="tw-head">
+								<view class="tw-head-left">
+									<view class="tw-live-dot"></view>
+									<text class="tw-title">{{ $t('home.lobby.trisWinTitle') }}</text>
+								</view>
+								<text class="tw-sub">{{ $t('home.lobby.trisWinSub') }}</text>
+							</view>
+							<view class="tw-viewport">
+								<view class="tw-track" :style="{ animationDuration: trisWinScrollDuration }">
+									<view v-for="copy in [0, 1]" :key="'tw-copy-' + copy" class="tw-group">
+										<view
+											v-for="row in trisWinFeed"
+											:key="`tw-${copy}-${row.id}`"
+											class="tw-row"
+										>
+											<image class="tw-avatar" :src="row.avatar" mode="aspectFill"></image>
+											<view class="tw-copy">
+												<text class="tw-user">{{ row.user }}</text>
+												<text class="tw-meta">{{ $t('bet.betItem.' + row.playKey) }} · {{ row.period }}</text>
+											</view>
+											<text class="tw-amount">{{ row.amountText }}</text>
+										</view>
+									</view>
+								</view>
+							</view>
+						</view>
+
 						<!-- 游戏分类先隐藏，代码保留。优先用品牌接口的 gameCategoryList，无数据时退回固定五项
 						<view class="lobby-section">
 							<view class="lobby-section-head">
@@ -513,10 +546,23 @@
 					</view>
 				</view>
 			</scroll-view>
+
+			<!-- 回到顶部：滚过首屏才淡入；出现时右侧红包雨挂件整体上移，两者不叠 -->
+			<view
+				:class="['home-back-top', { 'is-visible': homeBackTopVisible }]"
+				aria-label="Back to top"
+				@tap="scrollHomeToTop"
+			>
+				<svg class="home-back-top-svg" viewBox="0 0 24 24" aria-hidden="true">
+					<line x1="6.4" y1="5.2" x2="17.6" y2="5.2"></line>
+					<path d="M12 19.4V9.4"></path>
+					<path d="M7.4 13.3 12 8.7l4.6 4.6"></path>
+				</svg>
+			</view>
 		</view>
 
-		<!-- PWA「添加到主屏幕」引导：已安装/静默期内/桌面端都不显示，判定在 utils/pwa-install.js -->
-		<pwa-install-guide />
+		<!-- PWA「添加到主屏幕」引导已改为页面顶部横幅（pwa-install-banner），
+		     原 12s 自动弹出的底部引导层已下线，避免两处重复提示 -->
 
 		<!-- 左下角首充悬浮 GIF 已下线：改为未充值玩家登录后首次进入弹窗提示（firstDepositPopupVisible），
 		     保留结构备用，如需恢复取消注释即可
@@ -631,7 +677,7 @@
 
 		<view
 			v-if="redMoneyOpen && !redMoneyDismissed && !quickSheetOpen"
-			:class="['home-red-hang', { 'is-collapsed': homeSideAdsCollapsed }]"
+			:class="['home-red-hang', { 'is-collapsed': homeSideAdsCollapsed, 'has-back-top': homeBackTopVisible }]"
 			@tap="openRedMoneyActivity"
 		>
 			<image class="home-red-hang-img" src="/static/beijn/hongbao.png" mode="aspectFit"></image>
@@ -661,7 +707,7 @@
 <script>
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 	import HomeDrawer from '@/components/home-drawer/home-drawer.vue'
-	import PwaInstallGuide from '@/components/pwa-install-guide/pwa-install-guide.vue'
+	import PwaInstallBanner from '@/components/pwa-install-banner/pwa-install-banner.vue'
 	import siteConfig from '@/config/site.js'
 	import { formatUserBalance, isLoggedIn } from '@/utils/auth-storage.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
@@ -687,6 +733,7 @@
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
 	import HomeCommunity from '@/components/home-community/home-community.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
+	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
 		{ key: 'fc', title: 'FC', src: '/static/pipai/fc.avif' },
@@ -729,7 +776,7 @@
 		components: {
 			AppTabbar,
 			HomeDrawer,
-			PwaInstallGuide,
+			PwaInstallBanner,
 			GameFavBtn,
 			HomeNoticeBar,
 			HomeCommunity,
@@ -832,6 +879,10 @@
 				dismissedKfKeys: [],
 				homeSideAdsCollapsed: false,
 				homeSideAdRestoreTimer: null,
+				// 回到顶部按钮：滚过首屏才显示
+				homeBackTopVisible: false,
+				// TRIS 中奖播报（热门游戏与品牌分区之间的滚动条）
+				trisWinFeed: buildTrisWinFeed(12),
 				firstDepositPopupVisible: false,
 				firstDepositPopupDismissed: false,
 				selectedFirstDepositDeposit: null,
@@ -991,6 +1042,11 @@
 			trendScrollDuration() {
 				const count = Math.max((this.popularGameList || []).length, 1)
 				return `${count * 3.2}s`
+			},
+			// 中奖播报滚动一遍的时长：一条停留 3.2s，条数多了自动变慢，不会一闪而过
+			trisWinScrollDuration() {
+				const count = Math.max(this.trisWinFeed.length, 1)
+				return `${(count * 3.2).toFixed(1)}s`
 			},
 			visiblePopularCards() {
 				const cards = this.popularGameList || []
@@ -1489,13 +1545,34 @@
 
 				uni.setClipboardData({ data: target })
 			},
-			handleHomeScroll() {
+			handleHomeScroll(event) {
+				// scroll-view 的 scroll 事件带 detail.scrollTop（H5 落在内层 .uni-scroll-view 上）
+				const scrollTop = Number(event && event.detail && event.detail.scrollTop)
+				if (Number.isFinite(scrollTop)) {
+					// 520 约等于首屏（顶栏 + 轮播 + 快捷入口）；刚进页面别让按钮悬在那儿
+					const visible = scrollTop > 520
+					if (visible !== this.homeBackTopVisible) this.homeBackTopVisible = visible
+				}
 				this.homeSideAdsCollapsed = true
 				this.stopHomeSideAdRestoreTimer()
 				this.homeSideAdRestoreTimer = setTimeout(() => {
 					this.homeSideAdsCollapsed = false
 					this.homeSideAdRestoreTimer = null
 				}, 1000)
+			},
+			// 回到顶部：直接滚真正溢出的那一层，和 scrollHomeToAnchor 同一套找法
+			scrollHomeToTop() {
+				if (typeof document === 'undefined') return
+				const host = this.$el && this.$el.querySelector ? this.$el.querySelector('.content-scroll') : null
+				if (!host) return
+				const candidates = [host].concat(Array.from(host.querySelectorAll('.uni-scroll-view')))
+				let scroller = null
+				candidates.forEach((node) => {
+					if (node.scrollHeight > node.clientHeight + 2) scroller = node
+				})
+				if (!scroller) return
+				scroller.scrollTo({ top: 0, behavior: 'smooth' })
+				this.homeBackTopVisible = false
 			},
 			stopHomeSideAdRestoreTimer() {
 				if (this.homeSideAdRestoreTimer) {
@@ -7010,7 +7087,12 @@
 		flex-direction: column;
 		align-items: center;
 		width: 132rpx;
-		transition: transform 260ms cubic-bezier(0.22, 0.72, 0.22, 1);
+		transition: transform 260ms cubic-bezier(0.22, 0.72, 0.22, 1), bottom 260ms cubic-bezier(0.22, 0.72, 0.22, 1);
+	}
+
+	/* 回到顶部按钮出现时整体抬起，两个右下角浮标不叠在一起 */
+	.home-red-hang.has-back-top {
+		bottom: calc(212rpx + env(safe-area-inset-bottom));
 	}
 
 	.home-red-hang::before {
@@ -7077,6 +7159,55 @@
 
 	.home-red-hang-close::after {
 		display: none;
+	}
+
+	/*
+		回到顶部（右下角）
+		竖向锚在底部导航（100rpx）之上留 12rpx，横向 24rpx；
+		76rpx ≈ 40px、圆角 26rpx，对得上参考图那种圆角方块。
+		底色走主题的暖黑 + 半透明金描边，不用参考图的绿（绿在这套配色里像外来控件）。
+	*/
+	.home-back-top {
+		position: fixed;
+		right: 24rpx;
+		bottom: calc(124rpx + env(safe-area-inset-bottom));
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 76rpx;
+		height: 76rpx;
+		/* 暗色底 + 白描边，跟站内中性控件一致；不再用暖棕渐变和金边 */
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		border-radius: 26rpx;
+		background: rgba(20, 20, 22, 0.92);
+		box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.55);
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(12rpx) scale(0.92);
+		transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+		pointer-events: none;
+	}
+
+	.home-back-top.is-visible {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		pointer-events: auto;
+	}
+
+	.home-back-top.is-visible:active {
+		transform: scale(0.94);
+	}
+
+	.home-back-top-svg {
+		width: 38rpx;
+		height: 38rpx;
+		fill: none;
+		stroke: #EFE9DD;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	@keyframes homeRedHangFloat {
@@ -8943,6 +9074,141 @@
 		to { transform: translateX(-50%); }
 	}
 
+	/* ─── TRIS 中奖播报（竖向无缝滚动）────────────────────────
+	   高度 = 3 行 × 96rpx，轨道里放两份相同列表，滚到 -50% 正好接回第一份，
+	   所以永远看不到断点；上下用 mask 淡出，条目进出不留硬边 */
+	.tw-card {
+		width: 100%;
+		margin: 8rpx 0 20rpx;
+		padding: 20rpx 20rpx 10rpx;
+		border-radius: 24rpx;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		background: #131315;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	}
+
+	.tw-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12rpx;
+		margin-bottom: 10rpx;
+	}
+
+	.tw-head-left {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		min-width: 0;
+	}
+
+	/* 只做一个金点 + 呼吸光圈，不加「LIVE」字样：这里不是真直播，别过度承诺 */
+	.tw-live-dot {
+		width: 10rpx;
+		height: 10rpx;
+		border-radius: 50%;
+		flex: 0 0 auto;
+		background: #CFA346;
+		animation: tw-live-pulse 2s ease-out infinite;
+	}
+
+	.tw-title {
+		color: #E2D4BC;
+		font-size: 28rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 0.2rpx;
+	}
+
+	.tw-sub {
+		color: #8C8275;
+		font-size: 20rpx;
+		font-weight: 600;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.tw-viewport {
+		height: 288rpx;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 18rpx, #000 calc(100% - 18rpx), rgba(0, 0, 0, 0) 100%);
+		mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 18rpx, #000 calc(100% - 18rpx), rgba(0, 0, 0, 0) 100%);
+	}
+
+	.tw-track {
+		display: flex;
+		flex-direction: column;
+		animation: tw-roll linear infinite;
+		will-change: transform;
+	}
+
+	.tw-group {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tw-row {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		height: 96rpx;
+	}
+
+	.tw-avatar {
+		width: 64rpx;
+		height: 64rpx;
+		flex: 0 0 auto;
+		border-radius: 50%;
+		border: 1px solid rgba(207, 163, 70, 0.3);
+		background: #1A1A1E;
+	}
+
+	.tw-copy {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
+		gap: 4rpx;
+	}
+
+	.tw-user {
+		color: #EDE3D2;
+		font-size: 26rpx;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	.tw-meta {
+		color: #8C8275;
+		font-size: 20rpx;
+		font-weight: 500;
+		line-height: 1.2;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.tw-amount {
+		flex: 0 0 auto;
+		color: #E9C87E;
+		font-size: 28rpx;
+		font-weight: 800;
+		letter-spacing: 0.3rpx;
+		line-height: 1.2;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@keyframes tw-roll {
+		from { transform: translateY(0); }
+		to { transform: translateY(-50%); }
+	}
+
+	@keyframes tw-live-pulse {
+		0% { box-shadow: 0 0 0 0 rgba(207, 163, 70, 0.55); }
+		70% { box-shadow: 0 0 0 10rpx rgba(207, 163, 70, 0); }
+		100% { box-shadow: 0 0 0 0 rgba(207, 163, 70, 0); }
+	}
+
 	.lobby-section {
 		width: 100%;
 		min-width: 0;
@@ -8992,6 +9258,13 @@
 	@media (prefers-reduced-motion: reduce) {
 		.lobby-grid.is-page-next,
 		.lobby-grid.is-page-prev {
+			animation: none;
+		}
+		/* 系统要求减弱动效时，中奖播报停在第一屏，不自动滚 */
+		.tw-track {
+			animation: none;
+		}
+		.tw-live-dot {
 			animation: none;
 		}
 	}

@@ -267,7 +267,8 @@
 	.featured-icon-wrap {
 		position: absolute;
 		left: 50%;
-		top: -36rpx;
+		/* 圆盘下沿要压在「充值」上方留出可见间隙：抬高到圆心大致齐栏顶 */
+		top: -50rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -295,12 +296,12 @@
 	}
 
 	/* 图标本体是透明底 SVG（金色钱包 + 加号徽章）：
-	   70rpx 的绘制内容约占 96rpx 圆盘的 52%，四周留出呼吸位 */
+	   84rpx 时绘制内容约占 96rpx 圆盘的 46%，四周留出呼吸位 */
 	.featured-icon {
 		position: relative;
 		z-index: 1;
-		width: 70rpx !important;
-		height: 70rpx !important;
+		width: 84rpx !important;
+		height: 84rpx !important;
 	}
 
 	.nav-item.featured.active .featured-icon-wrap {

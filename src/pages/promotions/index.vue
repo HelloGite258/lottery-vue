@@ -45,7 +45,9 @@
 
 				<template v-else>
 					<!-- ① 首推焦点横幅：只在「全部」出现。切到具体分类后直接进列表，
-					     否则每个分类都会把第一张图放大成"精选推荐"，看着像没切过去 -->
+					     否则每个分类都会把第一张图放大成"精选推荐"，看着像没切过去。
+					     图上不叠标签和按钮（「精选推荐」角标 / 「立即参与」胶囊已去掉），
+					     只留整张图，点击卡片本身就进详情 -->
 					<view v-if="heroItem" class="hero-banner" @tap="goDetail(heroItem)">
 						<image
 							class="hero-img"
@@ -53,12 +55,6 @@
 							mode="aspectFill"
 							lazy-load
 						></image>
-						<view class="hero-shade"></view>
-						<text class="hero-badge">{{ heroBadge }}</text>
-						<view class="hero-cta">
-							<text class="hero-cta-text">{{ $t('promotions.joinNow') }}</text>
-							<text class="hero-cta-arrow">›</text>
-						</view>
 					</view>
 
 					<!-- ② 按分类分区（对齐 huodong.html 的分区标题）：
@@ -79,10 +75,6 @@
 										lazy-load
 										@load="onCardImageLoad(row.item, $event)"
 									></image>
-									<!-- 分类标只在「全部」有意义：已经选中某个分类时，每张卡都重复同一个标签 -->
-									<view v-if="activeCat === 'all' && categoryKey(row.item)" class="cat-chip">
-										<text class="cat-chip-text">{{ categoryLabel(row.item) }}</text>
-									</view>
 									<view v-if="row.item.isHot" class="hot-badge">
 										<text class="hot-text">{{ $t('promotions.hot') }}</text>
 									</view>
@@ -234,11 +226,6 @@
 				})
 				pushGroup('other', this.$t('promotions.otherTitle'), rest.filter((item) => !this.categoryKey(item)))
 				return rows
-			},
-			heroBadge() {
-				return this.heroItem && this.heroItem.isHot
-					? this.$t('promotions.hot')
-					: this.$t('promotions.featured')
 			}
 		},
 		onLoad() {
@@ -265,11 +252,6 @@
 				if (!text.trim()) return ''
 				const hit = PROMO_CATEGORIES.find((cat) => cat.keywords.some((word) => text.indexOf(word) !== -1))
 				return hit ? hit.key : ''
-			},
-			categoryLabel(item) {
-				const key = this.categoryKey(item)
-				const hit = PROMO_CATEGORIES.find((cat) => cat.key === key)
-				return hit ? this.$t(hit.labelKey) : ''
 			},
 			isJumpActivity(item) {
 				return [998, 999].includes(Number(item && item.id))
@@ -613,60 +595,6 @@
 		height: 100%;
 	}
 
-	.hero-shade {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			180deg,
-			rgba(10, 10, 12, 0.06) 0%,
-			rgba(10, 10, 12, 0.18) 52%,
-			rgba(10, 10, 12, 0.78) 100%
-		);
-		pointer-events: none;
-	}
-
-	.hero-badge {
-		position: absolute;
-		top: 12px;
-		left: 12px;
-		padding: 3px 9px;
-		border-radius: 6px;
-		background: linear-gradient(180deg, #F3DFB3 0%, #D4B475 100%);
-		color: #16130D;
-		font-size: 10.5px;
-		font-weight: 800;
-		letter-spacing: 0.3px;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-	}
-
-	.hero-cta {
-		position: absolute;
-		right: 12px;
-		bottom: 12px;
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		padding: 7px 14px;
-		border-radius: 99px;
-		border: 1px solid rgba(255, 244, 214, 0.28);
-		background: rgba(20, 18, 14, 0.62);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-	}
-
-	.hero-cta-text {
-		color: #F3DFB3;
-		font-size: 12.5px;
-		font-weight: 700;
-	}
-
-	.hero-cta-arrow {
-		color: #F3DFB3;
-		font-size: 14px;
-		font-weight: 700;
-		line-height: 1;
-	}
-
 	/* ─── 分区标题 ──────────────────────────────────────── */
 
 	.sec-head {
@@ -864,7 +792,6 @@
 		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 	}
 
-	/* 分类标：叠在图上左上角，磨砂底 + 香槟描边，和 huodong 的 .tag-pill 同观感 */
 	/* 无图活动：矮条 + 图标，避免 img 空 src 撑出一大块空白 */
 	.card-plain {
 		display: flex;
@@ -885,26 +812,6 @@
 		border: 1px solid rgba(212, 180, 117, 0.3);
 		border-radius: 10px;
 		background: rgba(212, 180, 117, 0.1);
-	}
-
-	.cat-chip {
-		position: absolute;
-		top: 10px;
-		left: 10px;
-		padding: 3px 9px;
-		border: 1px solid rgba(212, 180, 117, 0.34);
-		border-radius: 6px;
-		background: rgba(12, 12, 14, 0.62);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-	}
-
-	.cat-chip-text {
-		color: #E8D1A3;
-		font-size: 10px;
-		font-weight: 700;
-		letter-spacing: 0.2px;
-		white-space: nowrap;
 	}
 
 	.hot-text {

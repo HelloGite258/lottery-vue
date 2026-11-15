@@ -171,10 +171,35 @@ export async function showNativePrompt() {
 	}
 }
 
+/**
+ * 统一的安装入口动作，首页横幅与侧边抽屉共用，避免两处各写一套。
+ * 返回：
+ *   'already' 已在独立应用里打开（装过了），调用方给个已添加提示即可
+ *   'native'  已唤起系统安装弹窗，不用再展示图文步骤
+ *   'guide'   需要展示图文步骤，调用方用 getInstallGuideMode() 取形态再打开弹窗
+ */
+export async function requestInstall() {
+	// #ifdef H5
+	if (isStandalone()) return 'already'
+	const mode = getInstallGuideMode()
+	// 安卓有原生安装弹窗就直接用系统的，用户取消或失败再退回图文步骤
+	if (mode === 'native') {
+		const prompted = await showNativePrompt()
+		if (prompted) return 'native'
+	}
+	// #endif
+	return 'guide'
+}
+
 export function markInstallGuideDismissed() {
 	try {
 		uni.setStorageSync(DISMISS_KEY, Date.now())
 	} catch (error) {}
+}
+
+/** 是否处于「刚被用户关掉」的静默期：首页横幅与弹层共用同一份状态 */
+export function isInstallGuideQuiet() {
+	return isWithinQuietPeriod()
 }
 
 function isWithinQuietPeriod() {

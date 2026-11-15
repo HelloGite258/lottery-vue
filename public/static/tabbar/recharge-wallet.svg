@@ -1,0 +1,51 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rwBody" x1="13" y1="11" x2="32" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6E3B6"/>
+      <stop offset="0.48" stop-color="#DEBF76"/>
+      <stop offset="1" stop-color="#B18C37"/>
+    </linearGradient>
+    <linearGradient id="rwTop" x1="13" y1="11" x2="28" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FCEFC9"/>
+      <stop offset="1" stop-color="#E4C783"/>
+    </linearGradient>
+    <radialGradient id="rwBadge" cx="0.34" cy="0.28" r="0.86">
+      <stop offset="0" stop-color="#F4DFAD"/>
+      <stop offset="0.58" stop-color="#D9BA6E"/>
+      <stop offset="1" stop-color="#BF9B48"/>
+    </radialGradient>
+    <clipPath id="rwClipBody">
+      <rect x="12" y="11" width="17.6" height="21.8" rx="4.2"/>
+    </clipPath>
+    <!-- 深色分隔：折盖缝 + 加号徽章外圈留缝，挖空处直接透出圆盘底色 -->
+    <mask id="rwCut" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="#fff"/>
+      <path d="M12.8 14.2h16.4" stroke="#000" stroke-width="1.25" stroke-linecap="round"/>
+      <circle cx="32.4" cy="33.2" r="5.6" fill="#000"/>
+    </mask>
+    <!-- 加号从徽章金圆盘里挖空 -->
+    <mask id="rwPlus" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="#fff"/>
+      <path d="M32.4 30.3v5.8M29.5 33.2h5.8" stroke="#000" stroke-width="1.8" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <g transform="translate(-0.5 -0.4)">
+    <g mask="url(#rwCut)">
+      <!-- 钱包主体 -->
+      <rect x="12" y="11" width="17.6" height="21.8" rx="4.2" fill="url(#rwBody)"/>
+      <!-- 折盖：顶部浅一档的窄带，右端折过来凸出一小段（盖舌） -->
+      <g clip-path="url(#rwClipBody)">
+        <rect x="12" y="11" width="17.6" height="2.9" fill="url(#rwTop)"/>
+      </g>
+      <rect x="26" y="11" width="8.6" height="2.9" rx="1.45" fill="url(#rwTop)"/>
+
+      <!-- 搭扣：从右侧凸出，中间一颗暗扣 -->
+      <rect x="25.4" y="19" width="10.2" height="5.6" rx="2.2" fill="url(#rwBody)"/>
+      <circle cx="31.6" cy="21.8" r="1.05" fill="#1F1809" fill-opacity="0.62"/>
+    </g>
+
+    <!-- 加号徽章：金色圆盘（与主体之间由上面的挖缝隔开），加号挖成圆盘底色的暗十字 -->
+    <circle cx="32.4" cy="33.2" r="4.6" fill="url(#rwBadge)" mask="url(#rwPlus)"/>
+  </g>
+</svg>

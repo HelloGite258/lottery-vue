@@ -207,38 +207,13 @@
 			</view>
 		</view>
 
-		<!-- 添加到主屏幕指引：iOS 展示截图（加载失败退回文字步骤），安卓/其它用文字步骤 -->
-		<view v-if="installModalVisible" class="modal-mask" @tap.stop="installModalVisible = false">
-			<view class="modal-box install-modal-box" @tap.stop>
-				<view class="install-modal-head">
-					<view v-if="siteLogo" class="install-modal-logo-wrap">
-						<image class="install-modal-logo" :src="siteLogo" mode="aspectFit"></image>
-					</view>
-					<text class="modal-title">{{ $t('home.pwaInstall.title') }}</text>
-				</view>
-				<!-- 内置浏览器装不了，只给「换浏览器」提示，不给无效步骤 -->
-				<view v-if="installTip" class="install-guide-tip">
-					<uni-icons type="info" size="16" color="var(--th-gold)"></uni-icons>
-					<text class="install-guide-tip-text">{{ installTip }}</text>
-				</view>
-				<image
-					v-else-if="installImage && !installImageFailed"
-					class="install-guide-img"
-					:src="installImage"
-					mode="widthFix"
-					@error="installImageFailed = true"
-				></image>
-				<view v-else class="install-guide-steps">
-					<view v-for="(step, index) in installSteps" :key="index" class="install-guide-step">
-						<text class="install-guide-step-num">{{ index + 1 }}</text>
-						<text class="install-guide-step-text">{{ step }}</text>
-					</view>
-				</view>
-				<button class="modal-btn is-cancel" @tap="installModalVisible = false">
-					{{ $t('home.pwaInstall.gotIt') }}
-				</button>
-			</view>
-		</view>
+		<!-- 添加到主屏幕指引：和首页横幅共用同一个图文步骤弹窗（pwa-install-steps）。
+		     必须挂在这一层：.drawer-panel 自身有 transform，放进去会让 fixed 定位跟着面板走 -->
+		<pwa-install-steps
+			:visible="installGuideVisible"
+			:mode="installMode"
+			@close="installGuideVisible = false"
+		/>
 
 		<!-- 语言选择：与「我的」页共用同一个弹窗组件 -->
 		<language-modal
@@ -262,13 +237,15 @@
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
-	import { getInstallGuideMode, getInstallGuideImage, isStandalone, hasNativePrompt, showNativePrompt } from '@/utils/pwa-install.js'
+	import { getInstallGuideMode, requestInstall } from '@/utils/pwa-install.js'
 	import LanguageModal from '@/components/language-modal/language-modal.vue'
+	import PwaInstallSteps from '@/components/pwa-install-steps/pwa-install-steps.vue'
 
 	export default {
 		name: 'HomeDrawer',
 		components: {
-			LanguageModal
+			LanguageModal,
+			PwaInstallSteps
 		},
 		props: {
 			visible: {
@@ -303,9 +280,8 @@
 				localUserInfo: {},
 				langModalVisible: false,
 				logoutModalVisible: false,
-				installModalVisible: false,
+				installGuideVisible: false,
 				installMode: 'iosSafari',
-				installImageFailed: false,
 				authEventOffs: [],
 				// 社群渠道数据源（gameBaseSet.base），挂载后订阅 store 更新
 				socialBase: (appStore.gameBaseSet && appStore.gameBaseSet.base) || {},
@@ -379,26 +355,6 @@
 			// 与首页社群入口 / PC 页脚共用同一份渠道定义，只渲染后台已配置的
 			socialChannels() {
 				return buildSocialChannels(this.socialBase)
-			},
-			//Safari 与 Chrome 的操作路径不同，各配一张指引图
-			installImage() {
-				return getInstallGuideImage(this.installMode)
-			},
-			//App 内置浏览器两端都装不了，只能引导换浏览器
-			installTip() {
-				if (this.installMode === 'iosInApp') return this.$t('home.pwaInstall.openInSafari')
-				if (this.installMode === 'androidInApp') return this.$t('home.pwaInstall.openInBrowser')
-				return ''
-			},
-			//图未加载出来时的兜底文字步骤，也用于安卓/桌面
-			installSteps() {
-				if (this.installMode === 'android') {
-					return [this.$t('home.pwaInstall.androidStep1'), this.$t('home.pwaInstall.androidStep2')]
-				}
-				if (this.installMode === 'desktop') {
-					return [this.$t('home.pwaInstall.desktopStep1'), this.$t('home.pwaInstall.desktopStep2')]
-				}
-				return [this.$t('home.pwaInstall.iosStep1'), this.$t('home.pwaInstall.iosStep2')]
 			},
 			siteName() {
 				return siteConfig.name
@@ -546,19 +502,15 @@
 				this.balanceVisible = !this.balanceVisible
 			},
 			async openInstallGuide() {
-				// 已经从主屏幕图标启动的，不用再教
-				if (isStandalone()) {
+				// 已装 / 原生弹窗 / 图文步骤，判定与首页横幅共用一份逻辑
+				const result = await requestInstall()
+				if (result === 'already') {
 					uni.showToast({ title: this.$t('home.pwaInstall.alreadyAdded'), icon: 'success' })
 					return
 				}
-				// 安卓若已具备原生安装弹窗（注册 SW 后才会有）直接唤起，体验最好
-				if (hasNativePrompt()) {
-					const shown = await showNativePrompt()
-					if (shown) return
-				}
+				if (result === 'native') return
 				this.installMode = getInstallGuideMode()
-				this.installImageFailed = false
-				this.installModalVisible = true
+				this.installGuideVisible = true
 			},
 			openLanguageModal() {
 				this.langModalVisible = true
@@ -1715,157 +1667,6 @@
 		color: #141311 !important;
 	}
 
-	.install-modal-head {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		width: 100%;
-	}
-
-	.install-modal-logo-wrap {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 88rpx;
-		height: 88rpx;
-		padding: 8rpx;
-		box-sizing: border-box;
-		border: 2rpx solid rgba(212, 175, 55, 0.7);
-		border-radius: 20rpx;
-		background: radial-gradient(circle at 50% 40%, rgba(72, 56, 22, 0.95), rgba(12, 10, 6, 0.98));
-	}
-
-	.install-modal-logo {
-		display: block;
-		width: 72rpx;
-		height: 72rpx;
-	}
-
-	.install-modal-head .modal-title {
-		flex: 1;
-		min-width: 0;
-		text-align: left;
-	}
-
-	/* 添加到主屏幕指引 */
-	.install-guide-img {
-		/* widthFix 按宽度推高度，所以限宽而不是限高——限高会把图裁掉 */
-		display: block;
-		width: 100%;
-		max-width: 430rpx;
-		margin: 20rpx auto 0;
-		border-radius: 14rpx;
-		background: rgba(var(--th-ink-rgb), 0.04);
-	}
-
-	.install-guide-tip {
-		margin-top: 22rpx;
-		display: flex;
-		align-items: flex-start;
-		gap: 12rpx;
-		padding: 18rpx;
-		border-radius: 12rpx;
-		border: 1rpx solid rgba(var(--th-gold-rgb), 0.3);
-		background: rgba(var(--th-gold-rgb), 0.1);
-	}
-
-	.install-guide-tip-text {
-		flex: 1;
-		color: var(--th-gold);
-		font-size: 22rpx;
-		line-height: 1.5;
-	}
-
-	.install-guide-steps {
-		margin-top: 22rpx;
-		display: flex;
-		flex-direction: column;
-		gap: 16rpx;
-	}
-
-	.install-guide-step {
-		display: flex;
-		align-items: flex-start;
-		gap: 14rpx;
-	}
-
-	.install-guide-step-num {
-		flex-shrink: 0;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-accent-rgb), 0.16);
-		border: 1rpx solid rgba(var(--th-accent-rgb), 0.42);
-		color: var(--th-accent-2);
-		font-size: 20rpx;
-		font-weight: 900;
-		text-align: center;
-		line-height: 34rpx;
-		box-sizing: border-box;
-	}
-
-	.install-guide-step-text {
-		flex: 1;
-		color: var(--th-tx-strong);
-		font-size: 23rpx;
-		font-weight: 700;
-		line-height: 1.5;
-	}
-
-	.modal-mask {
-		position: fixed;
-		inset: 0;
-		z-index: 999;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		background: rgba(0, 0, 0, 0.6);
-		backdrop-filter: blur(6px);
-	}
-
-	.modal-box {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		box-sizing: border-box;
-		width: 100%;
-		max-width: 1180px;
-		padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
-		border-top: 1rpx solid rgba(var(--th-ink-rgb), 0.1);
-		border-radius: 28rpx 28rpx 0 0;
-		background: linear-gradient(180deg, rgba(var(--th-dk-0e1c2a-rgb), 0.99), rgba(var(--th-dk-050c14-rgb), 1));
-		animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-		/* 放安装指引长图后可能超屏，允许内部滚动 */
-		max-height: 92vh;
-		overflow-y: auto;
-	}
-
-	.modal-title {
-		color: var(--th-tx-strong);
-		font-size: 34rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.modal-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 88rpx;
-		margin-top: 20rpx;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.modal-btn.is-cancel {
-		border: 1rpx solid var(--th-accent);
-		background: var(--th-accent);
-		color: var(--th-white);
-	}
 
 	@keyframes drawerIn {
 		0% {
@@ -1908,18 +1709,6 @@
 
 		100% {
 			opacity: 0;
-		}
-	}
-
-	@keyframes slideUp {
-		0% {
-			transform: translateY(100%);
-			opacity: 0.6;
-		}
-
-		100% {
-			transform: translateY(0);
-			opacity: 1;
 		}
 	}
 

@@ -77,11 +77,12 @@
       #boot-loader *::after {
         box-sizing: border-box;
       }
-      /* 电脑外层手机框是 width:56vh 居中。启动层从第一帧就占这块，避免快结束时整窗居中再跳进框里 */
+      /* 电脑外层手机框是 width:50vh 居中（见 App.vue .iframe1）。启动层从第一帧就占这块，
+         避免快结束时整窗居中再跳进框里；宽度必须和 .iframe1 一致，否则遮罩比手机框宽出一截 */
       html.pc-boot-frame #boot-loader {
         left: 50%;
         right: auto;
-        width: 56vh;
+        width: 50vh;
         max-width: 100%;
         transform: translateX(-50%);
       }
@@ -219,6 +220,12 @@
       #boot-loader.boot-gone {
         display: none;
       }
+      /* 电脑外壳里的 iframe 也是同一个 index.html，自带一份启动层。
+         两份叠着播就是「启动动画放两次」：外层淡出后，iframe 那份才从 0% 爬。
+         业务窗这份直接不渲染，动画只由外层播。 */
+      html.boot-skip #boot-loader {
+        display: none;
+      }
       @media (prefers-reduced-motion: reduce) {
         .boot-brand { animation: none; }
         .boot-ring { animation: none; }
@@ -249,8 +256,41 @@
         var desktop = /Windows|Macintosh/i.test(ua)
         var w = window.innerWidth || document.documentElement.clientWidth || 0
         var h = window.innerHeight || document.documentElement.clientHeight || 0
-        if (!inFrame && desktop && w >= 900 && w > h) {
+
+        /*
+          电脑外壳（≥900 且横向）是两层 index.html：
+            外层窗口  → 套 .div-iframe 手机框，业务跑在里面的 iframe
+            iframe   → 同一个 URL，真正挂 Vue
+          两层各自带一份 #boot-loader，于是冷启动会看到启动动画「放两次」：
+          外层那份淡出后，iframe 那份刚好从 0% 开始爬。
+
+          所以业务窗这份不播（html.boot-skip 直接 display:none），
+          首屏就绪时给外层发消息，外层的启动层撑到那一刻再收——全程只有一次动画。
+        */
+        if (inFrame) {
+          document.documentElement.classList.add('boot-skip')
+          window.__appBootOk = function () {
+            var post = function () {
+              try { window.parent.postMessage({ type: 'f78:app-ready' }, '*') } catch (e) {}
+            }
+            // 等两帧再发：确认业务窗首屏真的画出来了，外层撤遮罩时不会露出空底
+            if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(post) })
+            else setTimeout(post, 32)
+          }
+          return
+        }
+
+        if (desktop && w >= 900 && w > h) {
           document.documentElement.classList.add('pc-boot-frame')
+        }
+
+        // 业务窗的 ready 信号：外壳的启动层要等它，不能看 .div-iframe 一出现就收
+        if (document.documentElement.classList.contains('pc-boot-frame')) {
+          window.addEventListener('message', function (event) {
+            if (event && event.data && event.data.type === 'f78:app-ready') {
+              window.__pcIframeReady = true
+            }
+          })
         }
 
         window.__appBootOk = function () {
@@ -323,6 +363,11 @@
         }
 
         function hasRealPageContent() {
+          // 电脑外壳：真正的内容在 iframe 里，.div-iframe 出现只说明壳挂上了，
+          // 得等业务窗自己报 ready（调用方有 8s 兜底，不会一直卡着）
+          if (document.documentElement.classList.contains('pc-boot-frame')) {
+            return !!window.__pcIframeReady
+          }
           if (document.querySelector('.div-iframe, .main-container, .app-shell, .lobby-topbar, .page-header, .page-view, .about-page, .auth-page')) {
             return true
           }
