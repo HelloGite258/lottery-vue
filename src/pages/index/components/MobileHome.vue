@@ -57,7 +57,8 @@
 			</view>
 
 			<scroll-view scroll-y enhanced :bounces="true" :enable-flex="true" :scroll-into-view="lobbyScrollInto" scroll-with-animation :class="['content-scroll', { 'is-sheet-open': quickSheetOpen }]" @scroll="handleHomeScroll">
-				<view v-if="lobbyHeroSlides.length" class="lobby-hero-wrap">
+				<!-- 首页轮播图按需求临时注释下线；恢复时把下面 v-if="false" 改回 v-if="lobbyHeroSlides.length" 即可，代码与 Telegram/WhatsApp 入口均保留 -->
+				<view v-if="false" class="lobby-hero-wrap">
 					<swiper
 						class="lobby-hero-swiper"
 						:style="{ height: lobbyHeroHeight }"
@@ -724,19 +725,6 @@
 		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹；
 		     右下角那个悬浮挂件也收掉了，改成快捷入口里的第一格（倒计时挂在卡片上沿） -->
 
-		<!-- 客服浮标：gameBaseSet.kfList 里只取 Telegram / WhatsApp，挂在左侧（红包雨挂件在右侧互不干扰）；滚动时收起，每颗可单独关闭 -->
-		<view
-			v-if="kfHangVisible"
-			:class="['home-kf-hangs', { 'is-collapsed': homeSideAdsCollapsed }]"
-		>
-			<view v-for="btn in kfHangButtons" :key="btn.key" class="home-kf-hang" @tap="openKfHang(btn)">
-				<image class="home-kf-hang-img" :src="btn.image" mode="aspectFit"></image>
-				<button class="home-kf-hang-close" @tap.stop="dismissKfHang(btn.key)">
-					<uni-icons type="closeempty" size="11" color="#1c2a35"></uni-icons>
-				</button>
-			</view>
-		</view>
-
 		<app-tabbar v-if="!embedded" :class="{ 'tab-nav-faded': quickSheetOpen }" :items="homeData.navItems" :current="activeTab" />
 	</view>
 </template>
@@ -929,7 +917,6 @@
 				},
 				// 被单独关掉的社交渠道 key，见 homeSocialFloats
 				dismissedSocialKeys: [],
-				dismissedKfKeys: [],
 				homeSideAdsCollapsed: false,
 				homeSideAdRestoreTimer: null,
 				// 回到顶部按钮：滚过首屏才显示
@@ -1197,37 +1184,6 @@
 			redMoneyCountdownText() {
 				if (!this.redMoneyOpen || this.redMoneyRunning || this.redMoneyRemain == null) return ''
 				return formatHangCountdown(this.redMoneyRemain)
-			},
-			// 后台 kfList 只认 Telegram / WhatsApp 两类，其余类型（在线客服等）不挂
-			kfHangButtons() {
-				const list = this.gameBaseSet && Array.isArray(this.gameBaseSet.kfList) ? this.gameBaseSet.kfList : []
-				const seen = {}
-				const buttons = []
-				list.forEach((item, index) => {
-					const type = String((item && item.type) || '').trim().toLowerCase()
-					if (type !== 'telegram' && type !== 'whatsapp') return
-					// 同类型后台配了多条时只挂第一条，避免右侧堆一列重复图标
-					if (seen[type]) return
-					// 后台链接字段实测是 like（2026-11 后端返回），其余字段名做兼容兜底
-					const rawUrl = String((item && (item.like || item.link || item.url || item.jumpUrl || item.address || item.href)) || '').trim()
-					const url = rawUrl ? normalizeSocialUrl(type, rawUrl) : ''
-					if (!url) return
-					seen[type] = true
-					const key = type + '-' + index
-					// 被玩家点叉关掉的不再挂
-					if (this.dismissedKfKeys.indexOf(key) !== -1) return
-					buttons.push({
-						key,
-						type,
-						url,
-						image: type === 'telegram' ? '/static/beijn/kefu/Telegram.gif' : '/static/beijn/kefu/WhatsApp.gif'
-					})
-				})
-				return buttons
-			},
-			// 快捷面板（抽屉）打开时和红包雨挂件一样先让位
-			kfHangVisible() {
-				return this.kfHangButtons.length > 0 && !this.quickSheetOpen
 			},
 			homeSocialFloats() {
 				// 每个渠道能被单独关掉，所以用一个 key 列表记，不走 homeSideAdDismissed
@@ -1924,16 +1880,6 @@
 				// 后台可能只填手机号或 @用户名，补全交给 normalizeSocialUrl 统一处理
 				const url = normalizeSocialUrl(item.key, item.url)
 				if (url) this.openHomeSupportLink(url)
-			},
-			// 客服浮标：gif 图整颗可点，直接打开后台配置的链接
-			openKfHang(btn) {
-				if (!btn || !btn.url) return
-				this.openHomeSupportLink(btn.url)
-			},
-			// 单颗客服浮标的关闭叉：本会话内不再挂（刷新后恢复，和社交浮标同策略）
-			dismissKfHang(key) {
-				if (!key || this.dismissedKfKeys.indexOf(key) !== -1) return
-				this.dismissedKfKeys = this.dismissedKfKeys.concat(key)
 			},
 			openHomeSupportLink(url) {
 				if (!url) return
@@ -4244,7 +4190,8 @@
 		width: 100%;
 		max-width: 1180px;
 		margin: 0 auto;
-		padding: 0 28rpx 0;
+		/* 轮播图注释下线后，补回原轮播 margin-top 撑出的顶部空间，避免角标被顶栏切掉 */
+		padding: 32rpx 28rpx 0;
 		gap: 28rpx;
 	}
 
@@ -7344,74 +7291,6 @@
 		stroke-width: 2.2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	/*
-		客服浮标（Telegram / WhatsApp，来自 gameBaseSet.kfList），挂在左侧
-		（原先右侧那个红包雨挂件已收进快捷入口）。页面滚动时跟着侧边广告一起收起
-		（homeSideAdsCollapsed），停滚 1 秒后随侧边广告一起滑回来。
-	*/
-	.home-kf-hangs {
-		position: fixed;
-		left: 16rpx;
-		bottom: calc(168rpx + env(safe-area-inset-bottom));
-		z-index: 19;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 18rpx;
-		width: 132rpx;
-		transition: transform 260ms cubic-bezier(0.22, 0.72, 0.22, 1);
-	}
-
-	/* 位移量要大于 自身宽度 + left 偏移，否则收起后左边还留一条 */
-	.home-kf-hangs.is-collapsed {
-		transform: translateX(calc(-100% - 48rpx));
-	}
-
-	/*
-		relative + 不能 overflow:hidden：右上角那个叉要探出图标边界。
-		gif 素材自带圆形主体 + 提示文案，不做圆形裁切（裁了会把文案切掉）。
-	*/
-	.home-kf-hang {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 132rpx;
-		height: 132rpx;
-	}
-
-	.home-kf-hang:active {
-		transform: scale(0.94);
-	}
-
-	.home-kf-hang-img {
-		width: 100%;
-		height: 100%;
-		filter: drop-shadow(0 8rpx 18rpx rgba(0, 0, 0, 0.38));
-	}
-
-	.home-kf-hang-close {
-		position: absolute;
-		top: -8rpx;
-		right: -6rpx;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 34rpx;
-		height: 34rpx;
-		padding: 0;
-		border: 1rpx solid rgba(0, 0, 0, 0.08);
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.94);
-		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
-		line-height: 1;
-	}
-
-	.home-kf-hang-close::after {
-		display: none;
 	}
 
 	.home-side-ad {
