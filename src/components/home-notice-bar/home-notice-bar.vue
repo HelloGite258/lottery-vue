@@ -10,7 +10,7 @@
 			</svg>
 		</view>
 		<view class="home-notice">
-			<view class="home-notice-track">
+			<view ref="track" class="home-notice-track" :style="{ animationDuration: noticeDuration }">
 				<text class="home-notice-line">{{ noticeText }}</text>
 				<text class="home-notice-line">{{ noticeText }}</text>
 			</view>
@@ -34,7 +34,8 @@
 			return {
 				winNoticeMessages: [],
 				gameBaseSet: appStore.gameBaseSet,
-				unsubscribeGameBaseSet: null
+				unsubscribeGameBaseSet: null,
+				noticeDuration: '36s'
 			}
 		},
 		computed: {
@@ -54,6 +55,16 @@
 		mounted() {
 			this.startGameBaseSetSubscription()
 			this.initWinNoticeMessages()
+			this.$nextTick(this.syncNoticeDuration)
+			// 字体加载完成后宽度会变，重新按实际文案长度算一遍
+			if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+				document.fonts.ready.then(() => this.syncNoticeDuration()).catch(() => {})
+			}
+		},
+		watch: {
+			noticeText() {
+				this.$nextTick(this.syncNoticeDuration)
+			}
 		},
 		beforeDestroy() {
 			this.stopGameBaseSetSubscription()
@@ -62,6 +73,19 @@
 			this.stopGameBaseSetSubscription()
 		},
 		methods: {
+			// 跑马灯速度按「每秒多少像素」算，而不是写死时长：
+			// 文案长的语种（中文 120+ 字）原来 36s 走完 1457px ≈ 40px/s，肉眼跟不上，
+			// 这里压到 22px/s（PC 32px/s），文案变长/变短速度都保持一致。
+			syncNoticeDuration() {
+				const ref = this.$refs.track
+				const node = ref && (ref.$el || ref)
+				if (!node || !node.scrollWidth) return
+				const copyWidth = node.scrollWidth / 2 // 轨道里放了两份相同文案
+				if (!copyWidth) return
+				const speed = this.variant === 'pc' ? 32 : 22
+				const seconds = Math.min(150, Math.max(18, copyWidth / speed))
+				this.noticeDuration = `${seconds.toFixed(1)}s`
+			},
 			startGameBaseSetSubscription() {
 				this.stopGameBaseSetSubscription()
 				this.unsubscribeGameBaseSet = subscribeGameBaseSet((data) => {
@@ -153,7 +177,7 @@
 		display: inline-flex;
 		align-items: center;
 		width: max-content;
-		animation: homeNoticeMarquee 36s linear infinite;
+		animation: homeNoticeMarquee linear infinite;
 	}
 
 	.home-notice-line {

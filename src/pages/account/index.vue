@@ -69,7 +69,15 @@
 										</view>
 									</view>
 								</view>
-								<text class="acct-balance-val">{{ balanceText }}</text>
+								<!-- 与首页顶栏同一口径：符号 / 整数 / 小数三段，符号和小数小一号弱一档 -->
+								<view :class="['acct-balance-val', balanceSizeClass]">
+									<template v-if="balanceVisible">
+										<text class="acct-balance-cur">{{ balanceParts.symbol }}</text>
+										<text class="acct-balance-int">{{ balanceParts.int }}</text>
+										<text class="acct-balance-dec">{{ balanceParts.dec }}</text>
+									</template>
+									<text v-else class="acct-balance-int is-hidden">****</text>
+								</view>
 							</view>
 							<view class="acct-wallet-btns">
 								<button class="acct-btn-sm-gold" @tap="handleWalletAction('deposit')">{{ $t('drawer.user.deposit') }}</button>
@@ -81,7 +89,7 @@
 						<view v-if="vipProgress" class="acct-vip">
 							<view class="acct-vip-top">
 								<text class="acct-vip-label">{{ $t('drawer.user.vipProgress') }} {{ vipProgress.nextLevel }}</text>
-								<text class="acct-vip-num">${{ vipProgress.doneText }} / ${{ vipProgress.needText }}</text>
+								<text class="acct-vip-num">{{ currencySymbol }}{{ vipProgress.doneText }} / {{ currencySymbol }}{{ vipProgress.needText }}</text>
 							</view>
 							<view class="acct-vip-track">
 								<view class="acct-vip-fill" :style="{ width: vipProgress.percent + '%' }"></view>
@@ -159,7 +167,7 @@
 </template>
 <script>
 	import { homeMock } from '@/mock/home.js'
-	import { getAuthSession, isLoggedIn, clearAuthSession, formatUserBalance, hasSavedAccount } from '@/utils/auth-storage.js'
+	import { CURRENCY_SYMBOL, getAuthSession, isLoggedIn, clearAuthSession, formatUserBalanceParts, hasSavedAccount } from '@/utils/auth-storage.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { navigateToLogin, showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
@@ -270,9 +278,20 @@
 				const name = String(this.displayName || '').trim()
 				return name ? name.charAt(0).toUpperCase() : 'U'
 			},
-			balanceText() {
-				if (!this.balanceVisible) return '****'
-				return formatUserBalance(this.userInfo)
+			// 余额三段（符号 / 整数 / 小数），与首页顶栏共用同一个格式化口径
+			balanceParts() {
+				return formatUserBalanceParts(this.userInfo)
+			},
+			// 位数多（带 MX$ 且整数位变长）时整组降档字号，避免被卡片宽度截断
+			balanceSizeClass() {
+				const parts = this.balanceParts
+				const len = parts.symbol.length + parts.int.length + parts.dec.length
+				if (len >= 14) return 'is-xlong'
+				if (len >= 12) return 'is-long'
+				return ''
+			},
+			currencySymbol() {
+				return CURRENCY_SYMBOL
 			},
 			quickItems() {
 				return [
@@ -949,18 +968,56 @@
 		to { transform: rotate(360deg); }
 	}
 
+	/* 余额：符号 + 整数 + 小数三段，字号都用 em，父级降档时三段一起缩 */
 	.acct-balance-val {
-		display: block;
+		display: flex;
+		align-items: baseline;
 		margin-top: 6rpx;
 		overflow: hidden;
 		color: var(--acct-strong);
 		font-size: 44rpx;
 		font-weight: 800;
-		letter-spacing: 0.6rpx;
+		letter-spacing: 0.2rpx;
 		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
-		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.acct-balance-cur {
+		margin-right: 0.18em;
+		color: #9E8E76;
+		font-size: 0.62em;
+		font-weight: 700;
+		letter-spacing: 0;
+	}
+
+	.acct-balance-int {
+		color: var(--acct-strong);
+		font-size: 1em;
+		font-weight: 800;
+		letter-spacing: 0.2rpx;
+	}
+
+	.acct-balance-dec {
+		color: #C8B08A;
+		font-size: 0.78em;
+		font-weight: 700;
+		letter-spacing: 0;
+	}
+
+	.acct-balance-int.is-hidden {
+		letter-spacing: 0.5rpx;
+	}
+
+	/* 带 MX$ 前缀后位数变多，长金额分两档降字号，避免被卡片宽度截断 */
+	.acct-balance-val.is-long {
+		font-size: 38rpx;
+		letter-spacing: 0;
+	}
+
+	.acct-balance-val.is-xlong {
+		font-size: 32rpx;
+		letter-spacing: 0;
 	}
 
 	.acct-eye {

@@ -73,11 +73,34 @@ export function isLoggedIn(session) {
 	return typeof token === 'string' && token.trim() !== ''
 }
 
-export function formatUserBalance(userInfo) {
+/** 站点计价货币符号（墨西哥比索）。余额展示统一走这里，只改一处即可全站切换 */
+export const CURRENCY_SYMBOL = 'MX$'
+
+export function formatUserBalance(userInfo, symbol = '$') {
 	const amount = Number(userInfo && userInfo.money != null ? userInfo.money : 0)
 	const safeAmount = Number.isFinite(amount) ? amount : 0
-	return `$${safeAmount.toLocaleString('en-US', {
+	return `${symbol}${safeAmount.toLocaleString('en-US', {
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2
 	})}`
+}
+
+/**
+ * 余额拆成三段：货币符号 / 整数 / 小数。
+ * 首页顶栏、账户页余额卡、侧边抽屉三处都按这三段渲染（符号和小数小一号、弱一档），
+ * 视觉口径统一在这里，不要在组件里各写一遍 toLocaleString。
+ */
+export function formatUserBalanceParts(userInfo, symbol = CURRENCY_SYMBOL) {
+	const amount = Number(userInfo && userInfo.money != null ? userInfo.money : 0)
+	const safeAmount = Number.isFinite(amount) ? amount : 0
+	const formatted = safeAmount.toLocaleString('en-US', {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	})
+	const dot = formatted.lastIndexOf('.')
+	return {
+		symbol: symbol || '',
+		int: dot === -1 ? formatted : formatted.slice(0, dot),
+		dec: dot === -1 ? '.00' : formatted.slice(dot)
+	}
 }

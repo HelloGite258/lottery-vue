@@ -96,13 +96,12 @@
 				<view ref="ticketEditorStage" :key="ticketTransitionKey" :class="['ticket-editor-stage', ticketTransitionClass]" :style="ticketEditorStyle">
 				<view class="editor-card">
 					<view v-if="!soloMode" class="mode-hscroll">
-						<view :class="['mode-hscroll-row', { 'is-tile-grid': allTileEntries }]">
+						<view :class="['mode-hscroll-row', { 'is-tile-row': allTileEntries }]">
 							<view
-								v-for="(entry, entryIndex) in horizontalModeEntries"
+								v-for="entry in horizontalModeEntries"
 								:key="'hmode-' + entry.key"
 								:id="modeChipId(entry.key)"
 								:class="['mode-chip', { active: isSheetEntryActive(entry), 'is-tile': isTileEntry(entry) }]"
-								:style="modeChipSpanStyle(entryIndex)"
 								@tap="onModeHscrollTap(entry)"
 							>
 								<text class="mode-chip-label">{{ chipLabel(entry) }}</text>
@@ -3064,19 +3063,6 @@ export default {
 		 * 不再像 flex-wrap + justify-content:center 那样把单块甩到中间，也不会出现
 		 * 末行两块被拉成双倍宽、选中时变成一条金条。
 		 */
-		modeChipSpanStyle(entryIndex) {
-			if (!this.allTileEntries) return null
-			const COLS = 4
-			const total = this.horizontalModeEntries.length
-			const rest = total % COLS
-			if (!rest) return { gridColumn: 'span 3' }
-			const tailStart = total - rest
-			if (entryIndex < tailStart) return { gridColumn: 'span 3' }
-			const startCol = 1 + Math.floor((COLS - rest) / 2)
-			// 每块占 3 个栅格单元，起始栅格线 = (列号 - 1) * 3 + 1
-			const line = (startCol + (entryIndex - tailStart) - 1) * 3 + 1
-			return { gridColumn: line + ' / span 3' }
-		},
 		chipLabel(entry) {
 			const key = this.chipKeyOf(entry)
 			if (key) {
@@ -3176,7 +3162,8 @@ export default {
 			let target = e && e.target
 			if (target && target.nodeType === 3) target = target.parentElement
 			if (!target || typeof target.closest !== 'function') return null
-			const host = target.closest('.session-scroll')
+			// 场次条 + 玩法块（10 个玩法已改成一排横向滑动）共用同一套滚轮/拖拽逻辑
+			const host = target.closest('.session-scroll, .mode-hscroll')
 			if (!host || !this.$el || !this.$el.contains(host)) return null
 			return host
 		},
@@ -7707,25 +7694,41 @@ html .manual-page .mode-chip.is-tile.active .mode-chip-label {
 	font-weight: 700;
 }
 
-/* ── 玩法文字块的等宽网格（每行 4 块）──
-   flex-wrap 下 `justify-content: center` 会把末行剩余的块居中：10 个玩法排成 3/3/3
-   再加一个孤零零的「SUMA」，行列都对不上，看着很散。
-   这里换成 12 栅格：每块 span 3（正好 4 列），末行不足 4 个时由 modeChipSpanStyle()
-   把剩下的块放到居中的列号上，块宽保持一致，不会出现双倍宽的金色长条。 */
-html .manual-page .mode-hscroll-row.is-tile-grid {
-	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	align-items: stretch;
-	justify-content: stretch;
+/* ── 玩法文字块的一排横向滑动 ──
+   10 个玩法排成一条可左右滑动的轨道：宿主 .mode-hscroll 当滚动容器
+   （onDocHScrollDown / 滚轮 / resolveHScrollEl 都是按 .mode-hscroll 识别的，不能换节点），
+   行本身撑到内容宽度，块宽由文字决定，短词给最小宽度兜底。 */
+html .manual-page .mode-hscroll {
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+html .manual-page .mode-hscroll::-webkit-scrollbar {
+	width: 0;
+	height: 0;
+}
+
+html .manual-page .mode-hscroll-row.is-tile-row {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-start;
 	gap: 8px;
+	width: max-content;
+	min-width: 100%;
+	box-sizing: border-box;
 }
 
-html .manual-page .mode-hscroll-row.is-tile-grid .mode-chip.is-tile {
+html .manual-page .mode-hscroll-row.is-tile-row .mode-chip.is-tile {
+	flex: 0 0 auto;
 	width: auto;
-	padding: 0 2px;
+	min-width: 72px;
+	padding: 0 16px;
 }
 
-html .manual-page .mode-hscroll-row.is-tile-grid .mode-chip.is-tile .mode-chip-label {
+html .manual-page .mode-hscroll-row.is-tile-row .mode-chip.is-tile .mode-chip-label {
 	font-size: 11.5px;
 	letter-spacing: 0;
 }

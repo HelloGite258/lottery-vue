@@ -50,7 +50,15 @@
 								</view>
 							</view>
 							<view v-if="drawerLoggedIn" class="drawer-user-balance-row">
-								<text class="drawer-user-balance">{{ balanceText }}</text>
+								<!-- 与首页顶栏同一口径：符号 / 整数 / 小数三段 -->
+								<view class="drawer-user-balance">
+									<template v-if="balanceVisible">
+										<text class="drawer-user-balance-cur">{{ balanceParts.symbol }}</text>
+										<text class="drawer-user-balance-int">{{ balanceParts.int }}</text>
+										<text class="drawer-user-balance-dec">{{ balanceParts.dec }}</text>
+									</template>
+									<text v-else class="drawer-user-balance-int">****</text>
+								</view>
 								<view :class="['drawer-balance-refresh', { 'is-spinning': balanceRefreshing }]" @tap.stop="refreshUserInfo">
 									<uni-icons type="refreshempty" size="15" color="var(--th-accent-14)"></uni-icons>
 								</view>
@@ -229,7 +237,7 @@
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
-	import { clearAuthSession, formatUserBalance, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+	import { clearAuthSession, formatUserBalanceParts, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { logoutUser } from '@/api/auth.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
@@ -409,9 +417,9 @@
 				const name = String(this.displayName || '').trim()
 				return name ? name.charAt(0).toUpperCase() : 'U'
 			},
-			balanceText() {
-				if (!this.balanceVisible) return '****'
-				return formatUserBalance(this.effectiveUserInfo)
+			// 余额三段（符号 / 整数 / 小数），与首页顶栏共用同一个格式化口径
+			balanceParts() {
+				return formatUserBalanceParts(this.effectiveUserInfo)
 			},
 			activeLocale() {
 				return typeof this.$getLocale === 'function' ? this.$getLocale() : ''
@@ -970,12 +978,39 @@
 		background: rgba(var(--th-ink-rgb), 0.06);
 	}
 
+	/* 余额：符号 + 整数 + 小数三段，字号走 em，父级改字号三段一起缩 */
 	.drawer-user-balance {
+		display: flex;
+		align-items: baseline;
 		margin-top: 4rpx;
 		color: var(--th-tx-strong);
 		font-size: 38rpx;
 		font-weight: 950;
 		line-height: 1.05;
+		letter-spacing: 0;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.drawer-user-balance-cur {
+		margin-right: 0.18em;
+		color: #9E8E76;
+		font-size: 0.62em;
+		font-weight: 800;
+		letter-spacing: 0;
+	}
+
+	.drawer-user-balance-int {
+		color: var(--th-tx-strong);
+		font-size: 1em;
+		font-weight: 950;
+		letter-spacing: 0;
+	}
+
+	.drawer-user-balance-dec {
+		color: #C8B08A;
+		font-size: 0.78em;
+		font-weight: 800;
 		letter-spacing: 0;
 	}
 

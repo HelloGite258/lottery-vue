@@ -32,8 +32,13 @@ export function queryRedMoney() {
 /**
  * 红包雨倒计时
  * GET /redMoney/queryRedMoneyTime
- * 不用登录。remainSeconds：距下一场开始的秒数；正在进行中为 0；活动未开或没有场次为空
- * @returns {Promise<{nowTime: string, remainSeconds: number|null}>}
+ * 不用登录。返回：
+ * - nowTime           服务器系统时间 yyyy-MM-dd HH:mm:ss（校准本地时钟）
+ * - remainSeconds     距下一场开始的秒数；进行中为 0；无场次为空
+ * - startTime/endTime 当前进行中场次的起止时间 HH:mm；不在进行中为空
+ * - endRemainSeconds  当前进行中场次距结束的秒数（最小 0）；不在进行中为空
+ * 不在进行中时 startTime / endTime / endRemainSeconds 均为空。
+ * @returns {Promise<{nowTime: string, remainSeconds: number|null, startTime: string, endTime: string, endRemainSeconds: number|null}>}
  */
 export function queryRedMoneyTime() {
 	return request({

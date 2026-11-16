@@ -17,6 +17,22 @@ export function getChispazoConfig() {
 	}).then(unwrapProResult)
 }
 
+/**
+ * CHISPAZO 当前期开奖倒计时
+ * GET /chispazo/countdown
+ * 返回 { nowTime, batchNo, sessionName, remainSeconds, drawStatus, resultNumbers }
+ * - nowTime 服务器时间，前端用它校准本地递减
+ * - batchNo 变化时表示跨期，需要重新拉接口
+ * - remainSeconds=0 且 drawStatus=0（号码未出）→ 摇奖中；drawStatus=1 且有 resultNumbers → 已开奖
+ */
+export function queryChispazoCountdown() {
+	return request({
+		url: '/chispazo/countdown',
+		method: 'GET',
+		silent: true
+	}).then(unwrapProResult)
+}
+
 export function queryChispazoDraws({ pageNo = 1, pageSize = 50 } = {}) {
 	return request({
 		url: '/chispazo/draws',

@@ -1973,6 +1973,7 @@ export default {
       trendingPlaying: '人在玩',
       viewAll: '查看全部',
       hotProviders: '热门厂商',
+      quickRedRain: '红包雨',
       quickCheckin: '签到有礼',
       quickInvite: '邀请有礼',
       quickWheel: '幸运转盘',
@@ -4028,6 +4029,11 @@ export default {
     needSession: '请选择场次',
     perTicket: '每注金额',
     ticketStep: '须为 {amount} 的整数倍',
+    countdownTitle: '本期开奖倒计时',
+    drawingTitle: '正在摇奖…',
+    drawingSub: '开奖号码即将公布',
+    resultTitle: '开奖号码',
+    noSession: '暂无期次',
     officialTitle: 'CHISPAZO 官方开奖结果'
   }
 }

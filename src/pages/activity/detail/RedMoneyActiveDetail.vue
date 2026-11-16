@@ -102,6 +102,8 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 				serverOffset: 0,
 				// queryRedMoneyTime 的 remainSeconds：距下一场开始秒数（进行中为 0、无场次为 null → 存 null）
 				nextRemainSeconds: null,
+				// 进行中场次（queryRedMoneyTime 直接给）：startTime/endTime 为 HH:mm，endRemainSeconds 为距结束秒数
+				serverPeriod: null,
 				_clock: null,
 				_booted: false
 			}
@@ -113,14 +115,15 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 			schedule() {
 				return resolveRedMoneySchedule(this.config.timeList, this.nowTick)
 			},
+			// 进行中场次优先用接口给的 start/end/endRemainSeconds；接口没在场上时回退本地 timeList 反算
 			period() {
-				return this.schedule.period
+				return this.serverPeriod || this.schedule.period
 			},
 			running() {
 				return !!this.period
 			},
 			countdown() {
-				return this.running ? formatCountdown(this.period.remainSeconds) : ''
+				return this.running ? formatCountdown(Math.max(0, this.period.remainSeconds)) : ''
 			},
 			// 不在场次时的倒计时：优先用接口给的 remainSeconds 走秒；
 			// 接口没给（失败/无场次）就退回本地按校准时钟算
@@ -179,14 +182,19 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 			startClock() {
 				if (this._clock) return
 				this.nowTick = Date.now() + this.serverOffset
-				this._clock = setInterval(() => {
-					this.nowTick = Date.now() + this.serverOffset
-					// 下一场倒计时走秒，归零后重新拉接口刷新「进行中/下一场」状态
-					if (this.nextRemainSeconds != null && this.nextRemainSeconds > 0) {
-						this.nextRemainSeconds -= 1
-						if (this.nextRemainSeconds <= 0) this.syncServerTime()
-					}
-				}, 1000)
+			this._clock = setInterval(() => {
+				this.nowTick = Date.now() + this.serverOffset
+				// 进行中本场走秒到结束，归零后回接口切「下一场」
+				if (this.serverPeriod) {
+					this.serverPeriod.remainSeconds = Math.max(0, this.serverPeriod.remainSeconds - 1)
+					if (this.serverPeriod.remainSeconds <= 0) this.syncServerTime()
+				}
+				// 下一场倒计时走秒，归零后重新拉接口刷新「进行中/下一场」状态
+				if (this.nextRemainSeconds != null && this.nextRemainSeconds > 0) {
+					this.nextRemainSeconds -= 1
+					if (this.nextRemainSeconds <= 0) this.syncServerTime()
+				}
+			}, 1000)
 			},
 			// 服务器时间校准：场次配置的 HH:mm 和后端判断用的是服务器时钟，
 			// 手机本地时间不准会导致「进行中」高亮和倒计时跟实际对不上。
@@ -198,12 +206,26 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 						const text = data && data.nowTime ? String(data.nowTime).trim() : ''
 						// "yyyy-MM-dd HH:mm:ss" → Date（换 / 分隔，iOS Safari 才认）
 						const parsed = text ? new Date(text.replace(/-/g, '/')) : null
-						if (!parsed || Number.isNaN(parsed.getTime())) return
-						this.serverOffset = parsed.getTime() - Date.now()
-						this.nowTick = Date.now() + this.serverOffset
+						if (parsed && !Number.isNaN(parsed.getTime())) {
+							this.serverOffset = parsed.getTime() - Date.now()
+							this.nowTick = Date.now() + this.serverOffset
+						}
 						const remain = data ? data.remainSeconds : null
 						const secs = remain === null || remain === undefined || remain === '' ? null : Number(remain)
 						this.nextRemainSeconds = Number.isFinite(secs) && secs > 0 ? Math.floor(secs) : null
+						// 进行中场次：后端直接给 endRemainSeconds（不在进行中为空），据此判断是否用接口时段
+						const endRaw = data ? data.endRemainSeconds : null
+						const endSecs = endRaw === null || endRaw === undefined || endRaw === '' ? null : Number(endRaw)
+						if (Number.isFinite(endSecs) && endSecs >= 0) {
+							this.serverPeriod = {
+								startTime: String((data && data.startTime) || ''),
+								endTime: String((data && data.endTime) || ''),
+								remainSeconds: Math.max(0, Math.floor(endSecs))
+							}
+						} else {
+							// 不在进行中：清空，让 period/running/countdown 回退到本地 timeList
+							this.serverPeriod = null
+						}
 					})
 					.catch(() => {})
 			},

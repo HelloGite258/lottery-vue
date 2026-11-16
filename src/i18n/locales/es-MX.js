@@ -1972,6 +1972,7 @@ export default {
       trendingPlaying: 'jugando',
       viewAll: 'Ver todos',
       hotProviders: 'Proveedores populares',
+      quickRedRain: 'Lluvia de billetes',
       quickCheckin: 'Regalo de asistencia',
       quickInvite: 'Invita y gana',
       quickWheel: 'Ruleta de la suerte',
@@ -4028,6 +4029,11 @@ export default {
     needSession: 'Elige un sorteo',
     perTicket: 'Por boleto',
     ticketStep: 'Múltiplos de {amount}',
+    countdownTitle: 'Próximo sorteo',
+    drawingTitle: 'Sorteando ahora',
+    drawingSub: 'Los números salen enseguida',
+    resultTitle: 'Resultado',
+    noSession: 'Sin sorteo programado',
     officialTitle: 'Resultados oficiales de CHISPAZO'
   }
 }

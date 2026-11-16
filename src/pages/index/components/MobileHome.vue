@@ -21,7 +21,7 @@
 				<view v-if="isUserLoggedIn" class="lobby-header-right">
 					<view class="lobby-wallet">
 						<view class="lobby-balance" @tap="handleTopWalletNavigate('deposit')">
-							<text class="lobby-balance-currency">MX$</text>
+							<text class="lobby-balance-currency">{{ userBalanceParts.symbol }}</text>
 							<text class="lobby-balance-int">{{ userBalanceParts.int }}</text>
 							<text class="lobby-balance-dec">{{ userBalanceParts.dec }}</text>
 						</view>
@@ -81,11 +81,27 @@
 							:class="['lobby-dot', { active: index === lobbyHeroIndex }]"
 						></text>
 					</view>
+					<!-- 轮播图左下角的 Telegram 入口：只在后台配了 telegram_server 时显示 -->
+					<view
+						v-if="heroTelegramLink"
+						class="lobby-hero-telegram"
+						@tap="openHomeSupportLink(heroTelegramLink)"
+					>
+						<image class="lobby-hero-telegram-img" src="/static/banner/Telegramlogo.gif" mode="aspectFit"></image>
+					</view>
 				</view>
 				<view class="layout-grid">
 					<view class="main-column lobby-main">
-						<!-- 快捷入口：签到有礼 / 邀请有礼 / 幸运转盘 / 救济金 -->
+						<!-- 快捷入口：红包雨 / 签到有礼 / 邀请有礼 / 幸运转盘 / 救济金 -->
 						<view class="lobby-quick-card">
+							<view class="lobby-quick-item is-redrain" @tap="openRedMoneyActivity">
+								<text v-if="redMoneyLiveText" class="quick-timer is-live">{{ redMoneyLiveText }}</text>
+								<text v-else-if="redMoneyCountdownText" class="quick-timer">{{ redMoneyCountdownText }}</text>
+								<view class="lobby-quick-ico">
+									<image class="lobby-quick-ico-img" src="/static/beijn/hongbao.png" mode="aspectFit"></image>
+								</view>
+								<text class="lobby-quick-name">{{ $t('home.lobby.quickRedRain') }}</text>
+							</view>
 							<view class="lobby-quick-item is-checkin" @tap="openQuickPage('/activity/sign-in')">
 								<view class="checkin-tag" aria-hidden="true">
 									<text class="checkin-tag-text">+MX$50</text>
@@ -171,6 +187,7 @@
 								<image class="lobby-action-art is-chip" src="/static/home/chispazo.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
 									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
+									<text v-if="chisHomeCountdownText" class="lobby-action-count">{{ chisHomeCountdownText }}</text>
 									<text class="lobby-action-sub">{{ $t('home.lobby.playHispazooSub') }}</text>
 									<view class="lobby-action-cta">
 										<text>{{ $t('home.lobby.playHispazooCta') }}</text>
@@ -194,7 +211,11 @@
 											class="lobby-trend-card"
 											@tap="openPopularGame(card)"
 										>
-											<image v-if="card.imageUrl" class="lobby-trend-thumb" :src="card.imageUrl" mode="aspectFill"></image>
+											<!-- 封面：底层同图铺满做光晕，上层整图完整显示，横图也不会留黑边 -->
+											<view v-if="card.imageUrl" class="lobby-trend-thumb">
+												<image class="lobby-trend-thumb-echo" :src="card.imageUrl" mode="aspectFill"></image>
+												<image class="lobby-trend-thumb-art" :src="card.imageUrl" mode="aspectFit"></image>
+											</view>
 											<view v-else class="lobby-trend-thumb is-empty"></view>
 											<view class="lobby-trend-copy">
 												<text class="lobby-trend-name">{{ card.title }}</text>
@@ -307,11 +328,15 @@
 							<view
 								:class="['lobby-grid', lobbyPageFxClass('popular')]"
 								:key="'popular-page-' + popularPage"
-								@touchstart="onLobbyTouchStart"
-								@touchmove="onLobbyTouchMove"
-								@touchend="onLobbyTouchEnd($event, 'popular', lobbyPopularCards)"
-								@touchcancel="onLobbyTouchCancel"
-							>
+							@touchstart="onLobbyTouchStart"
+							@touchmove="onLobbyTouchMove"
+							@touchend="onLobbyTouchEnd($event, 'popular', lobbyPopularCards)"
+							@touchcancel="onLobbyTouchCancel"
+							@mousedown="onLobbyTouchStart"
+							@mousemove="onLobbyTouchMove"
+							@mouseup="onLobbyTouchEnd($event, 'popular', lobbyPopularCards)"
+							@mouseleave="onLobbyTouchCancel"
+						>
 								<view
 									v-for="card in visiblePopularCards"
 									:key="card.key"
@@ -450,6 +475,10 @@
 								@touchmove="onLobbyTouchMove"
 								@touchend="onLobbyTouchEnd($event, section.key, section.games)"
 								@touchcancel="onLobbyTouchCancel"
+								@mousedown="onLobbyTouchStart"
+								@mousemove="onLobbyTouchMove"
+								@mouseup="onLobbyTouchEnd($event, section.key, section.games)"
+								@mouseleave="onLobbyTouchCancel"
 							>
 								<view
 									v-for="card in visibleLobbyCards(section.games, section.key)"
@@ -673,19 +702,8 @@
 			@session-updated="$emit('session-updated')"
 		/>
 
-		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹 -->
-
-		<view
-			v-if="redMoneyOpen && !redMoneyDismissed && !quickSheetOpen"
-			:class="['home-red-hang', { 'is-collapsed': homeSideAdsCollapsed, 'has-back-top': homeBackTopVisible }]"
-			@tap="openRedMoneyActivity"
-		>
-			<image class="home-red-hang-img" src="/static/beijn/hongbao.png" mode="aspectFit"></image>
-			<text v-if="redMoneyCountdownText" class="home-red-hang-time">{{ redMoneyCountdownText }}</text>
-			<button class="home-red-hang-close" @tap.stop="closeRedMoneyHang">
-				<uni-icons type="closeempty" size="12" color="#1c2a35"></uni-icons>
-			</button>
-		</view>
+		<!-- 红包雨活动弹层已移到活动页（点活动卡 id=15 触发），首页不再自动弹；
+		     右下角那个悬浮挂件也收掉了，改成快捷入口里的第一格（倒计时挂在卡片上沿） -->
 
 		<!-- 客服浮标：gameBaseSet.kfList 里只取 Telegram / WhatsApp，挂在左侧（红包雨挂件在右侧互不干扰）；滚动时收起，每颗可单独关闭 -->
 		<view
@@ -709,7 +727,7 @@
 	import HomeDrawer from '@/components/home-drawer/home-drawer.vue'
 	import PwaInstallBanner from '@/components/pwa-install-banner/pwa-install-banner.vue'
 	import siteConfig from '@/config/site.js'
-	import { formatUserBalance, isLoggedIn } from '@/utils/auth-storage.js'
+	import { CURRENCY_SYMBOL, formatUserBalance, formatUserBalanceParts, isLoggedIn } from '@/utils/auth-storage.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { getPlayNotReadEmailNum } from '@/api/announcement.js'
@@ -724,7 +742,8 @@
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
-	import { formatHangCountdown } from '@/utils/money-rain.js'
+	import { queryChispazoCountdown } from '@/api/chispazo.js'
+	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
@@ -823,6 +842,15 @@
 				lobbyPageFx: {},
 				quickSheetOpen: false,
 				currentTime: Date.now(),
+				// 首页 CHISPAZO 入口卡倒计时：复用 /chispazo/countdown，状态机同开奖历史页
+				chisHomeBatchNo: '',
+				chisHomeRemain: null,
+				chisHomeDrawStatus: null,
+				chisHomeResultNumbers: '',
+				_chisHomeDeadline: 0,
+				_chisHomePollAt: 0,
+				_chisHomeClock: null,
+				_chisHomeLoading: false,
 				liveBetTimeNow: Date.now(),
 				previousCountdownDisplay: [],
 				timer: null,
@@ -868,9 +896,15 @@
 				firstDepositActivity: null,
 				redMoneyOpen: false,				redMoneyRemain: null,
 				redMoneyDeadline: 0,
+				// 进行中：本场剩余秒数 + 起止时段（queryRedMoneyTime 的 endRemainSeconds/startTime/endTime）
+				redMoneySessionRemain: null,
+				redMoneySessionDeadline: 0,
+				redMoneyStartTime: '',
+				redMoneyEndTime: '',
+				redMoneyTimeList: [],
+				redMoneyServerOffset: 0,
 				redMoneyTimer: null,
 				redMoneyPollTimer: null,
-				redMoneyDismissed: false,
 				homeSideAdDismissed: {
 					firstDeposit: false
 				},
@@ -995,23 +1029,12 @@
 			},
 			userBalanceText() {
 				if (this.isUserLoggedIn) {
-					return 'MX' + formatUserBalance(this.authSession.userInfo)
+					return formatUserBalance(this.authSession.userInfo, CURRENCY_SYMBOL)
 				}
 				return this.homeData.user.balance
 			},
 			userBalanceParts() {
-				const raw = this.authSession && this.authSession.userInfo ? this.authSession.userInfo.money : 0
-				const amount = Number(raw)
-				const safeAmount = Number.isFinite(amount) ? amount : 0
-				const formatted = safeAmount.toLocaleString('en-US', {
-					minimumFractionDigits: 2,
-					maximumFractionDigits: 2
-				})
-				const dot = formatted.lastIndexOf('.')
-				return {
-					int: dot === -1 ? formatted : formatted.slice(0, dot),
-					dec: dot === -1 ? '.00' : formatted.slice(dot)
-				}
+				return formatUserBalanceParts(this.authSession && this.authSession.userInfo)
 			},
 			lobbyHeroSlides() {
 				return (this.heroBanners || []).map((banner) => ({
@@ -1026,12 +1049,7 @@
 				return [
 					{
 						id: 'static-banner-1',
-						imageUrl: '/static/banner/common_f5cc72a9138b4d75afcfa99a52af6d16.webp',
-						linkUrl: ''
-					},
-					{
-						id: 'static-banner-2',
-						imageUrl: '/static/banner/common_07f20da2915e41989cb4023f0aa3b86b.webp',
+						imageUrl: '/static/banner/金饰红裙笑容指引模特.png',
 						linkUrl: ''
 					}
 				]
@@ -1041,7 +1059,8 @@
 			},
 			trendScrollDuration() {
 				const count = Math.max((this.popularGameList || []).length, 1)
-				return `${count * 3.2}s`
+				// 卡片加大后轨道更长，单条停留时间同步拉长，滚动手感不变
+				return `${(count * 4.2).toFixed(1)}s`
 			},
 			// 中奖播报滚动一遍的时长：一条停留 3.2s，条数多了自动变慢，不会一闪而过
 			trisWinScrollDuration() {
@@ -1131,14 +1150,29 @@
 			telegramSupportUrl() {
 				return String(this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.telegram_server || '').trim()
 			},
+			// 轮播图左下角的 Telegram 入口：后台配了 telegram_server 才显示，链接补全成 t.me
+			heroTelegramLink() {
+				return this.telegramSupportUrl ? normalizeSocialUrl('telegram', this.telegramSupportUrl) : ''
+			},
 			whatsappSupportUrl() {
 				return String(this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.whatsapp_server || '').trim()
 			},
 			showFirstDepositFloat() {
 				return !!this.firstDepositActivity && !this.homeSideAdDismissed.firstDeposit
 			},
+			// queryRedMoneyTime：remainSeconds > 0 = 距下一场开始；= 0 = 当前场次进行中；null = 无场次
+			redMoneyRunning() {
+				return this.redMoneyOpen && this.redMoneyRemain === 0
+			},
+			redMoneyLiveText() {
+				if (!this.redMoneyRunning) return ''
+				const label = this.$t('redMoneyActivity.runningTag')
+				const left = Number(this.redMoneySessionRemain)
+				if (!Number.isFinite(left) || left <= 0) return label
+				return `${label} ${formatHangCountdown(left)}`
+			},
 			redMoneyCountdownText() {
-				if (!this.redMoneyOpen || this.redMoneyRemain == null) return ''
+				if (!this.redMoneyOpen || this.redMoneyRunning || this.redMoneyRemain == null) return ''
 				return formatHangCountdown(this.redMoneyRemain)
 			},
 			// 后台 kfList 只认 Telegram / WhatsApp 两类，其余类型（在线客服等）不挂
@@ -1326,6 +1360,21 @@
 				}
 				return parts.map((item) => item.value).join(':')
 			},
+			// CHISPAZO 入口卡：倒计时 → 摇奖中 → 开奖号码，和开奖历史页同一套状态机
+			chisHomeHasResult() {
+				return Number(this.chisHomeDrawStatus) === 1 && String(this.chisHomeResultNumbers || '').trim().length > 0
+			},
+			chisHomeIsDrawing() {
+				return this.chisHomeRemain === 0 && !this.chisHomeHasResult && !!this.chisHomeBatchNo
+			},
+			chisHomeCountdownText() {
+				if (this.chisHomeIsDrawing) return this.$t('hispazoo.drawingTitle')
+				if (this.chisHomeHasResult) return this.$t('hispazoo.resultTitle')
+				if (this.chisHomeRemain == null || this.chisHomeRemain <= 0) return ''
+				const total = Math.max(0, Math.floor(Number(this.chisHomeRemain) || 0))
+				const pad = (n) => String(n).padStart(2, '0')
+				return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+			},
 			drawStatusText() {
 				const status = Number(this.activeDrawSchedule.drawStatus)
 				if (status === 0) return this.$t('home.waitDraw')
@@ -1438,6 +1487,7 @@
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			this.startTimer()
+			this.startChisHomeCountdown()
 			// this.initJackpotPool()
 			this.loadPopularGames()
 			this.loadBrandGames()
@@ -1445,7 +1495,8 @@
 			this.startPopularOnlineTicker()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.loadRedMoneyTime()
-			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
+			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
+			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 			// keep-alive 组件首次挂载后 activated 会紧跟着触发一次，数据在上面已经拉过，
 			// 标记一下让首次 activated 跳过，避免同一批接口（pg2/ng2/drawSchedule 等）连发两遍
 			this._skipFirstActivate = true
@@ -1453,6 +1504,7 @@
 		activated() {
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
+			this.startChisHomeCountdown()
 			this.tryOpenFirstDepositPopupAfterAuth()
 			if (this._skipFirstActivate) {
 				this._skipFirstActivate = false
@@ -1463,11 +1515,12 @@
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.startPopularOnlineTicker()
-			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll')
+			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 		},
 		deactivated() {
 			this.stopPopularOnlineTicker()
 			this.stopRedMoneyClock()
+			this.stopChisHomeCountdown()
 		},
 		beforeDestroy() {
 			this.unbindLobbyBrandSpy()
@@ -1485,6 +1538,7 @@
 			// this.stopJackpotPool()
 			this.stopPopularOnlineTicker()
 			this.stopRedMoneyClock()
+			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
@@ -1506,6 +1560,7 @@
 			// this.stopJackpotPool()
 			this.stopPopularOnlineTicker()
 			this.stopRedMoneyClock()
+			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			if (this.offCustomerUnread) this.offCustomerUnread()
@@ -1607,6 +1662,12 @@
 			},
 			applyHomeActivities(list) {
 				this.firstDepositActivity = findEnabledFirstDepositActivity(list)
+				// 红包雨场次配置跟首充活动同一份列表，顺手取出来算「进行中」的本场剩余时间
+				const redMoneyRow = this.extractActivityList(list).find((row) => (
+					Number(row && row.id) === Number(RED_MONEY_ACTIVITY_ID)
+				))
+				this.redMoneyTimeList = parseRedMoneyConfig(redMoneyRow && redMoneyRow.params).timeList
+				this.syncRedMoneySession()
 				this.$nextTick(() => this.tryOpenFirstDepositPopupAfterAuth())
 			},
 			loadHomeActivities(options = {}) {
@@ -1627,7 +1688,7 @@
 				}
 			},
 			loadRedMoneyTime() {
-				if (this.redMoneyDismissed || this._redMoneyLoading) return
+				if (this._redMoneyLoading) return
 				this._redMoneyLoading = true
 				queryRedMoneyTime()
 					.then((data) => {
@@ -1636,6 +1697,8 @@
 					.catch(() => {
 						this.redMoneyOpen = false
 						this.redMoneyRemain = null
+						this.redMoneySessionRemain = null
+						this.redMoneySessionDeadline = 0
 						this.stopRedMoneyClock()
 					})
 					.finally(() => {
@@ -1643,29 +1706,87 @@
 					})
 			},
 			applyRedMoneyTime(data) {
+				// 场次时间以服务器时钟为准，手机时间不准时也能算对场次
+				const nowText = data && data.nowTime ? String(data.nowTime).trim() : ''
+				const parsed = nowText ? new Date(nowText.replace(/-/g, '/')) : null
+				if (parsed && !Number.isNaN(parsed.getTime())) {
+					this.redMoneyServerOffset = parsed.getTime() - Date.now()
+				}
+				// 进行中场次的剩余秒数 / 时段由后端直接给（不在进行中时均为空）
+				const endRaw = data && data.endRemainSeconds
+				const endRemain = endRaw === null || endRaw === undefined || endRaw === '' ? null : Number(endRaw)
+				this.redMoneyStartTime = String((data && data.startTime) || '')
+				this.redMoneyEndTime = String((data && data.endTime) || '')
+
 				const raw = data && data.remainSeconds
 				const seconds = raw === null || raw === undefined || raw === '' ? null : Number(raw)
 				if (!Number.isFinite(seconds) || seconds < 0) {
+					// 没有场次：remainSeconds 为空
 					this.redMoneyOpen = false
 					this.redMoneyRemain = null
+					this.redMoneySessionRemain = null
+					this.redMoneySessionDeadline = 0
+					this.redMoneyStartTime = ''
+					this.redMoneyEndTime = ''
 					this.stopRedMoneyClock()
 					return
 				}
 				this.redMoneyOpen = true
 				this.redMoneyRemain = Math.floor(seconds)
 				this.stopRedMoneyClock()
-				if (seconds <= 0) {
-					this.scheduleRedMoneyRefresh(15000)
+				const running = seconds <= 0
+				if (running) {
+					// 进行中：优先用接口 endRemainSeconds；后端没给时回退活动配置反算
+					let left = Number.isFinite(endRemain) && endRemain >= 0 ? Math.floor(endRemain) : null
+					if (left == null) {
+						this.syncRedMoneySession()
+						left = this.redMoneySessionRemain
+					}
+					if (!Number.isFinite(left)) {
+						// 两端都拿不到本场剩余：只显示「进行中」，定时回接口
+						this.redMoneySessionRemain = null
+						this.redMoneySessionDeadline = 0
+						this.scheduleRedMoneyRefresh(15000)
+						return
+					}
+					this.redMoneySessionRemain = left
+					const deadline = Date.now() + left * 1000
+					this.redMoneySessionDeadline = deadline
+					this.redMoneyTimer = setInterval(() => {
+						const timeLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+						this.redMoneySessionRemain = timeLeft
+						if (timeLeft > 0) return
+						// 本场结束，立刻回接口拿下一场状态
+						this.stopRedMoneyClock()
+						this.loadRedMoneyTime()
+					}, 1000)
 					return
 				}
-				this.redMoneyDeadline = Date.now() + seconds * 1000
+				// 非进行中：倒数到下一场开始，归零后回接口切到「进行中」
+				this.redMoneySessionRemain = null
+				this.redMoneySessionDeadline = 0
+				const deadline = Date.now() + seconds * 1000
 				this.redMoneyTimer = setInterval(() => {
-					const left = Math.max(0, Math.round((this.redMoneyDeadline - Date.now()) / 1000))
+					const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
 					this.redMoneyRemain = left
 					if (left > 0) return
 					this.stopRedMoneyClock()
 					this.loadRedMoneyTime()
 				}, 1000)
+			},
+			// 用首页已有的活动配置 + 服务器时钟，算出当前场（若有）还剩多少秒。
+			// 只在接口没给本场剩余（deadline 为 0）时兜底，避免覆盖 queryRedMoneyTime 的 endRemainSeconds
+			syncRedMoneySession() {
+				if (this.redMoneySessionDeadline) return
+				const schedule = resolveRedMoneySchedule(this.redMoneyTimeList, Date.now() + this.redMoneyServerOffset)
+				const period = schedule.period
+				if (!period || !this.redMoneyOpen || this.redMoneyRemain !== 0) {
+					this.redMoneySessionRemain = null
+					this.redMoneySessionDeadline = 0
+					return
+				}
+				this.redMoneySessionRemain = period.remainSeconds
+				this.redMoneySessionDeadline = Date.now() + period.remainSeconds * 1000
 			},
 			scheduleRedMoneyRefresh(delay) {
 				if (this.redMoneyPollTimer) clearTimeout(this.redMoneyPollTimer)
@@ -1686,10 +1807,6 @@
 			},
 			openRedMoneyActivity() {
 				navigateToWithProgress({ url: '/activity/red-money' })
-			},
-			closeRedMoneyHang() {
-				this.redMoneyDismissed = true
-				this.stopRedMoneyClock()
 			},
 			openFirstDepositActivity() {
 				if (!this.firstDepositActivity) return
@@ -2194,7 +2311,7 @@
 					raw: item
 				}
 			},
-			/** 展示用热度人数（纯前端模拟）：按卡稳定散列到 3k~5k，避免全员同数 */
+			/** 展示用热度人数（纯前端模拟）：按卡稳定散列到 1k~5k，避免全员同数 */
 			seedOnlineCount(key, salt = '') {
 				let hash = 2166136261
 				const text = String(key || '') + '\0' + String(salt || '')
@@ -2202,21 +2319,20 @@
 					hash ^= text.charCodeAt(i)
 					hash = Math.imul(hash, 16777619)
 				}
-				return 3000 + (Math.abs(hash) % 2001)
+				return 1000 + (Math.abs(hash) % 4001)
 			},
+			// 热门网格与顶部趋势卡共用同一份 onlineCount（同一批 popularGameList），
+			// 两处都显示 K 缩写，保持同一个数、同一种格式。
 			formatOnlineCount(count) {
-				const n = Math.max(0, Math.round(Number(count) || 0))
-				if (n >= 1000) {
-					const k = n / 1000
-					// 3000→3k，3450→3.5k，整千不带小数
-					const rounded = Math.round(k * 10) / 10
-					return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + 'k'
-				}
-				return String(n)
+				return this.formatTrendPlayers(count)
 			},
 			formatTrendPlayers(count) {
 				const n = Math.max(0, Math.round(Number(count) || 0))
-				return n.toLocaleString('en-US')
+				if (n >= 1000) {
+					const rounded = Math.round((n / 1000) * 10) / 10
+					return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + 'k'
+				}
+				return String(n)
 			},
 			trendAmountText(card) {
 				let hash = 2166136261
@@ -2248,7 +2364,7 @@
 					if (!card) return card
 					const base = Number(card.onlineCount) || this.seedOnlineCount(card.key, card.title)
 					const delta = Math.floor(Math.random() * 81) - 40
-					const next = Math.max(3000, Math.min(5000, base + delta))
+					const next = Math.max(1000, Math.min(5000, base + delta))
 					return { ...card, onlineCount: next }
 				}
 				const list = this.popularGameList || []
@@ -2335,8 +2451,15 @@
 				const swipe = this._lobbySwipe
 				const point = this.lobbyTouchPoint(e)
 				if (!swipe || !point) return
+				// 鼠标没按住按键时不参与（mouseup 落在 grid 外会留下 mousemove 残留）
+				if (e && e.type === 'mousemove' && e.buttons === 0) {
+					this._lobbySwipe = null
+					return
+				}
 				swipe.dx = point.x - swipe.x
 				swipe.dy = point.y - swipe.y
+				// 鼠标拖拽时抑制文字选中/图片原生拖拽，否则会打断 mousemove 导致翻页失败
+				if (e && e.type === 'mousemove' && e.preventDefault) e.preventDefault()
 			},
 			onLobbyTouchEnd(e, key, list) {
 				const swipe = this._lobbySwipe
@@ -2355,11 +2478,18 @@
 				this._lobbySwipe = null
 			},
 			lobbyTouchPoint(e) {
-				const list = e && e.touches && e.touches.length ? e.touches : (e && e.changedTouches)
-				const touch = list && list.length ? list[0] : null
-				if (!touch) return null
-				const x = touch.clientX != null ? touch.clientX : touch.pageX
-				const y = touch.clientY != null ? touch.clientY : touch.pageY
+				// PC 鼠标事件没有 touches，直接读 clientX/Y；移动端仍走 touches/changedTouches
+				let x, y
+				if (e && e.touches && e.touches.length) {
+					x = e.touches[0].clientX != null ? e.touches[0].clientX : e.touches[0].pageX
+					y = e.touches[0].clientY != null ? e.touches[0].clientY : e.touches[0].pageY
+				} else if (e && e.changedTouches && e.changedTouches.length) {
+					x = e.changedTouches[0].clientX != null ? e.changedTouches[0].clientX : e.changedTouches[0].pageX
+					y = e.changedTouches[0].clientY != null ? e.changedTouches[0].clientY : e.changedTouches[0].pageY
+				} else if (e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+					x = e.clientX
+					y = e.clientY
+				}
 				if (!Number.isFinite(x) || !Number.isFinite(y)) return null
 				return { x, y }
 			},
@@ -3455,6 +3585,74 @@
 				if (this.timer) {
 					clearInterval(this.timer)
 					this.timer = null
+				}
+			},
+
+			/* ── 首页 CHISPAZO 入口卡倒计时 ──
+			   服务器 remainSeconds + nowTime 校准，本地每秒走秒；
+			   归零瞬间立刻回接口拿摇奖状态/号码，跨期（batchNo 变化）先清旧状态。 */
+			startChisHomeCountdown() {
+				if (this._chisHomeClock) return
+				this.loadChisHomeCountdown()
+				this._chisHomeClock = setInterval(() => {
+					if (this.chisHomeRemain != null && this.chisHomeRemain > 0 && this._chisHomeDeadline) {
+						this.chisHomeRemain = Math.max(0, Math.ceil((this._chisHomeDeadline - Date.now()) / 1000))
+					}
+					if (Date.now() >= this._chisHomePollAt) this.loadChisHomeCountdown()
+				}, 1000)
+			},
+			stopChisHomeCountdown() {
+				if (this._chisHomeClock) {
+					clearInterval(this._chisHomeClock)
+					this._chisHomeClock = null
+				}
+			},
+			loadChisHomeCountdown() {
+				if (this._chisHomeLoading) return
+				this._chisHomeLoading = true
+				queryChispazoCountdown()
+					.then((data) => this.applyChisHomeCountdown(data))
+					.catch(() => {
+						// 静默重试，不打扰用户
+						this._chisHomePollAt = Date.now() + 5000
+					})
+					.finally(() => { this._chisHomeLoading = false })
+			},
+			applyChisHomeCountdown(data) {
+				if (!data) {
+					this._chisHomePollAt = Date.now() + 15000
+					return
+				}
+				// remainSeconds 已由后端按服务器时钟算好，本地只做递减，无需解析 nowTime
+				const batchNo = String(data.batchNo == null ? '' : data.batchNo)
+				const rawRemain = data.remainSeconds
+				const remain = rawRemain === null || rawRemain === undefined || rawRemain === '' ? null : Math.max(0, Math.floor(Number(rawRemain)))
+				const drawStatus = data.drawStatus === null || data.drawStatus === undefined || data.drawStatus === '' ? null : Number(data.drawStatus)
+				const resultNumbers = String(data.resultNumbers == null ? '' : data.resultNumbers)
+
+				if (this.chisHomeBatchNo && batchNo && batchNo !== this.chisHomeBatchNo) {
+					this.chisHomeResultNumbers = ''
+					this.chisHomeDrawStatus = null
+				}
+				this.chisHomeBatchNo = batchNo
+				this.chisHomeDrawStatus = Number.isFinite(drawStatus) ? drawStatus : null
+				this.chisHomeResultNumbers = resultNumbers
+
+				if (remain != null && Number.isFinite(remain) && remain > 0) {
+					this.chisHomeRemain = remain
+					this._chisHomeDeadline = Date.now() + remain * 1000
+					// 归零瞬间立刻拉接口，避免卡在 00:00:00
+					this._chisHomePollAt = this._chisHomeDeadline
+				} else if (remain === 0) {
+					this.chisHomeRemain = 0
+					this._chisHomeDeadline = 0
+					const hasResult = this.chisHomeDrawStatus === 1 && String(this.chisHomeResultNumbers || '').trim().length > 0
+					// 摇奖中 3s 一拉，已开奖 15s 一拉等下一期
+					this._chisHomePollAt = Date.now() + (hasResult ? 15000 : 3000)
+				} else {
+					this.chisHomeRemain = null
+					this._chisHomeDeadline = 0
+					this._chisHomePollAt = Date.now() + 15000
 				}
 			},
 			cloneCountdownDisplay() {
@@ -7078,95 +7276,6 @@
 		margin-bottom: 4rpx;
 	}
 
-	.home-red-hang {
-		position: fixed;
-		right: 16rpx;
-		bottom: calc(168rpx + env(safe-area-inset-bottom));
-		z-index: 19;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: 132rpx;
-		transition: transform 260ms cubic-bezier(0.22, 0.72, 0.22, 1), bottom 260ms cubic-bezier(0.22, 0.72, 0.22, 1);
-	}
-
-	/* 回到顶部按钮出现时整体抬起，两个右下角浮标不叠在一起 */
-	.home-red-hang.has-back-top {
-		bottom: calc(212rpx + env(safe-area-inset-bottom));
-	}
-
-	.home-red-hang::before {
-		content: '';
-		position: absolute;
-		top: 36rpx;
-		left: 16rpx;
-		width: 100rpx;
-		height: 100rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(255, 210, 90, 0.55) 0%, rgba(255, 70, 40, 0.18) 46%, rgba(255, 40, 20, 0) 72%);
-		pointer-events: none;
-		animation: homeRedHangGlow 2.6s ease-in-out infinite;
-	}
-
-	.home-red-hang.is-collapsed {
-		transform: translateX(calc(100% + 48rpx));
-	}
-
-	.home-red-hang.is-collapsed::before,
-	.home-red-hang.is-collapsed .home-red-hang-img {
-		animation-play-state: paused;
-	}
-
-	.home-red-hang-img {
-		position: relative;
-		z-index: 1;
-		width: 132rpx;
-		height: 156rpx;
-		transform-origin: 50% 12%;
-		animation: homeRedHangFloat 2.6s ease-in-out infinite;
-	}
-
-	.home-red-hang-time {
-		position: relative;
-		z-index: 1;
-		margin-top: -8rpx;
-		color: #f6d98a;
-		font-size: 20rpx;
-		font-weight: 900;
-		line-height: 1.4;
-		letter-spacing: 0.5rpx;
-		text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.85);
-	}
-
-	.home-red-hang-close {
-		position: absolute;
-		top: -44rpx;
-		right: -2rpx;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 36rpx;
-		height: 36rpx;
-		margin: 0;
-		padding: 0;
-		border: none;
-		border-radius: 50%;
-		background: rgba(241, 247, 250, 0.92);
-		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.28);
-		line-height: 1;
-	}
-
-	.home-red-hang-close::after {
-		display: none;
-	}
-
-	/*
-		回到顶部（右下角）
-		竖向锚在底部导航（100rpx）之上留 12rpx，横向 24rpx；
-		76rpx ≈ 40px、圆角 26rpx，对得上参考图那种圆角方块。
-		底色走主题的暖黑 + 半透明金描边，不用参考图的绿（绿在这套配色里像外来控件）。
-	*/
 	.home-back-top {
 		position: fixed;
 		right: 24rpx;
@@ -7210,33 +7319,9 @@
 		stroke-linejoin: round;
 	}
 
-	@keyframes homeRedHangFloat {
-		0%,
-		100% {
-			transform: translateY(0) rotate(-4deg);
-			filter: drop-shadow(0 8rpx 10rpx rgba(160, 16, 16, 0.35));
-		}
-		50% {
-			transform: translateY(-12rpx) rotate(4deg);
-			filter: drop-shadow(0 16rpx 18rpx rgba(255, 186, 70, 0.62));
-		}
-	}
-
-	@keyframes homeRedHangGlow {
-		0%,
-		100% {
-			opacity: 0.45;
-			transform: scale(0.86);
-		}
-		50% {
-			opacity: 1;
-			transform: scale(1.08);
-		}
-	}
-
 	/*
 		客服浮标（Telegram / WhatsApp，来自 gameBaseSet.kfList），挂在左侧
-		（红包雨挂件独占右侧，互不干扰）。页面滚动时跟着侧边广告一起收起
+		（原先右侧那个红包雨挂件已收进快捷入口）。页面滚动时跟着侧边广告一起收起
 		（homeSideAdsCollapsed），停滚 1 秒后随侧边广告一起滑回来。
 	*/
 	.home-kf-hangs {
@@ -7920,9 +8005,9 @@
 	}
 
 	.lobby-balance-currency {
-		margin-right: 3px;
+		margin-right: 2px;
 		color: #9E8E76;
-		font-size: 11px;
+		font-size: 9px;
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -8235,6 +8320,34 @@
 		background: #D4AF37;
 	}
 
+	/* 轮播图左下角的 Telegram 入口：透明底图标，压在图片上不遮人物主体 */
+	.lobby-hero-telegram {
+		position: absolute;
+		left: 20rpx;
+		bottom: 20rpx;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 92rpx;
+		height: 92rpx;
+		border-radius: 24rpx;
+		background: rgba(8, 8, 10, 0.32);
+		box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.4);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		transition: transform 160ms ease;
+	}
+
+	.lobby-hero-telegram:active {
+		transform: scale(0.92);
+	}
+
+	.lobby-hero-telegram-img {
+		width: 84rpx;
+		height: 84rpx;
+	}
+
 	.lobby-hero-img {
 		display: block;
 		width: 100%;
@@ -8493,17 +8606,29 @@
 	}
 
 	/* ── 快捷入口：4 张独立深色卡（参考版式），金色图标点缀 ── */
+	/* 不再 5 格塞满一行：卡片加宽成约 4 格可见，剩下的一排横滑 */
 	.lobby-quick-card {
 		display: flex;
 		align-items: stretch;
+		flex-wrap: nowrap;
 		gap: 12rpx;
-		margin-bottom: 0;
-		padding: 0;
+		/* 顶部留 18rpx 给跨卡的倒计时牌；负 margin 把这块高度吃回来，不推挤下方公告 */
+		padding: 18rpx 0 6rpx;
+		margin: -12rpx 0 -6rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
 		box-shadow: none;
-		overflow: visible;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+
+	.lobby-quick-card::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
 	}
 
 	.lobby-quick-item.is-checkin {
@@ -8623,13 +8748,15 @@
 	}
 
 	.lobby-quick-item {
-		flex: 1;
+		flex: 0 0 280rpx;
 		display: flex;
-		flex-direction: column;
+		flex-direction: row;
 		align-items: center;
-		gap: 14rpx;
+		gap: 16rpx;
 		min-width: 0;
-		padding: 24rpx 8rpx 20rpx;
+		height: 136rpx;
+		box-sizing: border-box;
+		padding: 16rpx 18rpx;
 		border: 1rpx solid rgba(212, 175, 55, 0.16);
 		border-radius: 20rpx;
 		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
@@ -8638,12 +8765,81 @@
 			0 8rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
+	/* 红包雨：从右下角悬浮挂件改成快捷入口第一格 */
+	.lobby-quick-item.is-redrain {
+		position: relative;
+		z-index: 1;
+		overflow: visible;
+	}
+
+	/* 红包图是竖版的（不像其它 4 个是方图），按高度给尺寸，视觉重量才齐平 */
+	.lobby-quick-item.is-redrain .lobby-quick-ico {
+		overflow: visible;
+	}
+
+	.lobby-quick-item.is-redrain .lobby-quick-ico-img {
+		width: 76rpx;
+		height: 98rpx;
+	}
+
+	/*
+		倒计时跨在卡片上沿：不占卡片内部高度，5 张卡片的图标/文字基线就还是一排齐的。
+		沿用签到卡那个红色促销签的语言（红底 + 米白字），一眼看得出这是限时的。
+	*/
+	.quick-timer {
+		position: absolute;
+		top: -16rpx;
+		left: 50%;
+		z-index: 2;
+		height: 26rpx;
+		padding: 0 8rpx;
+		box-sizing: border-box;
+		border-radius: 13rpx;
+		background: linear-gradient(180deg, #EF5A3C 0%, #B31F0E 100%);
+		box-shadow: 0 2rpx 8rpx rgba(120, 16, 6, 0.55);
+		color: #FFF6E4;
+		font-size: 17rpx;
+		font-weight: 800;
+		line-height: 26rpx;
+		letter-spacing: 0.2rpx;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+
+	/* 进行中：红牌改成跳动的绿点 + EN CURSO / 进行中，避免跟开场倒计时的红牌混淆 */
+	.quick-timer.is-live {
+		display: inline-flex;
+		align-items: center;
+		gap: 6rpx;
+		font-size: 15rpx;
+		letter-spacing: 0;
+	}
+
+	.quick-timer.is-live::before {
+		content: '';
+		width: 8rpx;
+		height: 8rpx;
+		flex: 0 0 auto;
+		border-radius: 50%;
+		background: #8CF2A8;
+		box-shadow: 0 0 6rpx rgba(140, 242, 168, 0.8);
+		animation: quick-live-pulse 1.4s ease-in-out infinite;
+	}
+
+	@keyframes quick-live-pulse {
+		0%, 100% { opacity: 1; transform: scale(1); }
+		50% { opacity: 0.45; transform: scale(0.72); }
+	}
+
 	.lobby-quick-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 72rpx;
-		height: 72rpx;
+		flex: 0 0 96rpx;
+		width: 96rpx;
+		height: 96rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
@@ -8651,19 +8847,32 @@
 	}
 
 	.lobby-quick-ico-img {
-		width: 72rpx;
-		height: 72rpx;
+		width: 96rpx;
+		height: 96rpx;
 	}
 
+	/*
+		5 格之后每格只剩 67px，「Regalo de asistencia」「Ruleta de la suerte」这类西语标签
+		一行必然被省略号吃掉。改成最多两行、不截断；min-height 锁两行高度，
+		五张卡片的图标和首行文字仍在同一水平线上。
+	*/
 	.lobby-quick-name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		box-sizing: border-box;
+		flex: 1;
+		min-width: 0;
 		max-width: 100%;
-		padding: 0 6rpx;
-		color: #f3d78a;
-		font-size: 22rpx;
-		font-weight: 700;
-		white-space: nowrap;
+		padding: 0;
 		overflow: hidden;
-		text-overflow: ellipsis;
+		color: #E4D5B7;
+		font-size: 21rpx;
+		font-weight: 600;
+		line-height: 1.3;
+		text-align: left;
+		white-space: normal;
+		word-break: break-word;
 	}
 
 	.lobby-section-ico.is-flame {
@@ -8986,7 +9195,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8rpx;
-		margin-bottom: 12rpx;
+		margin-bottom: 20rpx;
 	}
 
 	.lobby-trend-title {
@@ -8996,6 +9205,7 @@
 		line-height: 1.2;
 	}
 
+	/* 跑马灯视口只负责裁掉横向溢出的卡片，封面必须完整包在卡片里 */
 	.lobby-trend-viewport {
 		overflow: hidden;
 	}
@@ -9012,22 +9222,58 @@
 		padding-right: 16rpx;
 	}
 
+	/* 封面完整放在卡片内部，不再压到文字或探出边框 */
 	.lobby-trend-card {
 		display: flex;
 		align-items: center;
-		gap: 12rpx;
 		flex: 0 0 auto;
-		padding: 10rpx 18rpx 10rpx 10rpx;
-		border-radius: 16rpx;
-		background: #17181c;
+		gap: 14rpx;
+		min-height: 150rpx;
+		padding: 12rpx 22rpx 12rpx 12rpx;
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, #1C180F 0%, #141416 58%);
+		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4);
 	}
 
+	/* 方形封面框：整图 aspectFit 完整显示，绝不超过卡片边界 */
 	.lobby-trend-thumb {
-		width: 72rpx;
-		height: 72rpx;
-		border-radius: 12rpx;
+		position: relative;
+		display: block;
 		flex: 0 0 auto;
-		background: #111114;
+		width: 126rpx;
+		height: 126rpx;
+		overflow: hidden;
+		border-radius: 16rpx;
+		background: linear-gradient(180deg, #241E15 0%, #131316 100%);
+		border: 1rpx solid rgba(212, 175, 115, 0.26);
+		box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.45);
+	}
+
+	/* 底层同图：铺满整块、模糊压暗，把横图上下留白染成游戏主色，不留黑边 */
+	.lobby-trend-thumb-echo {
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+		opacity: 0.22;
+		filter: blur(8px) saturate(1.2);
+		transform: scale(1.12);
+	}
+
+	.lobby-trend-thumb-art {
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.lobby-trend-thumb.is-empty {
+		background: linear-gradient(180deg, #1B1811, #121214);
 	}
 
 	.lobby-trend-copy {
@@ -9037,36 +9283,47 @@
 	}
 
 	.lobby-trend-name {
-		color: #ffffff;
-		font-size: 24rpx;
-		font-weight: 700;
+		color: #F3EBDA;
+		font-size: 27rpx;
+		font-weight: 800;
 		line-height: 1.2;
 		white-space: nowrap;
+		letter-spacing: 0.2rpx;
 	}
 
 	.lobby-trend-meta {
 		display: flex;
 		align-items: center;
 		gap: 6rpx;
-		margin-top: 4rpx;
+		margin-top: 8rpx;
 	}
 
 	.lobby-trend-agent {
 		display: block;
-		width: 28rpx;
-		height: 28rpx;
+		width: 26rpx;
+		height: 26rpx;
 		flex: 0 0 auto;
 	}
 
-	.lobby-trend-play,
-	.lobby-trend-amount {
-		color: #E1C8A3;
+	.lobby-trend-play {
+		color: #A99D88;
 		font-size: 20rpx;
 		font-weight: 700;
 		line-height: 1.2;
 		white-space: nowrap;
 		background: transparent;
 		border: 0;
+	}
+
+	.lobby-trend-amount {
+		color: #E9C87E;
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 1.2;
+		white-space: nowrap;
+		background: transparent;
+		border: 0;
+		font-variant-numeric: tabular-nums;
 	}
 
 	@keyframes lobby-trend-marquee {

@@ -1973,6 +1973,7 @@ export default {
       trendingPlaying: 'playing',
       viewAll: 'View all',
       hotProviders: 'Hot providers',
+      quickRedRain: 'Red packet rain',
       quickCheckin: 'Check-in rewards',
       quickInvite: 'Invite rewards',
       quickWheel: 'Lucky wheel',
@@ -4028,6 +4029,11 @@ export default {
     needSession: 'Select a draw',
     perTicket: 'Per ticket',
     ticketStep: 'Multiples of {amount}',
+    countdownTitle: 'Next draw',
+    drawingTitle: 'Drawing now',
+    drawingSub: 'Numbers coming up',
+    resultTitle: 'Result',
+    noSession: 'No session scheduled',
     officialTitle: 'Official CHISPAZO results'
   }
 }

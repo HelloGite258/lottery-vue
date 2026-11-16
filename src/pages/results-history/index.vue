@@ -97,6 +97,53 @@
 			@scrolltolower="loadChispazoPage"
 		>
 			<view class="rh-body">
+				<!-- CHISPAZO 当前期：倒计时 → 摇奖中 → 开奖号码，逻辑同 TRIS draw-hub-card -->
+				<view :class="['rh-chis-card', { 'is-drawing': chisIsDrawing, 'is-result': chisHasResult }]">
+					<view class="rh-chis-head">
+						<view class="rh-chis-title">
+							<uni-icons type="timer" size="14" color="#C8B08A"></uni-icons>
+							<text>{{ $t('hispazoo.countdownTitle') }}</text>
+							<text v-if="chisBatchNo" class="rh-chis-issue">#{{ chisBatchNo }}</text>
+						</view>
+						<text v-if="chisSessionName" class="rh-chis-session">{{ chisSessionName }}</text>
+					</view>
+
+					<!-- 倒计时中 -->
+					<view v-if="chisIsCountdown" class="rh-chis-count-row">
+						<template v-for="(item, index) in chisCountdownDisplay" :key="'rh-chis-' + item.key">
+							<view class="rh-chis-unit">
+								<text class="rh-chis-num">{{ item.value }}</text>
+								<text class="rh-chis-label">{{ item.label }}</text>
+							</view>
+							<text v-if="index < chisCountdownDisplay.length - 1" class="rh-chis-colon">:</text>
+						</template>
+					</view>
+
+					<!-- 到开奖时间但号码还没出：摇奖特效 -->
+					<view v-else-if="chisIsDrawing" class="rh-chis-drawing-row">
+						<view class="rh-chis-orbit"><text></text><text></text><text></text></view>
+						<view class="rh-chis-drawing-copy">
+							<text class="rh-chis-drawing-title">{{ $t('hispazoo.drawingTitle') }}</text>
+							<text class="rh-chis-drawing-sub">{{ $t('hispazoo.drawingSub') }}</text>
+						</view>
+					</view>
+
+					<!-- 号码已出 -->
+					<view v-else-if="chisHasResult" class="rh-chis-result-row">
+						<view class="rh-chis-result-copy">
+							<text class="rh-chis-result-title">{{ $t('hispazoo.resultTitle') }}</text>
+							<text class="rh-chis-result-sub">#{{ chisBatchNo }}</text>
+						</view>
+						<view class="rh-chis-balls">
+							<text v-for="(d, di) in chisResultDigits" :key="'rh-chis-ball-' + di" class="rh-chis-ball">{{ d }}</text>
+						</view>
+					</view>
+
+					<view v-else class="rh-chis-empty">
+						<text>{{ $t('hispazoo.noSession') }}</text>
+					</view>
+				</view>
+
 				<view class="rh-official" @tap="openChispazoOfficial">
 					<view class="rh-official-copy">
 						<text class="rh-official-title">{{ $t('hispazoo.officialTitle') }}</text>
@@ -137,7 +184,7 @@
 
 <script>
 	import { getHomeLotteryDrawSchedule, queryDrawResultsHistory } from '@/api/draw-schedule.js'
-	import { queryChispazoDraws } from '@/api/chispazo.js'
+	import { queryChispazoCountdown, queryChispazoDraws } from '@/api/chispazo.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import DrawHubCard from '@/components/draw-hub-card/draw-hub-card.vue'
 	import siteConfig from '@/config/site.js'
@@ -165,6 +212,17 @@
 				chispazoPage: 0,
 				chispazoLoading: false,
 				chispazoHasMore: true,
+				// CHISPAZO 当前期倒计时：服务器时间校准 + 本地走秒，batchNo 变化即跨期
+				chisBatchNo: '',
+				chisSessionName: '',
+				chisRemain: null,
+				chisDrawStatus: null,
+				chisResultNumbers: '',
+				_chisServerOffset: 0,
+				_chisDeadline: 0,
+				_chisPollAt: 0,
+				_chisClock: null,
+				_chisLoading: false,
 				_chispazoSeen: {},
 				_chispazoLastDate: '',
 				_seen: {},
@@ -179,23 +237,28 @@
 			// Vue Router + KeepAlive/Transition 时 onLoad 可能漏掉；created 保证首屏必拉
 			this.bootstrap((this.$route && this.$route.query) || {})
 			this.startClock()
+			if (this.historyKind === 'chispazo') this.startChisCountdown()
 		},
 		beforeUnmount() {
 			this.stopClock()
+			this.stopChisCountdown()
 		},
 		onLoad(options) {
 			this.bootstrap(options || {})
 		},
 		onShow() {
 			this.startClock()
+			if (this.historyKind === 'chispazo') this.startChisCountdown()
 			// 首屏若因时序没数据，回来再补一枪
 			if (!this.rows.length && !this.loading) this.loadPage()
 		},
 		onHide() {
 			this.stopClock()
+			this.stopChisCountdown()
 		},
 		onUnload() {
 			this.stopClock()
+			this.stopChisCountdown()
 		},
 		onReachBottom() {
 			this.loadPage()
@@ -205,6 +268,31 @@
 				return [
 					{ key: 'tris', label: this.$t('betRecordsPage.kinds.tris') },
 					{ key: 'chispazo', label: this.$t('betRecordsPage.kinds.chispazo') }
+				]
+			},
+			chisResultDigits() {
+				return String(this.chisResultNumbers || '')
+					.split(/[\s,，|]+/)
+					.map((s) => s.trim())
+					.filter(Boolean)
+			},
+			chisHasResult() {
+				return Number(this.chisDrawStatus) === 1 && this.chisResultDigits.length > 0
+			},
+			// 到开奖时间了但号码还没出：显示摇奖特效，等下次轮询拿到号码
+			chisIsDrawing() {
+				return this.chisRemain === 0 && !this.chisHasResult && !!this.chisBatchNo
+			},
+			chisIsCountdown() {
+				return this.chisRemain != null && this.chisRemain > 0
+			},
+			chisCountdownDisplay() {
+				const total = Math.max(0, Number(this.chisRemain) || 0)
+				const pad = (n) => String(n).padStart(2, '0')
+				return [
+					{ key: 'h', value: pad(Math.floor(total / 3600)), label: this.$t('home.hours') },
+					{ key: 'm', value: pad(Math.floor((total % 3600) / 60)), label: this.$t('home.minutes') },
+					{ key: 's', value: pad(total % 60), label: this.$t('home.seconds') }
 				]
 			}
 		},
@@ -222,6 +310,7 @@
 				this._bootstrapped = true
 				if (this.historyKind === 'chispazo') {
 					if (!this.chispazoRows.length && !this.chispazoLoading) this.loadChispazoPage()
+					this.startChisCountdown()
 					return
 				}
 				this.loadPage()
@@ -233,7 +322,86 @@
 			selectKind(key) {
 				if (this.historyKind === key) return
 				this.historyKind = key
-				if (key === 'chispazo' && !this.chispazoRows.length && !this.chispazoLoading) this.loadChispazoPage()
+				if (key === 'chispazo') {
+					if (!this.chispazoRows.length && !this.chispazoLoading) this.loadChispazoPage()
+					this.startChisCountdown()
+				} else {
+					this.stopChisCountdown()
+				}
+			},
+
+			// ── CHISPAZO 倒计时：服务器时间校准，本地走秒，跨期/摇奖时按需回接口 ──
+			startChisCountdown() {
+				if (this._chisClock) return
+				this.loadChisCountdown()
+				this._chisClock = setInterval(() => {
+					if (this.chisRemain != null && this.chisRemain > 0 && this._chisDeadline) {
+						const left = Math.max(0, Math.ceil((this._chisDeadline - Date.now()) / 1000))
+						this.chisRemain = left
+					}
+					if (Date.now() >= this._chisPollAt) this.loadChisCountdown()
+				}, 1000)
+			},
+			stopChisCountdown() {
+				if (this._chisClock) {
+					clearInterval(this._chisClock)
+					this._chisClock = null
+				}
+			},
+			loadChisCountdown() {
+				if (this._chisLoading) return
+				this._chisLoading = true
+				queryChispazoCountdown()
+					.then((data) => this.applyChisCountdown(data))
+					.catch(() => {
+						// 接口失败不打扰用户，5s 后静默重试
+						this._chisPollAt = Date.now() + 5000
+					})
+					.finally(() => { this._chisLoading = false })
+			},
+			applyChisCountdown(data) {
+				if (!data) {
+					this._chisPollAt = Date.now() + 15000
+					return
+				}
+				// 服务器时间校准：场次判断按后端时钟，手机时间不准也能对齐
+				const nowText = data.nowTime ? String(data.nowTime).trim() : ''
+				const parsed = nowText ? new Date(nowText.replace(/-/g, '/')) : null
+				if (parsed && !Number.isNaN(parsed.getTime())) {
+					this._chisServerOffset = parsed.getTime() - Date.now()
+				}
+				const batchNo = String(data.batchNo == null ? '' : data.batchNo)
+				const rawRemain = data.remainSeconds
+				const remain = rawRemain === null || rawRemain === undefined || rawRemain === '' ? null : Math.max(0, Math.floor(Number(rawRemain)))
+				const drawStatus = data.drawStatus === null || data.drawStatus === undefined || data.drawStatus === '' ? null : Number(data.drawStatus)
+				const resultNumbers = String(data.resultNumbers == null ? '' : data.resultNumbers)
+
+				// batchNo 变化 = 跨期，先清掉上一期的号码，避免摇奖动画还没结束就露出旧号
+				if (this.chisBatchNo && batchNo && batchNo !== this.chisBatchNo) {
+					this.chisResultNumbers = ''
+					this.chisDrawStatus = null
+				}
+				this.chisBatchNo = batchNo
+				this.chisSessionName = String(data.sessionName || '')
+				this.chisDrawStatus = Number.isFinite(drawStatus) ? drawStatus : null
+				this.chisResultNumbers = resultNumbers
+
+				if (remain != null && Number.isFinite(remain) && remain > 0) {
+					this.chisRemain = remain
+					this._chisDeadline = Date.now() + remain * 1000
+					// 归零瞬间立刻拉接口，避免卡在 00:00:00
+					this._chisPollAt = this._chisDeadline
+				} else if (remain === 0) {
+					this.chisRemain = 0
+					this._chisDeadline = 0
+					const hasResult = this.chisDrawStatus === 1 && this.chisResultDigits.length > 0
+					// 摇奖中 3s 一拉（号码随时出），已开奖 15s 一拉（等下一期 batchNo）
+					this._chisPollAt = Date.now() + (hasResult ? 15000 : 3000)
+				} else {
+					this.chisRemain = null
+					this._chisDeadline = 0
+					this._chisPollAt = Date.now() + 15000
+				}
 			},
 			applyCachedSchedule() {
 				const cached = getHomeDrawScheduleCache()
@@ -704,6 +872,222 @@
 		border-radius: 10px !important;
 		background: rgba(0, 0, 0, 0.40) !important;
 		color: #E5D2AE !important;
+	}
+
+	/* ── CHISPAZO 当前期卡：倒计时 / 摇奖中 / 开奖号码 ── */
+	.rh-chis-card {
+		margin-bottom: 14px;
+		padding: 16px;
+		border-radius: 16px;
+		border: 1px solid var(--rh-line);
+		background: var(--rh-card-grad);
+		box-shadow: var(--rh-shadow-card);
+	}
+
+	.rh-chis-card.is-drawing {
+		border-color: rgba(212, 175, 115, 0.38);
+		background:
+			linear-gradient(135deg, rgba(212, 175, 115, 0.1), transparent 52%),
+			var(--rh-card-grad);
+	}
+
+	.rh-chis-card.is-result {
+		border-color: rgba(33, 221, 118, 0.24);
+		background:
+			linear-gradient(135deg, rgba(33, 221, 118, 0.08), transparent 52%),
+			var(--rh-card-grad);
+	}
+
+	.rh-chis-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+
+	.rh-chis-title {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 7px;
+		min-width: 0;
+		color: var(--rh-tx);
+		font-size: 13px;
+		font-weight: 800;
+	}
+
+	.rh-chis-issue {
+		padding: 2px 8px;
+		border-radius: 6px;
+		background: rgba(223, 199, 158, 0.14);
+		color: var(--rh-gold);
+		font-size: 11px;
+		font-weight: 900;
+	}
+
+	.rh-chis-session {
+		flex-shrink: 1;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--rh-tx-sub);
+		font-size: 12px;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.rh-chis-count-row,
+	.rh-chis-drawing-row,
+	.rh-chis-result-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 52px;
+	}
+
+	.rh-chis-count-row {
+		align-items: flex-start;
+	}
+
+	.rh-chis-unit {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.rh-chis-num {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 48px;
+		height: 46px;
+		border: 1px solid rgba(212, 175, 115, 0.26);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.4);
+		color: #E5D2AE;
+		font-size: 22px;
+		font-weight: 900;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rh-chis-colon {
+		color: var(--rh-gold);
+		font-size: 22px;
+		font-weight: 900;
+		line-height: 46px;
+	}
+
+	.rh-chis-label {
+		display: block;
+		width: 100%;
+		color: var(--rh-tx-sub);
+		font-size: 11px;
+		font-weight: 700;
+		line-height: 1;
+		text-align: center;
+	}
+
+	/* 摇奖特效：与 TRIS draw-hub-card 同一套轨道旋转 + 三点脉冲 */
+	.rh-chis-orbit {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 46px;
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		background: rgba(212, 175, 115, 0.1);
+		box-shadow: inset 0 0 0 1px rgba(212, 175, 115, 0.24);
+	}
+
+	.rh-chis-orbit::before {
+		content: '';
+		position: absolute;
+		inset: 6px;
+		border: 3px solid rgba(212, 175, 115, 0.18);
+		border-top-color: var(--rh-gold);
+		border-radius: 50%;
+		animation: rhChisSpin 900ms linear infinite;
+	}
+
+	.rh-chis-orbit text {
+		position: relative;
+		z-index: 1;
+		width: 5px;
+		height: 5px;
+		margin: 0 2px;
+		border-radius: 50%;
+		background: var(--rh-gold);
+		animation: rhChisDot 900ms ease-in-out infinite;
+	}
+
+	@keyframes rhChisSpin {
+		to { transform: rotate(360deg); }
+	}
+
+	@keyframes rhChisDot {
+		0%, 100% { opacity: 1; transform: scale(1); }
+		50% { opacity: 0.4; transform: scale(0.7); }
+	}
+
+	.rh-chis-drawing-copy,
+	.rh-chis-result-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.rh-chis-drawing-title,
+	.rh-chis-result-title {
+		color: var(--rh-tx);
+		font-size: 14px;
+		font-weight: 900;
+	}
+
+	.rh-chis-drawing-sub,
+	.rh-chis-result-sub {
+		color: var(--rh-tx-sub);
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	.rh-chis-result-row {
+		justify-content: space-between;
+	}
+
+	.rh-chis-balls {
+		display: flex;
+		flex-wrap: nowrap;
+		justify-content: flex-end;
+		gap: 5px;
+	}
+
+	.rh-chis-ball {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 32px;
+		width: 32px;
+		height: 32px;
+		border: 1px solid rgba(212, 175, 115, 0.34);
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.4);
+		color: #E5D2AE;
+		font-size: 14px;
+		font-weight: 900;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rh-chis-empty {
+		padding: 6px 0;
+		color: var(--rh-tx-sub);
+		font-size: 13px;
 	}
 
 	/* ── 官方核对入口 ── */
