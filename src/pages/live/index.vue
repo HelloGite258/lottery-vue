@@ -14,7 +14,7 @@
 			</view>
 		</view>
 
-		<scroll-view scroll-y class="live-scroll">
+		<scroll-view scroll-y class="live-scroll" @scrolltolower="onHistScrollLower">
 			<view class="live-shell">
 				<view class="live-ambient"></view>
 
@@ -64,6 +64,32 @@
 					</view>
 				</view>
 
+				<!-- 下一期开奖倒计时：按墨西哥城时区本地计算，与下方开奖时间同源 -->
+				<view class="countdown-card">
+					<view class="countdown-head">
+						<uni-icons type="clock" size="18" color="#D4AF37"></uni-icons>
+						<text class="countdown-title">{{ $t('livePage.countdownTitle') }}</text>
+						<text class="countdown-zone">{{ $t('livePage.scheduleTimezone') }}</text>
+					</view>
+					<view class="countdown-row">
+						<view class="cd-unit">
+							<text class="cd-num">{{ nextDrawCountdown.h }}</text>
+							<text class="cd-label">{{ $t('home.hours') }}</text>
+						</view>
+						<text class="cd-colon">:</text>
+						<view class="cd-unit">
+							<text class="cd-num">{{ nextDrawCountdown.m }}</text>
+							<text class="cd-label">{{ $t('home.minutes') }}</text>
+						</view>
+						<text class="cd-colon">:</text>
+						<view class="cd-unit">
+							<text class="cd-num">{{ nextDrawCountdown.s }}</text>
+							<text class="cd-label">{{ $t('home.seconds') }}</text>
+						</view>
+					</view>
+					<text class="countdown-next">{{ $t('livePage.nextDrawAt', { time: nextDrawCountdown.time }) }}</text>
+				</view>
+
 				<!-- 每日开奖时间：墨西哥城时区 -->
 				<view class="schedule-card">
 					<view class="schedule-head">
@@ -80,13 +106,68 @@
 					</view>
 					<text class="schedule-tip">{{ $t('livePage.tip') }}</text>
 				</view>
+
+				<!-- 历史开奖结果：直接内嵌本站开奖历史，与开奖历史页同一套行样式 -->
+				<view class="hist-card">
+					<view class="hist-head">
+						<uni-icons type="calendar" size="18" color="#D4AF37"></uni-icons>
+						<text class="hist-title">{{ $t('livePage.historyTitle') }}</text>
+					</view>
+					<template v-for="(row, index) in histRows">
+						<view v-if="row.dateLabel" :key="'d' + row.dateLabel + index" class="hist-date-sep">
+							<view class="hist-date-icon">
+								<uni-icons type="calendar" size="14" color="#C8B08A"></uni-icons>
+							</view>
+							<text class="hist-date-text">{{ row.dateLabel }}</text>
+							<view class="hist-date-line"></view>
+						</view>
+						<view v-else :key="'r' + row.periodNo" class="hist-row">
+							<view class="hist-row-icon">
+								<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#C8B08A"></uni-icons>
+							</view>
+							<view class="hist-row-main">
+								<text class="hist-row-name">{{ row.name }}</text>
+								<view class="hist-row-meta">
+									<text class="hist-row-time">{{ row.time }}</text>
+									<text class="hist-row-period">#{{ row.periodNo }}</text>
+								</view>
+							</view>
+							<view class="hist-row-balls">
+								<text v-for="(d, di) in row.digits" :key="'b' + di" class="hist-ball">{{ d }}</text>
+								<text :class="['hist-mp', { on: row.mp }]">{{ row.mp ? '✓' : '✕' }}</text>
+							</view>
+						</view>
+					</template>
+					<view class="hist-state">
+						<text v-if="histLoading">{{ $t('common.loading') }}</text>
+						<text v-else-if="!histRows.length">{{ $t('balanceRecords.noMore') }}</text>
+						<text v-else-if="!histHasMore">{{ $t('balanceRecords.noMore') }}</text>
+					</view>
+				</view>
+
+				<!-- 去官方查询开奖结果：跳转 Lotería Nacional 官网，样式与开奖页官方卡一致 -->
+				<view class="live-link-card" @tap="openOfficialResults">
+					<view class="live-link-badge">
+						<uni-icons type="checkbox-filled" size="20" color="#F3E4C0"></uni-icons>
+					</view>
+					<view class="live-link-copy">
+						<text class="live-link-title">{{ $t('resultsPage.officialSourceTitle') }}</text>
+						<text class="live-link-desc">{{ $t('resultsPage.officialSourceDesc') }}</text>
+					</view>
+					<view class="live-link-btn">
+						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
+					</view>
+				</view>
 			</view>
 		</scroll-view>
 	</view>
 </template>
 
 <script>
-	import { getLiveStream } from '@/api/draw-schedule.js'
+	import siteConfig from '@/config/site.js'
+	import { queryDrawResultsHistory } from '@/api/draw-schedule.js'
+
+	const HISTORY_PAGE_SIZE = 20
 
 	const CHANNEL_ID = 'UC6-6XViUQcrxykChuQ5gbUw'
 	const DEFAULT_VIDEO_ID = 'wBT-5OXw-LY'
@@ -120,23 +201,10 @@
 		return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ''
 	}
 
-	// YouTube 频道主页不允许被 iframe 嵌入，这类链接只做外链兜底，播放区用默认开奖视频
-	function isYouTubeChannelUrl(text) {
-		try {
-			const url = new URL(String(text))
-			const host = url.hostname.replace(/^www\./i, '').toLowerCase()
-			if (host !== 'youtube.com' && !host.endsWith('.youtube.com')) return false
-			const first = url.pathname.split('/').filter(Boolean)[0] || ''
-			return first === 'c' || first === 'channel' || first === 'user' || first.startsWith('@')
-		} catch (error) {
-			return false
-		}
-	}
-
-	// 后台给的是 watch 链接时转成可嵌入的 embed 链接；非 YouTube 链接原样嵌入
+	// 把 watch 链接转成可嵌入的 embed 链接
 	function buildEmbedUrl(raw) {
 		const text = String(raw || '').trim()
-		if (!text || isYouTubeChannelUrl(text)) return DEFAULT_EMBED_URL
+		if (!text) return DEFAULT_EMBED_URL
 		const id = extractYouTubeId(text)
 		if (id) return `https://www.youtube-nocookie.com/embed/${id}?${YT_PARAMS}`
 		if (/^https?:\/\//i.test(text)) return text.replace(/^http:/i, 'https:')
@@ -191,6 +259,21 @@
 		}, Promise.resolve(null))
 	}
 
+	// 取墨西哥城时区当下时刻（时/分/秒），用于本地算下一期开奖倒计时
+	function mexicoClockParts(ts) {
+		try {
+			const parts = new Intl.DateTimeFormat('en-GB', {
+				timeZone: 'America/Mexico_City',
+				hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+			}).formatToParts(new Date(ts))
+			const get = (type) => Number((parts.find((p) => p.type === type) || {}).value || 0)
+			return { h: get('hour') % 24, m: get('minute'), s: get('second') }
+		} catch (error) {
+			const d = new Date(ts)
+			return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() }
+		}
+	}
+
 	export default {
 		name: 'Live',
 		data() {
@@ -198,7 +281,15 @@
 				streamUrl: DEFAULT_WATCH_URL,
 				frameLoaded: false,
 				videoStarted: false,
-				drawTimes: ['13:00', '15:00', '17:00', '19:00', '21:00']
+				currentTime: Date.now(),
+				drawTimes: ['13:00', '15:00', '17:00', '19:00', '21:00'],
+				// 本站开奖历史：{dateLabel} 日期分隔行 / {periodNo,name,time,digits,mp} 结果行
+				histRows: [],
+				histPage: 0,
+				histLoading: false,
+				histHasMore: true,
+				_histSeen: {},
+				_histLastDate: ''
 			}
 		},
 		computed: {
@@ -216,43 +307,54 @@
 				if (/^https?:\/\//i.test(text)) return text.replace(/^http:/i, 'https:')
 				if (text.startsWith('//')) return `https:${text}`
 				return DEFAULT_WATCH_URL
+			},
+			// 下一期开奖倒计时：墨西哥城时区，与 drawTimes 同源，跨天自动取次日首场
+			nextDrawCountdown() {
+				const clock = mexicoClockParts(this.currentTime)
+				const nowSec = clock.h * 3600 + clock.m * 60 + clock.s
+				const pad = (n) => String(n).padStart(2, '0')
+				let remain = Infinity
+				let nextTime = this.drawTimes[0]
+				for (const time of this.drawTimes) {
+					const parts = String(time).split(':')
+					const sec = Number(parts[0]) * 3600 + Number(parts[1]) * 60
+					let diff = sec - nowSec
+					if (diff < 0) diff += 24 * 3600
+					if (diff < remain) {
+						remain = diff
+						nextTime = time
+					}
+				}
+				remain = Math.max(0, Math.floor(remain))
+				return {
+					h: pad(Math.floor(remain / 3600)),
+					m: pad(Math.floor((remain % 3600) / 60)),
+					s: pad(remain % 60),
+					time: nextTime
+				}
 			}
 		},
 		created() {
 			this.loadStream()
+			this.loadHistPage()
 		},
 		mounted() {
 			// iframe 在部分 WebView 不触发 load，兜底收起加载态，别让用户一直盯着转圈
 			this.frameTimer = setTimeout(() => { this.frameLoaded = true }, 6000)
+			// 倒计时每秒走一次
+			this.clockTimer = setInterval(() => { this.currentTime = Date.now() }, 1000)
 		},
 		beforeUnmount() {
 			clearTimeout(this.frameTimer)
+			clearInterval(this.clockTimer)
 		},
 		methods: {
-			// 对齐 zhibo.html：后台地址可用则直接用；频道主页/空地址改为拉频道 RSS 取最新一期 TRIS
+			// 对齐 zhibo.html：拉 TRIS 频道 RSS 取最新一期视频，失败用默认开奖视频
 			async loadStream() {
-				let backendUrl = ''
-				try {
-					const data = await getLiveStream()
-					if (typeof data === 'string') {
-						backendUrl = data
-					} else if (data && typeof data === 'object') {
-						backendUrl = data.url || data.liveUrl || data.streamUrl || data.link || ''
-					}
-					backendUrl = String(backendUrl || '').trim()
-				} catch (error) {
-					console.warn('load live stream failed', error)
-				}
-
-				let finalUrl = ''
-				if (backendUrl && !isYouTubeChannelUrl(backendUrl) && extractYouTubeId(backendUrl)) {
-					finalUrl = backendUrl
-				} else {
-					const latest = await fetchLatestTrisVideo()
-					finalUrl = latest
-						? `https://www.youtube.com/watch?v=${latest.videoId}`
-						: DEFAULT_WATCH_URL
-				}
+				const latest = await fetchLatestTrisVideo()
+				const finalUrl = latest
+					? `https://www.youtube.com/watch?v=${latest.videoId}`
+					: DEFAULT_WATCH_URL
 
 				if (finalUrl && finalUrl !== this.streamUrl) {
 					this.streamUrl = finalUrl
@@ -264,6 +366,63 @@
 			},
 			onFrameLoad() {
 				this.frameLoaded = true
+			},
+			// 滚到底自动加载下一页本站开奖历史
+			onHistScrollLower() {
+				this.loadHistPage()
+			},
+			loadHistPage() {
+				if (this.histLoading || !this.histHasMore) return
+				const pageNo = this.histPage + 1
+				this.histLoading = true
+				queryDrawResultsHistory('TRIS', pageNo, HISTORY_PAGE_SIZE)
+					.then((list) => {
+						const raw = Array.isArray(list) ? list : []
+						raw.forEach((item) => {
+							const periodNo = String(item.periodNo || '')
+							const digits = String(item.resultNumbers == null ? '' : item.resultNumbers)
+								.split(',').map((s) => s.trim()).filter((s) => s !== '')
+							if (!periodNo || !digits.length || this._histSeen[periodNo]) return
+							this._histSeen[periodNo] = true
+							const date = String(item.drawDate || '')
+							if (date && date !== this._histLastDate) {
+								this._histLastDate = date
+								this.histRows.push({ dateLabel: date })
+							}
+							this.histRows.push({
+								periodNo,
+								name: String(item.matchesName || item.matchesCode || ''),
+								time: this.extractHHmm(item.drawTime || item.drawDatetime || ''),
+								digits,
+								mp: !!item.resultMp
+							})
+						})
+						this.histPage = pageNo
+						this.histHasMore = raw.length >= HISTORY_PAGE_SIZE
+					})
+					.catch(() => { this.histHasMore = false })
+					.finally(() => { this.histLoading = false })
+			},
+			extractHHmm(text) {
+				const match = String(text).match(/(\d{1,2}):(\d{2})/)
+				return match ? `${match[1].padStart(2, '0')}:${match[2]}` : ''
+			},
+			openOfficialResults() {
+				const url = String(siteConfig.officialResultsUrl || '').trim()
+				if (!url) return
+				// #ifdef H5
+				if (typeof window !== 'undefined' && typeof window.open === 'function') {
+					window.open(url, '_blank', 'noopener,noreferrer')
+					return
+				}
+				// #endif
+				// #ifdef APP-PLUS
+				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
+					plus.runtime.openURL(url)
+					return
+				}
+				// #endif
+				uni.setClipboardData({ data: url })
 			},
 			openYouTube() {
 				const url = this.externalUrl
@@ -398,7 +557,8 @@
 		width: 100%;
 		max-width: 1180px;
 		margin: 0 auto;
-		padding: calc(58px + env(safe-area-inset-top) + 18px) 16px 48px;
+		/* 底部留白要越过 tabbar 凸起金币按钮，否则最后一张卡被压住、滑不到底 */
+		padding: calc(58px + env(safe-area-inset-top) + 18px) 16px calc(140rpx + env(safe-area-inset-bottom));
 	}
 
 	.live-ambient {
@@ -642,6 +802,316 @@
 		color: rgba(235, 243, 251, 0.5);
 		font-size: 20rpx;
 		line-height: 1.5;
+	}
+
+	/* 下一期开奖倒计时 */
+	.countdown-card {
+		position: relative;
+		box-sizing: border-box;
+		margin-top: 24rpx;
+		padding: 24rpx;
+		border: 1px solid rgba(212, 175, 90, 0.28);
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, rgba(26, 23, 17, 0.96), rgba(9, 8, 7, 0.98));
+		box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 226, 160, 0.08);
+	}
+
+	.countdown-head {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+	}
+
+	.countdown-title {
+		flex: 1;
+		min-width: 0;
+		color: #F3E4C0;
+		font-size: 26rpx;
+		font-weight: 800;
+		line-height: 1.3;
+	}
+
+	.countdown-zone {
+		flex-shrink: 0;
+		color: rgba(216, 183, 138, 0.66);
+		font-size: 20rpx;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.countdown-row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 16rpx;
+		margin-top: 24rpx;
+	}
+
+	.cd-unit {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 116rpx;
+		padding: 16rpx 0 12rpx;
+		border: 1px solid rgba(212, 175, 90, 0.24);
+		border-radius: 14rpx;
+		background: rgba(212, 175, 90, 0.07);
+	}
+
+	.cd-num {
+		color: #ffd76a;
+		font-size: 48rpx;
+		font-weight: 800;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		text-shadow: 0 0 20rpx rgba(212, 175, 90, 0.3);
+	}
+
+	.cd-label {
+		margin-top: 12rpx;
+		color: rgba(216, 183, 138, 0.7);
+		font-size: 20rpx;
+	}
+
+	.cd-colon {
+		color: rgba(255, 215, 106, 0.7);
+		font-size: 40rpx;
+		font-weight: 800;
+		line-height: 1.4;
+	}
+
+	.countdown-next {
+		display: block;
+		margin-top: 18rpx;
+		color: rgba(235, 243, 251, 0.55);
+		font-size: 20rpx;
+		text-align: center;
+	}
+
+	/* 历史结果 / 官方查询入口卡，与开奖页官方卡同一视觉语言 */
+	.live-link-card {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
+		box-sizing: border-box;
+		margin-top: 20rpx;
+		padding: 22rpx 20rpx;
+		border: 1px solid rgba(212, 175, 90, 0.2);
+		border-radius: 18rpx;
+		background: linear-gradient(180deg, rgba(22, 19, 14, 0.92), rgba(9, 8, 7, 0.94));
+	}
+
+	.live-link-badge {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 64rpx;
+		height: 64rpx;
+		border: 1px solid rgba(212, 175, 90, 0.32);
+		border-radius: 50%;
+		background: rgba(212, 175, 90, 0.12);
+	}
+
+	.live-link-copy {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		gap: 4rpx;
+		min-width: 0;
+	}
+
+	.live-link-title {
+		color: rgba(243, 228, 192, 0.95);
+		font-size: 25rpx;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+
+	.live-link-desc {
+		color: rgba(216, 183, 138, 0.6);
+		font-size: 20rpx;
+		line-height: 1.3;
+	}
+
+	.live-link-btn {
+		flex: 0 0 auto;
+		padding: 10rpx 26rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(135deg, #fff0bd 0%, #ffd76a 45%, #d4af37 100%);
+		color: #2a1a05;
+		font-size: 22rpx;
+		font-weight: 800;
+	}
+
+	/* ── 本站开奖历史：与开奖历史页同一套行样式 ── */
+	.hist-card {
+		position: relative;
+		box-sizing: border-box;
+		margin-top: 24rpx;
+		padding: 24rpx 20rpx;
+		border: 1px solid rgba(212, 175, 90, 0.2);
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, rgba(22, 19, 14, 0.92), rgba(9, 8, 7, 0.94));
+	}
+
+	.hist-head {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		padding: 0 2rpx 6rpx;
+	}
+
+	.hist-title {
+		color: #F3E4C0;
+		font-size: 26rpx;
+		font-weight: 800;
+	}
+
+	.hist-date-sep {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		box-sizing: border-box;
+		width: 100%;
+		margin: 18px 0 8px;
+		padding: 0 2px;
+	}
+
+	.hist-date-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		color: #C8B08A;
+	}
+
+	.hist-date-text {
+		flex-shrink: 0;
+		color: #8C8275;
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: 0.6px;
+		line-height: 1;
+	}
+
+	.hist-date-line {
+		flex: 1;
+		height: 1px;
+		min-width: 40px;
+		background: linear-gradient(90deg, rgba(212, 175, 115, 0.3) 0%, rgba(212, 175, 115, 0.1) 46%, transparent 100%);
+	}
+
+	.hist-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 10px;
+		padding: 13px 14px;
+		border-radius: 14px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131315 100%);
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.28);
+	}
+
+	.hist-row-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		color: #C8B08A;
+	}
+
+	.hist-row-main {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		text-align: left;
+	}
+
+	.hist-row-name {
+		display: block;
+		width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: #F3E5D0;
+		font-size: 14.5px;
+		font-weight: 700;
+		text-align: left;
+	}
+
+	.hist-row-meta {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		width: 100%;
+		overflow: hidden;
+	}
+
+	.hist-row-time,
+	.hist-row-period {
+		text-align: left;
+		color: #8C8275;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.hist-row-time { font-size: 12px; }
+	.hist-row-period { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+	.hist-row-balls {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		flex-shrink: 0;
+	}
+
+	.hist-ball,
+	.hist-mp {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		border-radius: 50%;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hist-ball {
+		width: 28px;
+		height: 28px;
+		font-size: 13px;
+		font-weight: 800;
+		color: #E5D2AE;
+		background: radial-gradient(circle at 35% 32%, #3E3A33 0%, #242019 55%, #121110 100%);
+		box-shadow: 0 3px 5px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+	}
+
+	.hist-mp {
+		width: 22px;
+		height: 22px;
+		margin-left: 2px;
+		font-size: 11px;
+		font-weight: 800;
+		background: rgba(255, 255, 255, 0.06);
+		color: #6E6559;
+	}
+
+	.hist-mp.on {
+		background: rgba(223, 199, 158, 0.16);
+		color: #DFC79E;
+	}
+
+	.hist-state {
+		padding: 16px 0 4px;
+		text-align: center;
+		color: #6E6559;
+		font-size: 12px;
 	}
 
 	@keyframes live-dot-pulse {

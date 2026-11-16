@@ -1068,7 +1068,7 @@
 				return [
 					{
 						id: 'static-banner-1',
-						imageUrl: '/static/banner/金饰红裙笑容指引模特.png',
+						imageUrl: '/static/banner/mote.png',
 						linkUrl: ''
 					}
 				]
@@ -1527,6 +1527,8 @@
 		activated() {
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
+			// keep-alive 切走时 stopTimer 已清掉，切回必须重新拉起，否则倒计时不走秒
+			this.startTimer()
 			this.startChisHomeCountdown()
 			this.tryOpenFirstDepositPopupAfterAuth()
 			if (this._skipFirstActivate) {
@@ -1544,6 +1546,8 @@
 			this.stopPopularOnlineTicker()
 			this.stopRedMoneyClock()
 			this.stopChisHomeCountdown()
+			// 首页被 keep-alive 缓存，切到别的 tab 后 1s 主定时器不该继续空转耗 CPU
+			this.stopTimer()
 		},
 		beforeDestroy() {
 			this.unbindLobbyBrandSpy()
@@ -8370,7 +8374,7 @@
 	.hero-headline {
 		position: absolute;
 		left: 50%;
-		top: 69%;
+		top: 77%;
 		transform: translate(-50%, -50%);
 		z-index: 2;
 		display: flex;
