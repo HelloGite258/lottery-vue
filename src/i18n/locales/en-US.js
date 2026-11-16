@@ -540,6 +540,8 @@ export default {
   livePage: {
     title: 'Live Draw',
     subtitle: 'TRIS · Official results channel',
+    subtitleChispazo: 'CHISPAZO · Official results channel',
+    chisIssue: 'Draw {no}',
     badge: 'LIVE',
     loading: 'Loading live stream…',
     tapToPlay: 'Tap to play',

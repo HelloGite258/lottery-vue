@@ -540,6 +540,8 @@ export default {
   livePage: {
     title: 'Transmisión de sorteos',
     subtitle: 'TRIS · Canal oficial de resultados',
+    subtitleChispazo: 'CHISPAZO · Canal oficial de resultados',
+    chisIssue: 'Sorteo {no}',
     badge: 'EN VIVO',
     loading: 'Cargando la transmisión…',
     tapToPlay: 'Toca para reproducir',

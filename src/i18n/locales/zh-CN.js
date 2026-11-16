@@ -540,6 +540,8 @@ export default {
   livePage: {
     title: '开奖直播',
     subtitle: 'TRIS · 官方开奖频道',
+    subtitleChispazo: 'CHISPAZO · 官方开奖频道',
+    chisIssue: '第 {no} 期',
     badge: '直播中',
     loading: '正在加载直播画面…',
     tapToPlay: '点击播放',

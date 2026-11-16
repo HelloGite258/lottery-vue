@@ -6,7 +6,17 @@
 		<view class="sec-header">
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('livePage.title') }}</text>
-				<text class="sec-sub">{{ $t('livePage.subtitle') }}</text>
+				<text class="sec-sub">{{ liveKind === 'chispazo' ? $t('livePage.subtitleChispazo') : $t('livePage.subtitle') }}</text>
+			</view>
+			<view class="live-kind-tabs">
+				<view
+					v-for="tab in kindTabs"
+					:key="tab.key"
+					:class="['live-kind-tab', { 'is-active': liveKind === tab.key }]"
+					@tap="selectKind(tab.key)"
+				>
+					<text class="live-kind-text">{{ tab.label }}</text>
+				</view>
 			</view>
 			<view class="live-badge">
 				<text class="live-badge-dot"></text>
@@ -64,42 +74,94 @@
 					</view>
 				</view>
 
-				<!-- 下一期开奖倒计时：按墨西哥城时区本地计算，与下方开奖时间同源 -->
+				<!-- 下一期开奖倒计时：TRIS 按墨西哥城时区本地算；CHISPAZO 走接口三态 -->
 				<view class="countdown-card">
 					<view class="countdown-head">
-						<uni-icons type="clock" size="18" color="#D4AF37"></uni-icons>
+						<uni-icons type="clock" size="18" color="#FFFFFF"></uni-icons>
 						<text class="countdown-title">{{ $t('livePage.countdownTitle') }}</text>
 						<text class="countdown-zone">{{ $t('livePage.scheduleTimezone') }}</text>
 					</view>
-					<view class="countdown-row">
-						<view class="cd-unit">
-							<text class="cd-num">{{ nextDrawCountdown.h }}</text>
-							<text class="cd-label">{{ $t('home.hours') }}</text>
+
+					<!-- CHISPAZO：倒计时 / 摇奖中 / 已开奖号码（对齐开奖历史页状态机） -->
+					<template v-if="liveKind === 'chispazo'">
+						<view v-if="chisHasResult" class="chis-result-row">
+							<view class="chis-result-copy">
+								<text class="chis-result-title">{{ $t('hispazoo.resultTitle') }}</text>
+								<text v-if="chisBatchNo" class="chis-result-issue">{{ $t('livePage.chisIssue', { no: chisBatchNo }) }}</text>
+							</view>
+							<view class="chis-balls">
+								<text v-for="(d, di) in chisResultDigits" :key="'chis-ball-' + di" class="chis-ball">{{ d }}</text>
+							</view>
 						</view>
-						<text class="cd-colon">:</text>
-						<view class="cd-unit">
-							<text class="cd-num">{{ nextDrawCountdown.m }}</text>
-							<text class="cd-label">{{ $t('home.minutes') }}</text>
+						<view v-else-if="chisIsDrawing" class="chis-drawing-row">
+							<view class="chis-orbit"><text></text><text></text><text></text></view>
+							<text class="chis-drawing-text">{{ $t('hispazoo.drawingTitle') }}</text>
 						</view>
-						<text class="cd-colon">:</text>
-						<view class="cd-unit">
-							<text class="cd-num">{{ nextDrawCountdown.s }}</text>
-							<text class="cd-label">{{ $t('home.seconds') }}</text>
+						<view v-else class="countdown-row">
+							<view class="cd-unit">
+								<text class="cd-num">{{ chisCountdownDisplay.h }}</text>
+								<text class="cd-label">{{ $t('home.hours') }}</text>
+							</view>
+							<text class="cd-colon">:</text>
+							<view class="cd-unit">
+								<text class="cd-num">{{ chisCountdownDisplay.m }}</text>
+								<text class="cd-label">{{ $t('home.minutes') }}</text>
+							</view>
+							<text class="cd-colon">:</text>
+							<view class="cd-unit">
+								<text class="cd-num">{{ chisCountdownDisplay.s }}</text>
+								<text class="cd-label">{{ $t('home.seconds') }}</text>
+							</view>
 						</view>
-					</view>
-					<text class="countdown-next">{{ $t('livePage.nextDrawAt', { time: nextDrawCountdown.time }) }}</text>
+						<text v-if="chisSessionName" class="countdown-next">{{ chisSessionName }}</text>
+					</template>
+
+					<!-- TRIS：本地时区倒计时 -->
+					<template v-else>
+						<view class="countdown-row">
+							<view class="cd-unit">
+								<text class="cd-num">{{ nextDrawCountdown.h }}</text>
+								<text class="cd-label">{{ $t('home.hours') }}</text>
+							</view>
+							<text class="cd-colon">:</text>
+							<view class="cd-unit">
+								<text class="cd-num">{{ nextDrawCountdown.m }}</text>
+								<text class="cd-label">{{ $t('home.minutes') }}</text>
+							</view>
+							<text class="cd-colon">:</text>
+							<view class="cd-unit">
+								<text class="cd-num">{{ nextDrawCountdown.s }}</text>
+								<text class="cd-label">{{ $t('home.seconds') }}</text>
+							</view>
+						</view>
+						<text class="countdown-next">{{ $t('livePage.nextDrawAt', { time: nextDrawCountdown.time }) }}</text>
+					</template>
 				</view>
 
-				<!-- 每日开奖时间：墨西哥城时区 -->
+				<!-- 去官方查询开奖结果：紧跟倒计时，跳转 Lotería Nacional 官网 -->
+				<view class="live-link-card" @tap="openOfficialResults">
+					<view class="live-link-badge">
+						<uni-icons type="checkbox-filled" size="20" color="#FFFFFF"></uni-icons>
+					</view>
+					<view class="live-link-copy">
+						<text class="live-link-title">{{ liveKind === 'chispazo' ? $t('hispazoo.officialTitle') : $t('resultsPage.officialSourceTitle') }}</text>
+						<text class="live-link-desc">{{ $t('resultsPage.officialSourceDesc') }}</text>
+					</view>
+					<view class="live-link-btn">
+						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
+					</view>
+				</view>
+
+				<!-- 每日开奖时间：TRIS 本地场次表；CHISPAZO 场次由 /chispazo/sessions 动态给 -->
 				<view class="schedule-card">
 					<view class="schedule-head">
-						<uni-icons type="clock" size="18" color="#D4AF37"></uni-icons>
+						<uni-icons type="clock" size="18" color="#FFFFFF"></uni-icons>
 						<text class="schedule-title">{{ $t('livePage.scheduleTitle') }}</text>
 						<text class="schedule-zone">{{ $t('livePage.scheduleTimezone') }}</text>
 					</view>
 					<view class="schedule-times">
 						<text
-							v-for="(time, index) in drawTimes"
+							v-for="(time, index) in activeDrawTimes"
 							:key="`draw-time-${index}`"
 							class="schedule-time"
 						>{{ time }}</text>
@@ -109,21 +171,21 @@
 
 				<!-- 历史开奖结果：直接内嵌本站开奖历史，与开奖历史页同一套行样式 -->
 				<view class="hist-card">
-					<view class="hist-head">
-						<uni-icons type="calendar" size="18" color="#D4AF37"></uni-icons>
-						<text class="hist-title">{{ $t('livePage.historyTitle') }}</text>
-					</view>
+				<view class="hist-head">
+					<uni-icons type="calendar" size="18" color="#FFFFFF"></uni-icons>
+					<text class="hist-title">{{ $t('livePage.historyTitle') }} · {{ liveKind === 'chispazo' ? 'CHISPAZO' : 'TRIS' }}</text>
+				</view>
 					<template v-for="(row, index) in histRows">
 						<view v-if="row.dateLabel" :key="'d' + row.dateLabel + index" class="hist-date-sep">
 							<view class="hist-date-icon">
-								<uni-icons type="calendar" size="14" color="#C8B08A"></uni-icons>
+								<uni-icons type="calendar" size="14" color="#9CA3AF"></uni-icons>
 							</view>
 							<text class="hist-date-text">{{ row.dateLabel }}</text>
 							<view class="hist-date-line"></view>
 						</view>
 						<view v-else :key="'r' + row.periodNo" class="hist-row">
 							<view class="hist-row-icon">
-								<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#C8B08A"></uni-icons>
+								<uni-icons custom-prefix="iconfont" type="icon-jilu" size="18" color="#9CA3AF"></uni-icons>
 							</view>
 							<view class="hist-row-main">
 								<text class="hist-row-name">{{ row.name }}</text>
@@ -144,20 +206,6 @@
 						<text v-else-if="!histHasMore">{{ $t('balanceRecords.noMore') }}</text>
 					</view>
 				</view>
-
-				<!-- 去官方查询开奖结果：跳转 Lotería Nacional 官网，样式与开奖页官方卡一致 -->
-				<view class="live-link-card" @tap="openOfficialResults">
-					<view class="live-link-badge">
-						<uni-icons type="checkbox-filled" size="20" color="#F3E4C0"></uni-icons>
-					</view>
-					<view class="live-link-copy">
-						<text class="live-link-title">{{ $t('resultsPage.officialSourceTitle') }}</text>
-						<text class="live-link-desc">{{ $t('resultsPage.officialSourceDesc') }}</text>
-					</view>
-					<view class="live-link-btn">
-						<text>{{ $t('resultsPage.officialSourceAction') }}</text>
-					</view>
-				</view>
 			</view>
 		</scroll-view>
 	</view>
@@ -166,8 +214,10 @@
 <script>
 	import siteConfig from '@/config/site.js'
 	import { queryDrawResultsHistory } from '@/api/draw-schedule.js'
+	import { queryChispazoCountdown, queryChispazoDraws, getChispazoSessions } from '@/api/chispazo.js'
 
 	const HISTORY_PAGE_SIZE = 20
+	const CHISPAZO_OFFICIAL_URL = 'https://www.loterianacional.gob.mx/Chispazo/Resultados'
 
 	const CHANNEL_ID = 'UC6-6XViUQcrxykChuQ5gbUw'
 	const DEFAULT_VIDEO_ID = 'wBT-5OXw-LY'
@@ -212,17 +262,18 @@
 		return DEFAULT_EMBED_URL
 	}
 
-	// 从频道 RSS 中取最新一条标题含 Tris 的视频（对齐 zhibo.html）
-	function parseLatestTrisFromXml(xmlText) {
+	// 从频道 RSS 中取最新一条标题匹配关键词的视频（TRIS / CHISPAZO 同一官方频道）
+	function parseLatestVideoFromXml(xmlText, keyword) {
 		try {
 			const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml')
 			const entries = doc.querySelectorAll('entry')
+			const matcher = new RegExp(String(keyword || 'tris'), 'i')
 			for (const entry of entries) {
 				const titleNode = entry.querySelector('title')
 				const title = titleNode ? String(titleNode.textContent || '').trim() : ''
 				const idNode = entry.getElementsByTagName('yt:videoId')[0] || entry.querySelector('videoId')
 				const videoId = idNode ? String(idNode.textContent || '').trim() : ''
-				if (videoId && /tris/i.test(title)) return { videoId, title }
+				if (videoId && matcher.test(title)) return { videoId, title }
 			}
 		} catch (error) {
 			console.warn('parse live rss failed', error)
@@ -231,7 +282,7 @@
 	}
 
 	// 两个公开跨域代理轮询，提高前端直连成功率（对齐 zhibo.html）
-	function fetchLatestTrisVideo() {
+	function fetchLatestVideo(keyword) {
 		const target = encodeURIComponent(CHANNEL_RSS_URL)
 		const fetchers = [
 			async () => {
@@ -250,7 +301,7 @@
 			try {
 				const xmlText = await fetcher()
 				if (!xmlText) return null
-				const latest = parseLatestTrisFromXml(xmlText)
+				const latest = parseLatestVideoFromXml(xmlText, keyword)
 				return latest && /^[A-Za-z0-9_-]{11}$/.test(latest.videoId) ? latest : null
 			} catch (error) {
 				console.warn('fetch live rss via proxy failed', error)
@@ -278,21 +329,66 @@
 		name: 'Live',
 		data() {
 			return {
+				liveKind: 'tris',
 				streamUrl: DEFAULT_WATCH_URL,
 				frameLoaded: false,
 				videoStarted: false,
 				currentTime: Date.now(),
 				drawTimes: ['13:00', '15:00', '17:00', '19:00', '21:00'],
+				// CHISPAZO 每日场次时间由 /chispazo/sessions 动态返回
+				chisDrawTimes: [],
 				// 本站开奖历史：{dateLabel} 日期分隔行 / {periodNo,name,time,digits,mp} 结果行
 				histRows: [],
 				histPage: 0,
 				histLoading: false,
 				histHasMore: true,
 				_histSeen: {},
-				_histLastDate: ''
+				_histLastDate: '',
+				// CHISPAZO 当前期倒计时：服务器时间校准 + 本地走秒
+				chisBatchNo: '',
+				chisSessionName: '',
+				chisRemain: null,
+				chisDrawStatus: null,
+				chisResultNumbers: '',
+				_chisServerOffset: 0,
+				_chisDeadline: 0,
+				_chisPollAt: 0,
+				_chisLoading: false,
+				_chisSeen: {},
+				_chisLastDate: ''
 			}
 		},
 		computed: {
+			kindTabs() {
+				return [
+					{ key: 'tris', label: 'TRIS' },
+					{ key: 'chispazo', label: 'CHISPAZO' }
+				]
+			},
+			// 每日开奖时间：TRIS 用本地固定表，CHISPAZO 用接口场次（接口无数据时回退固定表）
+			activeDrawTimes() {
+				if (this.liveKind === 'chispazo' && this.chisDrawTimes.length) return this.chisDrawTimes
+				return this.drawTimes
+			},
+			chisResultDigits() {
+				return String(this.chisResultNumbers || '')
+					.split(/[\s,，|]+/).map((s) => s.trim()).filter(Boolean)
+			},
+			chisHasResult() {
+				return Number(this.chisDrawStatus) === 1 && this.chisResultDigits.length > 0
+			},
+			chisIsDrawing() {
+				return this.chisRemain === 0 && !this.chisHasResult && !!this.chisBatchNo
+			},
+			chisCountdownDisplay() {
+				const total = Math.max(0, Number(this.chisRemain) || 0)
+				const pad = (n) => String(n).padStart(2, '0')
+				return {
+					h: pad(Math.floor(total / 3600)),
+					m: pad(Math.floor((total % 3600) / 60)),
+					s: pad(total % 60)
+				}
+			},
 			embedUrl() {
 				return buildEmbedUrl(this.streamUrl)
 			},
@@ -337,21 +433,74 @@
 		created() {
 			this.loadStream()
 			this.loadHistPage()
+			this.loadChisSessions()
+			if (this.liveKind === 'chispazo') this.startChisCountdown()
 		},
 		mounted() {
 			// iframe 在部分 WebView 不触发 load，兜底收起加载态，别让用户一直盯着转圈
 			this.frameTimer = setTimeout(() => { this.frameLoaded = true }, 6000)
-			// 倒计时每秒走一次
-			this.clockTimer = setInterval(() => { this.currentTime = Date.now() }, 1000)
+			// 倒计时每秒走一次；CHISPAZO 接口倒计时也在这里本地递减
+			this.clockTimer = setInterval(() => {
+				this.currentTime = Date.now()
+				if (this.liveKind === 'chispazo') this.tickChisCountdown()
+			}, 1000)
 		},
 		beforeUnmount() {
 			clearTimeout(this.frameTimer)
 			clearInterval(this.clockTimer)
+			this.stopChisCountdown()
+		},
+		// 直播是底部 Tab 页，切走/切回时暂停与恢复轮询，避免后台空转
+		deactivated() {
+			clearTimeout(this.frameTimer)
+			clearInterval(this.clockTimer)
+			this.stopChisCountdown()
+		},
+		activated() {
+			this.frameTimer = setTimeout(() => { this.frameLoaded = true }, 6000)
+			this.clockTimer = setInterval(() => {
+				this.currentTime = Date.now()
+				if (this.liveKind === 'chispazo') this.tickChisCountdown()
+			}, 1000)
+			if (this.liveKind === 'chispazo') {
+				this.startChisCountdown()
+				this.loadChisSessions()
+			}
 		},
 		methods: {
-			// 对齐 zhibo.html：拉 TRIS 频道 RSS 取最新一期视频，失败用默认开奖视频
+			// 顶部彩种切换：视频 / 倒计时 / 历史 / 官方链接整页联动
+			selectKind(key) {
+				if (this.liveKind === key || !['tris', 'chispazo'].includes(key)) return
+				this.liveKind = key
+				// 切彩种即重置播放器：回到封面，重新拉对应彩种的视频
+				this.videoStarted = false
+				this.frameLoaded = false
+				this.streamUrl = DEFAULT_WATCH_URL
+				this.loadStream()
+
+				// 重置历史分页状态，避免两个彩种的数据串在一起
+				this.histRows = []
+				this.histPage = 0
+				this.histHasMore = true
+				this.histLoading = false
+				this._histSeen = {}
+				this._histLastDate = ''
+				this.loadHistPage()
+
+				if (key === 'chispazo') {
+					this.startChisCountdown()
+					this.loadChisSessions()
+				} else {
+					this.stopChisCountdown()
+				}
+			},
+			// 对齐 zhibo.html：同一官方频道 RSS，按彩种关键词取最新一期视频，失败用默认开奖视频
 			async loadStream() {
-				const latest = await fetchLatestTrisVideo()
+				const keyword = this.liveKind === 'chispazo' ? 'chispazo' : 'tris'
+				const latest = await fetchLatestVideo(keyword)
+				// 切换过程中用户可能又切了彩种，丢弃过期结果
+				const expected = this.liveKind === 'chispazo' ? 'chispazo' : 'tris'
+				if (keyword !== expected) return
 				const finalUrl = latest
 					? `https://www.youtube.com/watch?v=${latest.videoId}`
 					: DEFAULT_WATCH_URL
@@ -360,6 +509,88 @@
 					this.streamUrl = finalUrl
 					this.frameLoaded = false
 				}
+			},
+			// ── CHISPAZO 倒计时：服务器时间校准，本地走秒，跨期/摇奖时按需回接口 ──
+			startChisCountdown() {
+				if (this._chisClock) return
+				this.loadChisCountdown()
+				this._chisClock = setInterval(() => {
+					if (Date.now() >= this._chisPollAt) this.loadChisCountdown()
+				}, 1000)
+			},
+			stopChisCountdown() {
+				if (this._chisClock) {
+					clearInterval(this._chisClock)
+					this._chisClock = null
+				}
+			},
+			tickChisCountdown() {
+				if (this.chisRemain != null && this.chisRemain > 0 && this._chisDeadline) {
+					this.chisRemain = Math.max(0, Math.ceil((this._chisDeadline - Date.now()) / 1000))
+					if (this.chisRemain === 0) this._chisPollAt = Date.now()
+				}
+			},
+			loadChisCountdown() {
+				if (this._chisLoading) return
+				this._chisLoading = true
+				queryChispazoCountdown()
+					.then((data) => this.applyChisCountdown(data))
+					.catch(() => { this._chisPollAt = Date.now() + 5000 })
+					.finally(() => { this._chisLoading = false })
+			},
+			applyChisCountdown(data) {
+				if (!data) { this._chisPollAt = Date.now() + 15000; return }
+				const nowText = data.nowTime ? String(data.nowTime).trim() : ''
+				const parsed = nowText ? new Date(nowText.replace(/-/g, '/')) : null
+				if (parsed && !Number.isNaN(parsed.getTime())) this._chisServerOffset = parsed.getTime() - Date.now()
+				const batchNo = String(data.batchNo == null ? '' : data.batchNo)
+				const rawRemain = data.remainSeconds
+				const remain = rawRemain === null || rawRemain === undefined || rawRemain === '' ? null : Math.max(0, Math.floor(Number(rawRemain)))
+				const drawStatus = data.drawStatus === null || data.drawStatus === undefined || data.drawStatus === '' ? null : Number(data.drawStatus)
+				const resultNumbers = String(data.resultNumbers == null ? '' : data.resultNumbers)
+
+				if (this.chisBatchNo && batchNo && batchNo !== this.chisBatchNo) {
+					this.chisResultNumbers = ''
+					this.chisDrawStatus = null
+				}
+				this.chisBatchNo = batchNo
+				this.chisSessionName = String(data.sessionName || '')
+				this.chisDrawStatus = Number.isFinite(drawStatus) ? drawStatus : null
+				this.chisResultNumbers = resultNumbers
+
+				if (remain != null && Number.isFinite(remain) && remain > 0) {
+					this.chisRemain = remain
+					this._chisDeadline = Date.now() + remain * 1000
+					this._chisPollAt = this._chisDeadline
+				} else if (remain === 0) {
+					this.chisRemain = 0
+					this._chisDeadline = 0
+					const hasResult = this.chisDrawStatus === 1 && this.chisResultDigits.length > 0
+					this._chisPollAt = Date.now() + (hasResult ? 15000 : 3000)
+				} else {
+					this.chisRemain = null
+					this._chisDeadline = 0
+					this._chisPollAt = Date.now() + 15000
+				}
+			},
+			// CHISPAZO 每日开奖时间：从场次接口取 drawTime，去重排序后给场次卡展示
+			loadChisSessions() {
+				if (this.chisDrawTimes.length) return
+				getChispazoSessions().then((payload) => {
+					const rows = Array.isArray(payload)
+						? payload
+						: (payload && Array.isArray(payload.sessions) ? payload.sessions : [])
+					const seen = {}
+					const times = []
+					rows.forEach((item) => {
+						const time = this.extractHHmm((item && (item.drawTime || item.drawDatetime)) || '')
+						if (time && !seen[time]) {
+							seen[time] = true
+							times.push(time)
+						}
+					})
+					if (times.length) this.chisDrawTimes = times.sort()
+				}).catch(() => {})
 			},
 			startVideo() {
 				this.videoStarted = true
@@ -373,32 +604,46 @@
 			},
 			loadHistPage() {
 				if (this.histLoading || !this.histHasMore) return
+				const kind = this.liveKind
 				const pageNo = this.histPage + 1
 				this.histLoading = true
-				queryDrawResultsHistory('TRIS', pageNo, HISTORY_PAGE_SIZE)
-					.then((list) => {
-						const raw = Array.isArray(list) ? list : []
+				const requestPromise = kind === 'chispazo'
+					? queryChispazoDraws({ pageNo, pageSize: HISTORY_PAGE_SIZE })
+					: queryDrawResultsHistory('TRIS', pageNo, HISTORY_PAGE_SIZE)
+
+				requestPromise
+					.then((payload) => {
+						// 切换过程中结果过期则丢弃
+						if (this.liveKind !== kind) return
+						const raw = kind === 'chispazo'
+							? (payload && Array.isArray(payload.records) ? payload.records : [])
+							: (Array.isArray(payload) ? payload : [])
 						raw.forEach((item) => {
-							const periodNo = String(item.periodNo || '')
+							const periodNo = String(kind === 'chispazo' ? (item.batchNo || '') : (item.periodNo || ''))
 							const digits = String(item.resultNumbers == null ? '' : item.resultNumbers)
 								.split(',').map((s) => s.trim()).filter((s) => s !== '')
 							if (!periodNo || !digits.length || this._histSeen[periodNo]) return
 							this._histSeen[periodNo] = true
-							const date = String(item.drawDate || '')
+							const date = String(kind === 'chispazo' ? (item.sessionDate || '') : (item.drawDate || ''))
 							if (date && date !== this._histLastDate) {
 								this._histLastDate = date
 								this.histRows.push({ dateLabel: date })
 							}
 							this.histRows.push({
 								periodNo,
-								name: String(item.matchesName || item.matchesCode || ''),
-								time: this.extractHHmm(item.drawTime || item.drawDatetime || ''),
+								name: kind === 'chispazo' ? 'CHISPAZO' : String(item.matchesName || item.matchesCode || ''),
+								time: kind === 'chispazo' ? '' : this.extractHHmm(item.drawTime || item.drawDatetime || ''),
 								digits,
-								mp: !!item.resultMp
+								mp: kind === 'chispazo' ? false : !!item.resultMp
 							})
 						})
 						this.histPage = pageNo
-						this.histHasMore = raw.length >= HISTORY_PAGE_SIZE
+						if (kind === 'chispazo') {
+							const pages = Number(payload && payload.pages)
+							this.histHasMore = Number.isFinite(pages) && pages > 0 ? pageNo < pages : raw.length >= HISTORY_PAGE_SIZE
+						} else {
+							this.histHasMore = raw.length >= HISTORY_PAGE_SIZE
+						}
 					})
 					.catch(() => { this.histHasMore = false })
 					.finally(() => { this.histLoading = false })
@@ -408,7 +653,9 @@
 				return match ? `${match[1].padStart(2, '0')}:${match[2]}` : ''
 			},
 			openOfficialResults() {
-				const url = String(siteConfig.officialResultsUrl || '').trim()
+				const url = this.liveKind === 'chispazo'
+					? CHISPAZO_OFFICIAL_URL
+					: String(siteConfig.officialResultsUrl || '').trim()
 				if (!url) return
 				// #ifdef H5
 				if (typeof window !== 'undefined' && typeof window.open === 'function') {
@@ -464,12 +711,12 @@
 		z-index: 0;
 		pointer-events: none;
 		background:
-			radial-gradient(ellipse 56% 40% at 50% 0%, rgba(212, 175, 90, 0.14), transparent 72%),
-			radial-gradient(ellipse 40% 30% at 90% 70%, rgba(176, 108, 40, 0.1), transparent 76%),
-			linear-gradient(180deg, #12100c 0%, #070707 52%, #050505 100%);
+			radial-gradient(ellipse 56% 40% at 50% 0%, rgba(255, 255, 255, 0.14), transparent 72%),
+			radial-gradient(ellipse 40% 30% at 90% 70%, rgba(255, 255, 255, 0.025), transparent 76%),
+			linear-gradient(180deg, #101012 0%, #070707 52%, #050505 100%);
 	}
 
-	/* 顶部导航栏：与首页 topbar 同规格（58px + 安全区、#0B0B0D + 金线） */
+	/* 顶部导航栏：与首页 topbar 同规格（58px + 安全区、#0B0B0D + 中性分隔线） */
 	.sec-header {
 		position: absolute;
 		left: 0;
@@ -485,10 +732,10 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
+			radial-gradient(85% 35% at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 100%),
 			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
 	}
 
@@ -500,7 +747,7 @@
 	}
 
 	.sec-title {
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 16px;
 		font-weight: 800;
 		line-height: 1.2;
@@ -509,12 +756,52 @@
 
 	.sec-sub {
 		margin-top: 2px;
-		color: rgba(200, 176, 138, 0.68);
+		color: rgba(235, 243, 251, 0.68);
 		font-size: 10px;
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	/* 彩种切换：TRIS / CHISPAZO 胶囊标签（对齐开奖历史页的 rh-kind-tabs） */
+	.live-kind-tabs {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 3px;
+		padding: 3px;
+		border: 1px solid rgba(255, 255, 255, 0.18);
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.36);
+	}
+
+	.live-kind-tab {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 46px;
+		height: 26px;
+		padding: 0 10px;
+		border-radius: 999px;
+		transition: background 160ms ease;
+	}
+
+	.live-kind-tab.is-active {
+		background: var(--th-accent);
+		box-shadow: 0 2px 8px rgba(var(--th-accent-rgb), 0.24);
+	}
+
+	.live-kind-text {
+		color: rgba(235, 243, 251, 0.78);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.3px;
+		white-space: nowrap;
+	}
+
+	.live-kind-tab.is-active .live-kind-text {
+		color: var(--th-on-accent);
 	}
 
 	.live-badge {
@@ -523,9 +810,9 @@
 		align-items: center;
 		gap: 6px;
 		padding: 6px 12px;
-		border: 1px solid rgba(212, 175, 90, 0.42);
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		border-radius: 999px;
-		background: linear-gradient(135deg, rgba(212, 175, 90, 0.16), rgba(212, 175, 90, 0.04));
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
 	}
 
 	.live-badge-dot,
@@ -539,7 +826,7 @@
 	}
 
 	.live-badge-text {
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 11px;
 		font-weight: 800;
 		letter-spacing: 0.5px;
@@ -557,8 +844,8 @@
 		width: 100%;
 		max-width: 1180px;
 		margin: 0 auto;
-		/* 底部留白要越过 tabbar 凸起金币按钮，否则最后一张卡被压住、滑不到底 */
-		padding: calc(58px + env(safe-area-inset-top) + 18px) 16px calc(140rpx + env(safe-area-inset-bottom));
+		/* 底部留白要完全越过 tabbar 凸起金币按钮，否则最后一张卡被压住、滑不到底 */
+		padding: calc(58px + env(safe-area-inset-top) + 18px) 16px calc(260rpx + env(safe-area-inset-bottom));
 	}
 
 	.live-ambient {
@@ -569,7 +856,7 @@
 		height: 300px;
 		transform: translateX(-50%);
 		pointer-events: none;
-		background: radial-gradient(ellipse at 50% 30%, rgba(212, 175, 90, 0.1), transparent 72%);
+		background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.1), transparent 72%);
 		filter: blur(12px);
 	}
 
@@ -577,10 +864,10 @@
 		position: relative;
 		box-sizing: border-box;
 		padding: 18rpx;
-		border: 1px solid rgba(212, 175, 90, 0.28);
+		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 24rpx;
-		background: linear-gradient(180deg, rgba(26, 23, 17, 0.96), rgba(9, 8, 7, 0.98));
-		box-shadow: 0 18rpx 50rpx rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 226, 160, 0.08);
+		background: linear-gradient(180deg, rgba(23, 23, 25, 0.96), rgba(12, 12, 13, 0.98));
+		box-shadow: 0 18rpx 50rpx rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 	}
 
 	.player-head {
@@ -598,14 +885,14 @@
 	}
 
 	.player-head-label text {
-		color: #D8B78A;
+		color: #EBF3FB;
 		font-size: 22rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
 	}
 
 	.player-head-title {
-		color: rgba(243, 228, 192, 0.72);
+		color: rgba(255, 255, 255, 0.72);
 		font-size: 22rpx;
 		white-space: nowrap;
 	}
@@ -619,7 +906,7 @@
 		overflow: hidden;
 		border-radius: 14rpx;
 		background: #000;
-		box-shadow: inset 0 0 0 1px rgba(212, 175, 90, 0.16);
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 	}
 
 	.live-iframe {
@@ -631,7 +918,7 @@
 		border: 0;
 	}
 
-	/* 封面遮罩：黑金渐变兜底，即使缩略图加载不出来也有可点的播放入口 */
+	/* 封面遮罩：深灰渐变兜底，即使缩略图加载不出来也有可点的播放入口 */
 	.video-cover {
 		position: absolute;
 		inset: 0;
@@ -642,7 +929,7 @@
 		justify-content: center;
 		gap: 18rpx;
 		overflow: hidden;
-		background: radial-gradient(ellipse at 50% 40%, #241c0f 0%, #0b0906 72%);
+		background: radial-gradient(ellipse at 50% 40%, #18181A 0%, #0b0b0c 72%);
 	}
 
 	.video-cover-img {
@@ -656,17 +943,17 @@
 	.video-cover-mask {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(180deg, rgba(5, 4, 3, 0.32) 0%, rgba(5, 4, 3, 0.72) 100%);
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.72) 100%);
 	}
 
 	.cover-play {
 		position: relative;
 		width: 128rpx;
 		height: 128rpx;
-		border: 2rpx solid rgba(212, 175, 90, 0.72);
+		border: 2rpx solid rgba(var(--th-accent-rgb), 0.85);
 		border-radius: 50%;
-		background: rgba(212, 175, 90, 0.16);
-		box-shadow: 0 0 40rpx rgba(212, 175, 90, 0.28);
+		background: rgba(var(--th-accent-rgb), 0.14);
+		box-shadow: 0 0 40rpx rgba(var(--th-accent-rgb), 0.22);
 	}
 
 	.cover-play::after {
@@ -680,12 +967,12 @@
 		margin-left: -8rpx;
 		border-top: 20rpx solid transparent;
 		border-bottom: 20rpx solid transparent;
-		border-left: 34rpx solid #ffd76a;
+		border-left: 34rpx solid var(--th-accent);
 	}
 
 	.cover-text {
 		position: relative;
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 24rpx;
 		font-weight: 700;
 		letter-spacing: 2rpx;
@@ -700,14 +987,14 @@
 		justify-content: center;
 		gap: 12rpx;
 		pointer-events: none;
-		background: radial-gradient(ellipse at 50% 50%, rgba(212, 175, 90, 0.1), rgba(0, 0, 0, 0.94) 72%);
+		background: radial-gradient(ellipse at 50% 50%, #1A1A1D 0%, #080808 72%);
 	}
 
 	.placeholder-ring {
 		position: absolute;
 		width: 100rpx;
 		height: 100rpx;
-		border: 2rpx solid rgba(212, 175, 90, 0.28);
+		border: 2rpx solid rgba(255, 255, 255, 0.14);
 		border-radius: 50%;
 		animation: live-ring-pulse 1.8s ease-out infinite;
 	}
@@ -719,13 +1006,13 @@
 		margin-left: 10rpx;
 		border-top: 22rpx solid transparent;
 		border-bottom: 22rpx solid transparent;
-		border-left: 36rpx solid #ffd76a;
-		filter: drop-shadow(0 0 12rpx rgba(212, 175, 90, 0.6));
+		border-left: 36rpx solid var(--th-accent);
+		filter: drop-shadow(0 0 12rpx rgba(255, 255, 255, 0.6));
 	}
 
 	.placeholder-text {
 		position: relative;
-		color: rgba(243, 228, 192, 0.76);
+		color: rgba(255, 255, 255, 0.76);
 		font-size: 22rpx;
 	}
 
@@ -738,12 +1025,12 @@
 	}
 
 	.fallback-text {
-		color: rgba(216, 183, 138, 0.72);
+		color: rgba(235, 243, 251, 0.72);
 		font-size: 21rpx;
 	}
 
 	.fallback-link {
-		color: #ffd76a;
+		color: var(--th-accent);
 		font-size: 21rpx;
 		font-weight: 800;
 		text-decoration: underline;
@@ -754,9 +1041,9 @@
 		box-sizing: border-box;
 		margin-top: 24rpx;
 		padding: 24rpx;
-		border: 1px solid rgba(212, 175, 90, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, rgba(22, 19, 14, 0.92), rgba(9, 8, 7, 0.94));
+		background: linear-gradient(180deg, rgba(22, 22, 24, 0.92), rgba(12, 12, 13, 0.94));
 	}
 
 	.schedule-head {
@@ -766,14 +1053,14 @@
 	}
 
 	.schedule-title {
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
 
 	.schedule-zone {
 		margin-left: auto;
-		color: rgba(216, 183, 138, 0.66);
+		color: rgba(235, 243, 251, 0.66);
 		font-size: 20rpx;
 	}
 
@@ -787,10 +1074,10 @@
 	.schedule-time {
 		min-width: 116rpx;
 		padding: 10rpx 0;
-		border: 1px solid rgba(212, 175, 90, 0.22);
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 10rpx;
-		background: rgba(212, 175, 90, 0.06);
-		color: #ffd76a;
+		background: rgba(255, 255, 255, 0.06);
+		color: var(--th-accent);
 		font-size: 24rpx;
 		font-weight: 700;
 		text-align: center;
@@ -810,10 +1097,10 @@
 		box-sizing: border-box;
 		margin-top: 24rpx;
 		padding: 24rpx;
-		border: 1px solid rgba(212, 175, 90, 0.28);
+		border: 1px solid rgba(255, 255, 255, 0.28);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, rgba(26, 23, 17, 0.96), rgba(9, 8, 7, 0.98));
-		box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 226, 160, 0.08);
+		background: linear-gradient(180deg, rgba(23, 23, 25, 0.96), rgba(12, 12, 13, 0.98));
+		box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 	}
 
 	.countdown-head {
@@ -825,7 +1112,7 @@
 	.countdown-title {
 		flex: 1;
 		min-width: 0;
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.3;
@@ -833,7 +1120,7 @@
 
 	.countdown-zone {
 		flex-shrink: 0;
-		color: rgba(216, 183, 138, 0.66);
+		color: rgba(235, 243, 251, 0.66);
 		font-size: 20rpx;
 		text-align: right;
 		white-space: nowrap;
@@ -853,28 +1140,28 @@
 		align-items: center;
 		min-width: 116rpx;
 		padding: 16rpx 0 12rpx;
-		border: 1px solid rgba(212, 175, 90, 0.24);
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 14rpx;
-		background: rgba(212, 175, 90, 0.07);
+		background: rgba(255, 255, 255, 0.07);
 	}
 
 	.cd-num {
-		color: #ffd76a;
+		color: var(--th-accent);
 		font-size: 48rpx;
 		font-weight: 800;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
-		text-shadow: 0 0 20rpx rgba(212, 175, 90, 0.3);
+		text-shadow: none;
 	}
 
 	.cd-label {
 		margin-top: 12rpx;
-		color: rgba(216, 183, 138, 0.7);
+		color: rgba(235, 243, 251, 0.7);
 		font-size: 20rpx;
 	}
 
 	.cd-colon {
-		color: rgba(255, 215, 106, 0.7);
+		color: rgba(255, 255, 255, 0.5);
 		font-size: 40rpx;
 		font-weight: 800;
 		line-height: 1.4;
@@ -888,6 +1175,97 @@
 		text-align: center;
 	}
 
+	/* CHISPAZO 已开奖号码行 */
+	.chis-result-row {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14rpx;
+		padding: 6rpx 0 2rpx;
+	}
+
+	.chis-result-copy {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+	}
+
+	.chis-result-title {
+		color: #FFFFFF;
+		font-size: 26rpx;
+		font-weight: 800;
+	}
+
+	.chis-result-issue {
+		color: rgba(235, 243, 251, 0.7);
+		font-size: 20rpx;
+	}
+
+	.chis-balls {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10rpx;
+	}
+
+	.chis-ball {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 56rpx;
+		height: 56rpx;
+		padding: 0 8rpx;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 12rpx;
+		background: linear-gradient(180deg, #232326, #121214);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 8px rgba(0, 0, 0, 0.4);
+		color: #FFFFFF;
+		font-size: 30rpx;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* CHISPAZO 摇奖中：轨道光点 + 文案 */
+	.chis-drawing-row {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16rpx;
+		padding: 6rpx 0;
+	}
+
+	.chis-orbit {
+		position: relative;
+		width: 96rpx;
+		height: 96rpx;
+		border: 2px solid rgba(255, 255, 255, 0.18);
+		border-top-color: var(--th-accent);
+		border-radius: 50%;
+		animation: chis-orbit-spin 1.1s linear infinite;
+	}
+
+	.chis-orbit text {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 12rpx;
+		height: 12rpx;
+		margin: -6rpx 0 0 -6rpx;
+		border-radius: 50%;
+		background: var(--th-accent);
+		box-shadow: 0 0 12px rgba(var(--th-accent-rgb), 0.8);
+	}
+
+	.chis-drawing-text {
+		color: var(--th-accent);
+		font-size: 26rpx;
+		font-weight: 800;
+	}
+
+	@keyframes chis-orbit-spin {
+		to { transform: rotate(360deg); }
+	}
+
 	/* 历史结果 / 官方查询入口卡，与开奖页官方卡同一视觉语言 */
 	.live-link-card {
 		display: flex;
@@ -896,9 +1274,9 @@
 		box-sizing: border-box;
 		margin-top: 20rpx;
 		padding: 22rpx 20rpx;
-		border: 1px solid rgba(212, 175, 90, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 18rpx;
-		background: linear-gradient(180deg, rgba(22, 19, 14, 0.92), rgba(9, 8, 7, 0.94));
+		background: linear-gradient(180deg, rgba(22, 22, 24, 0.92), rgba(12, 12, 13, 0.94));
 	}
 
 	.live-link-badge {
@@ -908,9 +1286,9 @@
 		justify-content: center;
 		width: 64rpx;
 		height: 64rpx;
-		border: 1px solid rgba(212, 175, 90, 0.32);
+		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 50%;
-		background: rgba(212, 175, 90, 0.12);
+		background: rgba(255, 255, 255, 0.12);
 	}
 
 	.live-link-copy {
@@ -922,14 +1300,14 @@
 	}
 
 	.live-link-title {
-		color: rgba(243, 228, 192, 0.95);
+		color: rgba(255, 255, 255, 0.95);
 		font-size: 25rpx;
 		font-weight: 800;
 		line-height: 1.2;
 	}
 
 	.live-link-desc {
-		color: rgba(216, 183, 138, 0.6);
+		color: rgba(235, 243, 251, 0.6);
 		font-size: 20rpx;
 		line-height: 1.3;
 	}
@@ -938,8 +1316,8 @@
 		flex: 0 0 auto;
 		padding: 10rpx 26rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #fff0bd 0%, #ffd76a 45%, #d4af37 100%);
-		color: #2a1a05;
+		background: var(--th-accent);
+		color: var(--th-on-accent);
 		font-size: 22rpx;
 		font-weight: 800;
 	}
@@ -950,9 +1328,9 @@
 		box-sizing: border-box;
 		margin-top: 24rpx;
 		padding: 24rpx 20rpx;
-		border: 1px solid rgba(212, 175, 90, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, rgba(22, 19, 14, 0.92), rgba(9, 8, 7, 0.94));
+		background: linear-gradient(180deg, rgba(22, 22, 24, 0.92), rgba(12, 12, 13, 0.94));
 	}
 
 	.hist-head {
@@ -963,7 +1341,7 @@
 	}
 
 	.hist-title {
-		color: #F3E4C0;
+		color: #FFFFFF;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
@@ -983,12 +1361,12 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: #C8B08A;
+		color: #9CA3AF;
 	}
 
 	.hist-date-text {
 		flex-shrink: 0;
-		color: #8C8275;
+		color: #9CA3AF;
 		font-size: 12.5px;
 		font-weight: 600;
 		letter-spacing: 0.6px;
@@ -999,7 +1377,7 @@
 		flex: 1;
 		height: 1px;
 		min-width: 40px;
-		background: linear-gradient(90deg, rgba(212, 175, 115, 0.3) 0%, rgba(212, 175, 115, 0.1) 46%, transparent 100%);
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 100%);
 	}
 
 	.hist-row {
@@ -1019,7 +1397,7 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: #C8B08A;
+		color: #9CA3AF;
 	}
 
 	.hist-row-main {
@@ -1038,7 +1416,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: #F3E5D0;
+		color: #FFFFFF;
 		font-size: 14.5px;
 		font-weight: 700;
 		text-align: left;
@@ -1056,7 +1434,7 @@
 	.hist-row-time,
 	.hist-row-period {
 		text-align: left;
-		color: #8C8275;
+		color: #9CA3AF;
 		font-weight: 500;
 		white-space: nowrap;
 	}
@@ -1087,8 +1465,8 @@
 		height: 28px;
 		font-size: 13px;
 		font-weight: 800;
-		color: #E5D2AE;
-		background: radial-gradient(circle at 35% 32%, #3E3A33 0%, #242019 55%, #121110 100%);
+		color: #FFFFFF;
+		background: radial-gradient(circle at 35% 32%, #3A3A3F 0%, #242428 55%, #121214 100%);
 		box-shadow: 0 3px 5px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.14);
 	}
 
@@ -1099,18 +1477,18 @@
 		font-size: 11px;
 		font-weight: 800;
 		background: rgba(255, 255, 255, 0.06);
-		color: #6E6559;
+		color: #6E7280;
 	}
 
 	.hist-mp.on {
-		background: rgba(223, 199, 158, 0.16);
-		color: #DFC79E;
+		background: rgba(var(--th-accent-rgb), 0.16);
+		color: var(--th-accent);
 	}
 
 	.hist-state {
 		padding: 16px 0 4px;
 		text-align: center;
-		color: #6E6559;
+		color: #6E7280;
 		font-size: 12px;
 	}
 
@@ -1122,5 +1500,15 @@
 	@keyframes live-ring-pulse {
 		0% { transform: scale(0.8); opacity: 0.9; }
 		100% { transform: scale(1.6); opacity: 0; }
+	}
+
+	/* 窄屏（<400px）：标题 + 彩种切换 + 直播徽章三段同排会挤，收起徽章文字只留呼吸点 */
+	@media (max-width: 400px) {
+		.sec-header { gap: 8px; padding-right: 12px; padding-left: 12px; }
+		.live-kind-tab { min-width: 40px; padding: 0 8px; }
+		.live-kind-text { font-size: 10px; }
+		.live-badge { padding: 6px 8px; }
+		.live-badge-text { display: none; }
+		.sec-sub { font-size: 9px; }
 	}
 </style>
