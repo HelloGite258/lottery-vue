@@ -542,6 +542,7 @@ export default {
     subtitle: 'TRIS · Canal oficial de resultados',
     badge: 'EN VIVO',
     loading: 'Cargando la transmisión…',
+    tapToPlay: 'Toca para reproducir',
     scheduleTitle: 'Horarios de sorteos',
     scheduleTimezone: 'Ciudad de México (CDMX)',
     scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',

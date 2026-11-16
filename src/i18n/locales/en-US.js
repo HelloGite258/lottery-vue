@@ -542,6 +542,7 @@ export default {
     subtitle: 'TRIS · Official results channel',
     badge: 'LIVE',
     loading: 'Loading live stream…',
+    tapToPlay: 'Tap to play',
     scheduleTitle: 'Daily draw times',
     scheduleTimezone: 'Mexico City time',
     scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',

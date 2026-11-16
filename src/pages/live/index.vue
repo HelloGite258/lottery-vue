@@ -2,11 +2,8 @@
 	<view class="live-page">
 		<view class="page-bg"></view>
 
-		<!-- 顶部导航栏：与站内其他二级页同规格 -->
+		<!-- 顶部导航栏：直播是底部 Tab 页，不需要返回按钮 -->
 		<view class="sec-header">
-			<view class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
-			</view>
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('livePage.title') }}</text>
 				<text class="sec-sub">{{ $t('livePage.subtitle') }}</text>
@@ -32,8 +29,20 @@
 					</view>
 
 					<view class="video-container">
+						<!-- 封面遮罩：点击才开始加载 iframe，避免一进页面就暴露 YouTube 的机器人验证页 -->
+						<view v-if="!videoStarted" class="video-cover" @tap="startVideo">
+							<image
+								v-if="posterUrl"
+								class="video-cover-img"
+								:src="posterUrl"
+								mode="aspectFill"
+							></image>
+							<view class="video-cover-mask"></view>
+							<view class="cover-play"></view>
+							<text class="cover-text">{{ $t('livePage.tapToPlay') }}</text>
+						</view>
 						<iframe
-							v-if="embedUrl"
+							v-if="videoStarted && embedUrl"
 							:key="embedUrl"
 							class="live-iframe"
 							:src="embedUrl"
@@ -42,14 +51,14 @@
 							allowfullscreen="true"
 							@load="onFrameLoad"
 						></iframe>
-						<view v-if="!frameLoaded" class="video-placeholder">
+						<view v-if="videoStarted && !frameLoaded" class="video-placeholder">
 							<view class="placeholder-ring"></view>
 							<view class="placeholder-play"></view>
 							<text class="placeholder-text">{{ $t('livePage.loading') }}</text>
 						</view>
 					</view>
 
-					<view class="fallback-tip">
+				<view class="fallback-tip">
 						<text class="fallback-text">{{ $t('livePage.fallbackText') }}</text>
 						<text class="fallback-link" @tap="openYouTube">{{ $t('livePage.fallbackLink') }}</text>
 					</view>
@@ -188,12 +197,18 @@
 			return {
 				streamUrl: DEFAULT_WATCH_URL,
 				frameLoaded: false,
+				videoStarted: false,
 				drawTimes: ['13:00', '15:00', '17:00', '19:00', '21:00']
 			}
 		},
 		computed: {
 			embedUrl() {
 				return buildEmbedUrl(this.streamUrl)
+			},
+			// YouTube 视频封面做点击前的遮罩，加载不出来时用 CSS 渐变兜底
+			posterUrl() {
+				const id = extractYouTubeId(this.streamUrl) || DEFAULT_VIDEO_ID
+				return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 			},
 			// 兜底外链保留后台原始地址（含频道主页），比固定视频更贴近运营配置
 			externalUrl() {
@@ -244,6 +259,9 @@
 					this.frameLoaded = false
 				}
 			},
+			startVideo() {
+				this.videoStarted = true
+			},
 			onFrameLoad() {
 				this.frameLoaded = true
 			},
@@ -263,10 +281,6 @@
 				// #endif
 				uni.setClipboardData({ data: url })
 			},
-			goBack() {
-				if (getCurrentPages().length > 1) uni.navigateBack({ delta: 1 })
-				else uni.reLaunch({ url: '/home' })
-			}
 		}
 	}
 </script>
@@ -317,21 +331,6 @@
 		background-image:
 			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
 			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
-	}
-
-	.sec-back {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		box-sizing: border-box;
-		width: 28px;
-		height: 28px;
-		padding: 4px;
-		border: 0;
-		border-radius: 10px;
-		background: transparent;
-		color: #C8B08A;
 	}
 
 	.sec-copy {
@@ -470,6 +469,66 @@
 		width: 100%;
 		height: 100%;
 		border: 0;
+	}
+
+	/* 封面遮罩：黑金渐变兜底，即使缩略图加载不出来也有可点的播放入口 */
+	.video-cover {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 18rpx;
+		overflow: hidden;
+		background: radial-gradient(ellipse at 50% 40%, #241c0f 0%, #0b0906 72%);
+	}
+
+	.video-cover-img {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.video-cover-mask {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(5, 4, 3, 0.32) 0%, rgba(5, 4, 3, 0.72) 100%);
+	}
+
+	.cover-play {
+		position: relative;
+		width: 128rpx;
+		height: 128rpx;
+		border: 2rpx solid rgba(212, 175, 90, 0.72);
+		border-radius: 50%;
+		background: rgba(212, 175, 90, 0.16);
+		box-shadow: 0 0 40rpx rgba(212, 175, 90, 0.28);
+	}
+
+	.cover-play::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 0;
+		height: 0;
+		margin-top: -20rpx;
+		margin-left: -8rpx;
+		border-top: 20rpx solid transparent;
+		border-bottom: 20rpx solid transparent;
+		border-left: 34rpx solid #ffd76a;
+	}
+
+	.cover-text {
+		position: relative;
+		color: #F3E4C0;
+		font-size: 24rpx;
+		font-weight: 700;
+		letter-spacing: 2rpx;
 	}
 
 	.video-placeholder {

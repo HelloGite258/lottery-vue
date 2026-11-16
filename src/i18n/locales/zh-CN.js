@@ -542,6 +542,7 @@ export default {
     subtitle: 'TRIS · 官方开奖频道',
     badge: '直播中',
     loading: '正在加载直播画面…',
+    tapToPlay: '点击播放',
     scheduleTitle: '每日开奖时间',
     scheduleTimezone: '墨西哥城时间',
     scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',
