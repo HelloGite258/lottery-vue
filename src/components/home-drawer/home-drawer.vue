@@ -8,14 +8,10 @@
 		<view class="drawer-mask" @tap.stop="closeDrawer" @touchmove.stop.prevent></view>
 		<view class="drawer-panel" @tap.stop @touchmove.stop>
 			<view class="drawer-head">
-				<view class="drawer-brand">
-					<image
-						v-if="siteLogo"
-						class="drawer-logo"
-						:src="siteLogo"
-						mode="heightFix"
-					></image>
-					<text v-else class="drawer-brand-text">{{ siteName }}</text>
+				<view class="drawer-brand" :aria-label="siteName">
+					<!-- 品牌标识改为文字字标（衬线 + 香槟金渐变）；原图片 logo 保留注释便于恢复 -->
+					<!-- <image v-if="siteLogo" class="drawer-logo" :src="siteLogo" mode="heightFix"></image> -->
+					<text class="drawer-brand-text">{{ siteName }}</text>
 				</view>
 				<button class="drawer-close" aria-label="Close" @tap.stop="closeDrawer">
 					<svg class="drawer-close-svg" viewBox="0 0 24 24" aria-hidden="true">

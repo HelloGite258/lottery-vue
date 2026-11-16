@@ -237,34 +237,58 @@ export default {
 
       this.$nextTick(() => {
         if (!alive()) return
-        const page = wrapper.querySelector('.page-view')
-        if (!page || !ghost.isConnected) {
-          this.finishTabDrawer(token, null)
-          return
-        }
-        // 新页只带 12% 起始位移给一点跟进感，全程 88% 以上在视口内，
-        // 绘制不受位移影响；期间禁点，防止动画中点到新页。
-        page.style.transition = 'none'
-        page.style.transform = `translate3d(${sign * 12}%,0,0)`
-        page.style.willChange = 'transform'
-        page.style.pointerEvents = 'none'
-        void page.offsetWidth
-        // 预热旧页快照：静止可见 2 帧，画完再动。
-        void ghost.offsetHeight
-        nextFrame(() =>
-          nextFrame(() => {
-            if (!alive() || !ghost.isConnected) {
-              this.finishTabDrawer(token, page)
-              return
+        /*
+         * 新页可能是异步组件（路由懒加载）：$nextTick 时新节点还没挂上。
+         * 原来的写法这时会直接 finishTabDrawer → ghost 被移除、动画一秒都不播，
+         * 视觉上就是「硬切 / 闪过去」。台式机 chunk 快、刚好赶得上，
+         * 手机（弱 CPU / 慢网络 / 已缓存但组件首次解析）经常赶不上，于是只有手机端闪。
+         * 这里改成最多等 45 帧（≈750ms，足够手机下载并解析一个懒加载 chunk）
+         * 让新页出现，等到了再正常播抽屉。
+         */
+        let waited = 0
+        const begin = () => {
+          if (!alive()) return
+          if (!ghost.isConnected) {
+            this.finishTabDrawer(token, null)
+            return
+          }
+          // 过渡期间新旧页可能同时存在（且旧的在前），必须显式排除旧节点，
+          // 否则会把位移加到正在被移除的旧页上，新页依旧是「瞬间出现」。
+          const views = Array.from(wrapper.querySelectorAll('.page-view'))
+          const page = views.filter((node) => node !== current && node !== ghost).pop() || null
+          if (!page) {
+            if (waited++ < 45) {
+              requestAnimationFrame(begin)
+            } else {
+              this.finishTabDrawer(token, null)
             }
-            // 旧页滑走揭开新页，新页同步归位。
-            page.style.transition = timing
-            ghost.style.transition = timing
-            page.style.transform = 'translate3d(0,0,0)'
-            ghost.style.transform = `translate3d(${-sign * 100}%,0,0)`
-            this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page), 380)
-          })
-        )
+            return
+          }
+          // 新页只带 12% 起始位移给一点跟进感，全程 88% 以上在视口内，
+          // 绘制不受位移影响；期间禁点，防止动画中点到新页。
+          page.style.transition = 'none'
+          page.style.transform = `translate3d(${sign * 12}%,0,0)`
+          page.style.willChange = 'transform'
+          page.style.pointerEvents = 'none'
+          void page.offsetWidth
+          // 预热旧页快照：静止可见 2 帧，画完再动。
+          void ghost.offsetHeight
+          nextFrame(() =>
+            nextFrame(() => {
+              if (!alive() || !ghost.isConnected) {
+                this.finishTabDrawer(token, page)
+                return
+              }
+              // 旧页滑走揭开新页，新页同步归位。
+              page.style.transition = timing
+              ghost.style.transition = timing
+              page.style.transform = 'translate3d(0,0,0)'
+              ghost.style.transform = `translate3d(${-sign * 100}%,0,0)`
+              this._drawerTimer = setTimeout(() => this.finishTabDrawer(token, page), 380)
+            })
+          )
+        }
+        begin()
       })
     },
     bindAuthEvents() {
@@ -330,17 +354,26 @@ export default {
   background: var(--th-bg, #0a0a0a);
 }
 
-/* 苹果左右滑会先露出旧画面，再让 Vue 换页。这一帧如果还在淡入，页面就会闪一下。 */
-:global(html.history-nav) .tab-fade-enter-active,
-:global(html.history-nav) .tab-fade-leave-active,
-:global(html.history-nav) .slide-left-enter-active,
-:global(html.history-nav) .slide-left-leave-active,
-:global(html.history-nav) .slide-right-enter-active,
-:global(html.history-nav) .slide-right-leave-active,
-:global(html.history-nav) .page-view {
+/* 苹果左右滑会先露出旧画面，再让 Vue 换页。这一帧如果还在淡入，页面就会闪一下。
+   ⚠️ 必须排除抽屉层：.page-drawer-ghost 是旧页快照，它**就靠 transform 滑走**；
+   一旦被这里的 transform:none 压掉，旧页会停在原地直到 380ms 后被移除，
+   用户看到的就是「点一下 → 画面不动 → 突然变新页」，也就是手机端的「闪过去」。
+   同理，正在做抽屉位移的新页（.page-view[style*=translate3d]）也要放行。 */
+:global(html.history-nav) .tab-fade-enter-active:not(.page-drawer-ghost),
+:global(html.history-nav) .tab-fade-leave-active:not(.page-drawer-ghost),
+:global(html.history-nav) .slide-left-enter-active:not(.page-drawer-ghost),
+:global(html.history-nav) .slide-left-leave-active:not(.page-drawer-ghost),
+:global(html.history-nav) .slide-right-enter-active:not(.page-drawer-ghost),
+:global(html.history-nav) .slide-right-leave-active:not(.page-drawer-ghost) {
   transition: none !important;
   animation: none !important;
   transform: none !important;
+  opacity: 1 !important;
+}
+
+:global(html.history-nav) .page-view:not(.page-drawer-ghost) {
+  transition: none !important;
+  animation: none !important;
   opacity: 1 !important;
 }
 

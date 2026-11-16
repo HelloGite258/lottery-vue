@@ -1,5 +1,5 @@
 <template>
-	<view :class="['page', 'lobby-page', { 'is-embedded': embedded, 'is-page-hidden': !pageVisible }]">
+	<view :class="['page', 'lobby-page', { 'is-embedded': embedded, 'is-page-hidden': !pageVisible, 'is-decor-beat': decorBeat }]">
 		<view class="app-shell app-tab-transition-surface">
 			<!-- 安装引导横幅：最顶部一条，可关闭；已从主屏幕启动/静默期内不显示 -->
 			<pwa-install-banner />
@@ -14,7 +14,9 @@
 						</svg>
 					</view>
 					<view class="lobby-brand" :aria-label="siteName">
-						<image class="lobby-mark-logo" :src="siteLogo" mode="heightFix"></image>
+						<!-- 品牌标识改为文字字标（衬线 + 香槟金渐变）；原图片 logo 保留注释便于恢复 -->
+						<!-- <image class="lobby-mark-logo" :src="siteLogo" mode="heightFix"></image> -->
+						<text class="lobby-mark-word">{{ siteName }}</text>
 					</view>
 				</view>
 
@@ -112,6 +114,9 @@
 				</view>
 				<view class="layout-grid">
 					<view class="main-column lobby-main">
+						<!-- 公告栏移到快捷入口（活动）之上 -->
+						<home-notice-bar :beat="decorBeat" />
+
 						<!-- 快捷入口：红包雨 / 签到有礼 / 邀请有礼 / 幸运转盘 / 救济金 -->
 						<view class="lobby-quick-card">
 							<view class="lobby-quick-item is-redrain" @tap="openRedMoneyActivity">
@@ -156,8 +161,6 @@
 								<text class="lobby-quick-name">{{ $t('home.lobby.quickRelief') }}</text>
 							</view>
 						</view>
-
-						<home-notice-bar />
 
 						<view class="lobby-brand-wrap">
 							<scroll-view scroll-x :show-scrollbar="false" class="lobby-brand-scroll">
@@ -375,7 +378,6 @@
 											<view class="lobby-online-dot"></view>
 											<text class="lobby-online-num">{{ formatOnlineCount(card.onlineCount) }}</text>
 										</view>
-										<game-fav-btn :game-key="gameFavKey(card)" @tap.stop></game-fav-btn>
 									</view>
 									<text class="lobby-tile-name">{{ card.title }}</text>
 								</view>
@@ -394,6 +396,8 @@
 								<text class="tw-sub">{{ $t('home.lobby.trisWinSub') }}</text>
 							</view>
 							<view class="tw-viewport">
+								<!-- 中奖播报恢复常驻匀速滚动（节拍式「一跳一跳」观感太差）：
+								     CSS transform 动画走合成层，两份数据首尾相接，走到 -50% 无痕回到 0 -->
 								<view class="tw-track" :style="{ animationDuration: trisWinScrollDuration }">
 									<view v-for="copy in [0, 1]" :key="'tw-copy-' + copy" class="tw-group">
 										<view
@@ -514,7 +518,6 @@
 											mode="aspectFill"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
-										<game-fav-btn :game-key="gameFavKey(card)" @tap.stop></game-fav-btn>
 									</view>
 									<text class="lobby-tile-name">{{ card.title }}</text>
 								</view>
@@ -755,7 +758,6 @@
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
-	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
 	import HomeCommunity from '@/components/home-community/home-community.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
@@ -796,6 +798,10 @@
 	const REGISTER_BONUS_WHEEL_KEY = 'registerBonusWheelShown'
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
+	/* 首页装饰动效节奏：每 7s 集中动 1.3s，其余 5.7s 所有装饰动画停摆。
+	   常驻 infinite 动画会让浏览器一直以满刷新率合成（实测首页常驻占满约 44% CPU 单核），
+	   这是「首页亮屏久了发烫」的主因；改成间歇后静止期实测回到 0%。 */
+	const DECOR_BEAT_ON = 1300
 
 	export default {
 		name: 'MobileHome',
@@ -803,7 +809,6 @@
 			AppTabbar,
 			HomeDrawer,
 			PwaInstallBanner,
-			GameFavBtn,
 			HomeNoticeBar,
 			HomeCommunity,
 			RegisterBonusWheel
@@ -834,7 +839,6 @@
 				lobbyScrollInto: '',
 				popularGameList: [],
 				popularGamesLoading: false,
-				popularOnlineTimer: null,
 				brandGameSections: [],
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
@@ -850,6 +854,9 @@
 				quickSheetOpen: false,
 				// 页面可见性：锁屏/切后台时暂停所有定时器与动画，避免长时间空转发烫
 				pageVisible: true,
+				// 装饰动效「呼吸节奏」：每 7s（主时钟 tick % 7）只集中动 DECOR_BEAT_ON 毫秒，
+				// 其余时间首页所有装饰动画都停摆（实测静止期 CPU 为 0），亮屏常亮不再发烫
+				decorBeat: true,
 				currentTime: Date.now(),
 				// 首页 CHISPAZO 入口卡倒计时：复用 /chispazo/countdown，状态机同开奖历史页
 				chisHomeBatchNo: '',
@@ -857,12 +864,9 @@
 				chisHomeDrawStatus: null,
 				chisHomeResultNumbers: '',
 				_chisHomeDeadline: 0,
-				_chisHomeClock: null,
 				_chisHomeLoading: false,
 				liveBetTimeNow: Date.now(),
 				previousCountdownDisplay: [],
-				timer: null,
-				liveBetAgeTimer: null,
 				liveBetTimer: null,
 				liveBets: [],
 				liveBetDetailVisible: false,
@@ -913,6 +917,11 @@
 				redMoneyServerOffset: 0,
 				redMoneyTimer: null,
 				redMoneyPollTimer: null,
+				// 红包走秒：交给主时钟，只存截止时间与模式（session=进行中场 / next=下一场）
+				redMoneyDeadline: 0,
+				redMoneyTickMode: '',
+				// 首页唯一的主时钟（1s），其余周期任务都挂在它上面
+				homeClockTimer: null,
 				homeSideAdDismissed: {
 					firstDeposit: false
 				},
@@ -1069,9 +1078,10 @@
 				// 卡片加大后轨道更长，单条停留时间同步拉长，滚动手感不变
 				return `${(count * 4.2).toFixed(1)}s`
 			},
-			// 中奖播报滚动一遍的时长：一条停留 3.2s，条数多了自动变慢，不会一闪而过
+			// 中奖播报轨道：常驻匀速滚动的时长，按行数线性放大（每行约 3.2s），
+			// 行数变化时速度观感不变。轨道里放两份数据，滚完一整份正好 -50%，循环无痕。
 			trisWinScrollDuration() {
-				const count = Math.max(this.trisWinFeed.length, 1)
+				const count = Math.max((this.trisWinFeed || []).length, 1)
 				return `${(count * 3.2).toFixed(1)}s`
 			},
 			visiblePopularCards() {
@@ -1467,13 +1477,12 @@
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
-			this.startTimer()
-			this.startChisHomeCountdown()
-			// this.initJackpotPool()
+			// 首页只留一个 1s 主时钟：TRIS/CHISPAZO 倒计时、红包场次、热门在线人数、
+			// 下注时长、装饰节拍全部由它按整秒分频驱动，不再各起一个 setInterval
+			this.startHomeClock()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
-			this.startPopularOnlineTicker()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.loadRedMoneyTime()
 			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
@@ -1491,9 +1500,8 @@
 			this.pageVisible = true
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
-			// keep-alive 切走时 stopTimer 已清掉，切回必须重新拉起，否则倒计时不走秒
-			this.startTimer()
-			this.startChisHomeCountdown()
+			// keep-alive 切走时 stopHomeClock 已清掉，切回必须重新拉起，否则倒计时不走秒
+			this.startHomeClock()
 			this.tryOpenFirstDepositPopupAfterAuth()
 			if (this._skipFirstActivate) {
 				this._skipFirstActivate = false
@@ -1503,7 +1511,6 @@
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
-			this.startPopularOnlineTicker()
 			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 		},
 		deactivated() {
@@ -1515,8 +1522,7 @@
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
-			this.stopTimer()
-			this.stopLiveBetAgeTimer()
+			this.stopHomeClock()
 			this.stopLiveBetFeed()
 			this.stopLuckyRoll()
 			this.stopResultRoll()
@@ -1524,9 +1530,6 @@
 			this.stopMetricDigitRoll('participantDigitRollTimers')
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
-			this.stopPopularOnlineTicker()
-			this.stopRedMoneyClock()
-			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
@@ -1538,8 +1541,7 @@
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
-			this.stopTimer()
-			this.stopLiveBetAgeTimer()
+			this.stopHomeClock()
 			this.stopLiveBetFeed()
 			this.stopLuckyRoll()
 			this.stopResultRoll()
@@ -1547,9 +1549,6 @@
 			this.stopMetricDigitRoll('participantDigitRollTimers')
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
-			this.stopPopularOnlineTicker()
-			this.stopRedMoneyClock()
-			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
@@ -1570,20 +1569,28 @@
 			pauseHomeRuntime() {
 				if (!this.pageVisible) return
 				this.pageVisible = false
-				this.stopTimer()
-				this.stopChisHomeCountdown()
-				this.stopPopularOnlineTicker()
-				this.stopRedMoneyClock()
-				this.stopLiveBetAgeTimer()
+				this.stopHomeClock()
 			},
 			resumeHomeRuntime() {
 				if (this.pageVisible || !this._homeActive) return
 				this.pageVisible = true
-				this.startTimer()
-				this.startChisHomeCountdown()
-				this.startPopularOnlineTicker()
-				this.startLiveBetAgeTimer()
+				this.startHomeClock()
 				this.loadRedMoneyTime()
+			},
+			/* ── 装饰动效「呼吸节奏」 ──
+			   .is-decor-beat 存在时：轮盘/签到角标/红点光圈/声波各自动一次；
+			   其余时间这些装饰动画同时停摆（公告栏跑马灯、中奖播报是常驻滚动，不参与节拍）。
+			   拍子由主时钟 tick % 7 触发，这里只负责「这一拍持续多久」。 */
+			runDecorBeat() {
+				if (!this.pageVisible) return
+				this.decorBeat = true
+				clearTimeout(this._decorBeatOffTimer)
+				this._decorBeatOffTimer = setTimeout(() => { this.decorBeat = false }, DECOR_BEAT_ON)
+			},
+			stopDecorBeat() {
+				clearTimeout(this._decorBeatOffTimer)
+				this._decorBeatOffTimer = null
+				this.decorBeat = false
 			},
 			// 快捷选号的玩法弹层开合：隐藏底部导航防遮挡（embedded 场景转发给 index.vue 的 tabbar）
 			onQuickSheetChange(open) {
@@ -1769,29 +1776,17 @@
 						return
 					}
 					this.redMoneySessionRemain = left
-					const deadline = Date.now() + left * 1000
-					this.redMoneySessionDeadline = deadline
-					this.redMoneyTimer = setInterval(() => {
-						const timeLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
-						this.redMoneySessionRemain = timeLeft
-						if (timeLeft > 0) return
-						// 本场结束，立刻回接口拿下一场状态
-						this.stopRedMoneyClock()
-						this.loadRedMoneyTime()
-					}, 1000)
+					this.redMoneySessionDeadline = Date.now() + left * 1000
+					// 走秒交给首页主时钟（tickRedMoneyClock），这里只记截止时间与模式
+					this.redMoneyDeadline = this.redMoneySessionDeadline
+					this.redMoneyTickMode = 'session'
 					return
 				}
 				// 非进行中：倒数到下一场开始，归零后回接口切到「进行中」
 				this.redMoneySessionRemain = null
 				this.redMoneySessionDeadline = 0
-				const deadline = Date.now() + seconds * 1000
-				this.redMoneyTimer = setInterval(() => {
-					const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
-					this.redMoneyRemain = left
-					if (left > 0) return
-					this.stopRedMoneyClock()
-					this.loadRedMoneyTime()
-				}, 1000)
+				this.redMoneyDeadline = Date.now() + seconds * 1000
+				this.redMoneyTickMode = 'next'
 			},
 			// 用首页已有的活动配置 + 服务器时钟，算出当前场（若有）还剩多少秒。
 			// 只在接口没给本场剩余（deadline 为 0）时兜底，避免覆盖 queryRedMoneyTime 的 endRemainSeconds
@@ -1806,6 +1801,16 @@
 				}
 				this.redMoneySessionRemain = period.remainSeconds
 				this.redMoneySessionDeadline = Date.now() + period.remainSeconds * 1000
+			},
+			// 红包场次走秒：主时钟每秒调一次，归零后立刻回接口拿下一场状态
+			tickRedMoneyClock() {
+				if (!this.redMoneyDeadline || !this.redMoneyTickMode) return
+				const left = Math.max(0, Math.ceil((this.redMoneyDeadline - Date.now()) / 1000))
+				if (this.redMoneyTickMode === 'session') this.redMoneySessionRemain = left
+				else this.redMoneyRemain = left
+				if (left > 0) return
+				this.stopRedMoneyClock()
+				this.loadRedMoneyTime()
 			},
 			scheduleRedMoneyRefresh(delay) {
 				if (this.redMoneyPollTimer) clearTimeout(this.redMoneyPollTimer)
@@ -1823,6 +1828,8 @@
 					clearTimeout(this.redMoneyPollTimer)
 					this.redMoneyPollTimer = null
 				}
+				this.redMoneyDeadline = 0
+				this.redMoneyTickMode = ''
 			},
 			openRedMoneyActivity() {
 				navigateToWithProgress({ url: '/activity/red-money' })
@@ -2330,18 +2337,19 @@
 				}
 				return 1000 + (Math.abs(hash) % 4001)
 			},
-			// 热门网格与顶部趋势卡共用同一份 onlineCount（同一批 popularGameList），
-			// 两处都显示 K 缩写，保持同一个数、同一种格式。
+			// 热门网格的「在线人数」用 K 缩写（空间窄，如 3.7k）
 			formatOnlineCount(count) {
-				return this.formatTrendPlayers(count)
-			},
-			formatTrendPlayers(count) {
 				const n = Math.max(0, Math.round(Number(count) || 0))
 				if (n >= 1000) {
 					const rounded = Math.round((n / 1000) * 10) / 10
 					return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + 'k'
 				}
 				return String(n)
+			},
+			// 趋势卡「x jugando」显示完整数字（3,720），不用 K 缩写
+			formatTrendPlayers(count) {
+				const n = Math.max(0, Math.round(Number(count) || 0))
+				return n.toLocaleString('en-US')
 			},
 			trendAmountText(card) {
 				let hash = 2166136261
@@ -2356,17 +2364,9 @@
 					maximumFractionDigits: 2
 				})
 			},
+			// 数据异步回来后调一次：确保主时钟在跑（幂等），在线人数的抖动由 tick % 3 驱动
 			startPopularOnlineTicker() {
-				this.stopPopularOnlineTicker()
-				if (!this.popularGameList.length) return
-				this.popularOnlineTimer = setInterval(() => {
-					this.tickPopularOnlineCounts()
-				}, 2600)
-			},
-			stopPopularOnlineTicker() {
-				if (!this.popularOnlineTimer) return
-				clearInterval(this.popularOnlineTimer)
-				this.popularOnlineTimer = null
+				if (!this.homeClockTimer && this.pageVisible) this.startHomeClock()
 			},
 			tickPopularOnlineCounts() {
 				const bump = (card) => {
@@ -2690,15 +2690,6 @@
 			openPopularGame(card) {
 				if (this.isLobbySwipeTap()) return
 				this.launchLobbyGame(card)
-			},
-			gameFavKey(card) {
-				const raw = card && card.raw
-				if (raw) {
-					const code = raw.game_code || raw.gameCode
-					if (code) return String(code)
-					if (raw.id != null) return String(raw.id)
-				}
-				return String((card && card.key) || '')
 			},
 			// 品牌列表 /image/blist 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
 			// 和品牌游戏分组（brandGameSections）。两边共用同一个请求，避免一次进首页
@@ -3571,49 +3562,52 @@
 					.replace(/,/g, '\\,')
 					.replace(/\n/g, '\\n')
 			},
-			startTimer() {
-				this.stopTimer()
-				this.timer = setInterval(() => {
-					this.previousCountdownDisplay = this.cloneCountdownDisplay()
-					this.currentTime = Date.now()
-				}, 1000)
+			/* ── 首页统一主时钟 ──
+			   之前首页同时跑着 5 个常驻定时器（TRIS 1s、CHISPAZO 1s、红包 1s、
+			   在线人数 2.6s、下注时长 10s）+ 1 个 7s 节拍器，浏览器每秒要醒 4~5 次。
+			   现在只保留 1 个 1s 心跳，其余按整秒取模分频，唤醒次数降到 1 次/秒。 */
+			startHomeClock() {
+				this.stopHomeClock()
+				this._clockTick = 0
+				// 进场先对齐 CHISPAZO 剩余秒数（只发一次请求，之后本地走秒）
+				this.startChisHomeCountdown()
+				this.runDecorBeat()
+				this.onHomeClockTick()
+				this.homeClockTimer = setInterval(() => this.onHomeClockTick(), 1000)
 			},
-			startLiveBetAgeTimer() {
-				this.stopLiveBetAgeTimer()
-				this.liveBetAgeTimer = setInterval(() => {
-					this.liveBetTimeNow = Date.now()
-				}, 10000)
-			},
-			stopLiveBetAgeTimer() {
-				if (this.liveBetAgeTimer) {
-					clearInterval(this.liveBetAgeTimer)
-					this.liveBetAgeTimer = null
+			stopHomeClock() {
+				if (this.homeClockTimer) {
+					clearInterval(this.homeClockTimer)
+					this.homeClockTimer = null
 				}
+				this.stopRedMoneyClock()
+				this.stopDecorBeat()
 			},
-			stopTimer() {
-				if (this.timer) {
-					clearInterval(this.timer)
-					this.timer = null
-				}
+			onHomeClockTick() {
+				if (!this.pageVisible) return
+				const tick = (this._clockTick = (this._clockTick || 0) + 1)
+				this.previousCountdownDisplay = this.cloneCountdownDisplay()
+				this.currentTime = Date.now()
+				this.tickChisHomeRemain()
+				this.tickRedMoneyClock()
+				// 热门在线人数：3s 抖动一次（原来的 2.6s 不是整秒，无法并入同一时钟）
+				if (tick % 3 === 0) this.tickPopularOnlineCounts()
+				// 下注时长文案：10s 刷新一次
+				if (tick % 10 === 0) this.liveBetTimeNow = Date.now()
+				// 装饰节拍：每 7s 一拍（转盘 / 签到角标 / 红点光圈 / 中奖播报推进）
+				if (tick % 7 === 0) this.runDecorBeat()
+			},
+			tickChisHomeRemain() {
+				if (this.chisHomeRemain == null || this.chisHomeRemain <= 0 || !this._chisHomeDeadline) return
+				this.chisHomeRemain = Math.max(0, Math.ceil((this._chisHomeDeadline - Date.now()) / 1000))
 			},
 
 			/* ── 首页 CHISPAZO 入口卡倒计时 ──
 			   进入 / 切回首页时用服务器 remainSeconds 校准一次，之后本地每秒走秒；
 			   不再按状态定时轮询接口，停留期间的跨期更新交给下次进入/切回。 */
+			// 只做一次性对齐（拉接口 + 记 deadline），走秒由主时钟的 tickChisHomeRemain 负责
 			startChisHomeCountdown() {
-				if (this._chisHomeClock) return
 				this.loadChisHomeCountdown()
-				this._chisHomeClock = setInterval(() => {
-					if (this.chisHomeRemain != null && this.chisHomeRemain > 0 && this._chisHomeDeadline) {
-						this.chisHomeRemain = Math.max(0, Math.ceil((this._chisHomeDeadline - Date.now()) / 1000))
-					}
-				}, 1000)
-			},
-			stopChisHomeCountdown() {
-				if (this._chisHomeClock) {
-					clearInterval(this._chisHomeClock)
-					this._chisHomeClock = null
-				}
 			},
 			loadChisHomeCountdown() {
 				if (this._chisHomeLoading) return
@@ -3744,7 +3738,8 @@
 			},
 			startLiveBetFeed() {
 				this.stopLiveBetFeed()
-				this.startLiveBetAgeTimer()
+				// 下注时长文案立即刷一次，之后由主时钟每 10s 更新
+				this.liveBetTimeNow = Date.now()
 				this.scheduleNextLiveBet()
 			},
 			stopLiveBetFeed() {
@@ -4973,6 +4968,9 @@
 		height: 9rpx;
 		border-radius: 50%;
 		background: #ff465c;
+		/* 静态光晕 + 只动 transform/opacity：box-shadow 无法进合成层，
+		   放在 keyframes 里会每帧重绘，常亮时持续耗电 */
+		box-shadow: 0 0 6rpx rgba(255, 70, 92, 0.75);
 		animation: drawHubLiveDotPulse 1.35s ease-in-out infinite;
 	}
 
@@ -6302,6 +6300,8 @@
 		top: 12.5%;
 		bottom: 12.5%;
 		border-radius: 9.52% / 11.11%;
+		/* 静态光晕 + 只动 opacity：box-shadow 动画每帧重绘，常亮耗电 */
+		box-shadow: 0 0 14rpx 2rpx rgba(var(--th-accent-rgb), 0.55);
 		animation: liveIconPulse 2.2s ease-in-out infinite;
 	}
 
@@ -6685,11 +6685,11 @@
 	@keyframes liveIconPulse {
 		0%,
 		100% {
-			box-shadow: 0 0 2rpx rgba(var(--th-accent-rgb), 0.2);
+			opacity: 0.36;
 		}
 
 		50% {
-			box-shadow: 0 0 14rpx 2rpx rgba(var(--th-accent-rgb), 0.55);
+			opacity: 1;
 		}
 	}
 
@@ -6771,15 +6771,11 @@
 		100% {
 			opacity: 0.68;
 			transform: scale(0.82);
-			box-shadow: 0 0 0 0 rgba(255, 70, 92, 0.38);
 		}
 
 		50% {
 			opacity: 1;
 			transform: scale(1.12);
-			box-shadow:
-				0 0 0 7rpx rgba(255, 70, 92, 0),
-				0 0 12rpx rgba(255, 70, 92, 0.9);
 		}
 	}
 
@@ -6788,12 +6784,10 @@
 		42%,
 		100% {
 			transform: scale(1);
-			box-shadow: 0 8rpx 18rpx rgba(var(--th-shadow-rgb), 0.18);
 		}
 
 		12% {
 			transform: scale(1.045);
-			box-shadow: 0 10rpx 22rpx rgba(var(--th-ink-rgb), 0.16), 0 10rpx 22rpx rgba(var(--th-shadow-rgb), 0.2);
 		}
 
 		22% {
@@ -7809,6 +7803,25 @@
 		max-width: 160px;
 	}
 
+	/* 品牌字标：衬线体 + 香槟金上下渐变，替代图片 logo。
+	   Georgia 的数字是旧式（oldstyle）字形，7/8 略低于大写字母高度，与参考图一致；
+	   Android 无 Georgia 时回退 serif，观感接近。 */
+	.lobby-mark-word {
+		display: block;
+		font-family: Georgia, 'Times New Roman', 'Nimbus Roman', serif;
+		font-size: 26px;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.5px;
+		padding-right: 1px;
+		background-image: linear-gradient(180deg, #F2E2C4 0%, #CFB183 45%, #A5854F 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: #CFB183;
+		white-space: nowrap;
+	}
+
 	.lobby-section-ico {
 		width: 34rpx;
 		height: 34rpx;
@@ -8649,9 +8662,10 @@
 		align-items: stretch;
 		flex-wrap: nowrap;
 		gap: 12rpx;
-		/* 顶部留 18rpx 给跨卡的倒计时牌；负 margin 把这块高度吃回来，不推挤下方公告 */
+		/* 顶部留 18rpx 给跨卡的倒计时牌；公告栏已移到本卡上方，
+		   .lobby-main 的 28rpx 列间距 + 这里再上提 10rpx，压到约 9px 的紧凑间距 */
 		padding: 18rpx 0 6rpx;
-		margin: -12rpx 0 -6rpx;
+		margin: -10rpx 0 -6rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
@@ -8690,7 +8704,12 @@
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 		pointer-events: none;
 		transform-origin: 16rpx calc(100% + 8rpx);
-		animation: checkin-tag-wobble 4.8s ease-in-out infinite;
+		/* 抖动跟随首页呼吸节奏：只在 .is-decor-beat 那一拍抖一轮 */
+		animation: none;
+	}
+
+	.lobby-page.is-decor-beat .checkin-tag {
+		animation: checkin-tag-wobble 1.2s ease-in-out 1;
 	}
 
 	.checkin-tag-tail {
@@ -9400,12 +9419,27 @@
 
 	/* 只做一个金点 + 呼吸光圈，不加「LIVE」字样：这里不是真直播，别过度承诺 */
 	.tw-live-dot {
+		position: relative;
 		width: 10rpx;
 		height: 10rpx;
 		border-radius: 50%;
 		flex: 0 0 auto;
 		background: #CFA346;
-		animation: tw-live-pulse 2s ease-out infinite;
+	}
+
+	/* 光圈用伪元素做 scale+opacity 扩散，走合成层；不用 box-shadow 动画（每帧重绘）。
+	   只在 .is-decor-beat 那一拍跑一次，静止期 opacity:0 完全不渲染 */
+	.tw-live-dot::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		border: 2rpx solid rgba(207, 163, 70, 0.6);
+		opacity: 0;
+	}
+
+	.lobby-page.is-decor-beat .tw-live-dot::after {
+		animation: tw-live-pulse 1.2s ease-out 1 both;
 	}
 
 	.tw-title {
@@ -9434,8 +9468,14 @@
 	.tw-track {
 		display: flex;
 		flex-direction: column;
+		/* 常驻匀速滚动：只动 transform，走合成层，不触发 layout/paint */
 		animation: tw-roll linear infinite;
 		will-change: transform;
+	}
+
+	@keyframes tw-roll {
+		from { transform: translate3d(0, 0, 0); }
+		to { transform: translate3d(0, -50%, 0); }
 	}
 
 	.tw-group {
@@ -9494,15 +9534,16 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	@keyframes tw-roll {
-		from { transform: translateY(0); }
-		to { transform: translateY(-50%); }
-	}
-
 	@keyframes tw-live-pulse {
-		0% { box-shadow: 0 0 0 0 rgba(207, 163, 70, 0.55); }
-		70% { box-shadow: 0 0 0 10rpx rgba(207, 163, 70, 0); }
-		100% { box-shadow: 0 0 0 0 rgba(207, 163, 70, 0); }
+		0% {
+			transform: scale(1);
+			opacity: 0.75;
+		}
+		70%,
+		100% {
+			transform: scale(2.6);
+			opacity: 0;
+		}
 	}
 
 	.lobby-section {
@@ -9732,8 +9773,7 @@
 		}
 	}
 
-	/* 收藏按钮的位置/底色统一由 game-fav-btn.vue 自身管理。
-	   这里不要再写负偏移：.lobby-tile-thumb 的 overflow:hidden + 圆角会把星星整颗裁掉。 */
+	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标定位样式。 */
 
 	.lobby-tile-cover {
 		position: absolute;

@@ -9,7 +9,8 @@
 				<text class="header-title">{{ $t('bettingWheelActivity.title') }}</text>
 				<text class="header-subtitle">{{ $t('bettingWheelActivity.pointRule', { bet: money(info.betToPoint), point: points(info.pointPerSpin) }) }}</text>
 			</view>
-			<activity-switcher :current-id="19" />
+			<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
+			<activity-switcher v-if="false" :current-id="19"  />
 		</view>
 		<scroll-view scroll-y class="content-scroll">
 			<view class="page-content">

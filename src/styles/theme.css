@@ -1632,12 +1632,13 @@ html[data-theme='light'] .auth-page .auth-layer.is-doc-open {
 
 html .auth-page .auth-dialog,
 html[data-theme='light'] .auth-page .auth-dialog {
-	height: auto !important;
+	/* 整页登录/注册：定高 88vh 的悬浮玻璃卡（与条款弹层 .doc-sheet 同高），
+	   内容在卡内弹性铺开；卡片自身半透明，透出 ::before 的金/蓝光影 */
+	height: calc(var(--real-vh, 100lvh) * 0.88) !important;
 	flex: 0 0 auto !important;
-	/* 小屏时 sheet 内部滚动，顶部圆角与贴底形态保持不变 */
-	max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
+	max-height: calc(var(--real-vh, 100lvh) * 0.88) !important;
 	overflow-x: hidden !important;
-	overflow-y: auto !important;
+	overflow-y: hidden !important;
 	-webkit-overflow-scrolling: touch !important;
 }
 
@@ -7402,7 +7403,7 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-card {
 	align-items: stretch !important;
 	gap: 12rpx !important;
 	padding: 18rpx 0 6rpx !important;
-	margin: -12rpx 0 -6rpx !important;
+	margin: -10rpx 0 -6rpx !important;
 	overflow-x: auto !important;
 	overflow-y: hidden !important;
 	-webkit-overflow-scrolling: touch !important;
@@ -7446,7 +7447,13 @@ html[data-theme='light'] .page.lobby-page .checkin-tag {
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
 	pointer-events: none !important;
 	transform-origin: 16rpx calc(100% + 8rpx) !important;
-	animation: checkin-tag-wobble 4.8s ease-in-out infinite !important;
+	animation: none !important;
+}
+
+/* 签到角标只在首页「呼吸节奏」的那一拍抖一下，静止期不动（常驻 infinite 会一直出帧发烫） */
+html .page.lobby-page.is-decor-beat .checkin-tag,
+html[data-theme='light'] .page.lobby-page.is-decor-beat .checkin-tag {
+	animation: checkin-tag-wobble 1.2s ease-in-out 1 !important;
 }
 
 html .page.lobby-page .checkin-tag-tail,
@@ -7482,12 +7489,12 @@ html[data-theme='light'] .page.lobby-page .checkin-tag uni-text {
 	border: 0 !important;
 }
 
+/* 签到角标抖动：一拍内抖完一轮（配合 .is-decor-beat 的 1.2s 窗口） */
 @keyframes checkin-tag-wobble {
-	0%, 78%, 100% { transform: rotate(0deg); }
-	82% { transform: rotate(-10deg); }
-	86% { transform: rotate(8deg); }
-	90% { transform: rotate(-5deg); }
-	94% { transform: rotate(0deg); }
+	0%, 100% { transform: rotate(0deg); }
+	22% { transform: rotate(-10deg); }
+	46% { transform: rotate(8deg); }
+	72% { transform: rotate(-5deg); }
 }
 
 html .page.lobby-page .lobby-quick-item.is-wheel,
@@ -7497,17 +7504,24 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-wheel {
 	overflow: visible !important;
 }
 
-/* 幸运转盘入口：只让金色轮盘图以自身中心匀速自转，角标(FREE)与文字不动 */
+/* 幸运转盘入口：只让金色轮盘图以自身中心自转，角标(FREE)与文字不动。
+   改为跟着首页「呼吸节奏」走：每 7s 的那一拍转满一圈（1.2s），其余时间完全静止。
+   原来 12s 常驻自转每帧都在合成，是亮屏发烫的主因之一。 */
 @keyframes lobby-quick-wheel-spin {
-	from { transform: rotate(0deg); }
-	to { transform: rotate(360deg); }
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
 }
 
 html .page.lobby-page .lobby-quick-item.is-wheel .lobby-quick-ico-img,
 html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-wheel .lobby-quick-ico-img {
 	transform-origin: 50% 50% !important;
 	will-change: transform !important;
-	animation: lobby-quick-wheel-spin 8s linear infinite !important;
+	animation: none !important;
+}
+
+html .page.lobby-page.is-decor-beat .lobby-quick-item.is-wheel .lobby-quick-ico-img,
+html[data-theme='light'] .page.lobby-page.is-decor-beat .lobby-quick-item.is-wheel .lobby-quick-ico-img {
+	animation: lobby-quick-wheel-spin 1.2s linear 1 !important;
 }
 
 html .page.lobby-page .ribbon-badge,
@@ -7865,7 +7879,7 @@ html[data-theme='light'] .drawer-layer .drawer-brand-text {
 	font-size: 24px !important;
 	font-weight: 900 !important;
 	letter-spacing: 0.5px !important;
-	background: linear-gradient(135deg, #F3E5D0 0%, #C8B08A 50%, #9E835C 100%) !important;
+	background: linear-gradient(180deg, #F2E2C4 0%, #CFB183 45%, #A5854F 100%) !important;
 	-webkit-background-clip: text !important;
 	background-clip: text !important;
 	-webkit-text-fill-color: transparent !important;

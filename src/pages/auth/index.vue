@@ -185,16 +185,18 @@
 
 	.auth-page .auth-dialog {
 		width: 100%;
-		height: auto !important;
-		max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
+		height: calc(var(--real-vh, 100lvh) * 0.88) !important;
+		max-height: calc(var(--real-vh, 100lvh) * 0.88) !important;
 		overflow-x: hidden !important;
-		overflow-y: auto !important;
+		overflow-y: hidden !important;
 		-webkit-overflow-scrolling: touch;
 	}
 
+	/* 定高卡片内部滚动容器：内容超高（注册态）时在卡内滚动，卡片本身不撑破 88vh */
 	.auth-page .auth-dialog-body {
 		max-height: none !important;
-		overflow: visible !important;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
 	}
 
 	.auth-backdrop {

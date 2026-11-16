@@ -1,5 +1,5 @@
 <template>
-	<view v-if="noticeText" :class="['home-notice-wrap', variantClass]">
+	<view v-if="noticeText" :class="['home-notice-wrap', variantClass, { 'is-beat': isBeat }]">
 		<view class="notice-sound">
 			<svg class="notice-svg" viewBox="0 0 1490 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
 				<g transform="translate(128,128) scale(0.75)">
@@ -10,6 +10,8 @@
 			</svg>
 		</view>
 		<view class="home-notice">
+			<!-- PC 与手机统一用 CSS 跑马灯常驻滚动（速度按文案宽度换算，PC 32px/s、手机 22px/s），
+			     轨道里放两份相同文案，走到 -50% 即一整份，无缝衔接 -->
 			<view ref="track" class="home-notice-track" :style="{ animationDuration: noticeDuration }">
 				<text class="home-notice-line">{{ noticeText }}</text>
 				<text class="home-notice-line">{{ noticeText }}</text>
@@ -28,6 +30,11 @@
 			variant: {
 				type: String,
 				default: 'mobile'
+			},
+			// 首页统一下发的动效节拍：true 的那一下推进一段
+			beat: {
+				type: Boolean,
+				default: false
 			}
 		},
 		data() {
@@ -35,10 +42,17 @@
 				winNoticeMessages: [],
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
-				noticeDuration: '36s'
+				noticeDuration: '36s',
+				copyWidth: 0
 			}
 		},
 		computed: {
+			isPc() {
+				return this.variant === 'pc'
+			},
+			isBeat() {
+				return this.isPc ? true : !!this.beat
+			},
 			variantClass() {
 				return this.variant === 'pc' ? 'is-pc' : 'is-mobile'
 			},
@@ -55,34 +69,47 @@
 		mounted() {
 			this.startGameBaseSetSubscription()
 			this.initWinNoticeMessages()
-			this.$nextTick(this.syncNoticeDuration)
+			this.$nextTick(this.syncNoticeMetrics)
 			// 字体加载完成后宽度会变，重新按实际文案长度算一遍
 			if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-				document.fonts.ready.then(() => this.syncNoticeDuration()).catch(() => {})
+				document.fonts.ready.then(() => this.syncNoticeMetrics()).catch(() => {})
+			}
+			if (typeof window !== 'undefined') {
+				this._onResize = () => this.syncNoticeMetrics()
+				window.addEventListener('resize', this._onResize)
 			}
 		},
 		watch: {
 			noticeText() {
-				this.$nextTick(this.syncNoticeDuration)
-			}
+				this.$nextTick(this.syncNoticeMetrics)
+			},
 		},
 		beforeDestroy() {
 			this.stopGameBaseSetSubscription()
+			this.unbindResize()
 		},
 		beforeUnmount() {
 			this.stopGameBaseSetSubscription()
+			this.unbindResize()
 		},
 		methods: {
-			// 跑马灯速度按「每秒多少像素」算，而不是写死时长：
-			// 文案长的语种（中文 120+ 字）原来 36s 走完 1457px ≈ 40px/s，肉眼跟不上，
-			// 这里压到 22px/s（PC 32px/s），文案变长/变短速度都保持一致。
-			syncNoticeDuration() {
+			unbindResize() {
+				if (this._onResize && typeof window !== 'undefined') window.removeEventListener('resize', this._onResize)
+				this._onResize = null
+			},
+			// 量出一份文案的宽度（轨道里放了两份相同文案）：
+			// PC 用它算跑马灯速度，手机用它算每次推进多少像素
+			syncNoticeMetrics() {
 				const ref = this.$refs.track
 				const node = ref && (ref.$el || ref)
 				if (!node || !node.scrollWidth) return
-				const copyWidth = node.scrollWidth / 2 // 轨道里放了两份相同文案
+				const copyWidth = node.scrollWidth / 2
 				if (!copyWidth) return
-				const speed = this.variant === 'pc' ? 32 : 22
+				this.copyWidth = copyWidth
+				// 跑马灯速度按「每秒多少像素」算，而不是写死时长：
+				// 文案长的语种（中文 120+ 字）原来 36s 走完 1457px ≈ 40px/s，肉眼跟不上，
+				// 这里压到 22px/s（PC 32px/s），文案变长/变短速度都保持一致。
+				const speed = this.isPc ? 32 : 22
 				const seconds = Math.min(150, Math.max(18, copyWidth / speed))
 				this.noticeDuration = `${seconds.toFixed(1)}s`
 			},
@@ -158,11 +185,23 @@
 		height: 24px;
 	}
 
-	.sv-w1 { animation: svWavePulse 0.8s ease-in-out 0s infinite both; }
-	.sv-w2 { animation: svWavePulse 0.8s ease-in-out 0.2s infinite both; }
+	/* 声波只跟着节拍闪：静止期两条弧线停在半透明状态，不再每帧重绘 */
+	.sv-w {
+		opacity: 0.45;
+	}
+
+	.home-notice-wrap.is-pc .sv-w1,
+	.is-beat .sv-w1 {
+		animation: svWavePulse 0.5s ease-in-out 0s 2 both;
+	}
+
+	.home-notice-wrap.is-pc .sv-w2,
+	.is-beat .sv-w2 {
+		animation: svWavePulse 0.5s ease-in-out 0.18s 2 both;
+	}
 
 	@keyframes svWavePulse {
-		0%, 100% { opacity: 0; }
+		0%, 100% { opacity: 0.45; }
 		50% { opacity: 1; }
 	}
 
@@ -178,6 +217,7 @@
 		align-items: center;
 		width: max-content;
 		animation: homeNoticeMarquee linear infinite;
+		will-change: transform;
 	}
 
 	.home-notice-line {

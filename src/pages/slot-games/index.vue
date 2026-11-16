@@ -103,7 +103,6 @@
 						<view class="sg-thumb">
 							<image v-if="card.imageUrl" class="sg-cover" :src="card.imageUrl" mode="aspectFill"></image>
 							<text v-else class="sg-cover-fallback">{{ card.title }}</text>
-							<game-fav-btn :game-key="gameFavKey(card)" @tap.stop></game-fav-btn>
 						</view>
 						<view class="sg-info">
 							<text class="sg-name">{{ card.title }}</text>
@@ -135,7 +134,6 @@
 	import { openLoginPage } from '@/utils/auth-navigation.js'
 	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames } from '@/api/promotions.js'
 	import { normalizeBannerImageUrl } from '@/utils/pc-home-banners.js'
-	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 
@@ -143,7 +141,6 @@
 	const PAGE_SIZE = 12
 
 	export default {
-		components: { GameFavBtn },
 		data() {
 			return {
 				brands: [],
@@ -576,15 +573,6 @@
 				}
 				return ''
 			},
-			gameFavKey(card) {
-				const raw = card && card.raw
-				if (raw) {
-					const code = raw.game_code || raw.gameCode
-					if (code) return String(code)
-					if (raw.id != null) return String(raw.id)
-				}
-				return String((card && card.key) || '')
-			},
 			launchGame(card) {
 				if (this.isSwipeTap()) return
 				const raw = card && card.raw
@@ -1014,8 +1002,7 @@
 		object-fit: cover !important;
 	}
 
-	/* 星标的几何/底色/动效全在 components/game-fav-btn 里，和首页共用同一份，
-	   这里不要再覆盖（原来写过 top/right/46rpx/透明描边，一改就和首页不一致）。 */
+	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标覆盖样式。 */
 
 	.sg-cover-fallback {		position: absolute;
 		inset: 0;

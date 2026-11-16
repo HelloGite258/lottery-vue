@@ -31,6 +31,8 @@ export function installPopNavigationTracker() {
 					root.classList.remove('history-nav')
 				})
 			})
+			// rAF 在 iOS 页面被冻结时不会回调，补一个定时器兜底，避免类残留。
+			setTimeout(() => root.classList.remove('history-nav'), 200)
 		},
 		true
 	)
@@ -41,6 +43,13 @@ export function installPopNavigationTracker() {
  * 一次 popstate 只对应一次路由变化，所以取完即清，避免误伤后续的点击跳转。
  */
 export function consumePopNavigation(maxAgeMs = 1200) {
+	// html.history-nav 会（用 !important）关掉 .page-view 的 transition/transform。
+	// 正常流程靠两帧 rAF 摘掉，但 iOS 页面被冻结、或 popstate 之后立刻切到后台时
+	// rAF 可能不执行，类会一直留在 <html> 上——之后每次点底栏都变成硬切（闪）。
+	// 任何一次路由变化都顺手清一次，保证不会残留。
+	if (typeof document !== 'undefined') {
+		document.documentElement.classList.remove('history-nav')
+	}
 	if (!popAt) return false
 	const fresh = Date.now() - popAt <= maxAgeMs
 	popAt = 0

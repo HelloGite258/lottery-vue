@@ -196,7 +196,8 @@
 							</view>
 							<view class="hist-row-balls">
 								<text v-for="(d, di) in row.digits" :key="'b' + di" class="hist-ball">{{ d }}</text>
-								<text :class="['hist-mp', { on: row.mp }]">{{ row.mp ? '✓' : '✕' }}</text>
+								<!-- MP 标记是 TRIS 专有玩法（是否有倍数），CHISPAZO 没有，别显示 ✕ -->
+								<text v-if="liveKind === 'tris'" :class="['hist-mp', { on: row.mp }]">{{ row.mp ? '✓' : '✕' }}</text>
 							</view>
 						</view>
 					</template>

@@ -12,6 +12,7 @@
 					<text class="auth-brand-name">{{ brandTitle }}</text>
 					<text class="auth-brand-pill">{{ $t('auth.brandTag') }}</text>
 				</view>
+				<text class="auth-head-sub">{{ isLogin ? $t('auth.loginSubtitle') : $t('auth.registerSubtitle') }}</text>
 			</view>
 
 			<view :class="['auth-tabs', isLogin ? 'is-login' : 'is-register']">
@@ -117,6 +118,18 @@
 					<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
 						{{ isLogin ? $t('auth.login') : $t('auth.register') }}
 					</button>
+				</view>
+
+				<!-- 底部账号切换：登录↔注册（对齐参考图 "No account? Sign Up" 的位置） -->
+				<view class="auth-switch-line">
+					<text class="auth-switch-text">{{ isLogin ? $t('auth.noAccount') : $t('auth.hasAccount') }}</text>
+					<text class="auth-switch-link" @tap.stop="setMode(isLogin ? 'register' : 'login')">{{ isLogin ? $t('auth.register') : $t('auth.login') }}</text>
+				</view>
+
+				<!-- 登录态信任行：加密连接 + 年龄提示，同时填住按钮下方的留白 -->
+				<view v-if="isLogin" class="auth-secure-line">
+					<text class="auth-secure-dot"></text>
+					<text class="auth-secure-text">{{ $t('auth.secureNote') }}</text>
 				</view>
 
 				<!-- 注册：18+ 勾选 + 条款（login.html .line-reg） -->
@@ -598,7 +611,11 @@
 		overflow-x: hidden;
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
-		background: rgba(0, 0, 0, 0.7);
+		/* 背景模糊只在这一层做一次：卡片自身保持半透明即可透出磨砂底，
+		   避免「页面 + 卡片」两层 backdrop-filter 叠在 iOS 上合成黑屏 */
+		background: rgba(4, 4, 6, 0.30);
+		backdrop-filter: blur(24px) saturate(135%);
+		-webkit-backdrop-filter: blur(24px) saturate(135%);
 		animation: authLayerFade 220ms ease both;
 	}
 
@@ -610,35 +627,60 @@
 	.auth-dialog {
 		/* 纵向留白抽成变量：视口高度不足时由文件末尾的高度媒体查询统一收窄，
 		   字号与控件尺寸保持不变，避免出现「法务行被切掉半行」 */
-		--pad-y-top: calc(24 * var(--u-rpx));
-		--pad-y-bottom: calc(calc(64 * var(--u-rpx)) + env(safe-area-inset-bottom));
+		--pad-y-top: calc(28 * var(--u-rpx));
+		--pad-y-bottom: calc(calc(26 * var(--u-rpx)) + env(safe-area-inset-bottom));
 		position: relative;
+		display: flex;
+		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
 		/* 底部弹窗不做限宽：PC 端跑在手机框 iframe 里，iframe 的宽度就是"屏幕宽度"，
 		   再压一个 430px 上限就会两侧露出页面、看起来只有一半。 */
 		max-width: 100%;
-		max-height: calc(100vh - calc(40 * var(--u-rpx)));
-		max-height: calc(var(--real-vh, 100lvh) - calc(40 * var(--u-rpx)));
-		padding: var(--pad-y-top) calc(48 * var(--u-rpx)) var(--pad-y-bottom);
-		overflow-x: hidden;
-		overflow-y: auto;
+		/* 占屏 88vh（条款弹层 .doc-sheet 同款高度）：定高后内容用弹性间距铺开，
+		   不再挤成贴底一小条、上面留一大片空 */
+		height: calc(var(--real-vh, 100lvh) * 0.88);
+		max-height: calc(var(--real-vh, 100lvh) * 0.88);
+		padding: var(--pad-y-top) calc(44 * var(--u-rpx)) var(--pad-y-bottom);
+		overflow: hidden;
 		-webkit-overflow-scrolling: touch;
 		border-style: solid !important;
-		border-width: 1px 0 0 0 !important;
-		/* 对齐首页：香槟金描边 + 实心磨砂面（#131315 + 径向渐变），不再用半透明玻璃 */
-		border-color: rgba(212, 175, 115, 0.22) !important;
+		border-width: 1px 1px 0 1px !important;
+		/* 半透明磨砂：透出遮罩模糊后的页面光影，金色描边点亮轮廓（对齐首页卡片语言） */
+		border-color: rgba(212, 175, 55, 0.30) !important;
 		border-radius: calc(52 * var(--u-rpx)) calc(52 * var(--u-rpx)) 0 0 !important;
 		border-image: none !important;
-		background-color: #131315 !important;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
-		/* 面已不透明，去掉 backdrop-filter：iOS 多合成层会黑屏 */
+		/* 顶部透、底部实：上缘透出被模糊的页面光影（玻璃感），
+		   内容密集的下半段保持足够不透明度保证可读性 */
+		background-color: transparent !important;
+		background-image:
+			radial-gradient(120% 58% at 50% -12%, rgba(212, 175, 55, 0.085) 0%, rgba(212, 175, 55, 0) 60%),
+			linear-gradient(180deg, rgba(24, 24, 28, 0.50) 0%, rgba(8, 8, 10, 0.76) 55%, rgba(5, 5, 7, 0.88) 100%) !important;
+		/* 模糊在 .auth-layer 上做了一层，这里不再叠 backdrop-filter（iOS 双层会黑屏） */
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		box-shadow:
-			0 -20px 50px rgba(0, 0, 0, 0.55),
-			inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
+			0 -24px 60px rgba(0, 0, 0, 0.5),
+			inset 0 1px 0 rgba(255, 255, 255, 0.14),
+			inset 0 0 0 1px rgba(212, 175, 55, 0.05) !important;
 		animation: authSheetUp 280ms cubic-bezier(0.2, 0.82, 0.25, 1) both;
+	}
+
+	/* 内容容器：撑满定高卡片，内部用弹性间距分配留白，内容多时可内部滚动 */
+	.auth-dialog-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+	.auth-dialog-body::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
 	}
 
 	@keyframes authSheetUp {
@@ -676,31 +718,46 @@
 		opacity: 0.8;
 	}
 
-	/* 头部：品牌名 + 会员徽章（login.html .header-bar / .member-pill） */
+	/* 头部：居中品牌主视觉 + 欢迎副标题（参考图式「logo + 欢迎语」结构） */
 	.auth-head {
 		display: flex;
+		flex: 0 0 auto;
 		flex-direction: column;
+		align-items: center;
 		justify-content: center;
-		margin-bottom: calc(44 * var(--u-rpx));
-		text-align: left;
+		padding-top: calc(30 * var(--u-rpx));
+		margin-bottom: calc(54 * var(--u-rpx));
+		text-align: center;
 	}
 
 	.auth-head-bar {
 		display: flex;
 		align-items: center;
-		gap: calc(20 * var(--u-rpx));
+		justify-content: center;
+		gap: calc(18 * var(--u-rpx));
 	}
 
 	.auth-brand-name {
-		color: #F5F6F8;
-		font-size: calc(36 * var(--u-rpx));
-		font-weight: 800;
-		letter-spacing: calc(1 * var(--u-rpx));
-		line-height: 1.1;
+		color: #FFF6E2;
+		font-size: calc(72 * var(--u-rpx));
+		font-weight: 900;
+		letter-spacing: calc(2 * var(--u-rpx));
+		line-height: 1.05;
+		text-shadow: 0 0 calc(24 * var(--u-rpx)) rgba(212, 175, 55, 0.28);
 		background-image: none;
 		-webkit-background-clip: initial;
 		background-clip: initial;
 		-webkit-text-fill-color: initial;
+	}
+
+	.auth-head-sub {
+		display: block;
+		margin-top: calc(18 * var(--u-rpx));
+		color: rgba(255, 255, 255, 0.55);
+		font-size: calc(26 * var(--u-rpx));
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: calc(0.2 * var(--u-rpx));
 	}
 
 	.auth-brand-pill {
@@ -729,12 +786,12 @@
 		gap: 0 !important;
 		height: auto;
 		margin-top: 0;
-		margin-bottom: calc(36 * var(--u-rpx));
+		margin-bottom: calc(34 * var(--u-rpx));
 		padding: calc(8 * var(--u-rpx)) !important;
 		overflow: hidden;
-		border: 1px solid rgba(255, 255, 255, 0.07) !important;
+		border: 1px solid rgba(255, 255, 255, 0.09) !important;
 		border-radius: calc(24 * var(--u-rpx)) !important;
-		background: rgba(0, 0, 0, 0.22) !important;
+		background: rgba(0, 0, 0, 0.28) !important;
 	}
 
 	/* active 态由 .auth-tab 自身背景呈现，滑动指示条不再使用 */
@@ -758,7 +815,7 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: calc(76 * var(--u-rpx));
+		height: calc(82 * var(--u-rpx));
 		padding: 0;
 		overflow: visible !important;
 		border: 1px solid transparent !important;
@@ -784,9 +841,12 @@
 
 	.auth-form {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
-		gap: calc(26 * var(--u-rpx));
+		/* 间距按视口高度弹性放大：卡片定高 88vh 后，字段之间要跟着呼吸才不会显得空 */
+		gap: max(calc(26 * var(--u-rpx)), 2.7vh);
 		margin-top: 0;
+		min-height: 0;
 	}
 
 	.field-label {
@@ -800,7 +860,7 @@
 		display: flex;
 		align-items: center;
 		box-sizing: border-box;
-		min-height: calc(100 * var(--u-rpx));
+		min-height: calc(106 * var(--u-rpx));
 		padding: 0 calc(30 * var(--u-rpx));
 		overflow: visible !important;
 		border: 1px solid rgba(255, 255, 255, 0.11) !important;
@@ -934,7 +994,9 @@
 
 	/* login.html .legal-footer：登录态单独一行法务说明 */
 	.auth-legal-line {
-		margin-top: calc(18 * var(--u-rpx));
+		/* 贴到卡片底部：剩余高度由这里吸收，底部不会留出一大块死白 */
+		margin-top: auto;
+		padding-top: calc(20 * var(--u-rpx));
 		color: rgba(255, 255, 255, 0.38);
 		font-size: calc(23 * var(--u-rpx));
 		font-weight: 500;
@@ -1096,7 +1158,7 @@
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		height: calc(100 * var(--u-rpx));
+		height: calc(106 * var(--u-rpx));
 		margin: calc(16 * var(--u-rpx)) 0 0;
 		padding: 0;
 		overflow: visible !important;
@@ -1128,6 +1190,56 @@
 		width: 100%;
 	}
 
+	/* 底部账号切换行：次级文案 + 强调色动作 */
+	.auth-switch-line {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(8 * var(--u-rpx));
+		margin-top: calc(20 * var(--u-rpx));
+	}
+
+	.auth-switch-text {
+		color: rgba(255, 255, 255, 0.44);
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.auth-switch-link {
+		color: #FFD66E;
+		font-size: calc(24 * var(--u-rpx));
+		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	/* 信任行：绿色安全点 + 极淡说明，压住底部大面积空白 */
+	.auth-secure-line {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(12 * var(--u-rpx));
+		margin-top: calc(30 * var(--u-rpx));
+		/* 与法务行的 auto 平分剩余高度：空白拆成上下两段，不会全堆在最底部 */
+		margin-bottom: auto;
+	}
+
+	.auth-secure-dot {
+		width: calc(12 * var(--u-rpx));
+		height: calc(12 * var(--u-rpx));
+		border-radius: 50%;
+		background: rgba(104, 216, 152, 0.85);
+		box-shadow: 0 0 calc(12 * var(--u-rpx)) rgba(104, 216, 152, 0.45);
+	}
+
+	.auth-secure-text {
+		color: rgba(255, 255, 255, 0.32);
+		font-size: calc(22 * var(--u-rpx));
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: calc(0.3 * var(--u-rpx));
+	}
+
 	/* 注册 tab 内的 +$10 徽章（login.html .bonus-badge） */
 	.auth-tab-badge {
 		margin-left: calc(10 * var(--u-rpx));
@@ -1147,7 +1259,8 @@
 		flex-direction: column;
 		align-items: center;
 		gap: calc(10 * var(--u-rpx));
-		margin-top: calc(-4 * var(--u-rpx));
+		margin-top: auto;
+		padding-top: calc(18 * var(--u-rpx));
 	}
 
 	.remember-row,
@@ -1254,15 +1367,17 @@
 		width: 100%;
 		height: 88vh;
 		overflow: hidden;
-		/* 对齐首页：实心磨砂面 + 香槟金描边，去掉 chouti.webp 图片花边。
+		/* 与登录卡同一套玻璃皮肤：半透明磨砂面 + 香槟金描边，去掉 chouti.webp 图片花边。
 		   原来 24rpx 的 border 兼作内缩，改用等量 padding 保持内容位置不变 */
 		padding: calc(24 * var(--u-rpx));
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(212, 175, 55, 0.30);
 		border-top-left-radius: 20px;
 		border-top-right-radius: 20px;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
-		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5);
+		background-color: transparent;
+		background-image:
+			radial-gradient(120% 58% at 50% -12%, rgba(212, 175, 55, 0.085) 0%, rgba(212, 175, 55, 0) 60%),
+			linear-gradient(180deg, rgba(22, 22, 26, 0.72) 0%, rgba(7, 7, 9, 0.90) 60%, rgba(4, 4, 6, 0.95) 100%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -24px 60px rgba(0, 0, 0, 0.5);
 	}
 
 	.doc-header {
@@ -1412,13 +1527,17 @@
 		padding: 0;
 		overflow: hidden;
 		background: transparent;
+		/* 整页背景本身是静态渐变光斑，无需再模糊（省一次全屏合成） */
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 		animation: none;
 	}
 
 	.auth-layer.is-page .auth-dialog {
-		height: auto;
-		max-height: calc(var(--real-vh, 100lvh) - env(safe-area-inset-top) - 12px) !important;
-		overflow-y: auto;
+		/* 整页登录同样保持 88vh 定高，内部 .auth-dialog-body 负责滚动 */
+		height: calc(var(--real-vh, 100lvh) * 0.88);
+		max-height: calc(var(--real-vh, 100lvh) * 0.88) !important;
+		overflow: hidden;
 		-webkit-overflow-scrolling: touch;
 	}
 
@@ -1474,7 +1593,18 @@
 		}
 
 		.auth-head {
-			margin-bottom: calc(26 * var(--u-rpx));
+			/* 定高 88vh 后矮屏空间更紧，品牌区收紧，保证法务行整行可见 */
+			padding-top: calc(6 * var(--u-rpx));
+			margin-bottom: calc(24 * var(--u-rpx));
+		}
+
+		.auth-brand-name {
+			font-size: calc(56 * var(--u-rpx));
+		}
+
+		.auth-head-sub {
+			margin-top: calc(12 * var(--u-rpx));
+			font-size: calc(24 * var(--u-rpx));
 		}
 
 		.auth-tabs {
@@ -1482,7 +1612,11 @@
 		}
 
 		.auth-form {
-			gap: calc(20 * var(--u-rpx));
+			gap: calc(18 * var(--u-rpx));
+		}
+
+		.auth-secure-line {
+			margin-top: calc(14 * var(--u-rpx));
 		}
 
 		.auth-legal-line {

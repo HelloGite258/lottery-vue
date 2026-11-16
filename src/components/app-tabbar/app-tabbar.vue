@@ -264,25 +264,28 @@
 		pointer-events: none;
 	}
 
+	/* 中央圆钮：完全对齐 test.html 的 .center-disc
+	   —— 54px 圆盘、1px 浅香槟金实线、两层阴影（外投影 + 内高光），
+	   不用 rpx 是为了避开亚像素：390 宽下 2rpx≈1.04px、96rpx≈49.9px，
+	   圆环会落在半像素上，渲染出来是有毛边的土黄色双圈。
+	   px 下 1px 在 DPR2/3 都是整数物理像素，边缘干净锐利。 */
 	.featured-icon-wrap {
 		position: absolute;
 		left: 50%;
-		/* 圆盘下沿要压在「充值」上方留出可见间隙：抬高到圆心大致齐栏顶 */
-		top: -50rpx;
+		/* 保持圆心仍压在栏顶线上：54px 圆 → top = -1 - 27 = -28px */
+		top: -28px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		width: 96rpx;
-		height: 96rpx;
+		width: 54px;
+		height: 54px;
 		border-radius: 50%;
-		/* 深色圆盘 + 细金环：金色只留给图标本身 */
-		border: 2rpx solid rgba(212, 175, 55, 0.55);
-		background: radial-gradient(circle at 50% 40%, #292520 0%, #171512 58%, #0E0D0B 100%);
+		border: 1px solid rgba(223, 199, 158, 0.45);
+		background: radial-gradient(120% 120% at 30% 20%, #2C2A27 0%, #121214 100%);
 		box-shadow:
-			0 6rpx 16rpx rgba(0, 0, 0, 0.45),
-			0 0 0 5rpx rgba(212, 175, 55, 0.04),
-			inset 0 1rpx 2rpx rgba(255, 240, 210, 0.16);
+			0 6px 16px rgba(0, 0, 0, 0.85),
+			inset 0 1px 2px rgba(255, 240, 210, 0.25);
 		transform: translateX(-50%);
 		transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease;
 	}
@@ -304,13 +307,12 @@
 		height: 84rpx !important;
 	}
 
+	/* 选中态只把描边提亮一档，不追加外扩光环：多叠一层就会重新出现毛边 */
 	.nav-item.featured.active .featured-icon-wrap {
-		border-color: rgba(255, 232, 178, 0.72);
+		border-color: rgba(223, 199, 158, 0.72);
 		box-shadow:
-			0 8rpx 20rpx rgba(0, 0, 0, 0.5),
-			0 0 0 5rpx rgba(212, 175, 55, 0.08),
-			0 0 18rpx rgba(255, 196, 79, 0.18),
-			inset 0 1rpx 2rpx rgba(255, 240, 210, 0.2);
+			0 6px 16px rgba(0, 0, 0, 0.85),
+			inset 0 1px 2px rgba(255, 240, 210, 0.32);
 	}
 
 	.nav-item.featured .nav-label {

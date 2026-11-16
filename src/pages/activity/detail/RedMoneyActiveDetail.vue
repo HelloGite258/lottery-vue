@@ -9,7 +9,8 @@
 				<text class="header-title">{{ titleText }}</text>
 				<text class="header-subtitle">{{ $t('redMoneyActivity.subtitle') }}</text>
 			</view>
-			<activity-switcher :current-id="RED_MONEY_ACTIVITY_ID" />
+			<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
+			<activity-switcher v-if="false" :current-id="RED_MONEY_ACTIVITY_ID"  />
 		</view>
 		<scroll-view scroll-y class="content-scroll">
 			<view class="page-content">
