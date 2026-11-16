@@ -788,20 +788,24 @@
 	}
 
 	.live-kind-tab.is-active {
-		background: var(--th-accent);
+		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
 		box-shadow: 0 2px 8px rgba(var(--th-accent-rgb), 0.24);
 	}
 
 	.live-kind-text {
+		display: block;
+		height: 26px;
+		line-height: 26px;
 		color: rgba(235, 243, 251, 0.78);
 		font-size: 11px;
 		font-weight: 800;
 		letter-spacing: 0.3px;
+		text-align: center;
 		white-space: nowrap;
 	}
 
 	.live-kind-tab.is-active .live-kind-text {
-		color: var(--th-on-accent);
+		color: #3a2405;
 	}
 
 	.live-badge {
@@ -1030,7 +1034,7 @@
 	}
 
 	.fallback-link {
-		color: var(--th-accent);
+		color: #ffd66e;
 		font-size: 21rpx;
 		font-weight: 800;
 		text-decoration: underline;
@@ -1077,7 +1081,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 10rpx;
 		background: rgba(255, 255, 255, 0.06);
-		color: var(--th-accent);
+		color: #ffd66e;
 		font-size: 24rpx;
 		font-weight: 700;
 		text-align: center;
@@ -1146,7 +1150,7 @@
 	}
 
 	.cd-num {
-		color: var(--th-accent);
+		color: #ffd66e;
 		font-size: 48rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -1239,7 +1243,7 @@
 		width: 96rpx;
 		height: 96rpx;
 		border: 2px solid rgba(255, 255, 255, 0.18);
-		border-top-color: var(--th-accent);
+		border-top-color: #ffd66e;
 		border-radius: 50%;
 		animation: chis-orbit-spin 1.1s linear infinite;
 	}
@@ -1257,7 +1261,7 @@
 	}
 
 	.chis-drawing-text {
-		color: var(--th-accent);
+		color: #ffd66e;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
@@ -1316,8 +1320,8 @@
 		flex: 0 0 auto;
 		padding: 10rpx 26rpx;
 		border-radius: 999rpx;
-		background: var(--th-accent);
-		color: var(--th-on-accent);
+		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
+		color: #3a2405;
 		font-size: 22rpx;
 		font-weight: 800;
 	}
@@ -1482,7 +1486,7 @@
 
 	.hist-mp.on {
 		background: rgba(var(--th-accent-rgb), 0.16);
-		color: var(--th-accent);
+		color: #ffd66e;
 	}
 
 	.hist-state {
