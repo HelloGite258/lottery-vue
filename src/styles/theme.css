@@ -7595,16 +7595,17 @@ html[data-theme='light'] .page.lobby-page .ribbon-badge uni-text {
 
 html .page.lobby-page .lobby-quick-item,
 html[data-theme='light'] .page.lobby-page .lobby-quick-item {
-	flex: 0 0 280rpx !important;
-	width: 280rpx !important;
-	min-width: 280rpx !important;
-	max-width: 280rpx !important;
-	height: 136rpx !important;
+	flex: 0 0 240rpx !important;
+	width: 240rpx !important;
+	min-width: 240rpx !important;
+	max-width: 240rpx !important;
+	height: 200rpx !important;
 	box-sizing: border-box !important;
-	flex-direction: row !important;
+	flex-direction: column !important;
 	align-items: center !important;
-	gap: 16rpx !important;
-	padding: 16rpx 18rpx !important;
+	justify-content: flex-start !important;
+	gap: 2rpx !important;
+	padding: 12rpx 6rpx 8rpx !important;
 	border-radius: 22rpx !important;
 	background-color: #131315 !important;
 	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
@@ -7619,9 +7620,9 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item {
 /* 快捷入口图标：透明底立体图，不再套线框小方块 */
 html .page.lobby-page .lobby-quick-ico,
 html[data-theme='light'] .page.lobby-page .lobby-quick-ico {
-	flex: 0 0 96rpx !important;
-	width: 96rpx !important;
-	height: 96rpx !important;
+	flex: 0 0 120rpx !important;
+	width: 120rpx !important;
+	height: 120rpx !important;
 	border: 0 !important;
 	border-radius: 0 !important;
 	background: transparent !important;
@@ -7635,8 +7636,8 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-ico {
 html .page.lobby-page .lobby-quick-ico-img,
 html[data-theme='light'] .page.lobby-page .lobby-quick-ico-img {
 	display: block !important;
-	width: 96rpx !important;
-	height: 96rpx !important;
+	width: 120rpx !important;
+	height: 120rpx !important;
 }
 
 /* 红包雨的红包图是竖版（不像其它四个是方图），按高度给尺寸才和其它图标一样重 */
@@ -7654,8 +7655,8 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-redrain .lobby-qu
 	position: absolute;
 	left: 50%;
 	top: 50%;
-	width: 84rpx;
-	height: 84rpx;
+	width: 108rpx;
+	height: 108rpx;
 	border-radius: 50%;
 	background: radial-gradient(circle, rgba(255, 116, 70, 0.3) 0%, rgba(255, 116, 70, 0) 70%);
 	transform: translate(-50%, -50%);
@@ -7666,11 +7667,11 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-redrain .lobby-qu
 
 html .page.lobby-page .lobby-quick-item.is-redrain .lobby-quick-ico-img,
 html[data-theme='light'] .page.lobby-page .lobby-quick-item.is-redrain .lobby-quick-ico-img {
-	/* 红包图按原比例竖版显示（原图 120×131），横排卡片里缩小适配 */
+	/* 红包图按原比例竖版显示（原图 120×131），竖排卡片里放大填满 */
 	position: relative !important;
 	z-index: 1 !important;
-	width: 76rpx !important;
-	height: 98rpx !important;
+	width: 90rpx !important;
+	height: 116rpx !important;
 }
 
 html .page.lobby-page .lobby-quick-ico::after,
@@ -7701,15 +7702,17 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-name {
 	-webkit-box-orient: vertical !important;
 	-webkit-line-clamp: 2 !important;
 	box-sizing: border-box !important;
-	flex: 1 !important;
+	flex: 0 0 auto !important;
 	min-width: 0 !important;
+	max-width: 100% !important;
+	min-height: 52rpx !important;
 	overflow: hidden !important;
 	color: #E4D5B7 !important;
 	font-size: 21rpx !important;
 	font-weight: 600 !important;
 	line-height: 1.3 !important;
 	letter-spacing: 0 !important;
-	text-align: left !important;
+	text-align: center !important;
 	white-space: normal !important;
 	word-break: break-word !important;
 	background: transparent !important;

@@ -80,6 +80,7 @@ export default {
     results: '结果',
     agent: '代理',
     promotions: '活动',
+    live: '直播',
     vip: 'VIP',
     help: '客服与帮助',
     account: '我的'
@@ -535,6 +536,18 @@ export default {
   splash: {
     tagline: 'TRIS 在线投注 · 开奖快 · 派彩准',
     ageText: '仅限18岁及以上用户'
+  },
+  livePage: {
+    title: '开奖直播',
+    subtitle: 'TRIS · 官方开奖频道',
+    badge: '直播中',
+    loading: '正在加载直播画面…',
+    scheduleTitle: '每日开奖时间',
+    scheduleTimezone: '墨西哥城时间',
+    scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',
+    fallbackText: '视频无法播放？',
+    fallbackLink: '前往 YouTube 观看 ↗',
+    tip: '每日多场开奖，点击播放即可观看官方直播。'
   },
   resultsPage: {
     schedule: '赛程',
@@ -1935,6 +1948,8 @@ export default {
   },
   home: {
     lobby: {
+      heroJoin: '加入官方频道',
+      heroBonus: '免费领 MX$50 奖金',
       balance: '余额',
       kicker: '开始吧',
       title: '每一刻都好玩',

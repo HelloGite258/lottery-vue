@@ -7,6 +7,7 @@ const REGISTERED_PAGE_PATHS = [
 	'/promotions',
 	'/results',
 	'/tris',
+	'/live',
 	'/auth',
 	'/recharge',
 	'/withdraw',

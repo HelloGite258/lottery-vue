@@ -122,11 +122,11 @@ export const homeMock = {
       featured: true
     },
     {
-      key: 'promotions',
-      label: 'Promociones',
-      labelKey: 'nav.promotions',
-      iconPath: '/static/tabbar/promos.svg',
-      activeIconPath: '/static/tabbar/promos-active.svg'
+      key: 'live',
+      label: 'En vivo',
+      labelKey: 'nav.live',
+      iconPath: '/static/tabbar/live.svg',
+      activeIconPath: '/static/tabbar/live-active.svg'
     },
     {
       key: 'account',

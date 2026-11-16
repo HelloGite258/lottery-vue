@@ -6,8 +6,9 @@ export const HOME_ACTIVE_TAB_KEY = 'homeActiveTab'
 export const APP_ACTIVE_TAB_KEY = 'appActiveTab'
 
 const HOME_TAB_KEYS = ['home']
-const APP_TAB_ORDER = ['home', 'agent', 'recharge', 'promotions', 'account']
-const SHELL_TABS = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
+const APP_TAB_ORDER = ['home', 'agent', 'recharge', 'live', 'account']
+// promotions 保留在壳内 tab 表中：底栏已换成直播，但抽屉/活动入口仍可能跳 /promotions
+const SHELL_TABS = ['home', 'agent', 'results', 'tris', 'promotions', 'live', 'account']
 
 export const APP_TAB_ROUTES = {
 	home: '/home',
@@ -15,6 +16,7 @@ export const APP_TAB_ROUTES = {
 	results: '/results',
 	tris: '/tris',
 	promotions: '/promotions',
+	live: '/live',
 	account: '/account',
 	recharge: '/recharge'
 }

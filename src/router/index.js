@@ -18,7 +18,8 @@ const tabChildren = [
   { path: 'account', name: 'Account', component: () => import('@/views/Account.vue'), meta: { tab: 'account' } },
   { path: 'promotions', name: 'Promotions', component: () => import('@/views/Promotions.vue'), meta: { tab: 'promotions' } },
   { path: 'results', name: 'Results', component: () => import('@/views/Results.vue'), meta: { tab: 'results' } },
-  { path: 'tris', name: 'Tris', component: () => import('@/views/Tris.vue'), meta: { tab: 'tris', hideTabbar: true } }
+  { path: 'tris', name: 'Tris', component: () => import('@/views/Tris.vue'), meta: { tab: 'tris', hideTabbar: true } },
+  { path: 'live', name: 'Live', component: page('live/index'), meta: { tab: 'live' } }
 ]
 
 const stackChildren = [

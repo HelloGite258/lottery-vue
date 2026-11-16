@@ -70,7 +70,18 @@
 					>
 						<swiper-item v-for="slide in lobbyHeroSlides" :key="slide.id">
 							<view class="lobby-hero lobby-hero-image" @tap="handleLobbyHero(slide)">
+								<!-- 黑金氛围光：把透明底抠图人物从死黑背景里托出来 -->
+								<view class="hero-atmosphere"></view>
+								<!-- 前景虚化金币粒子：制造镜头纵深 -->
+								<view class="hero-coin hero-coin-a"></view>
+								<view class="hero-coin hero-coin-b"></view>
+								<view class="hero-coin hero-coin-c"></view>
 								<image class="lobby-hero-img" :src="slide.imageUrl" mode="widthFix" @load="onLobbyHeroImageLoad"></image>
+								<!-- 手指汇合点标题：给视线明确落点，同时遮住生硬的底部裁切 -->
+								<view class="hero-headline">
+									<text class="hero-headline-join">{{ $t('home.lobby.heroJoin') }}</text>
+									<text class="hero-headline-bonus">{{ $t('home.lobby.heroBonus') }}</text>
+								</view>
 							</view>
 						</swiper-item>
 					</swiper>
@@ -87,7 +98,15 @@
 						class="lobby-hero-telegram"
 						@tap="openHomeSupportLink(heroTelegramLink)"
 					>
-						<image class="lobby-hero-telegram-img" src="/static/banner/Telegramlogo.gif" mode="aspectFit"></image>
+						<image class="lobby-hero-telegram-img" src="/static/banner/telegram.png" mode="aspectFit"></image>
+					</view>
+					<!-- 轮播图右下角的 WhatsApp 入口：只在后台配了 whatsapp_server 时显示 -->
+					<view
+						v-if="heroWhatsappLink"
+						class="lobby-hero-whatsapp"
+						@tap="openHomeSupportLink(heroWhatsappLink)"
+					>
+						<image class="lobby-hero-whatsapp-img" src="/static/banner/whatsapp.png" mode="aspectFit"></image>
 					</view>
 				</view>
 				<view class="layout-grid">
@@ -1156,6 +1175,10 @@
 			},
 			whatsappSupportUrl() {
 				return String(this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.whatsapp_server || '').trim()
+			},
+			// 轮播图右下角的 WhatsApp 入口：后台配了 whatsapp_server 才显示，链接补全成 wa.me
+			heroWhatsappLink() {
+				return this.whatsappSupportUrl ? normalizeSocialUrl('whatsapp', this.whatsappSupportUrl) : ''
 			},
 			showFirstDepositFloat() {
 				return !!this.firstDepositActivity && !this.homeSideAdDismissed.firstDeposit
@@ -8296,6 +8319,88 @@
 		padding: 0;
 	}
 
+	/* 黑金氛围光：透明底抠图人物像剪纸贴黑板，靠一层暗金径向光把轮廓从死黑里托出来 */
+	.hero-atmosphere {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 52% 60% at 54% 46%, rgba(212, 175, 90, 0.3) 0%, rgba(176, 108, 40, 0.17) 40%, rgba(120, 62, 22, 0.06) 66%, transparent 82%);
+	}
+
+	/* 前景虚化金币：径向渐变画出立体金币 + 轻微高斯模糊，撒在边缘制造镜头纵深 */
+	.hero-coin {
+		position: absolute;
+		z-index: 2;
+		pointer-events: none;
+		border-radius: 50%;
+		background: radial-gradient(circle at 34% 28%, #fff0bd 0%, #e8c063 28%, #b9862c 60%, #7a5314 88%);
+		box-shadow: inset -2rpx -3rpx 8rpx rgba(90, 55, 8, 0.55), 0 0 18rpx rgba(212, 175, 90, 0.32);
+	}
+
+	.hero-coin-a {
+		left: 8%;
+		top: 30%;
+		width: 44rpx;
+		height: 44rpx;
+		filter: blur(2.5rpx);
+		opacity: 0.72;
+	}
+
+	.hero-coin-b {
+		right: 10%;
+		top: 20%;
+		width: 30rpx;
+		height: 30rpx;
+		filter: blur(2rpx);
+		opacity: 0.6;
+	}
+
+	.hero-coin-c {
+		right: 16%;
+		bottom: 26%;
+		width: 56rpx;
+		height: 56rpx;
+		filter: blur(4rpx);
+		opacity: 0.5;
+	}
+
+	/* 手指汇合点标题：香槟金大字压在深色渐变遮罩上，给视线落点并遮住底部生硬裁切 */
+	.hero-headline {
+		position: absolute;
+		left: 50%;
+		top: 69%;
+		transform: translate(-50%, -50%);
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding: 16rpx 20rpx;
+		pointer-events: none;
+		background: radial-gradient(ellipse 82% 130% at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.32) 58%, transparent 100%);
+	}
+
+	.hero-headline-join {
+		color: #f0d99b;
+		font-size: 22rpx;
+		font-weight: 800;
+		letter-spacing: 1rpx;
+		white-space: nowrap;
+		text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.9);
+	}
+
+	.hero-headline-bonus {
+		margin-top: 4rpx;
+		color: #ffd76a;
+		font-size: 42rpx;
+		font-weight: 900;
+		letter-spacing: 0;
+		white-space: nowrap;
+		text-shadow: 0 0 18rpx rgba(212, 175, 90, 0.5), 0 3rpx 10rpx rgba(0, 0, 0, 0.9);
+	}
+
 	.lobby-dots {
 		position: absolute;
 		top: 16rpx;
@@ -8320,32 +8425,48 @@
 		background: #D4AF37;
 	}
 
-	/* 轮播图左下角的 Telegram 入口：透明底图标，压在图片上不遮人物主体 */
+	/* 社交入口：一大一小、一左倾一右倾，落在腰部两侧靠拢视觉中心；
+	   去掉塑料方块底和油腻高光，用投影 + 降饱和融入黑金氛围 */
 	.lobby-hero-telegram {
 		position: absolute;
-		left: 20rpx;
-		bottom: 20rpx;
+		left: 5%;
+		top: 38%;
 		z-index: 3;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 92rpx;
-		height: 92rpx;
-		border-radius: 24rpx;
-		background: rgba(8, 8, 10, 0.32);
-		box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.4);
-		backdrop-filter: blur(4px);
-		-webkit-backdrop-filter: blur(4px);
-		transition: transform 160ms ease;
+		width: 150rpx;
+		height: 150rpx;
+		transform: rotate(-12deg);
+		transition: transform 180ms ease;
 	}
 
 	.lobby-hero-telegram:active {
-		transform: scale(0.92);
+		transform: rotate(-12deg) scale(0.92);
 	}
 
 	.lobby-hero-telegram-img {
-		width: 84rpx;
-		height: 84rpx;
+		width: 150rpx;
+		height: 150rpx;
+		filter: saturate(0.78) drop-shadow(0 8rpx 14rpx rgba(0, 0, 0, 0.6));
+	}
+
+	.lobby-hero-whatsapp {
+		position: absolute;
+		right: 5%;
+		top: 34%;
+		z-index: 3;
+		width: 114rpx;
+		height: 114rpx;
+		transform: rotate(15deg);
+		transition: transform 180ms ease;
+	}
+
+	.lobby-hero-whatsapp:active {
+		transform: rotate(15deg) scale(0.92);
+	}
+
+	.lobby-hero-whatsapp-img {
+		width: 114rpx;
+		height: 114rpx;
+		filter: saturate(0.78) drop-shadow(0 8rpx 14rpx rgba(0, 0, 0, 0.6));
 	}
 
 	.lobby-hero-img {
@@ -8357,6 +8478,9 @@
 		object-position: top center;
 		pointer-events: none;
 		-webkit-user-drag: none;
+		/* 人物缩小 10% 略偏右下，给左侧图标和中间标题腾出呼吸空间，形成三角视觉重心 */
+		transform: scale(0.9) translate(4%, 3%);
+		transform-origin: 50% 42%;
 	}
 
 	.lobby-hero-copy {
@@ -8748,15 +8872,16 @@
 	}
 
 	.lobby-quick-item {
-		flex: 0 0 280rpx;
+		flex: 0 0 240rpx;
 		display: flex;
-		flex-direction: row;
+		flex-direction: column;
 		align-items: center;
-		gap: 16rpx;
+		justify-content: flex-start;
+		gap: 2rpx;
 		min-width: 0;
-		height: 136rpx;
+		height: 200rpx;
 		box-sizing: border-box;
-		padding: 16rpx 18rpx;
+		padding: 12rpx 6rpx 8rpx;
 		border: 1rpx solid rgba(212, 175, 55, 0.16);
 		border-radius: 20rpx;
 		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
@@ -8778,8 +8903,8 @@
 	}
 
 	.lobby-quick-item.is-redrain .lobby-quick-ico-img {
-		width: 76rpx;
-		height: 98rpx;
+		width: 90rpx;
+		height: 116rpx;
 	}
 
 	/*
@@ -8837,9 +8962,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex: 0 0 96rpx;
-		width: 96rpx;
-		height: 96rpx;
+		flex: 0 0 120rpx;
+		width: 120rpx;
+		height: 120rpx;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
@@ -8847,8 +8972,8 @@
 	}
 
 	.lobby-quick-ico-img {
-		width: 96rpx;
-		height: 96rpx;
+		width: 120rpx;
+		height: 120rpx;
 	}
 
 	/*
@@ -8861,16 +8986,17 @@
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		box-sizing: border-box;
-		flex: 1;
+		flex: 0 0 auto;
 		min-width: 0;
 		max-width: 100%;
+		min-height: 52rpx;
 		padding: 0;
 		overflow: hidden;
 		color: #E4D5B7;
 		font-size: 21rpx;
 		font-weight: 600;
 		line-height: 1.3;
-		text-align: left;
+		text-align: center;
 		white-space: normal;
 		word-break: break-word;
 	}

@@ -80,6 +80,7 @@ export default {
     results: 'Resultados',
     agent: 'Afiliados',
     promotions: 'Promos',
+    live: 'En vivo',
     vip: 'VIP',
     help: 'Soporte y ayuda',
     account: 'Cuenta'
@@ -535,6 +536,18 @@ export default {
   splash: {
     tagline: 'TRIS en línea · Sorteos rapidos · Pagos claros',
     ageText: 'Solo para mayores de 18'
+  },
+  livePage: {
+    title: 'Transmisión de sorteos',
+    subtitle: 'TRIS · Canal oficial de resultados',
+    badge: 'EN VIVO',
+    loading: 'Cargando la transmisión…',
+    scheduleTitle: 'Horarios de sorteos',
+    scheduleTimezone: 'Ciudad de México (CDMX)',
+    scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',
+    fallbackText: '¿No se reproduce el video?',
+    fallbackLink: 'Ver en YouTube ↗',
+    tip: 'Sorteos todos los días. Pulsa reproducir para ver la transmisión oficial.'
   },
   resultsPage: {
     schedule: 'Calendario',
@@ -1934,6 +1947,8 @@ export default {
   },
   home: {
     lobby: {
+      heroJoin: 'ÚNETE AL CANAL OFICIAL',
+      heroBonus: 'BONO GRATIS MX$50',
       balance: 'SALDO',
       kicker: '¡QUE EMPIECE!',
       title: 'Diversión para cada momento',

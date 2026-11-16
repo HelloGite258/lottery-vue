@@ -55,8 +55,8 @@ import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 import { consumePopNavigation } from '@/utils/pop-navigation.js'
 import { isDualPageSliding } from '@/utils/route-progress.js'
 
-const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris']
-const TAB_ORDER = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
+const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris', 'Live']
+const TAB_ORDER = ['home', 'agent', 'results', 'tris', 'live', 'promotions', 'account']
 
 export default {
   name: 'MainShell',

@@ -80,6 +80,7 @@ export default {
     results: 'Results',
     agent: 'Agent',
     promotions: 'Promos',
+    live: 'Live',
     vip: 'VIP',
     help: 'Support & Help',
     account: 'Account'
@@ -535,6 +536,18 @@ export default {
   splash: {
     tagline: 'TRIS online bets · Fast draws · Accurate payouts',
     ageText: 'For users 18+ only'
+  },
+  livePage: {
+    title: 'Live Draw',
+    subtitle: 'TRIS · Official results channel',
+    badge: 'LIVE',
+    loading: 'Loading live stream…',
+    scheduleTitle: 'Daily draw times',
+    scheduleTimezone: 'Mexico City time',
+    scheduleTimes: '13:00 / 15:00 / 17:00 / 19:00 / 21:00',
+    fallbackText: 'Cannot play the video?',
+    fallbackLink: 'Watch on YouTube ↗',
+    tip: 'Multiple draws every day. Press play to watch the official stream.'
   },
   resultsPage: {
     schedule: 'Schedule',
@@ -1935,6 +1948,8 @@ export default {
   },
   home: {
     lobby: {
+      heroJoin: 'JOIN THE OFFICIAL CHANNEL',
+      heroBonus: 'FREE BONUS MX$50',
       balance: 'BALANCE',
       kicker: 'LET\'S GO!',
       title: 'Fun for every moment',
