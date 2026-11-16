@@ -113,6 +113,12 @@ export default {
       }
     },
     loadHomeDrawSchedule() {
+      // 只在首次进入 / 从别的页面切回首页时拉一次；created+activated、onLoad+onShow
+      // 会接连触发，用 1s 去重避免同一次进入打两遍。倒计时靠本地 1s 定时器走秒，
+      // 全天场次数据一次拿全，停留期间无需重复请求。
+      const now = Date.now()
+      if (now - (this._lastHomeDrawLoadAt || 0) < 1000) return
+      this._lastHomeDrawLoadAt = now
       if (this.nextDrawLoading) return
       this.nextDrawLoading = true
       getHomeLotteryDrawSchedule()
@@ -122,7 +128,6 @@ export default {
         })
         .catch((error) => {
           console.warn('load home draw schedule failed', error)
-          this.scheduleNextDrawRefresh()
         })
         .finally(() => {
           this.nextDrawLoading = false
@@ -147,7 +152,7 @@ export default {
         todayDraws,
         hotGamePlayCounts: this.mapHotGamePlayCounts(data.hotGamePlayCounts, this.homeData.hotGamePlayCounts)
       }
-      if (!options.skipRefreshSchedule) this.scheduleNextDrawRefresh()
+      // 开奖日程只在首次进入 / 切回首页时拉取，不再常驻轮询
     },
     mapHotGamePlayCounts(counts, fallback) {
       if (!counts || typeof counts !== 'object') return fallback || {}
@@ -266,22 +271,13 @@ export default {
       if (!Number.isFinite(amount)) return (this.homeData.jackpot && this.homeData.jackpot.amount) || '$0'
       return `$${Math.max(0, Math.floor(amount)).toLocaleString('en-US')}`
     },
-    scheduleNextDrawRefresh() {
-      this.stopNextDrawTimers()
-      if (!this.nextDrawRefreshActive) return
-      this.nextDrawPollTimer = setInterval(() => {
-        this.loadHomeDrawSchedule()
-      }, 10000)
-    },
+    // 去掉 10s 常驻轮询：只在 activated/onShow 时拉一次（用 1s 去重防重复）
     resumeNextDrawRefresh() {
       if (!this.nextDrawRefreshActive) return
-      this.scheduleNextDrawRefresh()
+      this.loadHomeDrawSchedule()
     },
     stopNextDrawTimers() {
-      if (this.nextDrawPollTimer) {
-        clearInterval(this.nextDrawPollTimer)
-        this.nextDrawPollTimer = null
-      }
+      // 兼容原调用点：已无轮询定时器，这里仅保留空实现
     }
   }
 }

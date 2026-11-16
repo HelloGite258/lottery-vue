@@ -1,5 +1,5 @@
 <template>
-	<view :class="['page', 'lobby-page', { 'is-embedded': embedded }]">
+	<view :class="['page', 'lobby-page', { 'is-embedded': embedded, 'is-page-hidden': !pageVisible }]">
 		<view class="app-shell app-tab-transition-surface">
 			<!-- 安装引导横幅：最顶部一条，可关闭；已从主屏幕启动/静默期内不显示 -->
 			<pwa-install-banner />
@@ -848,6 +848,8 @@
 				// 每个分区独立记录「刚翻页的方向」，只让被翻的那一栏播入场动画
 				lobbyPageFx: {},
 				quickSheetOpen: false,
+				// 页面可见性：锁屏/切后台时暂停所有定时器与动画，避免长时间空转发烫
+				pageVisible: true,
 				currentTime: Date.now(),
 				// 首页 CHISPAZO 入口卡倒计时：复用 /chispazo/countdown，状态机同开奖历史页
 				chisHomeBatchNo: '',
@@ -855,7 +857,6 @@
 				chisHomeDrawStatus: null,
 				chisHomeResultNumbers: '',
 				_chisHomeDeadline: 0,
-				_chisHomePollAt: 0,
 				_chisHomeClock: null,
 				_chisHomeLoading: false,
 				liveBetTimeNow: Date.now(),
@@ -1452,6 +1453,7 @@
 
 		},
 		mounted() {
+			this._homeActive = true
 			this.startGameBaseSetSubscription()
 			this.startGameBetConfigSubscription()
 			this.applyPendingActiveTab()
@@ -1476,11 +1478,17 @@
 			this.loadRedMoneyTime()
 			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
+			// 锁屏/切后台时 document.hidden 置真：暂停定时器与动画，回来再恢复
+			// （keep-alive 的 deactivated 只在切 tab 时触发，锁屏不会走，必须单独监听）
+			this._onVisibilityChange = this.handleVisibilityChange.bind(this)
+			if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this._onVisibilityChange)
 			// keep-alive 组件首次挂载后 activated 会紧跟着触发一次，数据在上面已经拉过，
 			// 标记一下让首次 activated 跳过，避免同一批接口（pg2/ng2/drawSchedule 等）连发两遍
 			this._skipFirstActivate = true
 		},
 		activated() {
+			this._homeActive = true
+			this.pageVisible = true
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
 			// keep-alive 切走时 stopTimer 已清掉，切回必须重新拉起，否则倒计时不走秒
@@ -1499,11 +1507,8 @@
 			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 		},
 		deactivated() {
-			this.stopPopularOnlineTicker()
-			this.stopRedMoneyClock()
-			this.stopChisHomeCountdown()
-			// 首页被 keep-alive 缓存，切到别的 tab 后 1s 主定时器不该继续空转耗 CPU
-			this.stopTimer()
+			this._homeActive = false
+			this.pauseHomeRuntime()
 		},
 		beforeDestroy() {
 			this.unbindLobbyBrandSpy()
@@ -1524,6 +1529,7 @@
 			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
+			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
 			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
@@ -1546,9 +1552,39 @@
 			this.stopChisHomeCountdown()
 			this.stopGameBaseSetSubscription()
 			this.stopGameBetConfigSubscription()
+			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		methods: {
+			/* ── 后台/锁屏性能保护 ──
+			   keep-alive 的 deactivated 只在切 tab 时触发；锁屏、切到别的 App 不会触发，
+			   此时若无差别跑 2 个 1s 定时器 + 在线轮询 + 20 个 infinite 动画，长时间就会发烫。
+			   统一在这里暂停/恢复，并用 .is-page-hidden 让 CSS 动画同步停摆。 */
+			handleVisibilityChange() {
+				if (typeof document === 'undefined') return
+				// 首页不在前台 tab（已 deactivated）时交给 activated 统一恢复，别在这里抢跑
+				if (!this._homeActive) return
+				if (document.hidden) this.pauseHomeRuntime()
+				else this.resumeHomeRuntime()
+			},
+			pauseHomeRuntime() {
+				if (!this.pageVisible) return
+				this.pageVisible = false
+				this.stopTimer()
+				this.stopChisHomeCountdown()
+				this.stopPopularOnlineTicker()
+				this.stopRedMoneyClock()
+				this.stopLiveBetAgeTimer()
+			},
+			resumeHomeRuntime() {
+				if (this.pageVisible || !this._homeActive) return
+				this.pageVisible = true
+				this.startTimer()
+				this.startChisHomeCountdown()
+				this.startPopularOnlineTicker()
+				this.startLiveBetAgeTimer()
+				this.loadRedMoneyTime()
+			},
 			// 快捷选号的玩法弹层开合：隐藏底部导航防遮挡（embedded 场景转发给 index.vue 的 tabbar）
 			onQuickSheetChange(open) {
 				this.quickSheetOpen = !!open
@@ -3562,8 +3598,8 @@
 			},
 
 			/* ── 首页 CHISPAZO 入口卡倒计时 ──
-			   服务器 remainSeconds + nowTime 校准，本地每秒走秒；
-			   归零瞬间立刻回接口拿摇奖状态/号码，跨期（batchNo 变化）先清旧状态。 */
+			   进入 / 切回首页时用服务器 remainSeconds 校准一次，之后本地每秒走秒；
+			   不再按状态定时轮询接口，停留期间的跨期更新交给下次进入/切回。 */
 			startChisHomeCountdown() {
 				if (this._chisHomeClock) return
 				this.loadChisHomeCountdown()
@@ -3571,7 +3607,6 @@
 					if (this.chisHomeRemain != null && this.chisHomeRemain > 0 && this._chisHomeDeadline) {
 						this.chisHomeRemain = Math.max(0, Math.ceil((this._chisHomeDeadline - Date.now()) / 1000))
 					}
-					if (Date.now() >= this._chisHomePollAt) this.loadChisHomeCountdown()
 				}, 1000)
 			},
 			stopChisHomeCountdown() {
@@ -3585,17 +3620,11 @@
 				this._chisHomeLoading = true
 				queryChispazoCountdown()
 					.then((data) => this.applyChisHomeCountdown(data))
-					.catch(() => {
-						// 静默重试，不打扰用户
-						this._chisHomePollAt = Date.now() + 5000
-					})
+					.catch(() => { /* 静默失败，下次进入/切回首页再拉 */ })
 					.finally(() => { this._chisHomeLoading = false })
 			},
 			applyChisHomeCountdown(data) {
-				if (!data) {
-					this._chisHomePollAt = Date.now() + 15000
-					return
-				}
+				if (!data) return
 				// remainSeconds 已由后端按服务器时钟算好，本地只做递减，无需解析 nowTime
 				const batchNo = String(data.batchNo == null ? '' : data.batchNo)
 				const rawRemain = data.remainSeconds
@@ -3614,18 +3643,12 @@
 				if (remain != null && Number.isFinite(remain) && remain > 0) {
 					this.chisHomeRemain = remain
 					this._chisHomeDeadline = Date.now() + remain * 1000
-					// 归零瞬间立刻拉接口，避免卡在 00:00:00
-					this._chisHomePollAt = this._chisHomeDeadline
 				} else if (remain === 0) {
 					this.chisHomeRemain = 0
 					this._chisHomeDeadline = 0
-					const hasResult = this.chisHomeDrawStatus === 1 && String(this.chisHomeResultNumbers || '').trim().length > 0
-					// 摇奖中 3s 一拉，已开奖 15s 一拉等下一期
-					this._chisHomePollAt = Date.now() + (hasResult ? 15000 : 3000)
 				} else {
 					this.chisHomeRemain = null
 					this._chisHomeDeadline = 0
-					this._chisHomePollAt = Date.now() + 15000
 				}
 			},
 			cloneCountdownDisplay() {
@@ -3955,6 +3978,13 @@
 		min-height: 0;
 		color: var(--th-tx-strong);
 		background: transparent;
+	}
+
+	/* 锁屏/切后台时一次性停掉本页所有无限动画，避免持续合成耗电发烫；切回自动恢复 */
+	.lobby-page.is-page-hidden *,
+	.lobby-page.is-page-hidden *::before,
+	.lobby-page.is-page-hidden *::after {
+		animation-play-state: paused !important;
 	}
 
 	.app-shell {

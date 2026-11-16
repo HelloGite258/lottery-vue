@@ -6,7 +6,6 @@ import { emitOpenPcTab, emitOpenPcWallet, isPcViewport } from '@/utils/auth-navi
 import { APP_EVENTS, emitAppEvent } from '@/utils/app-events.js'
 import { t } from '@/i18n/index.js'
 
-const POLL_INTERVAL = 20 * 1000
 const DRAW_NOTICE_WINDOW = 2 * 60 * 1000
 const SHOWN_DAY_STORAGE_KEY = 'globalWinNoticeShownDay'
 // 兜底色板；实际取值优先读 theme.css 的 --th-win-confetti-1..6（深浅色各一套）
@@ -14,7 +13,7 @@ const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#
 const CONFETTI_COLOR_COUNT = 6
 const WIN_TROPHY = '/static/beijn/jiangbei.webp'
 
-let pollTimer = null
+let pollerStarted = false
 let confettiTimer = null
 let polling = false
 let visible = false
@@ -592,9 +591,10 @@ function readWinNoticePreview() {
 }
 
 export function startWinNoticePoller({ immediate = true } = {}) {
-	if (pollTimer) return
+	if (pollerStarted) return
+	pollerStarted = true
+	// 只在首次进入 / 从后台切回前台时检测一次；停留期间不再 20s 常驻轮询
 	if (immediate) checkWinNotice()
-	pollTimer = setInterval(checkWinNotice, POLL_INTERVAL)
 	// 地址带 ?winNotice=1 时直接弹一条假播报，不记“今天已弹过”，也不等新开奖
 	if (readWinNoticePreview()) {
 		setTimeout(() => {
@@ -607,10 +607,7 @@ export function startWinNoticePoller({ immediate = true } = {}) {
 }
 
 export function stopWinNoticePoller() {
-	if (pollTimer) {
-		clearInterval(pollTimer)
-		pollTimer = null
-	}
+	pollerStarted = false
 	scheduledTimers.forEach((timer) => clearTimeout(timer))
 	scheduledTimers.clear()
 	dailyNoticeArmed = false
