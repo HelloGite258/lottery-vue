@@ -101,7 +101,7 @@
 	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { getGiftList } from '@/api/promotions.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
-	import { navigateBackWithProgress, navigateToWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+	import { navigateToWithProgress, reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { getActivityDetailContext, isFirstDepositActivity, parseActivityParams, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 
@@ -289,7 +289,7 @@
 			},
 			goBack() {
 				startDualPageSlide('back')
-				navigateBackWithProgress({ fallbackUrl: '/promotions' })
+				reLaunchWithProgress({ url: '/home' })
 			}
 		}
 	}

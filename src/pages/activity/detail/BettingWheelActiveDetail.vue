@@ -511,12 +511,7 @@
 			},
 			goBack() {
 				startDualPageSlide('back')
-				const pages = getCurrentPages()
-				if (pages.length > 1) {
-					uni.navigateBack()
-					return
-				}
-				reLaunchWithProgress({ url: '/promotions' })
+				reLaunchWithProgress({ url: '/home' })
 			}
 		}
 	}

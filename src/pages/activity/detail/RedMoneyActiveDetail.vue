@@ -277,8 +277,8 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 			},
 			goBack() {
 				startDualPageSlide('back')
-				// 回活动列表页签（activityTab=1 是 VIP 页签，别的活动详情页也都回 /promotions）
-				reLaunchWithProgress({ url: '/promotions' })
+				// 活动详情返回统一落首页
+				reLaunchWithProgress({ url: '/home' })
 			},
 			money(value) {
 				const num = Number(value)

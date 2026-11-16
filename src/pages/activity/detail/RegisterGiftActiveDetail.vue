@@ -389,7 +389,7 @@
 			},
 			goBack() {
 				startDualPageSlide('back')
-				reLaunchWithProgress({ url: '/promotions' })
+				reLaunchWithProgress({ url: '/home' })
 			}
 		}
 	}

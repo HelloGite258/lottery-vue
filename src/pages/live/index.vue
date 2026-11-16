@@ -205,6 +205,11 @@
 						<text v-else-if="!histRows.length">{{ $t('balanceRecords.noMore') }}</text>
 						<text v-else-if="!histHasMore">{{ $t('balanceRecords.noMore') }}</text>
 					</view>
+					<!-- 历史区官方核对入口：与倒计时下方的官方卡同链接 -->
+					<view class="hist-official-link" @tap="openOfficialResults">
+						<text>{{ $t('resultsPage.officialSourceDesc') }}</text>
+						<text class="hist-official-arrow">›</text>
+					</view>
 				</view>
 			</view>
 		</scroll-view>
@@ -1494,6 +1499,25 @@
 		text-align: center;
 		color: #6E7280;
 		font-size: 12px;
+	}
+
+	/* 历史区底部官方核对入口 */
+	.hist-official-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6rpx;
+		margin-top: 10px;
+		padding-top: 16px;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		color: #ffd66e;
+		font-size: 20rpx;
+		font-weight: 700;
+	}
+
+	.hist-official-arrow {
+		font-size: 26rpx;
+		line-height: 1;
 	}
 
 	@keyframes live-dot-pulse {

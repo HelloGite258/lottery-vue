@@ -487,9 +487,9 @@
 				// #endif
 			},
 			goBack() {
-				// 活动详情约定：返回落活动页（与注册礼等一致）
+				// 活动详情约定：返回落首页
 				startDualPageSlide('back')
-				reLaunchWithProgress({ url: '/promotions' })
+				reLaunchWithProgress({ url: '/home' })
 			}
 		}
 	}

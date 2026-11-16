@@ -284,7 +284,7 @@
 			},
 			goBack() {
 				startDualPageSlide('back')
-				reLaunchWithProgress({ url: '/promotions' })
+				reLaunchWithProgress({ url: '/home' })
 			},
 			goVipCenter() {
 				navigateToWithProgress({ url: '/promotions?activityTab=1' })
