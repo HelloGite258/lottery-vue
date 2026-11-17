@@ -1205,6 +1205,8 @@ export default {
   },
   registerWheel: {
     title: 'Welcome wheel',
+    giftTitle: 'WELCOME GIFT',
+    upTo: 'Up to',
     spin: 'SPIN',
     win: 'Congratulations! You won {amount}',
     claim: 'Sign up & claim'

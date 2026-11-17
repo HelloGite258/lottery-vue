@@ -1,57 +1,105 @@
 <template>
 	<view class="rbw-mask" @tap="handleClose">
 		<view class="rbw-card" @tap.stop>
+			<!-- 背景彩屑：铺在人物和按钮后面当气氛底，不参与任何布局与交互 -->
+			<view class="rbw-confetti"></view>
 			<button class="rbw-close" @tap="handleClose">
 				<uni-icons type="closeempty" size="24" color="rgba(246, 217, 138, 0.9)"></uni-icons>
 			</button>
 
-			<!-- 三层拼接：zhuangpan 盘面（旋转层，预转 22.5° 对齐格子中心）→ kuangjjia 机架压在上面 → zhizheng 指针挂顶部 -->
-			<view class="rbw-machine">
-				<view :class="['rbw-disc', { 'is-spinning': phase === 'spinning' }]" :style="{ transform: 'rotate(' + rotation + 'deg)' }">
-					<!-- 盘面用 view+背景图（image mode=aspectFit 会被兼容层内联撑大，导致盘面超出机架圆孔） -->
-					<view class="rbw-disc-img"></view>
+			<!-- 头部：一排彩旗 + 标语 + 最高可得金额，和参考图的三段式一致 -->
+			<view class="rbw-head">
+				<view class="rbw-bunting">
 					<view
-						v-for="(item, index) in sectors"
-						:key="`sector-${index}`"
-						class="rbw-sector-label"
-						:style="{ '--rbw-angle': (index * 45) + 'deg' }"
-					>
-						<text :class="['rbw-sector-amount', { 'is-prize': item.prize }]">{{ item.label }}</text>
-						<image class="rbw-sector-cash" src="/static/beijn/zhuanpan/caopiao.png" mode="aspectFit"></image>
-					</view>
-				</view>
-				<image class="rbw-frame-img" src="/static/beijn/zhuanpan/kuangjjia.png" mode="widthFix"></image>
-					<view class="rbw-pointer"></view>
-					<!-- 中心 GO 按钮：点它开始摇奖；摇完点击=去注册领取（用 view+背景图，image 的 mode 会内联覆盖宽高） -->
-					<view
-					:class="['rbw-hub-btn', { 'is-spinning': phase === 'spinning', 'is-won': phase === 'won' }]"
-						@tap="phase === 'won' ? handleClaim() : spin()"
+						v-for="flag in buntingFlags"
+						:key="`flag-${flag.i}`"
+						:class="['rbw-flag', 'is-c' + flag.c]"
+						:style="{ '--k': flag.k }"
 					></view>
 				</view>
-				<!-- 摇奖结束必中注册奖励：弹出中奖提示 + 去注册领取按钮 -->
-				<view v-if="phase === 'won'" class="rbw-claim-bar" @tap="handleClaim">
+				<text class="rbw-head-title">{{ $t('registerWheel.giftTitle') }}</text>
+				<view class="rbw-head-amount">
+					<text class="rbw-head-amount-word">{{ $t('registerWheel.upTo') }}</text>
+					<text class="rbw-head-amount-value">{{ prizeLabel }}</text>
+					<text class="rbw-head-amount-unit">MXN</text>
+				</view>
+			</view>
+
+			<!-- 左人物 + 右卷轴：素材 meinv.png 与 reel-frame.webp，人物手向右侧做「展示」动作 -->
+			<view class="rbw-stage">
+				<!-- 左：人物。背景按高度撑满、左下对齐，右侧多余部分自然裁掉（人像主体和脸都在左侧） -->
+				<view class="rbw-girl"></view>
+
+				<!-- 右：卷轴框。内窗口按素材实测比例定位（229/320 × 458/640），奖励在窗口里竖向滚动 -->
+				<view class="rbw-reel">
+					<view class="rbw-reel-window">
+						<!-- 列表是「一份奖励 × 2」，idle 动画正好跑一份的高度，首尾画面一致 → 无缝循环 -->
+						<view
+							ref="reelTrack"
+							class="rbw-reel-track"
+							:style="{ '--rbw-idx': reelIndex }"
+						>
+							<view
+								v-for="(item, index) in reelItems"
+								:key="`reel-${index}`"
+								:class="['rbw-reel-item', { 'is-prize': item.prize }]"
+							>
+								<!-- 每格一张独立的浅色奖励卡：内腔是深色，没有卡片金额就像浮在洞口里 -->
+								<view class="rbw-reel-card">
+									<image class="rbw-reel-icon" :src="item.icon" mode="aspectFit"></image>
+									<text class="rbw-reel-amount">{{ item.label }}</text>
+								</view>
+							</view>
+						</view>
+					</view>
+					<!-- 中间行的着重边框：钉在窗口第二行，内容从它后面一格一格走过。
+					     放在窗口外面，发光才不会被窗口的 overflow 裁掉；层级压在内腔之上、框体之下 -->
+					<view class="rbw-reel-focus"></view>
+					<view class="rbw-reel-frame"></view>
+				</view>
+
+				<!-- 掌心补片：同一张人物图、同一套 background 定位，只裁出「托掌」这一块提到框上面。
+				     否则拇指（朝上竖起）会被框底座压住，只剩一小截，看着像断了 -->
+				<view class="rbw-hand"></view>
+			</view>
+
+			<!-- 底部动作区：待摇奖显示 GIRAR，中奖后换成领取条 -->
+			<view class="rbw-actions">
+				<view
+					v-if="phase !== 'won'"
+					:class="['rbw-go', { 'is-spinning': phase === 'spinning' }]"
+					@tap="spin"
+				>
+					<text class="rbw-go-text">{{ $t('registerWheel.spin') }}</text>
+				</view>
+				<view v-else class="rbw-claim-bar" @tap="handleClaim">
 					<text class="rbw-claim-win">{{ $t('registerWheel.win', { amount: prizeLabel }) }}</text>
 					<view class="rbw-claim-btn">
 						<text class="rbw-claim-btn-text">{{ $t('registerWheel.claim') }}</text>
 					</view>
 				</view>
 			</view>
+		</view>
 	</view>
 </template>
 
 <script>
-	// 注册摇奖转盘：8 格里只有顶部一格是真实奖励（注册就送金额），其余为展示金额；
-	// 必中：摇奖目标角度恒回到顶部格。素材 static/beijn/zhuanpan/{zhucezhuanpan,caopiao}.png
-	const RBW_SECTOR_COUNT = 8
-	const RBW_FAKE_AMOUNTS = [50, 500, 25, 1000, 75, 100, 200]
-	// 盘面几何（zhucezhuanpan.png 内）：圆心 (159,150) 内缩半径 92px，显示宽 600rpx
-	const RBW_IMG_W = 319
-	const RBW_IMG_H = 301
-	const RBW_DISPLAY_W = 600
-	const RBW_DISC_CX = 159
-	const RBW_DISC_CY = 150
-	const RBW_DISC_R = 92
-	const RBW_SCALE = RBW_DISPLAY_W / RBW_IMG_W
+	/* 注册摇奖：左侧人物固定展示，右侧卷轴里滚动奖励，最终必定停在真实奖励格。
+	   假奖励只是滚动过程里的陪衬，与真实奖励无关，纯前端展示，不请求任何接口。
+	   待摇奖状态下卷轴自己是缓慢匀速转的（idle），点按钮才加速冲底停在奖励格。 */
+	const RBW_FAKE_AMOUNTS = [50, 500, 25, 1000, 75, 100, 200, 300, 150, 80]
+	// 假奖励重复圈数：3 圈 = 30 格，足够转出老虎机的手感
+	const RBW_REEL_LOOPS = 3
+	// 真实奖励后面补 2 格陪衬，避免滚到底时窗口下沿露白
+	const RBW_REEL_TAIL = 2
+	// 滚动时长，需与 .rbw-reel-track 的 transition 时长一致
+	const RBW_SPIN_MS = 3200
+	// 待摇奖时每隔这么久往下走一格，配合 CSS 里 380ms 的每步过渡 —— 一行一行走，停顿感明确
+	const RBW_IDLE_STEP_MS = 760
+	// 奖项图标只有两种，逐行交替：一行钞票、一行金币（素材在 yaojiang/ 下，亮色、缩到 20px 也认得出）
+	const RBW_ICON_CASH = '/static/yaojiang/caopiao.webp'
+	const RBW_ICON_COIN = '/static/yaojiang/jingbi.webp'
+	const RBW_ICONS = [RBW_ICON_CASH, RBW_ICON_COIN]
 
 	export default {
 		name: 'RegisterBonusWheel',
@@ -64,22 +112,61 @@
 		data() {
 			return {
 				phase: 'ready', // ready | spinning | won
-				rotation: 0,
-				_spinTimer: null
+				// 卷轴当前停在哪个下标（窗口第二行居中显示该格），初始停在第 2 格制造随机感
+				reelIndex: 1,
+				_spinTimer: null,
+				_idleTimer: null
 			}
 		},
 		computed: {
-			sectors() {
+			// 一份完整奖励序列（33 格）：30 格陪衬 + 1 格真奖 + 2 格补尾
+			reelBaseItems() {
 				const list = []
-				for (let i = 0; i < RBW_SECTOR_COUNT; i += 1) {
-					if (i === 0) {
-						list.push({ label: this.formatAmount(this.rewardAmount), prize: true })
-					} else {
-						const fake = RBW_FAKE_AMOUNTS[i - 1]
-						list.push({ label: this.formatAmount(fake), prize: false })
-					}
+				let slot = 0
+				const loops = Math.max(1, RBW_REEL_LOOPS)
+				for (let loop = 0; loop < loops; loop += 1) {
+					RBW_FAKE_AMOUNTS.forEach((value) => {
+						list.push({
+							label: this.formatAmount(value),
+							prize: false,
+							icon: RBW_ICONS[slot % RBW_ICONS.length]
+						})
+						slot += 1
+					})
+				}
+				list.push({ label: this.formatAmount(this.rewardAmount), prize: true, icon: RBW_ICONS[slot % RBW_ICONS.length] })
+				slot += 1
+				for (let tail = 0; tail < RBW_REEL_TAIL; tail += 1) {
+					list.push({
+						label: this.formatAmount(RBW_FAKE_AMOUNTS[tail]),
+						prize: false,
+						icon: RBW_ICONS[(slot + tail) % RBW_ICONS.length]
+					})
 				}
 				return list
+			},
+			// 整条轨道的节点 = 奖励序列 × 2，后半份供 idle 无缝循环和冲底使用
+			reelItems() {
+				const base = this.reelBaseItems
+				return base.concat(base.map((item) => ({ ...item })))
+			},
+			// 一份奖励的格数 = idle 动画一圈要走的格数
+			reelHalfCount() {
+				return this.reelBaseItems.length
+			},
+			// 真实奖励所在下标 = 滚动目标
+			prizeIndex() {
+				return this.reelItems.findIndex((item) => item.prize)
+			},
+			// 彩旗：11 片，中间的往下垂（k 越大越靠下），两端最高 —— 拼出悬挂的弧线
+			buntingFlags() {
+				const total = 11
+				const mid = (total - 1) / 2
+				return Array.from({ length: total }, (_, i) => ({
+					i,
+					k: Math.round(mid - Math.abs(i - mid)),
+					c: i % 4
+				}))
 			},
 			prizeLabel() {
 				return this.formatAmount(this.rewardAmount)
@@ -87,9 +174,14 @@
 		},
 		beforeDestroy() {
 			this.clearSpinTimer()
+			this.stopIdle()
 		},
 		beforeUnmount() {
 			this.clearSpinTimer()
+			this.stopIdle()
+		},
+		mounted() {
+			this.startIdle()
 		},
 		methods: {
 			clearSpinTimer() {
@@ -98,26 +190,74 @@
 					this._spinTimer = null
 				}
 			},
+			stopIdle() {
+				if (this._idleTimer) {
+					clearInterval(this._idleTimer)
+					this._idleTimer = null
+				}
+			},
+			// 待摇奖：一行一行往下走（每步正好一格），不是匀速长滚
+			startIdle() {
+				this.stopIdle()
+				this._idleTimer = setInterval(() => this.stepIdle(), RBW_IDLE_STEP_MS)
+			},
+			stepIdle() {
+				if (this.phase !== 'ready') return
+				const half = this.reelHalfCount
+				const next = this.reelIndex + 1
+				// 走满一份后无过渡瞬移回起点。判据是 idx 与 idx-half 画面完全重合：
+				// 列表是「一份 × 2」，idx 的 idx-1/idx/idx+1 三行要和 idx-half 的三行一模一样，
+				// 只有 idx ≥ half+1 时成立（idx=34 才会显示 33/34/35 这三格，正是一份的开头）
+				if (next > half + 1) {
+					const track = this.$refs.reelTrack
+					if (track) track.style.transition = 'none'
+					this.reelIndex = next - half
+					this.$nextTick(() => {
+						// 回绕的瞬间用户正好点了摇奖：别把冲底的 3.2s 过渡改回每步的短过渡
+						if (track && this.phase === 'ready') track.style.transition = ''
+					})
+					return
+				}
+				this.reelIndex = next
+			},
 			formatAmount(value) {
 				const num = Number(value) || 0
 				return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
+			// 冲底：从当前格直接过渡到奖励格，过渡时长单独指定（idle 的每步过渡只有几百毫秒）
+			startReelSpin() {
+				const track = this.$refs.reelTrack
+				if (!track) return
+				const firstCell = track.firstElementChild
+				const cell = firstCell ? firstCell.getBoundingClientRect().height : 0
+				if (!cell) return
+				// 用后半份里的奖励格：一定在当前位移更上方，只会继续向上滚，不会倒车
+				const targetIdx = this.prizeIndex + this.reelHalfCount
+				track.style.transition = `transform ${RBW_SPIN_MS}ms cubic-bezier(0.16, 0.84, 0.28, 1)`
+				track.style.transform = `translate3d(0, ${(1 - targetIdx) * cell}px, 0)`
+			},
 			spin() {
 				if (this.phase !== 'ready') return
+				const target = this.prizeIndex
+				if (target < 0) {
+					this.phase = 'won'
+					return
+				}
+				this.stopIdle()
 				this.phase = 'spinning'
 				this.clearSpinTimer()
-				// 必中顶部真实奖励格：目标角度恒 ≡0 (mod 360)，±8° 抖动模拟随机但不出格
-				const jitter = Math.round(Math.random() * 16 - 8)
-				this.rotation += 360 * 5 + jitter
+				// 一次滚到底：卷轴冲过所有陪衬格，缓出停在真实奖励
+				this.startReelSpin()
 				this._spinTimer = setTimeout(() => {
 					this._spinTimer = null
 					this.phase = 'won'
-				}, 4500)
+				}, RBW_SPIN_MS)
 			},
 			handleClaim() {
 				this.$emit('claim')
 			},
 			handleClose() {
+				this.stopIdle()
 				if (this.phase === 'spinning') {
 					this.clearSpinTimer()
 				}
@@ -140,7 +280,7 @@
 		backdrop-filter: blur(10px);
 	}
 
-	/* 不套卡片背景：内容直接浮在遮罩上，机器图就是弹窗本体 */
+	/* 不套卡片背景：人物 + 卷轴本身就是弹窗主体，直接浮在遮罩上 */
 	.rbw-card {
 		position: relative;
 		display: flex;
@@ -154,12 +294,129 @@
 		to { transform: scale(1); opacity: 1; }
 	}
 
+	/* 背景彩屑：confetti.webp 600×1043 竖版、透明底，单张图的碎屑很稀疏，铺一层只有几片。
+	   同图叠三层（不同缩放 + 不同位置）才有「散落」的气氛；透明度压低、层级垫底，
+	   只在人物和框的周围露出来，不抢主体 */
+	.rbw-confetti {
+		position: absolute;
+		inset: -36rpx -20rpx;
+		z-index: 0;
+		background-image:
+			url('/static/yaojiang/confetti.webp'),
+			url('/static/yaojiang/confetti.webp'),
+			url('/static/yaojiang/confetti.webp');
+		background-size: 78% auto, 92% auto, 66% auto;
+		background-position: 4% 2%, 98% 46%, 40% 96%;
+		background-repeat: no-repeat;
+		opacity: 0.9;
+		/* 素材碎屑偏暗金，在深色遮罩上发闷，提一档亮度才看得出是彩屑 */
+		filter: brightness(1.1) saturate(1.12);
+		pointer-events: none;
+		animation: rbwConfettiIn 420ms ease-out both;
+	}
+
+	@keyframes rbwConfettiIn {
+		from { opacity: 0; }
+		to { opacity: 0.9; }
+	}
+
+	/* ── 头部：彩旗 + 标语 + 最高金额 ──
+	   宽同舞台（640rpx），层级与舞台一致压在彩屑上面 */
+	.rbw-head {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 640rpx;
+	}
+
+	/* 彩旗串：一排三角旗，--k 越大越往下 → 中间的垂、两端高，拼出悬挂的弧线。
+	   总宽 11×40 + 10×6 = 500rpx，右端留出 70rpx 空白给关闭键，不会互相压住 */
+	.rbw-bunting {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 6rpx;
+		width: 100%;
+		height: 88rpx;
+	}
+
+	.rbw-flag {
+		flex: 0 0 auto;
+		width: 40rpx;
+		height: 42rpx;
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+		/* 每档 8rpx：中央比两端低 40rpx（≈旗高），弧线才看得出来 */
+		transform: translateY(calc(var(--k, 0) * 8rpx));
+		filter: drop-shadow(0 3rpx 4rpx rgba(0, 0, 0, 0.45));
+	}
+
+	.rbw-flag.is-c0 { background: linear-gradient(180deg, #55dd78 0%, #1f9b3f 100%); }
+	.rbw-flag.is-c1 { background: linear-gradient(180deg, #ffe066 0%, #eda515 100%); }
+	.rbw-flag.is-c2 { background: linear-gradient(180deg, #ff7a6b 0%, #d52b1e 100%); }
+	.rbw-flag.is-c3 { background: linear-gradient(180deg, #79c8ff 0%, #2a72cf 100%); }
+
+	/* 标语：金黄实心 + 深棕描边 + 底部厚投影，参考图那种「贴纸字」的立体感 */
+	.rbw-head-title {
+		margin-top: 2rpx;
+		font-size: 42rpx;
+		font-weight: 900;
+		line-height: 1.08;
+		text-align: center;
+		color: #ffe24f;
+		-webkit-text-stroke: 3rpx #43290a;
+		paint-order: stroke fill;
+		text-shadow:
+			0 4rpx 0 #7d4a12,
+			0 8rpx 14rpx rgba(0, 0, 0, 0.65);
+	}
+
+	.rbw-head-amount {
+		display: flex;
+		align-items: baseline;
+		justify-content: center;
+		gap: 8rpx;
+		/* 标语有描边和投影，金额再往上贴就糊在一起了 */
+		margin-top: 8rpx;
+	}
+
+	.rbw-head-amount-word {
+		font-size: 30rpx;
+		font-weight: 900;
+		line-height: 1;
+		color: #fff3d0;
+		-webkit-text-stroke: 2rpx rgba(62, 30, 6, 0.9);
+		paint-order: stroke fill;
+	}
+
+	.rbw-head-amount-value {
+		font-size: 62rpx;
+		font-weight: 900;
+		line-height: 1;
+		color: #ffe24f;
+		-webkit-text-stroke: 3.5rpx #43290a;
+		paint-order: stroke fill;
+		text-shadow:
+			0 4rpx 0 #7d4a12,
+			0 0 18rpx rgba(255, 196, 60, 0.55);
+	}
+
+	.rbw-head-amount-unit {
+		font-size: 26rpx;
+		font-weight: 900;
+		line-height: 1;
+		color: #ffe9b8;
+		-webkit-text-stroke: 2rpx rgba(62, 30, 6, 0.85);
+		paint-order: stroke fill;
+	}
+
 	.rbw-close {
 		position: absolute;
-		/* 机架右上角：皇冠右侧、金环外上方（对齐用户标注位置） */
-		top: 4rpx;
-		right: 60rpx;
-		z-index: 3;
+		/* 框已缩小并下移，关闭键留在人物头顶右侧的空白处，避免压住框顶蝴蝶结 */
+		top: 10rpx;
+		right: -6rpx;
+		z-index: 5;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -176,129 +433,253 @@
 		border: 0;
 	}
 
-	/* kuangjjia.png 269x392，显示宽 620rpx → 高 903rpx；圆孔圆心 (132.5,180) R102.5 → (305,415) R236rpx */
-	/* 注意：机架不能加 drop-shadow——金环底部与红绸之间有透明缝隙，投影会从缝隙漏出形似盘边漏黑 */
-	.rbw-machine {
+	/* ── 舞台 ──
+	   640×640 的正方形盒子，人物当背景铺满（height:100%），卷轴绝对定位「卡进」她两只手之间。
+	   层级：框(3) > 人物(2)。框压住她的前臂，手掌从框的上下边缘后面露出来 →
+	   视觉上是「她把框端在手上」，而不是「框站在她手臂后面」。 */
+	.rbw-stage {
 		position: relative;
-		width: 620rpx;
-		height: 903rpx;
-		margin-top: 6rpx;
+		z-index: 1;
+		width: 640rpx;
+		height: 640rpx;
 	}
 
-	/* 盘面直径 552rpx（在 526 基础上再放大藏边：半径约 119.8px，仍小于金环最薄覆盖 123px@204°，边完全埋进金环底下） */
-	.rbw-disc {
+	/* meinv.png 1222×1287（aspect 0.9495）：按高度撑满 = 宽 607rpx，左下定位，右侧留 33rpx 透明边。
+	   实测她的手：上手指尖 y 9%~23% / x 76%~99%，下手掌 y 78%~89.5% / x 65%~91%，
+	   中间 y 24%~78% 是空的，正好放框。 */
+	.rbw-girl {
 		position: absolute;
-		left: 29rpx;
-		top: 139rpx;
-		width: 552rpx;
-		height: 552rpx;
+		left: 0;
+		bottom: 0;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		background: url('/static/yaojiang/meinv.png') left bottom / auto 100% no-repeat;
+		pointer-events: none;
+	}
+
+	/* 掌心补片：与 .rbw-girl 完全相同的背景与定位，所以裁出来的像素跟下面那层严丝合缝，
+	   重叠处看不出接缝；只有落在框上的部分（拇指 + 掌沿）会盖住框。
+	   裁切范围 640×640 里 x 62.5%~87.5%、y 75%~87.5%：
+	   上边界 75% 在掌心轮廓之上的透明区、下边界 87.5% 在框底之下、左边界 62.5% 在框左边之外，
+	   三条边都落在「没有框」或「与下层同像素」的位置，不会留切边。 */
+	.rbw-hand {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		background: url('/static/yaojiang/meinv.png') left bottom / auto 100% no-repeat;
+		clip-path: inset(75% 12.5% 12.5% 62.5%);
+		pointer-events: none;
+	}
+
+
+	/* reel-frame-Cyz04t9m.webp 320×640，内窗口实测 229×458、四周边距左右 45 / 上下 91。
+	   显示 210×438：只拉高不改宽（纵向多 4.3%，木柱与金边看不出来），
+	   好让窗口里三格之间留出缝隙；框顶 100rpx 收进抬手掌心下方，框底 538rpx 压在托掌上沿 ——
+	   框底座必须落在手掌补片的遮挡范围里，又不能被手掌压掉半个，这个位置是两者的平衡点。
+	   内部窗口全部用百分比，改这里的宽高整框等比缩放，不用再调窗口坐标。 */
+	.rbw-reel {
+		position: absolute;
+		left: 430rpx;
+		top: 100rpx;
+		z-index: 3;
+		width: 210rpx;
+		height: 438rpx;
+		/* 每格高 = 窗口高 313.44rpx / 3 行 */
+		--rbw-cell: 104.48rpx;
+	}
+
+	.rbw-reel-window {
+		position: absolute;
+		left: 14.0625%;
+		top: 14.21875%;
+		width: 71.5625%;
+		height: 71.5625%;
 		z-index: 1;
-		transition: transform 4.4s cubic-bezier(0.15, 0.9, 0.05, 1);
+		overflow: hidden;
+		border-radius: 9rpx;
+		/* 卷轴内腔底色：比透明更沉，金额才有「印刷」感 */
+		background: radial-gradient(120% 80% at 50% 40%, #3a0f08 0%, #1b0703 100%);
+	}
+
+	/* 位移让 --rbw-idx 指定的那格停在窗口第二行（正中间）。
+	   待摇奖时由 stepIdle 每 760ms 把 idx 加 1：每步 380ms 缓出，走完停一下再走下一格，
+	   不是匀速长滚；走满一份（33 格）就无过渡瞬移回起点，两份内容一样，看不出跳。 */
+	.rbw-reel-track {
+		display: flex;
+		flex-direction: column;
+		transform: translate3d(0, calc((1 - var(--rbw-idx, 0)) * var(--rbw-cell)), 0);
+		transition: transform 380ms cubic-bezier(0.22, 0.68, 0.32, 1);
 		will-change: transform;
 	}
 
-	.rbw-disc-img {
-		position: absolute;
-		inset: 0;
-		background: url('/static/beijn/zhuanpan/zhuangpan.png') center / 100% 100% no-repeat;
-		/* 盘面辐条在 0/45/90 方位，预转 22.5° 让格子中心对准顶部指针 */
-		transform: rotate(22.5deg);
+	.rbw-reel-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 var(--rbw-cell);
+		height: var(--rbw-cell);
+		/* 上下各 8rpx → 相邻两张卡之间空 16rpx，露出内腔深色，一格一格分得开 */
+		padding: 8rpx 4rpx;
+		box-sizing: border-box;
 	}
 
-	.rbw-sector-label {
+	/* 中间行的着重边框：钉在窗口第二行，不随内容滚动。
+	   窗口占整框 14.0625%~85.625%、高 71.5625%，三等分后中间行 = top 38.07%、高 23.85%。
+	   再用 4/8rpx 的 insets 把这些尺寸收回到「卡片本身」——格子里有 padding，
+	   不收的话金边会浮在卡片外的缝里，看着像套了一个大一号的空框。 */
+	.rbw-reel-focus {
 		position: absolute;
-		left: 50%;
-		top: 50%;
-		width: 112rpx;
-		margin: -42rpx 0 0 -56rpx;
+		left: calc(14.0625% + 4rpx);
+		top: calc(38.0729% + 8rpx);
+		width: calc(71.5625% - 8rpx);
+		height: calc(23.854% - 16rpx);
+		z-index: 2;
+		box-sizing: border-box;
+		border-radius: 12rpx;
+		box-shadow:
+			inset 0 0 0 3rpx #ffc247,
+			0 0 14rpx 2rpx rgba(255, 178, 40, 0.8),
+			inset 0 0 16rpx rgba(255, 170, 40, 0.3);
+		pointer-events: none;
+	}
+
+	/* 奖励卡：奶白→蜜桃的浅色渐变，圆角 + 内高光，窗口里才有「印刷卡片」的实体感 */
+	.rbw-reel-card {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		justify-content: center;
 		gap: 2rpx;
-		/* 参考图样式：文字随格子方向旋转（不反向回正），只有径向位移；整体贴向外圈金环内侧 */
-		transform: rotate(var(--rbw-angle)) translateY(-172rpx);
-	}
-
-	.rbw-sector-amount {
-		color: #ffdf82;
-		font-size: 26rpx;
-		font-weight: 900;
-		line-height: 32rpx;
-		white-space: nowrap;
-		-webkit-text-stroke: 2rpx rgba(58, 28, 5, 0.95);
-		paint-order: stroke fill;
-		text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.55);
-	}
-
-	.rbw-sector-cash {
-		width: 78rpx;
-		height: 55rpx;
-		filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.55));
-	}
-
-	.rbw-frame-img {
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-		display: block;
+		box-sizing: border-box;
 		width: 100%;
 		height: 100%;
-		pointer-events: none;
+		border-radius: 12rpx;
+		background: linear-gradient(180deg, #fffdf5 0%, #ffe9c4 44%, #ffc891 100%);
+		border: 1.5rpx solid rgba(255, 255, 255, 0.9);
+		box-shadow:
+			0 3rpx 6rpx rgba(0, 0, 0, 0.32),
+			inset 0 -4rpx 0 rgba(214, 148, 78, 0.22);
 	}
 
-	.rbw-pointer {
+	/* 中奖格：金边 + 外发光，滚动过程中一眼能认出停在哪 */
+	.rbw-reel-item.is-prize .rbw-reel-card {
+		background: linear-gradient(180deg, #fffff8 0%, #fff0cd 46%, #ffd79a 100%);
+		border: 3rpx solid #ffb028;
+		box-shadow:
+			0 0 0 2rpx rgba(255, 196, 72, 0.95),
+			0 0 18rpx 4rpx rgba(255, 191, 62, 0.85),
+			0 3rpx 6rpx rgba(0, 0, 0, 0.3),
+			inset 0 -4rpx 0 rgba(214, 148, 78, 0.2);
+	}
+
+	/* 奖项图标：钞票 / 金币 逐行交替（yaojiang 下的方形小图），统一塞进固定盒子 aspectFit。
+	   窗口一格只有 52px 高，图标再大就挤掉金额，46×42rpx 是「认得出 + 不挤压」的折中 */
+	.rbw-reel-icon {
+		width: 46rpx;
+		height: 42rpx;
+		filter: brightness(1.04) saturate(1.05) drop-shadow(0 2rpx 3rpx rgba(88, 40, 6, 0.38));
+	}
+
+	.rbw-reel-item.is-prize .rbw-reel-icon {
+		width: 52rpx;
+		height: 46rpx;
+	}
+
+	.rbw-reel-amount {
+		color: #e8431c;
+		font-size: 26rpx;
+		font-weight: 900;
+		line-height: 1;
+		white-space: nowrap;
+		-webkit-text-stroke: 1.2rpx rgba(126, 32, 8, 0.55);
+		paint-order: stroke fill;
+		text-shadow: 0 1rpx 0 rgba(255, 255, 255, 0.7);
+	}
+
+	.rbw-reel-item.is-prize .rbw-reel-amount {
+		color: #e0320f;
+		font-size: 30rpx;
+		-webkit-text-stroke: 1.2rpx rgba(110, 24, 4, 0.6);
+		text-shadow:
+			0 1rpx 0 rgba(255, 255, 255, 0.8),
+			0 0 10rpx rgba(255, 186, 60, 0.6);
+	}
+
+	/* 框体压在最上层，只做视觉不做交互（窗口滚动由下层承担） */
+	.rbw-reel-frame {
 		position: absolute;
-		left: 50%;
-		top: 88rpx;
+		inset: 0;
 		z-index: 3;
-		width: 88rpx;
-		height: 127rpx;
-		margin-left: -44rpx;
-		background: url('/static/beijn/zhuanpan/zhizheng.png') center / 100% 100% no-repeat;
-		/* 素材金尖朝上，转 180° 挂顶部朝下指向盘面 */
-		transform: rotate(180deg);
-		filter: drop-shadow(0 4rpx 8rpx rgba(0, 0, 0, 0.5));
-	}
-
-	/* 中心 GO 按钮：盖住盘面中心辐条汇聚处（孔心 305,415） */
-	.rbw-hub-btn {
-		position: absolute;
-		left: 245rpx;
-		top: 355rpx;
-		z-index: 4;
-		width: 120rpx;
-		height: 120rpx;
-		border-radius: 50%;
-		background: url('/static/beijn/zhuanpan/anniu.png') center / 100% 100% no-repeat;
-		filter: drop-shadow(0 4rpx 10rpx rgba(0, 0, 0, 0.55));
-	}
-
-	.rbw-hub-btn.is-spinning {
+		background: url('/static/yaojiang/reel-frame-Cyz04t9m.webp') center / 100% 100% no-repeat;
 		pointer-events: none;
-		opacity: 0.85;
 	}
 
-	/* 摇奖结束：中心按钮脉冲提示可领取 */
-	.rbw-hub-btn.is-won {
-		animation: rbwHubPulse 1.2s ease-in-out infinite;
+	/* 动作区宽同舞台：按钮整排铺满，不再右对齐挤在框下面 */
+	.rbw-actions {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: 640rpx;
+		margin-top: 14rpx;
+		box-sizing: border-box;
 	}
 
-	@keyframes rbwHubPulse {
-		0%, 100% { transform: scale(1); }
-		50% { transform: scale(1.08); }
+	/* 摇奖按钮：整排一条（单行不换行），宽度收到舞台的 78%，两侧留出空气感 */
+	.rbw-go {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 500rpx;
+		max-width: 100%;
+		height: 82rpx;
+		padding: 0 24rpx;
+		border-radius: 14rpx;
+		background: linear-gradient(180deg, #ffd451 0%, #ffb52b 46%, #ff8c11 100%);
+		border: 2rpx solid rgba(255, 240, 181, 0.95);
+		box-shadow:
+			0 8rpx 18rpx rgba(198, 104, 8, 0.45),
+			inset 0 2rpx 0 rgba(255, 255, 255, 0.75),
+			inset 0 -4rpx 0 rgba(190, 96, 6, 0.28);
+		animation: rbwGoPulse 1.8s ease-in-out infinite;
 	}
 
-	/* 中奖领取栏：金琥珀渐变胶囊，与首页注册胶囊同风格。
-	   宽度跟机架对齐（620rpx）而不是由内容撑开；两段文字都允许在空格处换行，
-	   否则西语长文案会把整条顶到满屏宽、按钮被挤成单行。 */
+	.rbw-go.is-spinning {
+		pointer-events: none;
+		opacity: 0.72;
+		animation: none;
+	}
+
+	.rbw-go-text {
+		/* 单行到底：西语长文案也只压在一排里，靠字号自适应不折行 */
+		white-space: nowrap;
+		color: #fffdf5;
+		font-size: 32rpx;
+		font-weight: 900;
+		letter-spacing: 1rpx;
+		line-height: 1;
+		text-shadow:
+			0 2rpx 0 rgba(178, 84, 0, 0.85),
+			0 3rpx 6rpx rgba(120, 52, 0, 0.45);
+	}
+
+	/* 整排按钮不再缩放（缩放会顶出舞台宽度、边缘跟着抖），改成亮度呼吸 */
+	@keyframes rbwGoPulse {
+		0%, 100% { filter: brightness(1) saturate(1); }
+		50% { filter: brightness(1.1) saturate(1.05); }
+	}
+
+	/* 中奖领取条：金琥珀渐变胶囊，与首页注册胶囊同风格 */
 	.rbw-claim-bar {
 		display: flex;
 		align-items: center;
 		box-sizing: border-box;
-		width: 660rpx;
+		width: 640rpx;
 		max-width: 100%;
 		gap: 12rpx;
-		margin-top: 18rpx;
 		padding: 14rpx 18rpx 14rpx 28rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #d4af37 78%, #b8922e 100%);
@@ -315,7 +696,7 @@
 	}
 
 	.rbw-claim-win {
-		/* min-width:0 让 flex 子项能收缩，否则 nowrap 时代的内容最小宽度会顶开整条 */
+		/* min-width:0 让 flex 子项能收缩，否则西语长文案会把整条顶开 */
 		flex: 1 1 auto;
 		min-width: 0;
 		font-size: 28rpx;
@@ -323,7 +704,6 @@
 		color: #4a2a05;
 		line-height: 1.25;
 		white-space: normal;
-		/* 极窄屏仍要折行时，让两行长度均衡，别把金额单独甩到第二行 */
 		text-wrap: balance;
 	}
 
@@ -344,7 +724,7 @@
 		font-size: 26rpx;
 		font-weight: 900;
 		color: #ffe9c9;
-		/* 关键：去掉 nowrap，"Registrarse y reclamar" 在窄按钮里按空格折成两行 */
+		/* 去掉 nowrap："Registrarse y reclamar" 在窄按钮里按空格折成两行 */
 		white-space: normal;
 		text-align: center;
 		line-height: 1.15;

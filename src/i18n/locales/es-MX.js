@@ -1205,6 +1205,8 @@ export default {
   },
   registerWheel: {
     title: 'Ruleta de bienvenida',
+    giftTitle: '¡REGALO DE BIENVENIDA!',
+    upTo: 'Hasta',
     spin: 'GIRAR',
     win: '¡Felicidades! Ganaste {amount}',
     claim: 'Registrarse y reclamar'

@@ -1205,6 +1205,8 @@ export default {
   },
   registerWheel: {
     title: '\u6ce8\u518c\u6447\u5956',
+    giftTitle: '\u65b0\u4eba\u6ce8\u518c\u793c',
+    upTo: '\u6700\u9ad8',
     spin: '\u6447\u5956',
     win: '\u606d\u559c\uff01\u4e2d\u5956 {amount}',
     claim: '\u6ce8\u518c\u9886\u53d6'
