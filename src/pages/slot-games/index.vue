@@ -970,6 +970,8 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		/* 名称允许两行后，同排卡片内容高度不一，拉伸到行高保证底边齐平 */
+		height: 100%;
 		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 24rpx;
 		background: #17171A;
@@ -983,9 +985,9 @@
 	.sg-thumb {
 		position: relative;
 		width: 100%;
-		/* 厂商封面统一换成竖版大图（3:4，图里自带左上角厂商角标 + 底部游戏名）。
-		   容器跟着改成 3:4 + cover，整图铺满不留边，和游戏详情/推广图一致。 */
-		aspect-ratio: 3 / 4;
+		/* 跟随厂商标准素材比例（`/static/PG_1_en.png` = 256×350 ≈ 0.7314）：
+		   容器同比例 + cover，竖版海报整图铺满、不裁，和首页、趋势卡保持一致。 */
+		aspect-ratio: 256 / 350;
 		overflow: hidden;
 		background: #252528;
 	}
@@ -1026,25 +1028,30 @@
 	.sg-info {
 		display: flex;
 		flex-direction: column;
-		gap: 6rpx;
-		padding: 14rpx 14rpx 16rpx;
+		gap: 4rpx;
+		/* 4 列后卡片只有 ~82px（390 屏），内边距收到 10/8rpx 才能给文字留出宽度 */
+		padding: 10rpx 8rpx 12rpx;
 		min-width: 0;
 	}
 
 	.sg-name {
 		color: #F2F2F4;
-		font-size: 24rpx;
+		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.25;
-		white-space: nowrap;
+		/* 4 列后卡片变窄，长名（Lucky Goldbricks 等）单行必截，改成最多两行完整显示 */
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
 		overflow: hidden;
-		text-overflow: ellipsis;
+		word-break: break-word;
 	}
 
 	.sg-players {
 		display: flex;
 		align-items: center;
-		gap: 8rpx;
+		gap: 5rpx;
 		min-width: 0;
 	}
 
@@ -1058,7 +1065,7 @@
 
 	.sg-players-text {
 		color: rgba(232, 232, 235, 0.45);
-		font-size: 20rpx;
+		font-size: 18rpx;
 		font-weight: 500;
 		line-height: 1.2;
 		white-space: nowrap;

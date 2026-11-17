@@ -9488,7 +9488,9 @@
 		display: block;
 		flex: 0 0 auto;
 		align-self: flex-start;
-		width: 142rpx;
+		/* 与厂商素材同比例（256×350 = 0.7314），190rpx 高对应 139rpx 宽，
+		   竖版海报整图完整显示，不再裁成一条 */
+		width: 139rpx;
 		height: 190rpx;
 		margin-top: -46rpx;
 		overflow: hidden;
@@ -9905,13 +9907,14 @@
 		background: transparent;
 	}
 
-	/* 内容区按新封面的竖版 3:4 走（厂商图统一换成竖版大图：左上角厂商标 + 底部游戏名）。
-	   容器同比例 + cover，整图铺满卡片，不再留边 */
+	/* 内容区跟随厂商素材比例：标准素材 `/static/PG_1_en.png` 是 256×350（0.7314），
+	   容器用同比例 + cover，整图铺满、上下左右都不裁（左上角厂商角标、底部游戏名都在）。
+	   各端统一这个比例，别再用 3:4 / 1:1，否则横图方图会被裁成窄条。 */
 	.lobby-tile-thumb.is-cover::before {
 		content: '';
 		display: block;
 		width: 100%;
-		padding-top: 133.333%;
+		padding-top: 136.72%;
 	}
 
 	/* 左上角在线人数：.lobby-tile-thumb 有 overflow:hidden + 圆角，
