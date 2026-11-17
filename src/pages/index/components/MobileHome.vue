@@ -117,48 +117,16 @@
 						<!-- 公告栏移到快捷入口（活动）之上 -->
 						<home-notice-bar :beat="decorBeat" />
 
-						<!-- 快捷入口：红包雨 / 签到有礼 / 邀请有礼 / 幸运转盘 / 救济金 -->
-						<view class="lobby-quick-card">
-							<view class="lobby-quick-item is-redrain" @tap="openRedMoneyActivity">
-								<text v-if="redMoneyLiveText" class="quick-timer is-live">{{ redMoneyLiveText }}</text>
-								<text v-else-if="redMoneyCountdownText" class="quick-timer">{{ redMoneyCountdownText }}</text>
-								<view class="lobby-quick-ico">
-									<image class="lobby-quick-ico-img" src="/static/beijn/hongbao.png" mode="aspectFit"></image>
-								</view>
-								<text class="lobby-quick-name">{{ $t('home.lobby.quickRedRain') }}</text>
-							</view>
-							<view class="lobby-quick-item is-checkin" @tap="openQuickPage('/activity/sign-in')">
-								<view class="checkin-tag" aria-hidden="true">
-									<text class="checkin-tag-text">+MX$50</text>
-									<view class="checkin-tag-tail"></view>
-								</view>
-								<view class="lobby-quick-ico">
-									<image class="lobby-quick-ico-img" src="/static/home/qiandao.png" mode="aspectFit"></image>
-								</view>
-								<text class="lobby-quick-name">{{ $t('home.lobby.quickCheckin') }}</text>
-							</view>
-							<view class="lobby-quick-item" @tap="openQuickPage('/activity/invite-chest')">
-								<view class="lobby-quick-ico">
-									<image class="lobby-quick-ico-img" src="/static/home/yaoqingbaoxiang.png" mode="aspectFit"></image>
-								</view>
-								<text class="lobby-quick-name">{{ $t('home.lobby.quickInvite') }}</text>
-							</view>
-							<view class="lobby-quick-item is-wheel" @tap="openQuickPage('/activity/betting-wheel')">
-								<view class="ribbon-badge" aria-hidden="true">
-									<view class="ribbon-badge-band">
-										<text class="ribbon-badge-text">FREE</text>
-									</view>
-								</view>
-								<view class="lobby-quick-ico">
-									<image class="lobby-quick-ico-img" src="/static/home/zhuanpan.png" mode="aspectFit"></image>
-								</view>
-								<text class="lobby-quick-name">{{ $t('home.lobby.quickWheel') }}</text>
-							</view>
-							<view class="lobby-quick-item" @tap="openQuickPage('/activity/loss-relief')">
-								<view class="lobby-quick-ico">
-									<image class="lobby-quick-ico-img" src="/static/home/kuisun.png" mode="aspectFit"></image>
-								</view>
-								<text class="lobby-quick-name">{{ $t('home.lobby.quickRelief') }}</text>
+						<!-- 活动横幅：直接展示 static/home/huodong 下的运营图（图上自带标题与文案，
+						     这里不再叠标题/倒计时角标）。横滑一张半：每张 82% 宽，右侧留出下一张的一角。 -->
+						<view class="lobby-act-card">
+							<view
+								v-for="banner in lobbyActivityBanners"
+								:key="banner.id"
+								:class="['lobby-act-item', { 'is-static': !banner.to }]"
+								@tap="openActivityBanner(banner)"
+							>
+								<image class="lobby-act-img" :src="banner.src" mode="aspectFill"></image>
 							</view>
 						</view>
 
@@ -774,6 +742,16 @@
 		{ key: 'hacksaw', title: 'HACKSAW', src: '/static/pipai/hacksaw.png' },
 		{ key: 'wg', title: 'WG', src: '/static/pipai/wg.png' }
 	]
+	// 首页活动横幅：直接铺 static/home/huodong 下的运营图（888×390，图上已带文案/标题）。
+	// 不额外叠标题和角标，换素材只需替换同名文件；新增一档往数组里加一项即可，顺序即展示顺序。
+	// to 为空表示暂无对应落地页（点击无反应，靠 .is-static 关掉按压反馈）。
+	const LOBBY_ACTIVITY_BANNERS = [
+		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },
+		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
+		{ id: 'vip-mensual', src: '/static/home/huodong/823cf991bcae4192bb42c56ec3108ff1.avif', to: '/activity/vip' },
+		{ id: 'betting-wheel', src: '/static/home/huodong/6e26466a03974f1ba83bf9458f66a3a3.avif', to: '/activity/betting-wheel?id=19' },
+		{ id: 'rescate', src: '/static/home/huodong/f09002412f5246718b0838743d635bb8.avif', to: '/activity/loss-relief' }
+	]
 	import {
 		createInitialLiveBets,
 		createRandomLiveBet,
@@ -843,6 +821,7 @@
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
 				lobbyBrandPosters: LOBBY_BRAND_POSTERS,
+				lobbyActivityBanners: LOBBY_ACTIVITY_BANNERS,
 				lobbyBrandsLoading: false,
 				activeLobbyBrand: 'hot',
 				// 游戏分类行数据：取自品牌接口 blist 的 gameCategoryList（首个非空品牌）
@@ -1486,7 +1465,7 @@
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.loadRedMoneyTime()
 			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
-			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
+			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
 			// 锁屏/切后台时 document.hidden 置真：暂停定时器与动画，回来再恢复
 			// （keep-alive 的 deactivated 只在切 tab 时触发，锁屏不会走，必须单独监听）
 			this._onVisibilityChange = this.handleVisibilityChange.bind(this)
@@ -1511,7 +1490,7 @@
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
-			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
+			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
 		},
 		deactivated() {
 			this._homeActive = false
@@ -2675,6 +2654,11 @@
 			// 快捷入口：签到有礼 / 邀请有礼 / 幸运转盘 / 救济金
 			openQuickPage(url) {
 				navigateToWithProgress({ url })
+			},
+			// 首页活动横幅：to 为空的是「暂无落地页」的档位，不跳也不给按压反馈
+			openActivityBanner(banner) {
+				if (!banner || !banner.to) return
+				this.openQuickPage(banner.to)
 			},
 			// 游戏分类：带 categoryId（及来源品牌）进 slot-games；无分类数据则进全部游戏
 			openCategory(cat) {
@@ -8653,6 +8637,61 @@
 	.lobby-action-cta-arrow {
 		font-size: 24rpx;
 		line-height: 1;
+	}
+
+	/* ── 活动横幅：直接铺运营图（888×390），横滑一张半 ── */
+	/* 卡片宽度占比放在变量里，改宽度只动 --act-w 一处，高度靠 aspect-ratio 自己跟着走 */
+	.lobby-act-card {
+		--act-w: 82%;
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		gap: 12rpx;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		/* 手指一拨就整张对齐停在左边缘，不会停在两张各一半的位置 */
+		scroll-snap-type: x mandatory;
+	}
+
+	.lobby-act-card::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	.lobby-act-item {
+		position: relative;
+		flex: 0 0 var(--act-w);
+		/* 原图 888×390：按原比例出高度，object-fit: cover 就不会裁掉图上左右两端的字 */
+		aspect-ratio: 888 / 390;
+		box-sizing: border-box;
+		overflow: hidden;
+		border-radius: 20rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
+		/* 图比卡片稍暗的深绿兜底：图没加载出来时不会闪白块 */
+		background: #07210f;
+		box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.45);
+		transition: transform 160ms ease;
+		scroll-snap-align: start;
+	}
+
+	.lobby-act-item:active {
+		transform: scale(0.985);
+	}
+
+	/* 无落地页的档位：不做按压反馈，避免「按了却没反应」的错觉 */
+	.lobby-act-item.is-static {
+		pointer-events: none;
+	}
+
+	.lobby-act-img {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	/* ── 快捷入口：4 张独立深色卡（参考版式），金色图标点缀 ── */

@@ -845,6 +845,19 @@ html .page.lobby-page .home-notice-wrap {
 	text-shadow: none !important;
 }
 
+/* 双彩票入口（左 TRIS / 右 CHISPAZO）专用卡面：
+   tris_beijn.png 是深海军蓝底 + 两道细弧光线，298×211 与并排卡片的实际比例（≈1.42）几乎一致，
+   cover 铺满不会把两侧的弧线裁掉，也不需要 distort。
+   噪点层仍压在最上面，保留和其他卡片一致的颗粒质感；底色兜底，图片缺失时不会露白。 */
+html .page.lobby-page .lobby-action-tris,
+html .page.lobby-page .lobby-action-results {
+	background-color: #061429 !important;
+	background-image: var(--lobby-noise-card), url('/static/home/tris_beijn.png') !important;
+	background-repeat: repeat, no-repeat !important;
+	background-size: 200px 200px, cover !important;
+	background-position: 0 0, center center !important;
+}
+
 html .page.lobby-page .lobby-main > .home-notice-wrap,
 html[data-theme='light'] .page.lobby-page .lobby-main > .home-notice-wrap {
 	margin: 0 !important;
