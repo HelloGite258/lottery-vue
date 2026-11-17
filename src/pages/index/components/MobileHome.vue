@@ -202,10 +202,9 @@
 											class="lobby-trend-card"
 											@tap="openPopularGame(card)"
 										>
-											<!-- 封面：底层同图铺满做光晕，上层整图完整显示，横图也不会留黑边 -->
+											<!-- 封面：竖版 3:4 大图，向上探出卡面一截；文字排在右侧（横卡） -->
 											<view v-if="card.imageUrl" class="lobby-trend-thumb">
-												<image class="lobby-trend-thumb-echo" :src="card.imageUrl" mode="aspectFill"></image>
-												<image class="lobby-trend-thumb-art" :src="card.imageUrl" mode="aspectFit"></image>
+												<image class="lobby-trend-thumb-art" :src="card.imageUrl" mode="aspectFill"></image>
 											</view>
 											<view v-else class="lobby-trend-thumb is-empty"></view>
 											<view class="lobby-trend-copy">
@@ -776,6 +775,9 @@
 	const REGISTER_BONUS_WHEEL_KEY = 'registerBonusWheelShown'
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
+	/* 首充弹窗总开关：false = 暂时下线（不自动弹、点入口也不弹），弹窗模板 / 样式 / 接口全部保留，
+	   要恢复上线把这里改回 true 即可，别处不用动。 */
+	const FIRST_DEPOSIT_POPUP_ENABLED = false
 	/* 首页装饰动效节奏：每 7s 集中动 1.3s，其余 5.7s 所有装饰动画停摆。
 	   常驻 infinite 动画会让浏览器一直以满刷新率合成（实测首页常驻占满约 44% CPU 单核），
 	   这是「首页亮屏久了发烫」的主因；改成间歇后静止期实测回到 0%。 */
@@ -1060,8 +1062,8 @@
 			},
 			trendScrollDuration() {
 				const count = Math.max((this.popularGameList || []).length, 1)
-				// 卡片加大后轨道更长，单条停留时间同步拉长，滚动手感不变
-				return `${(count * 4.2).toFixed(1)}s`
+				// 横卡比原来的竖版卡宽（396rpx/张 → 226rpx/张），系数同步放大，滚动速度观感不变
+				return `${(count * 6.2).toFixed(1)}s`
 			},
 			// 中奖播报轨道：常驻匀速滚动的时长，按行数线性放大（每行约 3.2s），
 			// 行数变化时速度观感不变。轨道里放两份数据，滚完一整份正好 -50%，循环无痕。
@@ -1472,6 +1474,7 @@
 			this.loadRedMoneyTime()
 			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
 			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
+			this.bindActCardSettle()
 			// 锁屏/切后台时 document.hidden 置真：暂停定时器与动画，回来再恢复
 			// （keep-alive 的 deactivated 只在切 tab 时触发，锁屏不会走，必须单独监听）
 			this._onVisibilityChange = this.handleVisibilityChange.bind(this)
@@ -1497,6 +1500,7 @@
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
+			this.bindActCardSettle()
 		},
 		deactivated() {
 			this._homeActive = false
@@ -1504,6 +1508,7 @@
 		},
 		beforeDestroy() {
 			this.unbindLobbyBrandSpy()
+			this.unbindActCardSettle()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1523,6 +1528,7 @@
 		},
 		beforeUnmount() {
 			this.unbindLobbyBrandSpy()
+			this.unbindActCardSettle()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1820,11 +1826,17 @@
 				navigateToWithProgress({ url: '/activity/red-money' })
 			},
 			openFirstDepositActivity() {
+				if (!FIRST_DEPOSIT_POPUP_ENABLED) return
 				if (!this.firstDepositActivity) return
 				this.selectedFirstDepositDeposit = Number(this.recommendedFirstDepositTier && this.recommendedFirstDepositTier.deposit) || null
 				this.firstDepositPopupVisible = true
 			},
 			tryOpenFirstDepositPopupAfterAuth() {
+				if (!FIRST_DEPOSIT_POPUP_ENABLED) {
+					// 开关关着时顺手清掉「登录后待弹」标记，免得下次开回来立刻对老用户补弹
+					clearPendingFirstDepositPopup()
+					return
+				}
 				if (hasDismissedFirstDepositPopup()) {
 					clearPendingFirstDepositPopup()
 					return
@@ -2566,6 +2578,93 @@
 				}
 				this._lobbyBrandScroller = null
 				this._onLobbyBrandScroll = null
+			},
+			// ── 活动横幅横滑：原生惯性照旧，松手停下后再「柔顺对位」到最近一张 ──
+			// 不用 CSS scroll-snap: mandatory —— WebKit 会把目标点算成「相邻的下一张」，
+			// 手指只划一小段也会硬跳一整格、中途的惯性全被吃掉，这就是"滑一下切一个"的来源。
+			bindActCardSettle() {
+				if (typeof window === 'undefined') return
+				// 只给触摸设备做：PC 滚轮横滑后再自动对位会像"抢滚动"
+				if (!('ontouchstart' in window)) return
+				const root = this.$el
+				const el = root && root.querySelector ? root.querySelector('.lobby-act-card') : null
+				if (!el || this._actCardEl === el) return
+				this.unbindActCardSettle()
+				this._actCardEl = el
+				this._actCardSettleTimer = 0
+				this._actCardTween = 0
+				this._actCardAnimating = false
+				this._onActCardScroll = () => {
+					if (this._actCardAnimating) return
+					if (this._actCardSettleTimer) clearTimeout(this._actCardSettleTimer)
+					// 100ms 没有新的滚动事件 = 惯性已停，这时才对位（再长会有明显的"顿一下"）
+					this._actCardSettleTimer = setTimeout(this.settleActCard, 100)
+				}
+				// 缓动途中用户又上手，立刻把手交还给手指
+				this._onActCardTouchStart = () => {
+					this.stopActCardTween()
+				}
+				el.addEventListener('scroll', this._onActCardScroll, { passive: true })
+				el.addEventListener('touchstart', this._onActCardTouchStart, { passive: true })
+			},
+			/* 松手后缓动对到最近一张。
+			   不用 el.scrollTo({behavior:'smooth'})：老 WebView（iOS 15.4 以前）不支持 smooth，
+			   会退化成瞬移，又变成"啪一下切一格"；rAF 手动补间在任何内核上都一样顺。 */
+			settleActCard() {
+				const el = this._actCardEl
+				this._actCardSettleTimer = 0
+				if (!el) return
+				const card = el.firstElementChild
+				if (!card) return
+				const gap = parseFloat(window.getComputedStyle(el).columnGap) || 0
+				const step = card.getBoundingClientRect().width + gap
+				if (!step) return
+				const max = Math.max(0, el.scrollWidth - el.clientWidth)
+				const target = Math.min(max, Math.max(0, Math.round(el.scrollLeft / step) * step))
+				const from = el.scrollLeft
+				const delta = target - from
+				if (Math.abs(delta) < 0.5) return
+				// 位移越大补间越长，但夹在 180~420ms 之间，长距离也不会显得拖沓
+				const duration = Math.min(420, Math.max(180, Math.abs(delta) * 1.1))
+				const startAt = (window.performance && window.performance.now) ? window.performance.now() : Date.now()
+				const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3)
+				this._actCardAnimating = true
+				const stepFrame = (now) => {
+					if (this._actCardEl !== el) return
+					const p = Math.min(1, (now - startAt) / duration)
+					el.scrollLeft = from + delta * easeOutCubic(p)
+					if (p < 1) {
+						this._actCardTween = requestAnimationFrame(stepFrame)
+					} else {
+						el.scrollLeft = target
+						this._actCardTween = 0
+						this._actCardAnimating = false
+					}
+				}
+				this._actCardTween = requestAnimationFrame(stepFrame)
+			},
+			stopActCardTween() {
+				if (this._actCardTween) {
+					cancelAnimationFrame(this._actCardTween)
+					this._actCardTween = 0
+				}
+				if (this._actCardSettleTimer) {
+					clearTimeout(this._actCardSettleTimer)
+					this._actCardSettleTimer = 0
+				}
+				this._actCardAnimating = false
+			},
+			unbindActCardSettle() {
+				this.stopActCardTween()
+				if (this._actCardEl && this._onActCardScroll) {
+					this._actCardEl.removeEventListener('scroll', this._onActCardScroll)
+				}
+				if (this._actCardEl && this._onActCardTouchStart) {
+					this._actCardEl.removeEventListener('touchstart', this._onActCardTouchStart)
+				}
+				this._actCardEl = null
+				this._onActCardScroll = null
+				this._onActCardTouchStart = null
 			},
 			findHomeScroller(start) {
 				let scroller = start && start.parentElement
@@ -8680,8 +8779,11 @@
 		overflow-y: hidden;
 		-webkit-overflow-scrolling: touch;
 		scrollbar-width: none;
-		/* 手指一拨就整张对齐停在左边缘，不会停在两张各一半的位置 */
-		scroll-snap-type: x mandatory;
+		/* 这里刻意不用 scroll-snap：
+		   mandatory 在 WebKit 里会把目标点算成「相邻的下一张」，手指只划一小段也啪地跳满一格、
+		   中途的惯性全被吃掉（"滑一下切一个"）；proximity 又会停在两张各一半的位置。
+		   改成完全交给原生惯性，松手停稳后由 settleActCard() 用 rAF 缓动对到最近一张。 */
+		overscroll-behavior-x: contain;
 	}
 
 	.lobby-act-card::-webkit-scrollbar {
@@ -8702,13 +8804,10 @@
 		/* 图比卡片稍暗的深绿兜底：图没加载出来时不会闪白块 */
 		background: #07210f;
 		box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.45);
-		transition: transform 160ms ease;
-		scroll-snap-align: start;
 	}
 
-	.lobby-act-item:active {
-		transform: scale(0.985);
-	}
+	/* 这里刻意不做 :active 缩放：卡片在可横滑的行里，一按下去就缩一下，
+	   滑动起步时整张图跟着抖一次，观感像"被点中"而不是"被拖动"。 */
 
 	/* 无落地页的档位：不做按压反馈，避免「按了却没反应」的错觉 */
 	.lobby-act-item.is-static {
@@ -9331,9 +9430,13 @@
 		line-height: 1.2;
 	}
 
-	/* 跑马灯视口只负责裁掉横向溢出的卡片，封面必须完整包在卡片里 */
+	/* 跑马灯视口只负责裁掉「横向」溢出的卡片。
+	   封面要向上探出卡面，但 overflow:hidden 的元素另一轴不可能再 visible（会算成 auto），
+	   所以不能指望卡片的可见溢出——改成在视口里预留出探出的高度，让溢出的封面落在视口内部 */
 	.lobby-trend-viewport {
 		overflow: hidden;
+		margin-top: -20rpx;
+		padding-top: 34rpx;
 	}
 
 	.lobby-trend-track {
@@ -9348,45 +9451,42 @@
 		padding-right: 16rpx;
 	}
 
-	/* 封面完整放在卡片内部，不再压到文字或探出边框 */
+	/* 横卡：左封面（向上探出卡面）+ 右文案。380rpx ≈ 一屏 1.9 张，
+	   名称不再被挤成省略号（两行内完整显示），比竖版海报卡信息更全 */
 	.lobby-trend-card {
+		position: relative;
 		display: flex;
+		flex-direction: row;
 		align-items: center;
-		flex: 0 0 auto;
 		gap: 14rpx;
-		min-height: 150rpx;
-		padding: 12rpx 22rpx 12rpx 12rpx;
+		flex: 0 0 auto;
+		box-sizing: border-box;
+		width: 380rpx;
+		height: 176rpx;
+		padding: 14rpx 16rpx;
+		/* 封面靠负 margin 上探，卡面自身不能被裁 */
+		overflow: visible;
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #1C180F 0%, #141416 58%);
+		background: linear-gradient(180deg, #1C180F 0%, #141416 72%);
 		border: 1rpx solid rgba(212, 175, 115, 0.18);
 		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4);
 	}
 
-	/* 方形封面框：整图 aspectFit 完整显示，绝不超过卡片边界 */
+	/* 封面：3:4 竖版大图（与「全部游戏」同一套图），高过卡面 46rpx，
+	   上探 32rpx 落在卡面外、下部 158rpx 落在卡面内，底部留 18rpx 呼吸位 */
 	.lobby-trend-thumb {
 		position: relative;
 		display: block;
 		flex: 0 0 auto;
-		width: 126rpx;
-		height: 126rpx;
+		align-self: flex-start;
+		width: 142rpx;
+		height: 190rpx;
+		margin-top: -46rpx;
 		overflow: hidden;
-		border-radius: 16rpx;
+		border-radius: 14rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.22);
 		background: linear-gradient(180deg, #241E15 0%, #131316 100%);
-		border: 1rpx solid rgba(212, 175, 115, 0.26);
-		box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.45);
-	}
-
-	/* 底层同图：铺满整块、模糊压暗，把横图上下留白染成游戏主色，不留黑边 */
-	.lobby-trend-thumb-echo {
-		position: absolute;
-		left: 0;
-		top: 0;
-		display: block;
-		width: 100%;
-		height: 100%;
-		opacity: 0.22;
-		filter: blur(8px) saturate(1.2);
-		transform: scale(1.12);
+		box-shadow: 0 10rpx 20rpx rgba(0, 0, 0, 0.55);
 	}
 
 	.lobby-trend-thumb-art {
@@ -9404,24 +9504,33 @@
 
 	.lobby-trend-copy {
 		display: flex;
+		flex: 1 1 auto;
 		flex-direction: column;
+		justify-content: center;
 		min-width: 0;
+		padding: 0;
 	}
 
+	/* 名称给两行，长名（Captain's Bounty 之类）不再被截成省略号 */
 	.lobby-trend-name {
+		display: -webkit-box;
+		overflow: hidden;
 		color: #F3EBDA;
-		font-size: 27rpx;
+		font-size: 26rpx;
 		font-weight: 800;
-		line-height: 1.2;
-		white-space: nowrap;
+		line-height: 1.22;
 		letter-spacing: 0.2rpx;
+		white-space: normal;
+		word-break: break-word;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
 	}
 
 	.lobby-trend-meta {
 		display: flex;
 		align-items: center;
 		gap: 6rpx;
-		margin-top: 8rpx;
+		margin-top: 10rpx;
 	}
 
 	.lobby-trend-agent {
@@ -9442,8 +9551,9 @@
 	}
 
 	.lobby-trend-amount {
+		margin-top: 6rpx;
 		color: #E9C87E;
-		font-size: 24rpx;
+		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -9619,9 +9729,11 @@
 		min-width: 0;
 	}
 
+	/* 三列：热门游戏与各品牌栏共用这套栅格，封面按 3:4 竖版海报显示，三列比四列单张更大。
+	   LOBBY_PAGE_SIZE=12 正好是 3×4 的整屏，不会出现半截空行。 */
 	.lobby-grid {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 12rpx;
 		width: 100%;
 	}
@@ -9782,12 +9894,13 @@
 		background: transparent;
 	}
 
-	/* 内容区锁成正方形。横图用 cover 时裁左右，不再把上下裁掉 */
+	/* 内容区按新封面的竖版 3:4 走（厂商图统一换成竖版大图：左上角厂商标 + 底部游戏名）。
+	   容器同比例 + cover，整图铺满卡片，不再留边 */
 	.lobby-tile-thumb.is-cover::before {
 		content: '';
 		display: block;
 		width: 100%;
-		padding-top: 100%;
+		padding-top: 133.333%;
 	}
 
 	/* 左上角在线人数：.lobby-tile-thumb 有 overflow:hidden + 圆角，
@@ -9863,6 +9976,7 @@
 		inset: 0;
 		width: 100% !important;
 		height: 100% !important;
+		/* cover：竖版 3:4 封面正好填满同比例容器，铺满不留边 */
 		object-fit: cover !important;
 		object-position: center center;
 		border-radius: 0;

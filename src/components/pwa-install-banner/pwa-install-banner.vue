@@ -120,9 +120,11 @@
 		box-sizing: border-box;
 		height: 52px;
 		padding: 0 12px;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.14);
-		background-color: #15130F;
-		background-image: linear-gradient(100deg, #241D12 0%, #17151A 54%, #101014 100%);
+		border-bottom: 1px solid rgba(212, 175, 115, 0.2);
+		/* 与首页顶栏 / 页面底色同一套：纯黑打底，只在左侧留一丝金色反光，
+		   不再用原来的棕色渐变（#241D12→#101014，偏脏且和顶栏不衔接） */
+		background-color: #0B0B0D;
+		background-image: linear-gradient(100deg, rgba(207, 163, 70, 0.05) 0%, rgba(207, 163, 70, 0) 44%);
 	}
 
 	.pib-main {
@@ -140,16 +142,17 @@
 		justify-content: center;
 		width: 34px;
 		height: 34px;
-		border: 1px solid rgba(207, 163, 70, 0.24);
+		border: 1px solid rgba(207, 163, 70, 0.3);
 		border-radius: 10px;
-		background: rgba(207, 163, 70, 0.1);
+		background: linear-gradient(180deg, rgba(207, 163, 70, 0.16) 0%, rgba(207, 163, 70, 0.06) 100%);
+		box-shadow: inset 0 1px 0 rgba(255, 231, 184, 0.12);
 	}
 
 	.pib-icon-svg {
 		width: 18px;
 		height: 18px;
 		fill: none;
-		stroke: #E0B96F;
+		stroke: #EBC97F;
 		stroke-width: 1.9;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -165,7 +168,7 @@
 	}
 
 	.pib-title {
-		color: #F0E4CC;
+		color: #F5E9D4;
 		font-size: 13px;
 		font-weight: 800;
 		line-height: 1.2;
@@ -174,7 +177,7 @@
 
 	.pib-sub {
 		overflow: hidden;
-		color: #8C8275;
+		color: #A79C8B;
 		font-size: 11px;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -195,8 +198,10 @@
 		margin-left: 8px;
 		padding: 0 13px;
 		border-radius: 99px;
-		background: linear-gradient(135deg, #DFB654 0%, #B5892E 100%);
-		box-shadow: 0 4px 12px rgba(223, 182, 84, 0.18);
+		background: linear-gradient(180deg, #EDCB79 0%, #D6AA45 52%, #B3872C 100%);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 241, 205, 0.5),
+			0 4px 12px rgba(214, 170, 69, 0.22);
 	}
 
 	.pib-cta:active {
@@ -204,7 +209,7 @@
 	}
 
 	.pib-cta-text {
-		color: #14100A;
+		color: #17120A;
 		font-size: 12px;
 		font-weight: 800;
 		line-height: 1;

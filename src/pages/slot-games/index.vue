@@ -981,7 +981,9 @@
 	.sg-thumb {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 1 / 1;
+		/* 厂商封面统一换成竖版大图（3:4，图里自带左上角厂商角标 + 底部游戏名）。
+		   容器跟着改成 3:4 + cover，整图铺满不留边，和游戏详情/推广图一致。 */
+		aspect-ratio: 3 / 4;
 		overflow: hidden;
 		background: #252528;
 	}
@@ -999,6 +1001,8 @@
 	.sg-thumb :deep(.uni-image-img) {
 		width: 100% !important;
 		height: 100% !important;
+		/* cover：竖版封面（3:4）正好铺满同比例容器，等于不裁；
+		   极少数比例不符的图裁掉的也是边缘留白，不会像 contain 那样留黑边。 */
 		object-fit: cover !important;
 	}
 

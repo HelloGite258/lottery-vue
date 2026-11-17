@@ -7,11 +7,19 @@ import esMX from './locales/es-MX.js'
 export const DEFAULT_LOCALE = 'es-MX'
 export const LOCALE_STORAGE_KEY = 'app_locale'
 
+// 暂不对外提供的语言：只从选择列表里摘掉，语言包与加载器全部保留。
+// 需要恢复中文时，把 'zh-CN' 从下面数组里删掉即可（选择列表自动带回来），其余代码不用动。
+const HIDDEN_LOCALES = ['zh-CN']
+
+function isHiddenLocale(locale) {
+  return HIDDEN_LOCALES.indexOf(locale) > -1
+}
+
 export const localeOptions = [
   { code: 'zh-CN', label: '中文' },
   { code: 'en-US', label: 'English' },
   { code: 'es-MX', label: 'Español' }
-]
+].filter((option) => !isHiddenLocale(option.code))
 
 const localeLoaders = {
   'zh-CN': () => import('./locales/zh-CN.js'),
@@ -76,7 +84,8 @@ function applyHtmlLang(locale) {
 function readStoredLocale() {
   try {
     const locale = uni.getStorageSync(LOCALE_STORAGE_KEY)
-    if (isKnownLocale(locale)) {
+    // 被隐藏的语言即使存在本地也不生效，避免出现"选不到又回不去"的卡死状态
+    if (isKnownLocale(locale) && !isHiddenLocale(locale)) {
       return locale
     }
   } catch (error) {}
@@ -121,7 +130,7 @@ export function getLocaleOptions() {
 }
 
 export function setLocale(locale) {
-  if (!isKnownLocale(locale)) {
+  if (!isKnownLocale(locale) || isHiddenLocale(locale)) {
     return i18nState.locale
   }
 
