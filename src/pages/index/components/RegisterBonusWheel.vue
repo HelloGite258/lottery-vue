@@ -613,7 +613,7 @@
 		position: absolute;
 		inset: 0;
 		z-index: 3;
-		background: url('/static/yaojiang/reel-frame-Cyz04t9m.webp') center / 100% 100% no-repeat;
+		background: url('/static/yaojiang/reel-frame.webp') center / 100% 100% no-repeat;
 		pointer-events: none;
 	}
 

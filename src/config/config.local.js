@@ -1,8 +1,8 @@
 const localConfig = {
   name: 'F78',
   pageTitle: 'F78',
-  logo: '/static/beijn/favicon.webp',
-  logo_icon: '/static/beijn/favicon.webp',
+  logo: '/static/logo/logo.png',
+  logo_icon: '/static/logo/logo.png',
   baseApiUrl: 'http://localhost:801/api',
   imageBaseUrl: 'https://d3bs86mjgil1jw.cloudfront.net',
   // WebSocket 推送服务(game-websocket)原生 WS 端点;留空 = 不启用 WS,全部走现有轮询

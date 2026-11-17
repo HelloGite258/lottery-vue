@@ -10,7 +10,7 @@ function getSiteTitle() {
 }
 
 function getFaviconHref() {
-	return siteConfig.logo_icon || '/static/beijn/favicon.webp'
+	return siteConfig.logo_icon || '/static/logo/logo.png'
 }
 
 function ensureLink(rel, href) {

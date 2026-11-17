@@ -1,8 +1,8 @@
 const prodConfig = {
   name: 'F78',
   pageTitle: 'F78',
-  logo: '/static/beijn/favicon.webp',
-  logo_icon: '/static/beijn/favicon.webp',
+  logo: '/static/logo/logo.png',
+  logo_icon: '/static/logo/logo.png',
 
   // TODO: Replace these with the real production backend domain before release.
   baseApiUrl: '/api',
