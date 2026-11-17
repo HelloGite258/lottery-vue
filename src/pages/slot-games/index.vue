@@ -957,7 +957,9 @@
 
 	.sg-grid {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* 与首页一致：一行 4 张（3 列时封面 111×149 也是放大显示，4 列更清晰）；
+		   每页 12 张 = 4 列 × 3 行，翻页仍整齐。 */
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 20rpx;
 		box-sizing: border-box;
 		padding: 8rpx 28rpx 28rpx;

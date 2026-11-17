@@ -346,7 +346,7 @@
 											<text class="lobby-online-num">{{ formatOnlineCount(card.onlineCount) }}</text>
 										</view>
 									</view>
-									<text class="lobby-tile-name">{{ card.title }}</text>
+									<!-- 封面图自带游戏名，这里不再重复显示标题（要恢复就把下面这行节点加回来） -->
 								</view>
 							</view>
 							<view v-if="lobbyBrandSections.length" class="lobby-divider" aria-hidden="true"><view class="lobby-divider-gem"></view></view>
@@ -486,7 +486,7 @@
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
 									</view>
-									<text class="lobby-tile-name">{{ card.title }}</text>
+									<!-- 封面图自带游戏名，这里不再重复显示标题（要恢复就把下面这行节点加回来） -->
 								</view>
 							</view>
 							<view v-if="sectionIndex < lobbyBrandSections.length - 1" class="lobby-divider" aria-hidden="true"><view class="lobby-divider-gem"></view></view>
@@ -9742,7 +9742,9 @@
 	   LOBBY_PAGE_SIZE=12 正好是 3×4 的整屏，不会出现半截空行。 */
 	.lobby-grid {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* 一行 4 张：封面约 86×113（390 屏），源图 300×200 裁成 3:4 后有效 150×200，
+		   放大倍数 ≈1.15，接近 1:1 渲染，不会再糊。改回 3 列只需把这里改成 repeat(3, …)。 */
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 12rpx;
 		width: 100%;
 	}
