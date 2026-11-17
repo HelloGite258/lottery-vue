@@ -125,7 +125,7 @@ textarea,
   height: var(--real-vh, 100%);
   overflow: hidden;
   text-align: center;
-  /* 两侧只留纯色：原来的 mxg.webp 金箔底在宽屏上很抢眼，与页面的深色渐变不搭 */
+  /* 两侧只留纯色：原来的金箔底图在宽屏上很抢眼，与页面的深色渐变不搭 */
   background-color: #0a0a0a;
 }
 

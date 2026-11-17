@@ -379,7 +379,7 @@
 		padding-left: 4rpx;
 	}
 
-	/* ── 菜单卡片：每行铺 zhanghu.webp ──────── */
+	/* ── 菜单卡片：纯 CSS 卡面，颜色走主题变量 ──────── */
 
 	.menu-card {
 		display: flex;
@@ -399,13 +399,16 @@
 		gap: 14rpx;
 		min-height: 132rpx;
 		padding: 22rpx 48rpx 22rpx 28rpx;
-		border: 0;
-		border-radius: 0;
-		background-color: transparent;
-		background-image: url('/static/beijn/zhanghu.webp');
+		border: 1rpx solid rgba(var(--th-gold-rgb), 0.26);
+		border-radius: 20rpx;
+		background-color: rgba(var(--th-panel-rgb), 0.94);
+		background-image:
+			radial-gradient(120% 170% at 0% 0%, rgba(var(--th-gold-rgb), 0.1), transparent 46%),
+			linear-gradient(180deg, rgba(var(--th-ink-rgb), 0.035), rgba(var(--th-ink-rgb), 0) 45%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
+		box-shadow: 0 12rpx 32rpx rgba(var(--th-shadow-rgb), 0.34);
 		box-sizing: border-box;
 	}
 

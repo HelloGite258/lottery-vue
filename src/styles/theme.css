@@ -720,7 +720,7 @@ html[data-theme='light'] uni-page-body {
 	background: var(--th-bg);
 }
 
-/* 浅色主题：统一底色。不再强铺 mxg.webp 金箔位图（宽屏/PC 壳上纹理很脏），
+/* 浅色主题：统一底色。不再强铺旧金箔位图（宽屏/PC 壳上纹理很脏），
    位图已全部移除；各页自己的渐变光影保留 */
 html[data-theme='light'] .page-bg,
 html[data-theme='light'] .page {
@@ -757,7 +757,7 @@ html .campaign-page > .page-bg {
    ⚠️ test.html 里的噪点 data URI 是坏的（xmlns='http://w3.org id='noiseFilter'
    缺 /2000/svg 与 <filter> 开标签），照抄仍不会有颗粒；此处用修正后的合法 SVG。
    作用域严格限定 .page.lobby-page；复合选择器 + !important 压过
-   html[data-theme='light'] .page 的 mxg.webp、.top-auth-btn 的 youxi.webp 金框等旧规则。 */
+   html[data-theme='light'] .page 的旧金箔底、顶栏花纹按钮框等历史规则。 */
 html .page.lobby-page,
 html[data-theme='light'] .page.lobby-page {
 	--lobby-bg: #0B0B0D;
@@ -986,7 +986,7 @@ html[data-theme='light'] .page.lobby-page .lobby-main > .lobby-brand-wrap {
 	-webkit-backdrop-filter: none !important;
 }
 
-/* 顶栏旧版 .top-auth-btn（youxi.webp 金框）特异性更高，单独压制：
+/* 顶栏旧版 .top-auth-btn（历史金色花纹按钮框）特异性更高，单独压制：
    与 test.html .btn-login 对齐——4% 白玻璃 + 中性细边 + 10px 圆角。 */
 html .page.lobby-page .topbar .top-auth-btn,
 html .page.lobby-page .topbar .top-auth-btn.ghost,
@@ -2486,24 +2486,7 @@ html[data-theme='light'] .quick-play-btn uni-text {
 	color: #ffffff;
 }
 
-/* 历史遗留：旧版 .top-auth-btn 的 youxi.webp 花纹框（无 !important，
-   首页现用 .lobby-auth-btn / .topbar .top-auth-btn 的参考页按钮语言，见上方高特异性规则）。 */
-html[data-theme='light'] .top-auth-btn.ghost,
-html[data-theme='light'] .top-auth-btn.solid,
-html[data-theme='light'] .topbar .top-auth-btn.ghost,
-html[data-theme='light'] .topbar .top-auth-btn.solid {
-	border: 0;
-	border-radius: 0;
-	background-color: transparent;
-	background-image: url('/static/beijn/youxi.webp');
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: 100% 100%;
-	box-shadow: none;
-	color: #f6d98a;
-}
-
-/* 抽屉登录/注册：次级玻璃胶囊 + 主按钮实心金渐变胶囊（弃用 youxi.webp 花纹边框） */
+/* 抽屉登录/注册：次级玻璃胶囊 + 主按钮实心金渐变胶囊（弃用旧花纹边框位图） */
 html .drawer-wallet-btn.is-login,
 html[data-theme='light'] .drawer-wallet-btn.is-login,
 html .drawer-user-card .drawer-wallet-btn.is-login,
@@ -3148,7 +3131,7 @@ html[data-theme='light'] .footer-trust-logo {
 	opacity: 0.45;
 }
 
-/* 登录/注册页背景：login.html body 同款深色光影（loginbeijin2.jpg 已弃用） */
+/* 登录/注册页背景：login.html body 同款深色光影（旧背景位图已弃用，改纯渐变） */
 html .auth-page::before,
 html[data-theme='light'] .auth-page::before {
 	background-color: #18191C !important;
@@ -5849,7 +5832,7 @@ html[data-theme='light'] .results-page .missing-rank-fill.normal { background: #
 html .results-page .missing-rank-fill.fresh,
 html[data-theme='light'] .results-page .missing-rank-fill.fresh { background: #8a8070 !important; }
 
-/* 所有菜单行统一铺 zhanghu.webp，不再用 biankuang.webp */
+/* 所有菜单行统一卡面（纯 CSS，不再铺位图） */
 html .menu-card {
 	display: flex !important;
 	flex-direction: column !important;
@@ -5868,15 +5851,20 @@ html .menu-row {
 	height: auto !important;
 	min-height: 74px !important;
 	padding: 10px 26px 10px 18px !important;
-	border-style: none !important;
-	border-width: 0 !important;
+	/* 纯 CSS 卡面（原先铺位图）：深底 + 细金描边 + 左上暖光。
+	   全部走主题变量，深/浅色主题各取各的值，不再依赖位图。 */
+	border: 1px solid rgba(var(--th-gold-rgb), 0.26) !important;
+	border-radius: 10px !important;
 	border-image: none !important;
-	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-color: rgba(var(--th-panel-rgb), 0.94) !important;
+	background-image:
+		radial-gradient(120% 170% at 0% 0%, rgba(var(--th-gold-rgb), 0.1), transparent 46%),
+		linear-gradient(180deg, rgba(var(--th-ink-rgb), 0.035), rgba(var(--th-ink-rgb), 0) 45%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
 	background-clip: border-box !important;
+	box-shadow: 0 6px 16px rgba(var(--th-shadow-rgb), 0.34), inset 0 1px 0 rgba(var(--th-ink-rgb), 0.04) !important;
 	overflow: visible !important;
 }
 
@@ -5918,91 +5906,7 @@ html .menu-row .menu-row-arrow {
 	transform: rotate(45deg) !important;
 }
 
-/* 登录后的账户管理：每行铺满 zhanghu.webp，图标、文案、箭头同一行垂直居中 */
-html .account-sheet.is-member .menu-card,
-html .account-sheet.is-guest .menu-card {
-	display: flex !important;
-	flex-direction: column !important;
-	gap: 10px !important;
-}
-
-html .account-sheet.is-member .menu-row,
-html .account-sheet.is-guest .menu-row {
-	display: flex !important;
-	align-items: center !important;
-	box-sizing: border-box !important;
-	height: 74px !important;
-	min-height: 74px !important;
-	padding: 0 26px 0 18px !important;
-	border-style: none !important;
-	border-width: 0 !important;
-	border-image: none !important;
-	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
-	background-repeat: no-repeat !important;
-	background-position: center center !important;
-	background-size: 100% 100% !important;
-	background-clip: border-box !important;
-}
-
-html .account-sheet.is-member .menu-row .row-icon,
-html .account-sheet.is-guest .menu-row .row-icon {
-	position: static !important;
-	left: auto !important;
-	top: auto !important;
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	box-sizing: border-box !important;
-	flex: 0 0 36px !important;
-	width: 36px !important;
-	height: 36px !important;
-	margin: 0 12px 0 0 !important;
-	border: 1.5px solid rgba(212, 175, 55, 0.9) !important;
-	border-radius: 50% !important;
-	background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88)) !important;
-	box-shadow: inset 0 0 0 1px rgba(246, 217, 138, 0.16) !important;
-	transform: none !important;
-	color: #f6d98a !important;
-	overflow: hidden !important;
-}
-
-html .account-sheet.is-member .menu-row .row-copy,
-html .account-sheet.is-guest .menu-row .row-copy {
-	flex: 1 !important;
-	min-width: 0 !important;
-	gap: 4px !important;
-}
-
-html .account-sheet.is-member .menu-row .row-title,
-html .account-sheet.is-guest .menu-row .row-title {
-	color: #f6d98a !important;
-	font-size: 15px !important;
-	font-weight: 800 !important;
-	line-height: 1.15 !important;
-}
-
-html .account-sheet.is-member .menu-row .row-desc,
-html .account-sheet.is-guest .menu-row .row-desc {
-	color: rgba(246, 217, 138, 0.72) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	line-height: 1.2 !important;
-}
-
-html .account-sheet.is-member .menu-row .row-arrow,
-html .account-sheet.is-guest .menu-row .row-arrow {
-	display: block !important;
-	flex: 0 0 8px !important;
-	width: 8px !important;
-	height: 8px !important;
-	margin-left: 8px !important;
-	border-top: 2px solid #f6d98a !important;
-	border-right: 2px solid #f6d98a !important;
-	transform: rotate(45deg) !important;
-}
-
-/* 设置页菜单行：与「我的」/账户安全一样每行铺 zhanghu.webp */
+/* 设置页菜单行：与首页同源的深底金边卡面，纯 CSS 跟随主题变量 */
 html .settings-page .menu-card,
 html[data-theme='light'] .settings-page .menu-card {
 	display: flex !important;
@@ -6023,15 +5927,18 @@ html[data-theme='light'] .settings-page .menu-row {
 	height: auto !important;
 	min-height: 74px !important;
 	padding: 10px 26px 10px 18px !important;
-	border-style: none !important;
-	border-width: 0 !important;
+	border: 1px solid rgba(var(--th-gold-rgb), 0.26) !important;
+	border-radius: 10px !important;
 	border-image: none !important;
-	background-color: transparent !important;
-	background-image: url('/static/beijn/zhanghu.webp') !important;
+	background-color: rgba(var(--th-panel-rgb), 0.94) !important;
+	background-image:
+		radial-gradient(120% 170% at 0% 0%, rgba(var(--th-gold-rgb), 0.1), transparent 46%),
+		linear-gradient(180deg, rgba(var(--th-ink-rgb), 0.035), rgba(var(--th-ink-rgb), 0) 45%) !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
 	background-clip: border-box !important;
+	box-shadow: 0 6px 16px rgba(var(--th-shadow-rgb), 0.34), inset 0 1px 0 rgba(var(--th-ink-rgb), 0.04) !important;
 }
 
 html .settings-page .menu-row .row-icon,
