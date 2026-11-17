@@ -536,9 +536,9 @@
 				}
 				navigateAppTab('agent')
 			},
-			// VIP 徽章 → 活动页的 VIP 分页
+			// VIP 徽章 → 独立的 VIP 等级页（不再跳活动页的 VIP 分页）
 			goVipCenter() {
-				navigateAppTab('promotions', 'account', 'tab=1')
+				navigateToWithProgress({ url: '/vip-levels' })
 			},
 			goSettings() {
 				this.guardLogin(() => {

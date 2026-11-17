@@ -1805,7 +1805,56 @@ html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-text {
 /* 登录后头部：对齐 login.html，余额和充值合成一个胶囊，图标是 32px 玻璃方钮 */
 html .page.lobby-page .topbar .lobby-header-right,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-header-right {
+	flex: 0 0 auto !important;
 	gap: 8px !important;
+}
+
+/* 顶栏左右分配：左块（汉堡 + 字标）唯一可压缩，右块固定；
+   左块裁切兜底，避免字标溢出后压在余额胶囊下面（360/320 实测被盖住） */
+html .page.lobby-page .topbar .lobby-header-left,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-header-left {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	overflow: hidden !important;
+}
+
+html .page.lobby-page .topbar .lobby-brand,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-brand {
+	flex: 0 1 auto !important;
+	min-width: 0 !important;
+	overflow: hidden !important;
+}
+
+/* 长余额态（七位以上）：充值按钮收成纯加号，宽度让给品牌字标 */
+html .page.lobby-page .topbar .lobby-wallet.is-compact .lobby-plus,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-wallet.is-compact .lobby-plus {
+	padding: 0 11px !important;
+}
+
+html .page.lobby-page .topbar .lobby-wallet.is-compact .lobby-plus .lobby-plus-text,
+html[data-theme='light'] .page.lobby-page .topbar .lobby-wallet.is-compact .lobby-plus .lobby-plus-text {
+	display: none !important;
+}
+
+/* 窄屏降级：先收「+ Recargar」成纯加号（省 ~42px），再窄就把客服入口收起
+   （客服在抽屉/底部导航里还有入口），保证字标永远不被余额胶囊压住 */
+@media (max-width: 380px) {
+	html .page.lobby-page .topbar .lobby-plus,
+	html[data-theme='light'] .page.lobby-page .topbar .lobby-plus {
+		padding: 0 11px !important;
+	}
+
+	html .page.lobby-page .topbar .lobby-plus .lobby-plus-text,
+	html[data-theme='light'] .page.lobby-page .topbar .lobby-plus .lobby-plus-text {
+		display: none !important;
+	}
+}
+
+@media (max-width: 344px) {
+	html .page.lobby-page .topbar .lobby-header-right .lobby-bell + .lobby-bell,
+	html[data-theme='light'] .page.lobby-page .topbar .lobby-header-right .lobby-bell + .lobby-bell {
+		display: none !important;
+	}
 }
 
 html .page.lobby-page .topbar .lobby-wallet,
@@ -1873,7 +1922,8 @@ html .page.lobby-page .topbar .lobby-wallet .lobby-plus,
 html[data-theme='light'] .page.lobby-page .topbar .lobby-wallet .lobby-plus {
 	height: 26px !important;
 	min-height: 26px !important;
-	padding: 0 10px !important;
+	/* 10px → 8px：为 es-MX「+ Depósito」多让出 4px，否则 390 宽字标会被挤成「F…」 */
+	padding: 0 8px !important;
 	gap: 2px !important;
 	border-radius: 7px !important;
 	border: 1px solid rgba(255, 240, 210, 0.35) !important;
@@ -10615,4 +10665,14 @@ html[data-theme='light'] .manual-page .amount-card {
 	background-image: none !important;
 	background-clip: border-box !important;
 	box-shadow: none !important;
+}
+
+/* ── 首页顶栏窄屏降级（追加在文件末尾：同特异性时靠后的规则才生效，
+      前面 .lobby-auth .lobby-auth-btn.ghost/.solid 的 padding 也带 !important，必须压在它们后面）── */
+@media (max-width: 344px) {
+	html .page.lobby-page .topbar.lobby-topbar .lobby-auth .lobby-auth-btn,
+	html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar .lobby-auth .lobby-auth-btn {
+		padding: 0 9px !important;
+		font-size: 12px !important;
+	}
 }

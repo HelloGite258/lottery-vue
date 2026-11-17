@@ -53,7 +53,7 @@ export default {
     detail: 'Ver detalle',
     close: 'Entendido',
     playerWon: 'El jugador {player} ganó {amount} en {matches}. ¡Prueba tu suerte!',
-    recharge: 'Recargar',
+    recharge: 'Depósito',
     betNow: 'Jugar'
   },
   drawNotice: {
@@ -75,7 +75,7 @@ export default {
     home: 'Inicio',
     tris: 'Juegos',
     bet: 'Juegos',
-    recharge: 'Recargar',
+    recharge: 'Depósito',
     threeD: '3D',
     results: 'Resultados',
     agent: 'Afiliados',

@@ -21,7 +21,7 @@
 				</view>
 
 				<view v-if="isUserLoggedIn" class="lobby-header-right">
-					<view class="lobby-wallet">
+					<view :class="['lobby-wallet', { 'is-compact': walletCompact }]">
 						<view class="lobby-balance" @tap="handleTopWalletNavigate('deposit')">
 							<text class="lobby-balance-currency">{{ userBalanceParts.symbol }}</text>
 							<text class="lobby-balance-int">{{ userBalanceParts.int }}</text>
@@ -1030,6 +1030,12 @@
 			},
 			userBalanceParts() {
 				return formatUserBalanceParts(this.authSession && this.authSession.userInfo)
+			},
+			/* 余额位数多（七位以上）时顶栏右侧会吃掉字标的宽度：把「+ Recargar」收成纯加号，
+			   保证品牌字标不被压裁。常见五/六位余额仍显示完整 CTA。 */
+			walletCompact() {
+				const intPart = String((this.userBalanceParts && this.userBalanceParts.int) || '')
+				return intPart.replace(/[^0-9]/g, '').length > 6
 			},
 			lobbyHeroSlides() {
 				return (this.heroBanners || []).map((banner) => ({
@@ -7761,14 +7767,22 @@
 		align-items: center;
 	}
 
+	/* 顶栏三块的高度压缩规则：
+	   左块（汉堡 + 字标）允许被压窄，右块（余额胶囊 / 铃铛 / 客服）不缩；
+	   左块加 overflow:hidden 兜底 —— 空间真不够时裁掉字标尾部，而不是让 26px 的字标
+	   溢出到余额胶囊底下（360/320 宽实测就是这么被盖住的）。 */
 	.lobby-header-left {
+		flex: 1 1 auto;
 		gap: 12px;
 		min-width: 0;
+		overflow: hidden;
 	}
 
 	.lobby-brand {
+		flex: 0 1 auto;
 		gap: 14rpx;
 		min-width: 0;
+		overflow: hidden;
 	}
 
 	.lobby-plus,
@@ -7793,11 +7807,14 @@
 	.lobby-mark-word {
 		display: block;
 		font-family: Georgia, 'Times New Roman', 'Nimbus Roman', serif;
-		font-size: 26px;
+		/* 窄屏按视口缩放（26px 在 360 宽会和余额胶囊抢位置），上限保持设计值 26px */
+		font-size: clamp(20px, 6.6vw, 26px);
 		font-weight: 700;
 		line-height: 1;
 		letter-spacing: -0.5px;
 		padding-right: 1px;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		background-image: linear-gradient(180deg, #F2E2C4 0%, #CFB183 45%, #A5854F 100%);
 		-webkit-background-clip: text;
 		background-clip: text;
@@ -7813,6 +7830,7 @@
 
 	.lobby-header-right,
 	.lobby-auth {
+		flex: 0 0 auto;
 		gap: 8px;
 	}
 
@@ -7832,6 +7850,15 @@
 
 	.lobby-auth {
 		position: relative;
+	}
+
+	/* 长余额态：充值按钮收成纯加号（点选区域不变），把宽度让给品牌字标 */
+	.lobby-wallet.is-compact .lobby-plus {
+		padding: 0 11px;
+	}
+
+	.lobby-wallet.is-compact .lobby-plus-text {
+		display: none;
 	}
 
 	/* 注册就送：悬在注册按钮下方，暗底细金边，上沿尖角指向注册按钮 */
@@ -7969,7 +7996,9 @@
 	.lobby-wallet .lobby-plus {
 		width: auto;
 		height: 26px;
-		padding: 0 10px;
+		/* 左右各 8px：es-MX 的「+ Depósito」比 en 的「+ Deposit」略宽，
+		   10px 时 390 宽会把左侧 F78 字标挤到只剩 48.4px（差 0.5px 就出省略号） */
+		padding: 0 8px;
 		gap: 2px;
 		border-radius: 7px;
 		border: 1px solid rgba(255, 240, 210, 0.35);

@@ -288,7 +288,8 @@
 				reLaunchWithProgress({ url: '/home' })
 			},
 			goVipCenter() {
-				navigateToWithProgress({ url: '/promotions?activityTab=1' })
+				// 「查看我的 VIP」进独立等级页，不再回活动页 VIP 分页
+				navigateToWithProgress({ url: '/vip-levels' })
 			},
 			numberValue(value) {
 				const num = Number(value)

@@ -30,6 +30,8 @@ const stackChildren = [
   { path: 'settings', name: 'Settings', component: page('settings/index'), meta: { hideTabbar: true } },
   { path: 'profile', name: 'Profile', component: page('profile/index'), meta: { hideTabbar: true } },
   { path: 'vip', name: 'Vip', component: page('vip/index'), meta: { hideTabbar: true } },
+  // VIP 等级权益独立页（照活动中心 VIP 面板的折叠列表版式单独承载，不改原活动页）
+  { path: 'vip-levels', name: 'VipLevels', component: page('vip-levels/index'), meta: { hideTabbar: true } },
   { path: 'games', name: 'Games', component: page('games/index'), meta: { hideTabbar: true } },
   { path: 'slot-games', name: 'SlotGames', component: page('slot-games/index'), meta: { hideTabbar: true } },
   { path: 'racing', name: 'Racing', component: page('racing/index'), meta: { hideTabbar: true } },

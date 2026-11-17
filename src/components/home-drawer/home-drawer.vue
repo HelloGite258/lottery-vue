@@ -634,10 +634,10 @@
 					url: '/results-history'
 				})
 			},
-			// VIP 徽章 → 活动页的 VIP 分页
+			// VIP 徽章 → 独立的 VIP 等级页（不再跳活动页的 VIP 分页）
 			goVipCenter() {
 				this.closeDrawer()
-				navigateAppTab('promotions', '', 'tab=1')
+				navigateToWithProgress({ url: '/vip-levels' })
 			},
 			goPromotions() {
 				this.closeDrawer()

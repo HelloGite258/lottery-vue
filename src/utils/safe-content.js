@@ -15,6 +15,7 @@ const REGISTERED_PAGE_PATHS = [
 	'/settings',
 	'/profile',
 	'/vip',
+	'/vip-levels',
 	'/games',
 	'/slot-games',
 	'/racing',
