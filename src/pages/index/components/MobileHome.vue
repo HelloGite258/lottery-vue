@@ -677,6 +677,7 @@
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
 			:reward-amount="registerBonusAmount"
+			:head-amount="registerBonusHeadAmount"
 			@claim="onRegisterWheelClaim"
 			@close="onRegisterWheelClose"
 		/>
@@ -773,6 +774,10 @@
 	const REGISTER_BONUS_ACTIVITY_ID = 12
 	// 注册摇奖转盘本地缓存：弹过/摇过就不再自动弹
 	const REGISTER_BONUS_WHEEL_KEY = 'registerBonusWheelShown'
+	/* 注册摇奖弹窗顶部「Hasta $X MXN」的展示口径（营销上限），与后台下发的真实奖励解耦：
+	   只影响标题这一行；卷轴真奖格与「¡Ganaste! $X」仍按 rewardAmount，真实到账以后台为准。
+	   100 更贴近真实奖励区间（后台当前 10），设 0 则回退成「头 = 真实奖励」。 */
+	const REGISTER_BONUS_HEAD_AMOUNT = 100
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
 	/* 首充弹窗总开关：false = 暂时下线（不自动弹、点入口也不弹），弹窗模板 / 样式 / 接口全部保留，
@@ -1006,6 +1011,10 @@
 			},
 			registerBonusVisible() {
 				return !this.isUserLoggedIn && this.registerBonusAmount > 0
+			},
+			// 弹窗标题行的展示上限（见 REGISTER_BONUS_HEAD_AMOUNT）
+			registerBonusHeadAmount() {
+				return REGISTER_BONUS_HEAD_AMOUNT
 			},
 			registerBonusAmountText() {
 				const amount = Number(this.registerBonusAmount) || 0
