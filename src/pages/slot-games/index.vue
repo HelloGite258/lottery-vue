@@ -99,6 +99,7 @@
 					<text>{{ $t('home.lobby.empty') }}</text>
 				</view>
 				<view v-else :class="['sg-grid', pageFx]">
+					<!-- 卡片只保留封面图：名称与「在玩人数」已按需求去掉 -->
 					<view v-for="card in visibleGames" :key="card.key" class="sg-card" @tap="launchGame(card)">
 						<view class="sg-thumb">
 							<!-- 封面按素材原始宽高显示，格子高度由图片自己撑开 -->
@@ -110,13 +111,6 @@
 								@error="onCoverError(card)"
 							></image>
 							<text v-else class="sg-cover-fallback">{{ card.title }}</text>
-						</view>
-						<view class="sg-info">
-							<text class="sg-name">{{ card.title }}</text>
-							<view class="sg-players">
-								<view class="sg-dot"></view>
-								<text class="sg-players-text">{{ formatPlayers(card.players) }} {{ $t('home.lobby.trendingPlaying') }}</text>
-							</view>
 						</view>
 					</view>
 				</view>
@@ -144,12 +138,8 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 
-	// 每页默认 4 列 × 3 行；实际值在 mounted 后按可视高度算（见 computePageSize），
-	// 免得大屏底部空出大半屏、显得游戏很少
-	const DEFAULT_PAGE_SIZE = 12
-	const GRID_COLUMNS = 4
-	const MIN_ROWS = 3
-	const MAX_PAGE_SIZE = 40
+	// 每页固定 20 个（4 列 × 5 行）
+	const PAGE_SIZE = 20
 
 	export default {
 		data() {
@@ -164,7 +154,6 @@
 				games: [],
 				searchKeyword: '',
 				page: 1,
-				pageSize: DEFAULT_PAGE_SIZE,
 				pageFx: '',
 				scrollTop: 0,
 				loading: false,
@@ -172,7 +161,6 @@
 				brandRequestSerial: 0,
 				initialBrand: '',
 				initialCategoryId: null,
-				playersTimer: null,
 				// 封面 CDN 缺图（当前 tada/31102~31104 返回 403）时记下来，改用文字兜底，
 				// 否则 0 高度的图会把卡片撑成一条、同排高度全乱
 				coverErrors: {}
@@ -196,22 +184,18 @@
 				return list.filter((card) => String((card && card.title) || '').toLowerCase().indexOf(keyword) !== -1)
 			},
 			pageCount() {
-				return Math.max(1, Math.ceil(this.filteredGames.length / this.pageSize))
+				return Math.max(1, Math.ceil(this.filteredGames.length / PAGE_SIZE))
 			},
 			visibleGames() {
 				const page = Math.min(this.page, this.pageCount)
-				const start = (page - 1) * this.pageSize
-				return this.filteredGames.slice(start, start + this.pageSize)
+				const start = (page - 1) * PAGE_SIZE
+				return this.filteredGames.slice(start, start + PAGE_SIZE)
 			}
 		},
 		watch: {
 			searchKeyword() {
 				this.page = 1
 				this.resetScroll()
-			},
-			games() {
-				// 列表到位后卡片才存在，这时才量得到卡片高度；图片随后陆续加载还会变，交给 schedule 兜住
-				this.$nextTick(() => this.scheduleFitPageSize())
 			}
 		},
 		created() {
@@ -226,18 +210,12 @@
 		mounted() {
 			this._unbindPillsHScroll = attachPcHScroll(this, '.sg-pills')
 			this._unbindCatsHScroll = attachPcHScroll(this, '.sg-cats')
-			this.startPlayersTicker()
-			this.bindPageSize()
 		},
 		beforeDestroy() {
 			this.unbindHScroll()
-			this.stopPlayersTicker()
-			this.unbindPageSize()
 		},
 		beforeUnmount() {
 			this.unbindHScroll()
-			this.stopPlayersTicker()
-			this.unbindPageSize()
 		},
 		methods: {
 			unbindHScroll() {
@@ -245,128 +223,6 @@
 				if (this._unbindCatsHScroll) this._unbindCatsHScroll()
 				this._unbindPillsHScroll = null
 				this._unbindCatsHScroll = null
-			},
-			bindPageSize() {
-				this.computePageSize()
-				// 首屏卡片 / 封面 / 字体陆续到位，容器与卡片高度都会变，多补几次
-				this._pageSizeTimers = [120, 400, 1000, 2000, 3500].map((ms) =>
-					setTimeout(() => this.computePageSize(), ms)
-				)
-				if (typeof window !== 'undefined') {
-					this._onResizePageSize = () => this.scheduleFitPageSize()
-					window.addEventListener('resize', this._onResizePageSize)
-
-					// 封面按素材比例撑高 → 图加载完后卡片高度才定型，这里监听所有图片 load（捕获阶段）
-					this._onImgLoadPageSize = (e) => {
-						const t = e && e.target
-						if (!t || t.tagName !== 'IMG') return
-						if (!t.closest || !t.closest('.sg-grid')) return
-						this.scheduleFitPageSize()
-					}
-					window.addEventListener('load', this._onImgLoadPageSize, true)
-
-					// 关键：可用高度是「布局完之后」才准的。首帧量到的可能是 0 或一个半成品高度，
-					// 用 ResizeObserver 盯着滚动容器与网格：容器一稳定、或图片加载把卡片撑高，
-					// 就重算一次，避免停在一个过小的 pageSize 上（那样底部会空出一大块）
-					if (typeof ResizeObserver !== 'undefined') {
-						this._pageSizeObserver = new ResizeObserver(() => this.scheduleFitPageSize())
-						this._observedEls = []
-						this.$nextTick(() => this.ensurePageSizeObservers())
-					}
-				}
-			},
-			unbindPageSize() {
-				(this._pageSizeTimers || []).forEach((t) => clearTimeout(t))
-				this._pageSizeTimers = null
-				if (this._fitTimer) {
-					clearTimeout(this._fitTimer)
-					this._fitTimer = null
-				}
-				if (this._pageSizeObserver) {
-					this._pageSizeObserver.disconnect()
-					this._pageSizeObserver = null
-				}
-				this._observedEls = null
-				if (typeof window !== 'undefined') {
-					if (this._onResizePageSize) window.removeEventListener('resize', this._onResizePageSize)
-					if (this._onImgLoadPageSize) window.removeEventListener('load', this._onImgLoadPageSize, true)
-				}
-				this._onResizePageSize = null
-				this._onImgLoadPageSize = null
-			},
-			// 合并短时间内的多次触发（图片批量 load 时会有十几个）
-			scheduleFitPageSize() {
-				if (typeof window === 'undefined') return
-				if (this._fitTimer) clearTimeout(this._fitTimer)
-				this._fitTimer = setTimeout(() => {
-					this._fitTimer = null
-					this.computePageSize()
-				}, 120)
-			},
-			// 网格/滚动容器可能在「加载中 → 列表」切换时被整块重建，所以每次重算都补挂一次观察
-			ensurePageSizeObservers() {
-				const observer = this._pageSizeObserver
-				if (!observer) return
-				if (!this._observedEls) this._observedEls = []
-				const targets = [document.querySelector('.sg-scroll'), document.querySelector('.sg-grid')]
-				targets.forEach((el) => {
-					if (!el || this._observedEls.indexOf(el) !== -1) return
-					this._observedEls.push(el)
-					observer.observe(el)
-				})
-			},
-			/**
-			 * 一屏能排几行就排几行：可用高度 ÷ 卡片高度算行数，再乘 4 列。
-			 * 行数向上取整：宁可最后一行露出半截（网格本身可纵滚），也不在底部留一块空白。
-			 */
-			computePageSize() {
-				if (typeof document === 'undefined') return
-				this.ensurePageSizeObservers()
-				const scroller = document.querySelector('.sg-scroll')
-				const grid = document.querySelector('.sg-grid')
-				const card = grid && grid.querySelector('.sg-card')
-				if (!scroller || !grid || !card) return
-				const avail = scroller.clientHeight
-				// offsetHeight 不受翻页动画的 scale 影响（getBoundingClientRect 会量到缩放后的值）
-				const cardH = card.offsetHeight || card.getBoundingClientRect().height
-				// 布局还没稳定时量到的值（0 / 一条卡片）不可信，等下一次触发
-				if (!avail || !cardH || avail < cardH) return
-				const cs = window.getComputedStyle(grid)
-				const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
-				const gap = parseFloat(cs.rowGap) || 0
-				const rows = Math.max(MIN_ROWS, Math.ceil((avail - padY + gap) / (cardH + gap)))
-				const next = Math.min(rows * GRID_COLUMNS, MAX_PAGE_SIZE)
-				if (next === this.pageSize) return
-				this.pageSize = next
-				// 页数变少时把当前页收回来，避免出现「7 / 5」
-				this.$nextTick(() => {
-					if (this.page > this.pageCount) this.page = this.pageCount
-				})
-			},
-			// 在玩人数要"活":与首页热门游戏同一节奏(2.6s),小幅上下浮动
-			startPlayersTicker() {
-				this.stopPlayersTicker()
-				this.playersTimer = setInterval(() => this.tickPlayers(), 2600)
-			},
-			stopPlayersTicker() {
-				if (!this.playersTimer) return
-				clearInterval(this.playersTimer)
-				this.playersTimer = null
-			},
-			tickPlayers() {
-				const bump = (card) => {
-					if (!card) return
-					const base = Number(card.playersBase || card.players) || 0
-					if (!base) return
-					// 记一次基准,之后围绕基准 ±6% 抖动,不会越漂越远
-					card.playersBase = base
-					const swing = Math.max(3, Math.round(base * 0.012))
-					const delta = Math.round((Math.random() * 2 - 1) * swing)
-					const next = Math.max(Math.round(base * 0.94), Math.min(Math.round(base * 1.06), (Number(card.players) || base) + delta))
-					card.players = Math.max(300, next)
-				}
-				;(this.games || []).forEach(bump)
-				;(this.hotGames || []).forEach(bump)
 			},
 			applyRouteQuery(query) {
 				this.initialBrand = decodeURIComponent(String((query && query.brand) || ''))
@@ -645,8 +501,6 @@
 					gameCode: String(gameCode || id),
 					title,
 					imageUrl: normalizeBannerImageUrl(image),
-					// 版面用的稳定人气数(纯前端散列,同一游戏每次一致)
-					players: this.seedPlayers(key + title),
 					raw: item
 				}
 			},
@@ -667,23 +521,8 @@
 					title,
 					imageUrl: normalizeBannerImageUrl(image),
 					url,
-					players: this.seedPlayers(key + title),
 					raw: item
 				}
-			},
-			// FNV-1a 稳定散列 → 800~5200,只为版面
-			seedPlayers(salt) {
-				let hash = 2166136261
-				const text = String(salt || '')
-				for (let i = 0; i < text.length; i += 1) {
-					hash ^= text.charCodeAt(i)
-					hash = Math.imul(hash, 16777619)
-				}
-				return 800 + (Math.abs(hash) % 4401)
-			},
-			formatPlayers(count) {
-				const n = Math.max(0, Math.round(Number(count) || 0))
-				return n.toLocaleString('en-US')
 			},
 			pickField(item, keys) {
 				for (let i = 0; i < keys.length; i += 1) {
@@ -1074,18 +913,25 @@
 		}
 	}
 
+	/* 内容层撑满滚动区 */
 	.sg-scroll :deep(.uni-scroll-view-content) {
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
 		min-height: 100%;
 	}
 
 	.sg-grid {
 		display: grid;
-		/* 与首页一致：一行 4 张（3 列时封面 111×149 也是放大显示，4 列更清晰）；
-		   每页 12 张 = 4 列 × 3 行，翻页仍整齐。 */
+		/* 一行 4 张；每页固定 20 张 = 4 列 × 5 行 */
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 20rpx;
+		/* 行距与首页 .lobby-grid 完全一致（12rpx）。
+		   不能再用 align-content: space-between 把富余高度摊进行距——那样卡片只有 55px 高、
+		   行距却被拉到 76px，上下都是大空隙；这里按内容自然堆叠，行距就是这 12rpx */
+		gap: 12rpx;
 		box-sizing: border-box;
 		padding: 8rpx 28rpx 28rpx;
+		flex: 0 0 auto;
 		align-content: start;
 	}
 
@@ -1096,9 +942,11 @@
 		/* 封面高度随素材比例变化（方形/横图混排），卡片贴自身内容高度，不拉满整行，
 		   否则矮卡的卡面会在底部留一条空底色 */
 		align-self: start;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		/* 卡片里只剩封面图：不再描边、不再垫底色，圆角直接由图片自己带，
+		   避免图片外圈再出现一圈「容器边」 */
+		border: 0;
 		border-radius: 24rpx;
-		background: #17171A;
+		background: transparent;
 		overflow: hidden;
 	}
 
@@ -1157,55 +1005,6 @@
 		line-height: 1.3;
 		text-align: center;
 		background: linear-gradient(135deg, #2a2a2f 0%, #1b1b1f 100%);
-	}
-
-	.sg-info {
-		display: flex;
-		flex-direction: column;
-		gap: 4rpx;
-		/* 4 列后卡片只有 ~82px（390 屏），内边距收到 10/8rpx 才能给文字留出宽度 */
-		padding: 10rpx 8rpx 12rpx;
-		min-width: 0;
-	}
-
-	.sg-name {
-		color: #F2F2F4;
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.25;
-		/* 名称只占一行，超出用省略号：两行会让同排卡片高低不齐，长名也会把玩家数挤下去 */
-		display: block;
-		width: 100%;
-		min-width: 0;
-		overflow: hidden;
-		white-space: nowrap;
-		word-break: normal;
-		text-overflow: ellipsis;
-	}
-
-	.sg-players {
-		display: flex;
-		align-items: center;
-		gap: 5rpx;
-		min-width: 0;
-	}
-
-	.sg-dot {
-		flex-shrink: 0;
-		width: 8rpx;
-		height: 8rpx;
-		border-radius: 50%;
-		background: #34C759;
-	}
-
-	.sg-players-text {
-		color: rgba(232, 232, 235, 0.45);
-		font-size: 18rpx;
-		font-weight: 500;
-		line-height: 1.2;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	/* 空/加载态 */

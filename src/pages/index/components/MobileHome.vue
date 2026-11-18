@@ -9480,8 +9480,8 @@
 
 	/* 封面：宽固定 158rpx，高由图片自己撑（300×200 → 158×105，方形图 → 158×158），
 	   max-height 只防止极端竖图撑破卡面。
-	   不描边框、不铺底色：卡片本身已经有一层描边，封面再加一圈就成了「框中框」，
-	   而且图与框尺寸差 1px 时会露出一圈假的边线，看起来像没对齐。 */
+	   容器本身不参与任何绘制：无描边、无底色、无阴影、不裁圆角，
+	   圆角和裁切都交给图片自己 —— 这样图片后面不会再看出一个"框"来 */
 	.lobby-trend-thumb {
 		position: relative;
 		display: block;
@@ -9489,11 +9489,11 @@
 		width: 158rpx;
 		height: auto;
 		max-height: 162rpx;
-		overflow: hidden;
-		border-radius: 14rpx;
-		background: transparent;
-		/* 用阴影代替描边做边缘分离，阴影不会被看成「边框」 */
-		box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.45);
+		border: 0;
+		background: none;
+		box-shadow: none;
+		border-radius: 0;
+		overflow: visible;
 	}
 
 	.lobby-trend-thumb-art {
@@ -9503,6 +9503,8 @@
 		height: auto;
 		max-height: 162rpx;
 		object-fit: contain;
+		border-radius: 14rpx;
+		overflow: hidden;
 	}
 
 	.lobby-trend-thumb :deep(.lobby-trend-thumb-art),
@@ -9514,6 +9516,8 @@
 		height: auto !important;
 		max-height: 162rpx !important;
 		object-fit: contain !important;
+		border-radius: 14rpx !important;
+		overflow: hidden !important;
 	}
 
 	.lobby-trend-thumb.is-empty {
