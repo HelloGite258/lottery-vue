@@ -138,8 +138,8 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 
-	// 每页固定 21 个（3 列 × 7 行），末行也是满的，不会剩一两张孤零零的卡
-	const PAGE_SIZE = 21
+	// 每页固定 20 个（4 列 × 5 行）
+	const PAGE_SIZE = 20
 
 	export default {
 		data() {
@@ -923,8 +923,8 @@
 
 	.sg-grid {
 		display: grid;
-		/* 一行 3 张：封面是 256×350 竖版海报，3 列单张约 116×159（390 屏），比 4 列大得多 */
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* 一行 4 张：封面 256×350 竖版，390 屏下单张约 85.5×117 */
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		/* 行距与首页 .lobby-grid 完全一致（12rpx）。
 		   不能再用 align-content: space-between 把富余高度摊进行距——那样卡片只有 55px 高、
 		   行距却被拉到 76px，上下都是大空隙；这里按内容自然堆叠，行距就是这 12rpx */

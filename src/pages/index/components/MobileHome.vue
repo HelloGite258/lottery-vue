@@ -9770,12 +9770,12 @@
 		min-width: 0;
 	}
 
-	/* 三列：热门游戏与各品牌栏共用这套栅格，封面是 256×350 竖版海报，三列单张更大更好看。
-	   LOBBY_PAGE_SIZE=12 正好是 3×4 的整屏，不会出现半截空行。 */
+	/* 四列：热门游戏与各品牌栏共用这套栅格，封面是 256×350 竖版。
+	   LOBBY_PAGE_SIZE=12 正好是 4×3 的整屏，不会出现半截空行。 */
 	.lobby-grid {
 		display: grid;
-		/* 一行 3 张：390 屏下封面约 116×159，正好是 256:350，素材原样满格不裁 */
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* 一行 4 张：390 屏下封面约 85.5×117，正好是 256:350，素材原样满格不裁 */
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 12rpx;
 		width: 100%;
 	}
