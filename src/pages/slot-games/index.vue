@@ -1039,13 +1039,14 @@
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.25;
-		/* 4 列后卡片变窄，长名（Lucky Goldbricks 等）单行必截，改成最多两行完整显示 */
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		white-space: normal;
+		/* 名称只占一行，超出用省略号：两行会让同排卡片高低不齐，长名也会把玩家数挤下去 */
+		display: block;
+		width: 100%;
+		min-width: 0;
 		overflow: hidden;
-		word-break: break-word;
+		white-space: nowrap;
+		word-break: normal;
+		text-overflow: ellipsis;
 	}
 
 	.sg-players {
