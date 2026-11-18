@@ -985,9 +985,9 @@
 	.sg-thumb {
 		position: relative;
 		width: 100%;
-		/* 跟随厂商标准素材比例（`/static/PG_1_en.png` = 256×350 ≈ 0.7314）：
-		   容器同比例 + cover，竖版海报整图铺满、不裁，和首页、趋势卡保持一致。 */
-		aspect-ratio: 256 / 350;
+		/* 高宽比 1:1.2，与首页游戏卡统一（素材 256×350 竖版会被 cover 裁掉上下各 6%），
+		   避免 4 列下变成一根细长条。 */
+		aspect-ratio: 1 / 1.2;
 		overflow: hidden;
 		background: #252528;
 	}

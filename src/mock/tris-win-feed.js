@@ -52,9 +52,34 @@ const PRIZE_RANGE = {
 	suma: [80, 900]
 }
 
+/**
+ * TRIS 的单注价（MXN）。玩家买的是「注数 × 8.5」，派彩 = 注数 × 赔率，
+ * 所以任何一条真实派彩都必然是 8.5 的整数倍 —— 出现 $3,200.00 这种整数
+ * 反而是最容易被看穿的假数据。下面金额一律按 8.5 的倍数生成。
+ */
+const TICKET_PRICE = 8.5
+
 const AVATAR_TOTAL = 19
 // 期号跟真实开奖期号同量级（5 位数，见 draw-notice-host 的 36814），4 位数一眼假
 const BASE_PERIOD = 36814
+
+/**
+ * 墨西哥手机号是 10 位：2 位区号（lada）+ 8 位号码。掩码展示保留区号和尾 4 位，
+ * 中间 4 位打星，例如 55****4321。这里只用真实存在的两位数区号，
+ * 避免出现 16****63 这种 8 位数、既不是墨西哥号也不像手机号的串。
+ */
+const MX_AREA_CODES = [
+	'55', // CDMX
+	'56', // CDMX / Edomex
+	'33', // Guadalajara
+	'81', // Monterrey
+	'22', // Puebla
+	'44', // Cuernavaca
+	'77', // Pachuca
+	'99', // Villahermosa
+	'62', // Hermosillo
+	'74' // Chilpancingo
+]
 
 function shuffle(list) {
 	const out = list.slice()
@@ -78,18 +103,20 @@ function buildPool() {
 }
 
 function maskUser() {
-	// 参考稿那种掩码：两位数字 + **** + 两位数字
-	const head = String(Math.floor(Math.random() * 90) + 10).slice(0, 2)
-	const tail = String(Math.floor(Math.random() * 90) + 10).slice(0, 2)
-	return `${head}****${tail}`
+	// 墨西哥手机号掩码：区号(2) + **** + 尾 4 位，共 10 位，如 55****4321
+	const area = MX_AREA_CODES[Math.floor(Math.random() * MX_AREA_CODES.length)]
+	const tail = String(Math.floor(Math.random() * 10000)).padStart(4, '0')
+	return `${area}****${tail}`
 }
 
 function prizeAmount(chipKey) {
 	const range = PRIZE_RANGE[chipKey] || [100, 1000]
-	const raw = range[0] + Math.random() * (range[1] - range[0])
-	// 大额按 50 取整、小额按 10 取整，像真实派彩
-	const step = raw > 3000 ? 50 : 10
-	return Math.round(raw / step) * step
+	// 先算出区间内的「注数」上下限，再按注数派彩，保证结果一定是 8.5 的整数倍
+	const minTickets = Math.ceil(range[0] / TICKET_PRICE)
+	const maxTickets = Math.max(Math.floor(range[1] / TICKET_PRICE), minTickets)
+	const tickets = minTickets + Math.floor(Math.random() * (maxTickets - minTickets + 1))
+	// 8.5 × 整数不会有浮点误差（0.5 的倍数在二进制里可精确表示），乘完仍是 .0 / .5 结尾
+	return tickets * TICKET_PRICE
 }
 
 function formatAmount(value) {

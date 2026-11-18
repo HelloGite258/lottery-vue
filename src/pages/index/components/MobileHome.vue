@@ -202,7 +202,7 @@
 											class="lobby-trend-card"
 											@tap="openPopularGame(card)"
 										>
-											<!-- 封面：竖版 3:4 大图，向上探出卡面一截；文字排在右侧（横卡） -->
+											<!-- 封面：竖版图收在卡面内部（不探出），文字排在右侧（横卡） -->
 											<view v-if="card.imageUrl" class="lobby-trend-thumb">
 												<image class="lobby-trend-thumb-art" :src="card.imageUrl" mode="aspectFill"></image>
 											</view>
@@ -9439,13 +9439,10 @@
 		line-height: 1.2;
 	}
 
-	/* 跑马灯视口只负责裁掉「横向」溢出的卡片。
-	   封面要向上探出卡面，但 overflow:hidden 的元素另一轴不可能再 visible（会算成 auto），
-	   所以不能指望卡片的可见溢出——改成在视口里预留出探出的高度，让溢出的封面落在视口内部 */
+	/* 跑马灯视口只负责裁掉「横向」溢出的卡片。封面已收进卡面内部，
+	   所以这里不需要再为探出的封面预留高度（之前那套 padding-top + 负 margin 已回退） */
 	.lobby-trend-viewport {
 		overflow: hidden;
-		margin-top: -20rpx;
-		padding-top: 34rpx;
 	}
 
 	.lobby-trend-track {
@@ -9460,7 +9457,7 @@
 		padding-right: 16rpx;
 	}
 
-	/* 横卡：左封面（向上探出卡面）+ 右文案。380rpx ≈ 一屏 1.9 张，
+	/* 横卡：左封面 + 右文案。380rpx ≈ 一屏 1.9 张，
 	   名称不再被挤成省略号（两行内完整显示），比竖版海报卡信息更全 */
 	.lobby-trend-card {
 		position: relative;
@@ -9471,33 +9468,29 @@
 		flex: 0 0 auto;
 		box-sizing: border-box;
 		width: 380rpx;
-		height: 176rpx;
+		/* 卡高 190rpx − 上下 padding 14rpx×2 = 162rpx，正好等于封面高度，
+		   封面完整待在卡面里，不再上下探出 */
+		height: 190rpx;
 		padding: 14rpx 16rpx;
-		/* 封面靠负 margin 上探，卡面自身不能被裁 */
-		overflow: visible;
+		overflow: hidden;
 		border-radius: 20rpx;
 		background: linear-gradient(180deg, #1C180F 0%, #141416 72%);
 		border: 1rpx solid rgba(212, 175, 115, 0.18);
 		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4);
 	}
 
-	/* 封面：3:4 竖版大图（与「全部游戏」同一套图），高过卡面 46rpx，
-	   上探 32rpx 落在卡面外、下部 158rpx 落在卡面内，底部留 18rpx 呼吸位 */
+	/* 封面：竖版图（与首页/「全部游戏」同一套素材），1:1.2 高宽比，
+	   135rpx × 162rpx，高度刚好贴合卡面内高，四边都不出框 */
 	.lobby-trend-thumb {
 		position: relative;
 		display: block;
 		flex: 0 0 auto;
-		align-self: flex-start;
-		/* 与厂商素材同比例（256×350 = 0.7314），190rpx 高对应 139rpx 宽，
-		   竖版海报整图完整显示，不再裁成一条 */
-		width: 139rpx;
-		height: 190rpx;
-		margin-top: -46rpx;
+		width: 135rpx;
+		height: 162rpx;
 		overflow: hidden;
 		border-radius: 14rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.22);
 		background: linear-gradient(180deg, #241E15 0%, #131316 100%);
-		box-shadow: 0 10rpx 20rpx rgba(0, 0, 0, 0.55);
 	}
 
 	.lobby-trend-thumb-art {
@@ -9907,14 +9900,14 @@
 		background: transparent;
 	}
 
-	/* 内容区跟随厂商素材比例：标准素材 `/static/PG_1_en.png` 是 256×350（0.7314），
-	   容器用同比例 + cover，整图铺满、上下左右都不裁（左上角厂商角标、底部游戏名都在）。
-	   各端统一这个比例，别再用 3:4 / 1:1，否则横图方图会被裁成窄条。 */
+	/* 封面容器：高宽比 1:1.2（宽 85 → 高 102 @390）。
+	   素材是竖版（PG_1_en.png = 256×350 ≈ 1:1.37），容器压到 1.2 会用 cover 裁掉上下各 6%，
+	   顶部厂标与底部游戏名仍在可视区内，但视觉上不再"细长"。 */
 	.lobby-tile-thumb.is-cover::before {
 		content: '';
 		display: block;
 		width: 100%;
-		padding-top: 136.72%;
+		padding-top: 120%;
 	}
 
 	/* 左上角在线人数：.lobby-tile-thumb 有 overflow:hidden + 圆角，
