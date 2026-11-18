@@ -9480,21 +9480,22 @@
 		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4);
 	}
 
-	/* 封面：竖版图（与首页/「全部游戏」同一套素材），1:1.2 高宽比，
-	   135rpx × 162rpx，高度刚好贴合卡面内高，四边都不出框 */
+	/* 封面：宽固定 158rpx，高由图片自己撑（300×200 → 158×105，方形图 → 158×158），
+	   max-height 只防止极端竖图撑破卡面。
+	   不描边框、不铺底色：卡片本身已经有一层描边，封面再加一圈就成了「框中框」，
+	   而且图与框尺寸差 1px 时会露出一圈假的边线，看起来像没对齐。 */
 	.lobby-trend-thumb {
 		position: relative;
 		display: block;
 		flex: 0 0 auto;
-		/* 同样按素材原始比例：宽固定 158rpx，高由图片自己撑（300×200 → 158×105，
-		   方形图 → 158×158），max-height 只是防止极端竖图撑破卡面 */
 		width: 158rpx;
 		height: auto;
 		max-height: 162rpx;
 		overflow: hidden;
 		border-radius: 14rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.22);
-		background: linear-gradient(180deg, #241E15 0%, #131316 100%);
+		background: transparent;
+		/* 用阴影代替描边做边缘分离，阴影不会被看成「边框」 */
+		box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.45);
 	}
 
 	.lobby-trend-thumb-art {
