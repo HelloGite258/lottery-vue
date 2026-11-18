@@ -102,12 +102,14 @@
 					<!-- 卡片只保留封面图：名称与「在玩人数」已按需求去掉 -->
 					<view v-for="card in visibleGames" :key="card.key" class="sg-card" @tap="launchGame(card)">
 						<view class="sg-thumb">
-							<!-- 素材统一 256×350，格子固定同比例：图未到也占满整格，不会塌陷 -->
+							<!-- 素材统一 256×350，格子固定同比例：图未到也占满整格，中间转圈等图 -->
+							<view v-if="isCoverLoading(card)" class="sg-spinner" aria-hidden="true"></view>
 							<image
 								v-if="card.imageUrl && !coverErrors[card.key]"
 								class="sg-cover"
 								:src="card.imageUrl"
 								mode="aspectFill"
+								@load="onCoverLoad(card)"
 								@error="onCoverError(card)"
 							></image>
 							<text v-else class="sg-cover-fallback">{{ card.title }}</text>
@@ -163,7 +165,9 @@
 				initialCategoryId: null,
 				// 封面 CDN 缺图（当前 tada/31102~31104 返回 403）时记下来，改用文字兜底，
 				// 否则 0 高度的图会把卡片撑成一条、同排高度全乱
-				coverErrors: {}
+				coverErrors: {},
+				// 封面已加载的（按 card.key 记）→ 收掉转圈
+				coverLoaded: {}
 			}
 		},
 		computed: {
@@ -534,6 +538,16 @@
 			onCoverError(card) {
 				if (!card || !card.key) return
 				this.coverErrors = { ...this.coverErrors, [card.key]: true }
+			},
+			// 图到了：收掉格子里的转圈
+			onCoverLoad(card) {
+				if (!card || !card.key || this.coverLoaded[card.key]) return
+				this.coverLoaded = { ...this.coverLoaded, [card.key]: true }
+			},
+			// 有图、还没加载完、也没破图 → 显示转圈
+			isCoverLoading(card) {
+				if (!card || !card.key || !card.imageUrl) return false
+				return !this.coverLoaded[card.key] && !this.coverErrors[card.key]
 			},
 			launchGame(card) {
 				if (this.isSwipeTap()) return
@@ -954,15 +968,36 @@
 		transform: scale(0.97);
 	}
 
-	/* 格子固定 4:5（比原来的 256:350 矮一截，卡片不再显得又细又长），
-	   图未到也占满整格，所以不需要骨架、也不会出现"翻页先塌再弹" */
+	/* 格子锁定素材原比例 256:350，图未到也占满整格，所以不需要骨架、
+	   也不会出现"翻页先塌再弹"；图没到之前在正中转圈 */
 	.sg-thumb {
 		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 100%;
 		/* 与素材 256×350 完全同比例：cover 即原样满格，零裁切零变形 */
 		aspect-ratio: 256 / 350;
 		overflow: hidden;
 		background: #1c1c20;
+	}
+
+	/* 图未加载完时的转圈：图片绝对定位铺满后会盖在上面 */
+	.sg-spinner {
+		box-sizing: border-box;
+		width: 40rpx;
+		height: 40rpx;
+		border: 3rpx solid rgba(212, 175, 55, 0.24);
+		border-top-color: #D4AF37;
+		border-radius: 50%;
+		animation: sgCoverSpin 0.75s linear infinite;
+		pointer-events: none;
+	}
+
+	@keyframes sgCoverSpin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.sg-cover {

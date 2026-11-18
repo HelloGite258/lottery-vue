@@ -334,12 +334,14 @@
 									@tap="openPopularGame(card)"
 								>
 									<view class="lobby-tile-thumb is-cover">
-										<!-- 素材统一 256×350，框固定同比例：图未到也占满整格 -->
+										<!-- 素材统一 256×350，框固定同比例：图未到也占满整格，中间转圈等图 -->
+										<view v-if="isLobbyCoverLoading(card)" class="lobby-tile-spinner" aria-hidden="true"></view>
 										<image
 											v-if="card.imageUrl && !lobbyCoverErrors[card.key]"
 											class="lobby-tile-cover"
 											:src="card.imageUrl"
 											mode="aspectFill"
+											@load="onLobbyCoverLoad(card)"
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
@@ -478,11 +480,13 @@
 									@tap="openBrandGame(card)"
 								>
 									<view class="lobby-tile-thumb is-cover">
+										<view v-if="isLobbyCoverLoading(card)" class="lobby-tile-spinner" aria-hidden="true"></view>
 										<image
 											v-if="card.imageUrl && !lobbyCoverErrors[card.key]"
 											class="lobby-tile-cover"
 											:src="card.imageUrl"
 											mode="aspectFill"
+											@load="onLobbyCoverLoad(card)"
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
@@ -827,6 +831,8 @@
 				popularGamesLoading: false,
 				// 封面加载失败（按 card.key 记）→ 退回文字占位
 				lobbyCoverErrors: {},
+				// 封面已加载的（按 card.key 记）→ 收掉转圈。图未到之前格子里转圈，不塌陷也不空着
+				lobbyCoverLoaded: {},
 				brandGameSections: [],
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
@@ -2797,6 +2803,18 @@
 				const key = card && card.key
 				if (!key) return
 				this.lobbyCoverErrors = { ...this.lobbyCoverErrors, [key]: true }
+			},
+			// 图到了：收掉格子里的转圈
+			onLobbyCoverLoad(card) {
+				const key = card && card.key
+				if (!key || this.lobbyCoverLoaded[key]) return
+				this.lobbyCoverLoaded = { ...this.lobbyCoverLoaded, [key]: true }
+			},
+			// 有图、还没加载完、也没破图 → 显示转圈
+			isLobbyCoverLoading(card) {
+				const key = card && card.key
+				if (!key || !card.imageUrl) return false
+				return !this.lobbyCoverLoaded[key] && !this.lobbyCoverErrors[key]
 			},
 			// 品牌列表 /image/blist 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
 			// 和品牌游戏分组（brandGameSections）。两边共用同一个请求，避免一次进首页
@@ -9937,9 +9955,31 @@
 	/* 格子锁定素材原比例 256:350：cover 就是原样满格，既不裁切也不变形；
 	   图未到也先占住整格，不会塌陷（不需要骨架） */
 	.lobby-tile-thumb.is-cover {
-		display: block;
+		/* flex + 居中：图没到之前，格子中间那个转圈要正好在正中 */
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		background: transparent;
 		aspect-ratio: 256 / 350;
+	}
+
+	/* 图未加载完时的转圈：放在图片下面一层（图片绝对定位盖上来就看不见了），
+	   只在「有图 + 没加载完 + 没破图」时渲染，破图会换成文字占位 */
+	.lobby-tile-spinner {
+		box-sizing: border-box;
+		width: 40rpx;
+		height: 40rpx;
+		border: 3rpx solid rgba(212, 175, 55, 0.24);
+		border-top-color: #D4AF37;
+		border-radius: 50%;
+		animation: lobbyCoverSpin 0.75s linear infinite;
+		pointer-events: none;
+	}
+
+	@keyframes lobbyCoverSpin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	/* 封面沿用原有比例补丁：不额外加伪元素占位 */
