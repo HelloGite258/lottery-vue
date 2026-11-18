@@ -9934,12 +9934,12 @@
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
 	}
 
-	/* 格子固定 4:5（比原来的 256:350 矮一截，卡片不再显得又细又长），
-	   图未到也占满整格，不需要骨架 */
+	/* 格子锁定素材原比例 256:350：cover 就是原样满格，既不裁切也不变形；
+	   图未到也先占住整格，不会塌陷（不需要骨架） */
 	.lobby-tile-thumb.is-cover {
 		display: block;
 		background: transparent;
-		aspect-ratio: 4 / 5;
+		aspect-ratio: 256 / 350;
 	}
 
 	/* 封面沿用原有比例补丁：不额外加伪元素占位 */

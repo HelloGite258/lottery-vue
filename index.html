@@ -437,6 +437,21 @@
           if (window.requestAnimationFrame) requestAnimationFrame(tick)
           else setTimeout(tick, 50)
         }
+
+        /*
+          绝对兜底：__appBootOk 只在 Vue 挂载成功后由 main.js 调用。
+          万一挂载没发生（chunk 加载失败、接口挂住、改代码后 HMR 断连导致模块报错），
+          就没有人调它，遮罩会永久停在 92%，用户只能看到一整块黑屏、连报错都看不到。
+
+          这里 12 秒无条件撤遮罩：宁可露出「页面是空的」让人能在控制台查原因，
+          也不要让人对着纯黑屏无从下手。
+        */
+        setTimeout(function () {
+          var root = document.documentElement
+          if ((' ' + root.className + ' ').indexOf(' app-ready ') !== -1) return
+          root.className += (root.className ? ' ' : '') + ' app-ready'
+          try { finishBoot() } catch (e) {}
+        }, 12000)
       })()
     </script>
   </head>

@@ -2,6 +2,7 @@ import { request } from './request.js'
 import { t } from '@/i18n/index.js'
 import { buildAdAttributionPayload } from '@/utils/ad-attribution.js'
 import { getInviteRegistrationParams } from '@/utils/invite-referral.js'
+import { saveLastAccount } from '@/utils/saved-auth-credentials.js'
 
 const REGISTER_URL = '/user/login/regis'
 const LOGIN_URL = '/user/login/login'
@@ -65,7 +66,13 @@ export function loginUser(payload) {
 			password: payload.password
 		},
 		loading: true
-	}).then(unwrapProResult)
+	}).then(unwrapProResult).then((result) => {
+		// 记下登录账号：头像旁要显示 user_name 前 6 位，后台回包缺字段时用它兜底
+		try {
+			saveLastAccount(payload.user_name || payload.phone)
+		} catch (error) {}
+		return result
+	})
 }
 
 export function loginByToken(token) {

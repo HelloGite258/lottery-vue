@@ -268,52 +268,140 @@
 		return DEFAULT_EMBED_URL
 	}
 
-	// 从频道 RSS 中取最新一条标题匹配关键词的视频（TRIS / CHISPAZO 同一官方频道）
-	function parseLatestVideoFromXml(xmlText, keyword) {
+	// ── 直播视频：官方频道 RSS → 取当前这一场的 videoId ──
+	// 前端直连 youtube.com 会被 CORS 拦掉，必须借公开代理转一手。
+	// 代理本身经常抽风（522 / 403 / 超时），所以按顺序试多个，谁先成功用谁。
+	const RSS_TIMEOUT = 9000
+	// 一条视频超过这个年龄就当「历史录像」，不再顶到直播位
+	const VIDEO_MAX_AGE_MS = 30 * 60 * 60 * 1000
+
+	// fetch 带超时：代理挂住时不能让页面一直等（之前没有超时，卡住就永远停在旧视频上）
+	function fetchWithTimeout(url, ms = RSS_TIMEOUT) {
+		if (typeof AbortController === 'undefined') return fetch(url)
+		const controller = new AbortController()
+		const timer = setTimeout(() => {
+			try { controller.abort() } catch (error) {}
+		}, ms)
+		return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer))
+	}
+
+	function isFreshVideo(dateText) {
+		const ts = Date.parse(String(dateText || '').replace(' ', 'T'))
+		// 解析不了就当新鲜的，别因为格式差异把能用的结果丢掉
+		if (!ts) return true
+		return Date.now() - ts <= VIDEO_MAX_AGE_MS
+	}
+
+	// RSS XML → [{ videoId, title, date }]
+	function collectVideoEntriesFromXml(xmlText) {
+		const list = []
 		try {
 			const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml')
 			const entries = doc.querySelectorAll('entry')
-			const matcher = new RegExp(String(keyword || 'tris'), 'i')
-			for (const entry of entries) {
+			for (let i = 0; i < entries.length; i += 1) {
+				const entry = entries[i]
 				const titleNode = entry.querySelector('title')
-				const title = titleNode ? String(titleNode.textContent || '').trim() : ''
 				const idNode = entry.getElementsByTagName('yt:videoId')[0] || entry.querySelector('videoId')
+				const dateNode = entry.querySelector('published') || entry.querySelector('updated')
 				const videoId = idNode ? String(idNode.textContent || '').trim() : ''
-				if (videoId && matcher.test(title)) return { videoId, title }
+				if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) continue
+				list.push({
+					videoId,
+					title: titleNode ? String(titleNode.textContent || '').trim() : '',
+					date: dateNode ? String(dateNode.textContent || '').trim() : ''
+				})
 			}
 		} catch (error) {
-			console.warn('parse live rss failed', error)
+			console.warn('parse live rss xml failed', error)
+		}
+		return list
+	}
+
+	// rss2json 的 items → [{ videoId, title, date }]
+	function collectVideoEntriesFromItems(items) {
+		const list = []
+		const rows = Array.isArray(items) ? items : []
+		for (let i = 0; i < rows.length; i += 1) {
+			const row = rows[i] || {}
+			const videoId = extractYouTubeId(row.link || row.guid || '')
+			if (!videoId) continue
+			list.push({
+				videoId,
+				title: String(row.title || '').trim(),
+				date: String(row.pubDate || '').trim()
+			})
+		}
+		return list
+	}
+
+	// 优先标题命中彩种关键词的最新一条；全都没命中就用「近期」的最新一条（比写死的旧视频强）
+	function pickVideoEntry(list, keyword) {
+		const matcher = new RegExp(String(keyword || 'tris'), 'i')
+		let newest = null
+		for (let i = 0; i < list.length; i += 1) {
+			const entry = list[i]
+			if (!newest) newest = entry
+			if (matcher.test(entry.title)) return entry
+		}
+		if (newest && isFreshVideo(newest.date)) return newest
+		return null
+	}
+
+	// 多个直连代理按顺序尝试；返回 { videoId, title } 或 null
+	async function fetchLatestVideo(keyword) {
+		const target = encodeURIComponent(CHANNEL_RSS_URL)
+		const sources = [
+			// 1) rss2json：把 RSS 转成 JSON，自带 CORS，最稳
+			async () => {
+				const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${target}&count=20`)
+				if (!res.ok) throw new Error(`rss2json ${res.status}`)
+				const json = await res.json()
+				if (!json || json.status !== 'ok') throw new Error(`rss2json ${(json && json.status) || 'empty'}`)
+				return collectVideoEntriesFromItems(json.items)
+			},
+			// 2) allorigins：直接吐原始 XML
+			async () => {
+				const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${target}`)
+				if (!res.ok) throw new Error(`allorigins ${res.status}`)
+				return collectVideoEntriesFromXml(await res.text())
+			},
+			// 3) corsproxy.io：新版本必须写成 ?url=<encoded>，写 ?<encoded> 会直接 403
+			async () => {
+				const res = await fetchWithTimeout(`https://corsproxy.io/?url=${target}`)
+				if (!res.ok) throw new Error(`corsproxy ${res.status}`)
+				return collectVideoEntriesFromXml(await res.text())
+			}
+		]
+
+		for (let i = 0; i < sources.length; i += 1) {
+			try {
+				const list = await sources[i]()
+				const picked = pickVideoEntry(list, keyword)
+				if (picked && picked.videoId) return picked
+			} catch (error) {
+				console.warn(`fetch live rss source #${i + 1} failed`, error)
+			}
 		}
 		return null
 	}
 
-	// 两个公开跨域代理轮询，提高前端直连成功率（对齐 zhibo.html）
-	function fetchLatestVideo(keyword) {
-		const target = encodeURIComponent(CHANNEL_RSS_URL)
-		const fetchers = [
-			async () => {
-				const res = await fetch(`https://api.allorigins.win/get?url=${target}`)
-				const json = await res.json()
-				return json && json.contents
-			},
-			async () => {
-				const res = await fetch(`https://corsproxy.io/?${target}`)
-				return await res.text()
-			}
-		]
-		return fetchers.reduce(async (previous, fetcher) => {
-			const found = await previous
-			if (found) return found
-			try {
-				const xmlText = await fetcher()
-				if (!xmlText) return null
-				const latest = parseLatestVideoFromXml(xmlText, keyword)
-				return latest && /^[A-Za-z0-9_-]{11}$/.test(latest.videoId) ? latest : null
-			} catch (error) {
-				console.warn('fetch live rss via proxy failed', error)
-				return null
-			}
-		}, Promise.resolve(null))
+	// 记录每个彩种上次解析成功的 videoId：代理集体抽风时至少还是「最近这一场」，
+	// 不会突然跳回写死的老录像
+	const LIVE_VIDEO_CACHE_PREFIX = 'live_last_video_'
+
+	function readCachedVideoId(keyword) {
+		try {
+			const id = String(uni.getStorageSync(LIVE_VIDEO_CACHE_PREFIX + keyword) || '').trim()
+			return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ''
+		} catch (error) {
+			return ''
+		}
+	}
+
+	function writeCachedVideoId(keyword, videoId) {
+		try {
+			uni.setStorageSync(LIVE_VIDEO_CACHE_PREFIX + keyword, String(videoId))
+		} catch (error) {}
 	}
 
 	// 取墨西哥城时区当下时刻（时/分/秒），用于本地算下一期开奖倒计时
@@ -445,6 +533,7 @@
 		mounted() {
 			// iframe 在部分 WebView 不触发 load，兜底收起加载态，别让用户一直盯着转圈
 			this.frameTimer = setTimeout(() => { this.frameLoaded = true }, 6000)
+			this.startStreamAutoRefresh()
 			// 倒计时每秒走一次；CHISPAZO 接口倒计时也在这里本地递减
 			this.clockTimer = setInterval(() => {
 				this.currentTime = Date.now()
@@ -455,15 +544,20 @@
 			clearTimeout(this.frameTimer)
 			clearInterval(this.clockTimer)
 			this.stopChisCountdown()
+			this.stopStreamAutoRefresh()
 		},
 		// 直播是底部 Tab 页，切走/切回时暂停与恢复轮询，避免后台空转
 		deactivated() {
 			clearTimeout(this.frameTimer)
 			clearInterval(this.clockTimer)
 			this.stopChisCountdown()
+			this.stopStreamAutoRefresh()
 		},
 		activated() {
 			this.frameTimer = setTimeout(() => { this.frameLoaded = true }, 6000)
+			// 回到这个 Tab 立刻对一次频道，别停留在上次进页面时的那一场
+			if (!this.videoStarted) this.loadStream()
+			this.startStreamAutoRefresh()
 			this.clockTimer = setInterval(() => {
 				this.currentTime = Date.now()
 				if (this.liveKind === 'chispazo') this.tickChisCountdown()
@@ -500,20 +594,41 @@
 					this.stopChisCountdown()
 				}
 			},
-			// 对齐 zhibo.html：同一官方频道 RSS，按彩种关键词取最新一期视频，失败用默认开奖视频
+			// 同一官方频道 RSS，按彩种关键词取最新一期视频；全部源都失败时用上次成功的记录，
+			// 再不行才退回写死的兜底视频
 			async loadStream() {
+				if (this._streamLoading) return
+				this._streamLoading = true
 				const keyword = this.liveKind === 'chispazo' ? 'chispazo' : 'tris'
-				const latest = await fetchLatestVideo(keyword)
-				// 切换过程中用户可能又切了彩种，丢弃过期结果
-				const expected = this.liveKind === 'chispazo' ? 'chispazo' : 'tris'
-				if (keyword !== expected) return
-				const finalUrl = latest
-					? `https://www.youtube.com/watch?v=${latest.videoId}`
-					: DEFAULT_WATCH_URL
-
-				if (finalUrl && finalUrl !== this.streamUrl) {
+				try {
+					const latest = await fetchLatestVideo(keyword)
+					// 切换过程中用户可能又切了彩种，丢弃过期结果
+					const expected = this.liveKind === 'chispazo' ? 'chispazo' : 'tris'
+					if (keyword !== expected) return
+					let videoId = latest && latest.videoId ? latest.videoId : ''
+					if (videoId) writeCachedVideoId(keyword, videoId)
+					else videoId = readCachedVideoId(keyword)
+					if (!videoId) return
+					const finalUrl = `https://www.youtube.com/watch?v=${videoId}`
+					// 用户已经开始看了就别中途换片；换片留给下一次进页面 / 切换彩种
+					if (finalUrl === this.streamUrl || this.videoStarted) return
 					this.streamUrl = finalUrl
 					this.frameLoaded = false
+				} finally {
+					this._streamLoading = false
+				}
+			},
+			// 直播是整点/半点滚动开播的，页面常驻时每 3 分钟对一次频道，开播后能自动跟上
+			startStreamAutoRefresh() {
+				if (this._streamRefresh) return
+				this._streamRefresh = setInterval(() => {
+					if (!this.videoStarted) this.loadStream()
+				}, 3 * 60 * 1000)
+			},
+			stopStreamAutoRefresh() {
+				if (this._streamRefresh) {
+					clearInterval(this._streamRefresh)
+					this._streamRefresh = null
 				}
 			},
 			// ── CHISPAZO 倒计时：服务器时间校准，本地走秒，跨期/摇奖时按需回接口 ──

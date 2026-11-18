@@ -59,3 +59,24 @@ export function removeAuthCredentials() {
 export function readAuthCredentials() {
 	return purgeStoredPassword()
 }
+
+// ── 最近一次登录用过的账号 ──
+// 只用于界面展示（头像旁显示 user_name 前 6 位）。后台 user/gameUser 回包不一定带
+// user_name/mobile，缺字段时靠这份记录兜底，避免显示成 --。
+const LAST_ACCOUNT_KEY = 'auth_last_account'
+
+export function saveLastAccount(account) {
+	const text = String(account || '').trim()
+	if (!text) return
+	try {
+		uni.setStorageSync(LAST_ACCOUNT_KEY, text)
+	} catch (error) {}
+}
+
+export function readLastAccount() {
+	try {
+		return String(uni.getStorageSync(LAST_ACCOUNT_KEY) || '').trim()
+	} catch (error) {
+		return ''
+	}
+}

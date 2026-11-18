@@ -959,7 +959,8 @@
 	.sg-thumb {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 4 / 5;
+		/* 与素材 256×350 完全同比例：cover 即原样满格，零裁切零变形 */
+		aspect-ratio: 256 / 350;
 		overflow: hidden;
 		background: #1c1c20;
 	}

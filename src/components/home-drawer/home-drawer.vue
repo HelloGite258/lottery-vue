@@ -237,7 +237,7 @@
 	import { logoutUser } from '@/api/auth.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
-	import { phonePrefix } from '@/utils/user-display.js'
+	import { accountLabel } from '@/utils/user-display.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
@@ -394,8 +394,8 @@
 			displayName() {
 				const userInfo = this.effectiveUserInfo
 				if (!this.drawerLoggedIn) return this.$t('drawer.user.guestName')
-				// 按需求不再显示昵称，改用手机号前 6 位（号码缺失时退回 --）
-				return phonePrefix(userInfo) || '--'
+				// 按需求不再显示昵称，改用 user_name（登录账号）前 6 位（缺失时退回本地账号再退 --）
+				return accountLabel(userInfo) || '--'
 			},
 			userVipLevel() {
 				const userInfo = this.effectiveUserInfo

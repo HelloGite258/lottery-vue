@@ -176,6 +176,7 @@
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { logoutUser } from '@/api/auth.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
+	import { accountLabel } from '@/utils/user-display.js'
 	import { getVipLever } from '@/api/promotions.js'
 	import siteConfig from '@/config/site.js'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
@@ -261,7 +262,8 @@
 			},
 			displayName() {
 				if (!this.isUserLoggedIn) return this.$t('drawer.user.guestName')
-				return String(this.userInfo.nickname || '').trim() || '--'
+				// 按需求不再显示昵称，改用 user_name（登录账号）前 6 位
+				return accountLabel(this.userInfo) || '--'
 			},
 			userVipLevel() {
 				return this.userInfo.vip_lever ?? 0

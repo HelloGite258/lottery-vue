@@ -141,7 +141,7 @@
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
-	import { phonePrefix } from '@/utils/user-display.js'
+	import { accountLabel, accountPrefix } from '@/utils/user-display.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { bindingPlayerInfo, getPlayerInfo } from '@/api/profile.js'
 
@@ -201,10 +201,10 @@
 			},
 			displayName() {
 				const u = this.userInfo || {}
-				// 按需求不再显示昵称，改用手机号前 6 位；
+				// 按需求不再显示昵称，改用 user_name（登录账号）前 6 位；
 				// 服务端信息还没回来时，用本地记录的号码 / 表单里刚填的号码兜底
-				return phonePrefix(u)
-					|| phonePrefix({ mobile: this.originalMobile || this.form.mobile })
+				return accountLabel(u)
+					|| accountPrefix({ mobile: this.originalMobile || this.form.mobile })
 					|| '--'
 			},
 			avatarInitial() {
