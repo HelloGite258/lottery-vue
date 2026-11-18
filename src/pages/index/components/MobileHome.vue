@@ -342,10 +342,8 @@
 											mode="aspectFill"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
-										<view class="lobby-online" @tap.stop>
-											<view class="lobby-online-dot"></view>
-											<text class="lobby-online-num">{{ formatOnlineCount(card.onlineCount) }}</text>
-										</view>
+										<!-- 左上角在线人数角标已按要求去掉（封面自带游戏名，角标会压住画面）；
+										     要恢复就把 .lobby-online 这段节点加回来，样式块还在 -->
 									</view>
 									<!-- 封面图自带游戏名，这里不再重复显示标题（要恢复就把下面这行节点加回来） -->
 								</view>

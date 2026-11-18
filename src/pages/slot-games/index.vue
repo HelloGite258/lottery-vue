@@ -210,8 +210,8 @@
 				this.resetScroll()
 			},
 			games() {
-				// 列表到位后卡片才存在，这时才量得到卡片高度
-				this.$nextTick(this.computePageSize)
+				// 列表到位后卡片才存在，这时才量得到卡片高度；图片随后陆续加载还会变，交给 schedule 兜住
+				this.$nextTick(() => this.scheduleFitPageSize())
 			}
 		},
 		created() {
@@ -248,43 +248,93 @@
 			},
 			bindPageSize() {
 				this.computePageSize()
-				// 首屏可能还没渲染出卡片，补两次
-				this._pageSizeTimers = [
-					setTimeout(() => this.computePageSize(), 300),
-					setTimeout(() => this.computePageSize(), 1200)
-				]
+				// 首屏卡片 / 封面 / 字体陆续到位，容器与卡片高度都会变，多补几次
+				this._pageSizeTimers = [120, 400, 1000, 2000, 3500].map((ms) =>
+					setTimeout(() => this.computePageSize(), ms)
+				)
 				if (typeof window !== 'undefined') {
-					this._onResizePageSize = () => this.computePageSize()
+					this._onResizePageSize = () => this.scheduleFitPageSize()
 					window.addEventListener('resize', this._onResizePageSize)
+
+					// 封面按素材比例撑高 → 图加载完后卡片高度才定型，这里监听所有图片 load（捕获阶段）
+					this._onImgLoadPageSize = (e) => {
+						const t = e && e.target
+						if (!t || t.tagName !== 'IMG') return
+						if (!t.closest || !t.closest('.sg-grid')) return
+						this.scheduleFitPageSize()
+					}
+					window.addEventListener('load', this._onImgLoadPageSize, true)
+
+					// 关键：可用高度是「布局完之后」才准的。首帧量到的可能是 0 或一个半成品高度，
+					// 用 ResizeObserver 盯着滚动容器与网格：容器一稳定、或图片加载把卡片撑高，
+					// 就重算一次，避免停在一个过小的 pageSize 上（那样底部会空出一大块）
+					if (typeof ResizeObserver !== 'undefined') {
+						this._pageSizeObserver = new ResizeObserver(() => this.scheduleFitPageSize())
+						this._observedEls = []
+						this.$nextTick(() => this.ensurePageSizeObservers())
+					}
 				}
 			},
 			unbindPageSize() {
 				(this._pageSizeTimers || []).forEach((t) => clearTimeout(t))
 				this._pageSizeTimers = null
-				if (this._onResizePageSize && typeof window !== 'undefined') {
-					window.removeEventListener('resize', this._onResizePageSize)
+				if (this._fitTimer) {
+					clearTimeout(this._fitTimer)
+					this._fitTimer = null
+				}
+				if (this._pageSizeObserver) {
+					this._pageSizeObserver.disconnect()
+					this._pageSizeObserver = null
+				}
+				this._observedEls = null
+				if (typeof window !== 'undefined') {
+					if (this._onResizePageSize) window.removeEventListener('resize', this._onResizePageSize)
+					if (this._onImgLoadPageSize) window.removeEventListener('load', this._onImgLoadPageSize, true)
 				}
 				this._onResizePageSize = null
+				this._onImgLoadPageSize = null
+			},
+			// 合并短时间内的多次触发（图片批量 load 时会有十几个）
+			scheduleFitPageSize() {
+				if (typeof window === 'undefined') return
+				if (this._fitTimer) clearTimeout(this._fitTimer)
+				this._fitTimer = setTimeout(() => {
+					this._fitTimer = null
+					this.computePageSize()
+				}, 120)
+			},
+			// 网格/滚动容器可能在「加载中 → 列表」切换时被整块重建，所以每次重算都补挂一次观察
+			ensurePageSizeObservers() {
+				const observer = this._pageSizeObserver
+				if (!observer) return
+				if (!this._observedEls) this._observedEls = []
+				const targets = [document.querySelector('.sg-scroll'), document.querySelector('.sg-grid')]
+				targets.forEach((el) => {
+					if (!el || this._observedEls.indexOf(el) !== -1) return
+					this._observedEls.push(el)
+					observer.observe(el)
+				})
 			},
 			/**
-			 * 一屏能排几行就排几行：空容器高度 ÷ 卡片高度算行数，再乘 4 列。
-			 * 固定 12 张在老机型（高屏）上底部会空出大半屏，看起来像"游戏就这么多"。
+			 * 一屏能排几行就排几行：可用高度 ÷ 卡片高度算行数，再乘 4 列。
+			 * 行数向上取整：宁可最后一行露出半截（网格本身可纵滚），也不在底部留一块空白。
 			 */
 			computePageSize() {
 				if (typeof document === 'undefined') return
+				this.ensurePageSizeObservers()
 				const scroller = document.querySelector('.sg-scroll')
 				const grid = document.querySelector('.sg-grid')
 				const card = grid && grid.querySelector('.sg-card')
 				if (!scroller || !grid || !card) return
 				const avail = scroller.clientHeight
-				const cardH = card.getBoundingClientRect().height
-				if (!avail || !cardH) return
+				// offsetHeight 不受翻页动画的 scale 影响（getBoundingClientRect 会量到缩放后的值）
+				const cardH = card.offsetHeight || card.getBoundingClientRect().height
+				// 布局还没稳定时量到的值（0 / 一条卡片）不可信，等下一次触发
+				if (!avail || !cardH || avail < cardH) return
 				const cs = window.getComputedStyle(grid)
 				const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
 				const gap = parseFloat(cs.rowGap) || 0
-				// 四舍五入而不是向下取整：竖版海报卡偏高，向下取整会少一整行、底部空出半屏；
-				// 四舍五入时最多溢出半行，网格本身可纵滚，看起来是"还有内容"，不是"空"
-				const rows = Math.max(MIN_ROWS, Math.round((avail - padY + gap) / (cardH + gap)))
+				const rows = Math.max(MIN_ROWS, Math.ceil((avail - padY + gap) / (cardH + gap)))
 				const next = Math.min(rows * GRID_COLUMNS, MAX_PAGE_SIZE)
 				if (next === this.pageSize) return
 				this.pageSize = next
