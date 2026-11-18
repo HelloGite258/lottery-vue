@@ -102,7 +102,7 @@
 					<!-- 卡片只保留封面图：名称与「在玩人数」已按需求去掉 -->
 					<view v-for="card in visibleGames" :key="card.key" class="sg-card" @tap="launchGame(card)">
 						<view class="sg-thumb">
-							<!-- 封面按素材原始宽高显示，格子高度由图片自己撑开 -->
+							<!-- 素材统一 256×350，格子固定同比例：图未到也占满整格，不会塌陷 -->
 							<image
 								v-if="card.imageUrl && !coverErrors[card.key]"
 								class="sg-cover"
@@ -138,8 +138,8 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 
-	// 每页固定 20 个（4 列 × 5 行）
-	const PAGE_SIZE = 20
+	// 每页固定 21 个（3 列 × 7 行），末行也是满的，不会剩一两张孤零零的卡
+	const PAGE_SIZE = 21
 
 	export default {
 		data() {
@@ -923,8 +923,8 @@
 
 	.sg-grid {
 		display: grid;
-		/* 一行 4 张；每页固定 20 张 = 4 列 × 5 行 */
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		/* 一行 3 张：封面是 256×350 竖版海报，3 列单张约 116×159（390 屏），比 4 列大得多 */
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		/* 行距与首页 .lobby-grid 完全一致（12rpx）。
 		   不能再用 align-content: space-between 把富余高度摊进行距——那样卡片只有 55px 高、
 		   行距却被拉到 76px，上下都是大空隙；这里按内容自然堆叠，行距就是这 12rpx */
@@ -954,49 +954,50 @@
 		transform: scale(0.97);
 	}
 
+	/* 格子固定 256:350（素材统一尺寸），图未到也占满整格，
+	   所以不需要骨架、也不会出现"翻页先塌再弹" */
 	.sg-thumb {
 		position: relative;
 		width: 100%;
-		/* 不设固定比例：封面多宽多高就显示多大，格子高度由图片自身撑开，
-		   300×200 显示 3:2、方形图显示方形，一律不裁、不留补边；
-		   min-height 只兜住图片加载前的那一下，避免卡片先塌再弹 */
+		aspect-ratio: 256 / 350;
 		overflow: hidden;
-		min-height: 90rpx;
-		background: #252528;
+		background: #1c1c20;
 	}
 
 	.sg-cover {
 		display: block;
 		width: 100%;
-		height: auto;
-		max-height: 240rpx;
+		height: 100%;
 	}
 
-	/* 宽 100%、高 auto：高度随图片比例走，contain 只是兜底（盒子与图同比例时零裁切零补边）。
-	   max-height 是安全阀：竖长素材最多 240rpx，不会把整行卡片顶得很高，超出时等比缩进、不裁不拉伸 */
+	/* 盒子和图片同比例（256:350），cover 等于原样满格：不裁、不留补边。
+	   万一混进别的比例，也是裁掉边而不是留白条 */
 	.sg-thumb :deep(.sg-cover),
 	.sg-thumb :deep(.sg-cover .uni-image),
 	.sg-thumb :deep(.sg-cover .uni-image-img) {
-		position: static !important;
+		position: absolute !important;
+		inset: 0 !important;
 		display: block !important;
 		width: 100% !important;
-		height: auto !important;
-		max-height: 240rpx !important;
+		height: 100% !important;
+		max-height: none !important;
 		min-height: 0 !important;
-		object-fit: contain !important;
+		object-fit: cover !important;
 		object-position: center center;
 	}
 
 	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标覆盖样式。 */
 
-	/* 兜底占位：只在封面缺失 / 加载失败时出现，用一个 3:2 的深色块占住位置，
-	   保证这一行的卡片高度不被拉垮（这里用比例是给「没有图」的情况定个盒子，不是裁图） */
+	/* 兜底占位：只在封面缺失 / 加载失败时出现，铺满整格（256:350），
+	   和正常卡片同高，不会把这一行拉垮 */
 	.sg-cover-fallback {
+		position: absolute;
+		inset: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		aspect-ratio: 3 / 2;
+		height: 100%;
 		padding: 0 10rpx;
 		box-sizing: border-box;
 		color: rgba(232, 232, 235, 0.72);

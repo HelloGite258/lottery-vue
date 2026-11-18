@@ -334,12 +334,13 @@
 									@tap="openPopularGame(card)"
 								>
 									<view class="lobby-tile-thumb is-cover">
-										<!-- 封面框与素材同比例（300×200 = 3:2），cover 即满格，游戏名不会被切 -->
+										<!-- 素材统一 256×350，框固定同比例：图未到也占满整格 -->
 										<image
-											v-if="card.imageUrl"
+											v-if="card.imageUrl && !lobbyCoverErrors[card.key]"
 											class="lobby-tile-cover"
 											:src="card.imageUrl"
 											mode="aspectFill"
+											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
 										<!-- 左上角在线人数角标已按要求去掉（封面自带游戏名，角标会压住画面）；
@@ -478,10 +479,11 @@
 								>
 									<view class="lobby-tile-thumb is-cover">
 										<image
-											v-if="card.imageUrl"
+											v-if="card.imageUrl && !lobbyCoverErrors[card.key]"
 											class="lobby-tile-cover"
 											:src="card.imageUrl"
 											mode="aspectFill"
+											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
 									</view>
@@ -823,6 +825,8 @@
 				lobbyScrollInto: '',
 				popularGameList: [],
 				popularGamesLoading: false,
+				// 封面加载失败（按 card.key 记）→ 退回文字占位
+				lobbyCoverErrors: {},
 				brandGameSections: [],
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
@@ -2787,6 +2791,12 @@
 			openPopularGame(card) {
 				if (this.isLobbySwipeTap()) return
 				this.launchLobbyGame(card)
+			},
+			// 破图退回文字兜底
+			onLobbyCoverError(card) {
+				const key = card && card.key
+				if (!key) return
+				this.lobbyCoverErrors = { ...this.lobbyCoverErrors, [key]: true }
 			},
 			// 品牌列表 /image/blist 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
 			// 和品牌游戏分组（brandGameSections）。两边共用同一个请求，避免一次进首页
@@ -9439,9 +9449,13 @@
 	}
 
 	/* 跑马灯视口只负责裁掉「横向」溢出的卡片。封面已收进卡面内部，
-	   所以这里不需要再为探出的封面预留高度（之前那套 padding-top + 负 margin 已回退） */
+	   所以这里不需要再为探出的封面预留高度（之前那套 padding-top + 负 margin 已回退）。
+	   底部留 12rpx + 负 margin 抵消：给卡片的投影留出落点，
+	   否则视口高度刚好等于卡高，阴影被裁光，卡片下边界就"糊"进背景里看不见了 */
 	.lobby-trend-viewport {
 		overflow: hidden;
+		padding-bottom: 12rpx;
+		margin-bottom: -12rpx;
 	}
 
 	.lobby-trend-track {
@@ -9474,20 +9488,23 @@
 		overflow: hidden;
 		border-radius: 20rpx;
 		background: linear-gradient(180deg, #1C180F 0%, #141416 72%);
-		border: 1rpx solid rgba(212, 175, 115, 0.18);
-		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4);
+		/* 描边 2rpx 而不是 1rpx：1rpx 在半透明下只有 0.5 个物理像素，
+		   叠加跑马灯的 transform 亚像素位移，边框会被抗锯齿抹掉——
+		   表现就是「有的卡有下边线、有的没有」。2rpx + 提到 26% 不透明度后就稳定了 */
+		border: 2rpx solid rgba(212, 175, 115, 0.26);
+		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4), inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
 	}
 
-	/* 封面：宽固定 158rpx，高由图片自己撑（300×200 → 158×105，方形图 → 158×158），
-	   max-height 只防止极端竖图撑破卡面。
+	/* 封面：素材统一 256×350（竖版），宽度按「卡内高 162rpx × 256/350」取 118rpx，
+	   高度正好顶满 162rpx，左右不留空。
 	   容器本身不参与任何绘制：无描边、无底色、无阴影、不裁圆角，
 	   圆角和裁切都交给图片自己 —— 这样图片后面不会再看出一个"框"来 */
 	.lobby-trend-thumb {
 		position: relative;
 		display: block;
 		flex: 0 0 auto;
-		width: 158rpx;
-		height: auto;
+		width: 118rpx;
+		aspect-ratio: 256 / 350;
 		max-height: 162rpx;
 		border: 0;
 		background: none;
@@ -9497,12 +9514,12 @@
 	}
 
 	.lobby-trend-thumb-art {
-		position: static;
+		position: absolute;
+		inset: 0;
 		display: block;
 		width: 100%;
-		height: auto;
-		max-height: 162rpx;
-		object-fit: contain;
+		height: 100%;
+		object-fit: cover;
 		border-radius: 14rpx;
 		overflow: hidden;
 	}
@@ -9510,12 +9527,13 @@
 	.lobby-trend-thumb :deep(.lobby-trend-thumb-art),
 	.lobby-trend-thumb :deep(.lobby-trend-thumb-art .uni-image),
 	.lobby-trend-thumb :deep(.lobby-trend-thumb-art .uni-image-img) {
-		position: static !important;
+		position: absolute !important;
+		inset: 0 !important;
 		display: block !important;
 		width: 100% !important;
-		height: auto !important;
-		max-height: 162rpx !important;
-		object-fit: contain !important;
+		height: 100% !important;
+		max-height: none !important;
+		object-fit: cover !important;
 		border-radius: 14rpx !important;
 		overflow: hidden !important;
 	}
@@ -9752,13 +9770,12 @@
 		min-width: 0;
 	}
 
-	/* 三列：热门游戏与各品牌栏共用这套栅格，封面按 3:4 竖版海报显示，三列比四列单张更大。
+	/* 三列：热门游戏与各品牌栏共用这套栅格，封面是 256×350 竖版海报，三列单张更大更好看。
 	   LOBBY_PAGE_SIZE=12 正好是 3×4 的整屏，不会出现半截空行。 */
 	.lobby-grid {
 		display: grid;
-		/* 一行 4 张：封面约 86×113（390 屏），源图 300×200 裁成 3:4 后有效 150×200，
-		   放大倍数 ≈1.15，接近 1:1 渲染，不会再糊。改回 3 列只需把这里改成 repeat(3, …)。 */
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		/* 一行 3 张：390 屏下封面约 116×159，正好是 256:350，素材原样满格不裁 */
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 12rpx;
 		width: 100%;
 	}
@@ -9917,13 +9934,14 @@
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
 	}
 
+	/* 格子固定 256:350（素材统一尺寸），图未到也占满整格，不需要骨架 */
 	.lobby-tile-thumb.is-cover {
 		display: block;
 		background: transparent;
+		aspect-ratio: 256 / 350;
 	}
 
-	/* 封面不设固定比例：图多宽多高就显示多大，框高由图片自身撑开。
-	   这样 300×200 就是 3:2、200×200 就是方形，一张都不裁、也不留补边。 */
+	/* 封面沿用原有比例补丁：不额外加伪元素占位 */
 	.lobby-tile-thumb.is-cover::before {
 		content: none;
 	}
@@ -9982,17 +10000,15 @@
 
 	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标定位样式。 */
 
-	/* 封面不再绝对定位铺满：它就在文档流里，宽 100%、高 auto，
-	   .lobby-tile-thumb 的高度自然等于图片高度（图片什么比例就展示什么比例）。
-	   max-height 是安全阀：竖长图（如 256×350 甚至更瘦的素材）最多 240rpx，
-	   不会被一张超长图把整行卡片顶得很高；超出的部分由 contain 等比缩进来消化，不裁不拉伸 */
+	/* 素材统一 256×350，格子同比例：cover 就是原样满格，不裁不留边；
+	   万一混进别的比例，也是裁掉边而不是留白条 */
 	.lobby-tile-cover {
-		position: static;
+		position: absolute;
+		inset: 0;
 		z-index: 0;
 		display: block;
 		width: 100%;
-		height: auto;
-		max-height: 240rpx;
+		height: 100%;
 		border-radius: 0;
 		overflow: hidden;
 	}
@@ -10001,15 +10017,14 @@
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover img,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image-img {
-		position: static !important;
+		position: absolute !important;
+		inset: 0 !important;
 		display: block !important;
 		width: 100% !important;
-		height: auto !important;
-		max-height: 240rpx !important;
+		height: 100% !important;
+		max-height: none !important;
 		min-height: 0 !important;
-		/* 宽高都由图片自身比例决定，contain 不会再产生任何裁切或补边；
-		   只有在触发 max-height 上限时，才会在原图比例内等比缩小并居中 */
-		object-fit: contain !important;
+		object-fit: cover !important;
 		object-position: center center;
 		border-radius: 0;
 	}
