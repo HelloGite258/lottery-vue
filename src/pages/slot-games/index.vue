@@ -1071,9 +1071,11 @@
 		display: block;
 		width: 100%;
 		height: auto;
+		max-height: 240rpx;
 	}
 
-	/* 宽 100%、高 auto：高度随图片比例走，contain 只是兜底（盒子与图同比例时零裁切零补边） */
+	/* 宽 100%、高 auto：高度随图片比例走，contain 只是兜底（盒子与图同比例时零裁切零补边）。
+	   max-height 是安全阀：竖长素材最多 240rpx，不会把整行卡片顶得很高，超出时等比缩进、不裁不拉伸 */
 	.sg-thumb :deep(.sg-cover),
 	.sg-thumb :deep(.sg-cover .uni-image),
 	.sg-thumb :deep(.sg-cover .uni-image-img) {
@@ -1081,8 +1083,10 @@
 		display: block !important;
 		width: 100% !important;
 		height: auto !important;
+		max-height: 240rpx !important;
 		min-height: 0 !important;
 		object-fit: contain !important;
+		object-position: center center;
 	}
 
 	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标覆盖样式。 */

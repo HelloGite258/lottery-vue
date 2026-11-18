@@ -9530,19 +9530,20 @@
 		padding: 0;
 	}
 
-	/* 名称给两行，长名（Captain's Bounty 之类）不再被截成省略号 */
+	/* 名称严格一行：超宽截断出省略号，不再折成两行把卡面撑高 */
 	.lobby-trend-name {
-		display: -webkit-box;
+		display: block;
 		overflow: hidden;
 		color: #F3EBDA;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.22;
 		letter-spacing: 0.2rpx;
-		white-space: normal;
-		word-break: break-word;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
+		/* white-space:nowrap + text-overflow:ellipsis 才会画「…」；
+		   配合 min-width:0 的父级，长名（Ways of the Qilin）才能被正常压缩 */
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		word-break: normal;
 	}
 
 	.lobby-trend-meta {
@@ -9979,13 +9980,16 @@
 	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标定位样式。 */
 
 	/* 封面不再绝对定位铺满：它就在文档流里，宽 100%、高 auto，
-	   .lobby-tile-thumb 的高度自然等于图片高度（图片什么比例就展示什么比例） */
+	   .lobby-tile-thumb 的高度自然等于图片高度（图片什么比例就展示什么比例）。
+	   max-height 是安全阀：竖长图（如 256×350 甚至更瘦的素材）最多 240rpx，
+	   不会被一张超长图把整行卡片顶得很高；超出的部分由 contain 等比缩进来消化，不裁不拉伸 */
 	.lobby-tile-cover {
 		position: static;
 		z-index: 0;
 		display: block;
 		width: 100%;
 		height: auto;
+		max-height: 240rpx;
 		border-radius: 0;
 		overflow: hidden;
 	}
@@ -9998,9 +10002,12 @@
 		display: block !important;
 		width: 100% !important;
 		height: auto !important;
+		max-height: 240rpx !important;
 		min-height: 0 !important;
-		/* 宽高都由图片自身比例决定，contain 不会再产生任何裁切或补边 */
+		/* 宽高都由图片自身比例决定，contain 不会再产生任何裁切或补边；
+		   只有在触发 max-height 上限时，才会在原图比例内等比缩小并居中 */
 		object-fit: contain !important;
+		object-position: center center;
 		border-radius: 0;
 	}
 
