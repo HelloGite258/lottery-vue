@@ -141,6 +141,7 @@
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
+	import { phonePrefix } from '@/utils/user-display.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { bindingPlayerInfo, getPlayerInfo } from '@/api/profile.js'
 
@@ -200,12 +201,11 @@
 			},
 			displayName() {
 				const u = this.userInfo || {}
-				const candidates = [u.phone, u.mobile, u.user_name, u.username, this.originalMobile, this.form.mobile]
-				const phone = candidates
-					.map((value) => String(value || '').trim())
-					.find((value) => /^\d{10,}$/.test(value))
-				if (phone) return phone
-				return String(u.user_name || u.username || '').trim() || '--'
+				// 按需求不再显示昵称，改用手机号前 6 位；
+				// 服务端信息还没回来时，用本地记录的号码 / 表单里刚填的号码兜底
+				return phonePrefix(u)
+					|| phonePrefix({ mobile: this.originalMobile || this.form.mobile })
+					|| '--'
 			},
 			avatarInitial() {
 				const name = String(this.displayName || '').trim()
