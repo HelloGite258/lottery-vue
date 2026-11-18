@@ -334,6 +334,7 @@
 									@tap="openPopularGame(card)"
 								>
 									<view class="lobby-tile-thumb is-cover">
+										<!-- 封面框与素材同比例（300×200 = 3:2），cover 即满格，游戏名不会被切 -->
 										<image
 											v-if="card.imageUrl"
 											class="lobby-tile-cover"
@@ -9485,8 +9486,11 @@
 		position: relative;
 		display: block;
 		flex: 0 0 auto;
-		width: 135rpx;
-		height: 162rpx;
+		/* 同样按素材原始比例：宽固定 158rpx，高由图片自己撑（300×200 → 158×105，
+		   方形图 → 158×158），max-height 只是防止极端竖图撑破卡面 */
+		width: 158rpx;
+		height: auto;
+		max-height: 162rpx;
 		overflow: hidden;
 		border-radius: 14rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.22);
@@ -9494,12 +9498,23 @@
 	}
 
 	.lobby-trend-thumb-art {
-		position: absolute;
-		left: 0;
-		top: 0;
+		position: static;
 		display: block;
 		width: 100%;
-		height: 100%;
+		height: auto;
+		max-height: 162rpx;
+		object-fit: contain;
+	}
+
+	.lobby-trend-thumb :deep(.lobby-trend-thumb-art),
+	.lobby-trend-thumb :deep(.lobby-trend-thumb-art .uni-image),
+	.lobby-trend-thumb :deep(.lobby-trend-thumb-art .uni-image-img) {
+		position: static !important;
+		display: block !important;
+		width: 100% !important;
+		height: auto !important;
+		max-height: 162rpx !important;
+		object-fit: contain !important;
 	}
 
 	.lobby-trend-thumb.is-empty {
@@ -9828,7 +9843,10 @@
 		justify-content: center;
 		box-sizing: border-box;
 		width: 148rpx;
-		height: 148rpx;
+		/* 无固定高：高度由里面的封面图按自身比例撑开（方形图就方、横图就扁）。
+		   min-height 只用于图片尚未加载完的那一下，避免卡片先塌成 0 再弹开 */
+		height: auto;
+		min-height: 90rpx;
 		overflow: hidden;
 		border: 1rpx solid rgba(212, 175, 55, 0.18);
 		border-radius: 16rpx;
@@ -9900,14 +9918,10 @@
 		background: transparent;
 	}
 
-	/* 封面容器：高宽比 1:1.2（宽 85 → 高 102 @390）。
-	   素材是竖版（PG_1_en.png = 256×350 ≈ 1:1.37），容器压到 1.2 会用 cover 裁掉上下各 6%，
-	   顶部厂标与底部游戏名仍在可视区内，但视觉上不再"细长"。 */
+	/* 封面不设固定比例：图多宽多高就显示多大，框高由图片自身撑开。
+	   这样 300×200 就是 3:2、200×200 就是方形，一张都不裁、也不留补边。 */
 	.lobby-tile-thumb.is-cover::before {
-		content: '';
-		display: block;
-		width: 100%;
-		padding-top: 120%;
+		content: none;
 	}
 
 	/* 左上角在线人数：.lobby-tile-thumb 有 overflow:hidden + 圆角，
@@ -9915,24 +9929,25 @@
 	.lobby-online {
 		position: absolute;
 		z-index: 2;
-		left: 8rpx;
-		top: 8rpx;
+		left: 6rpx;
+		top: 6rpx;
 		box-sizing: border-box;
 		display: flex;
 		align-items: center;
-		gap: 6rpx;
-		max-width: calc(100% - 72rpx);
-		padding: 4rpx 10rpx 4rpx 8rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.35);
+		gap: 4rpx;
+		/* 封面改成 3:2 横版后卡高只有 ~57px，角标跟着收一号，别压住游戏名 */
+		max-width: calc(100% - 36rpx);
+		padding: 3rpx 9rpx 3rpx 7rpx;
+		border: 1rpx solid rgba(246, 217, 138, 0.32);
 		border-radius: 999rpx;
-		background: rgba(4, 14, 8, 0.82);
+		background: rgba(4, 14, 8, 0.72);
 		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.45);
 		pointer-events: none;
 	}
 
 	.lobby-online-dot {
-		width: 10rpx;
-		height: 10rpx;
+		width: 8rpx;
+		height: 8rpx;
 		flex-shrink: 0;
 		border-radius: 50%;
 		background: #3DDC84;
@@ -9942,7 +9957,7 @@
 
 	.lobby-online-num {
 		color: #f6d98a;
-		font-size: 20rpx;
+		font-size: 18rpx;
 		font-weight: 800;
 		line-height: 1;
 		letter-spacing: 0.5rpx;
@@ -9963,29 +9978,29 @@
 
 	/* 游戏卡右上角不再放收藏星标（已按需求去掉），此处不保留任何星标定位样式。 */
 
+	/* 封面不再绝对定位铺满：它就在文档流里，宽 100%、高 auto，
+	   .lobby-tile-thumb 的高度自然等于图片高度（图片什么比例就展示什么比例） */
 	.lobby-tile-cover {
-		position: absolute;
+		position: static;
 		z-index: 0;
-		left: 0;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		width: auto;
+		display: block;
+		width: 100%;
 		height: auto;
 		border-radius: 0;
 		overflow: hidden;
 	}
 
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover,
+	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover img,
 	.lobby-tile-thumb ::v-deep .lobby-tile-cover .uni-image-img {
-		position: absolute;
-		inset: 0;
+		position: static !important;
+		display: block !important;
 		width: 100% !important;
-		height: 100% !important;
-		/* cover：竖版 3:4 封面正好填满同比例容器，铺满不留边 */
-		object-fit: cover !important;
-		object-position: center center;
+		height: auto !important;
+		min-height: 0 !important;
+		/* 宽高都由图片自身比例决定，contain 不会再产生任何裁切或补边 */
+		object-fit: contain !important;
 		border-radius: 0;
 	}
 
