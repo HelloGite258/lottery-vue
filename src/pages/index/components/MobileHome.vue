@@ -307,7 +307,9 @@
 											<view class="lobby-pager-arrow is-next"></view>
 										</view>
 									</view>
-									<view class="lobby-more is-pill" @tap="openAllSlotGames()">
+									<!-- 热门区的 Ver todos：带 hot=1 进全部游戏页并直接落在「热门」标签，
+									     之前不传参 → 全部游戏页默认选中第一个厂商，看起来像「跳到某品牌」 -->
+									<view class="lobby-more is-pill" @tap="openAllSlotGames(null, { hot: true })">
 										<text>{{ $t('home.lobby.viewAll') }}</text>
 										<svg class="lobby-more-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<polyline points="9 18 15 12 9 6"></polyline>
@@ -2522,9 +2524,14 @@
 			isLobbySwipeTap() {
 				return Date.now() - (this._lobbySwipedAt || 0) < 400
 			},
-			openAllSlotGames(brand) {
+			// 进「全部游戏」页。brand 有值 → 定位到该厂商；options.hot → 落在「热门」标签
+			openAllSlotGames(brand, options) {
 				const name = String(brand || '').trim()
-				const query = name ? `?brand=${encodeURIComponent(name)}` : ''
+				const hot = !!(options && options.hot)
+				const params = []
+				if (name) params.push(`brand=${encodeURIComponent(name)}`)
+				if (hot) params.push('hot=1')
+				const query = params.length ? `?${params.join('&')}` : ''
 				navigateToWithProgress(`/slot-games${query}`)
 			},
 			// 顶部 Hot：滚到本页火热游戏（热门游戏），不进全部游戏页。

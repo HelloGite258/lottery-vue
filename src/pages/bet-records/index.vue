@@ -451,7 +451,8 @@
 						? { key: 'cancelled', tone: 'is-cancelled', icon: 'closeempty' }
 						: (WIN_STATUS_MAP[Number(item.winStatus)] || WIN_STATUS_MAP[0])
 					const pending = !isCancel && Number(item.winStatus) === 0
-					const profitAmount = Number(item.totalWinAmount || 0) - Number(item.totalAmount || 0)
+					const stakeAmount = Number(item.totalAmount || 0)
+					const winAmount = Number(item.totalWinAmount || 0)
 					return {
 						...item,
 						isCancel,
@@ -462,9 +463,18 @@
 						statusIcon: status.icon,
 						statusCustomIcon: !!status.customIcon,
 						canCancel: this.canCancelOrder(item),
-						profitAmount,
-						amountText: pending ? this.formatMoney(item.totalAmount) : this.formatSignedMoney(profitAmount),
-						amountTone: pending ? 'is-stake' : (profitAmount > 0 ? 'is-income' : profitAmount < 0 ? 'is-expense' : 'is-neutral')
+						stakeAmount,
+						winAmount,
+						// 金额口径 = 实际到账金额，不是净盈亏：
+						// 中奖显示「+中奖金额」(+$12)，未中显示「-投注额」(-$4)，未开奖显示投注额。
+						// 之前显示的是 totalWinAmount - totalAmount（中12投4 → +$8），
+						// 跟顶部「Total ganado」的毛额口径不一致，用户看到 +8 会以为只中了 8。
+						// 保留 + 号：chispazo-records.vue 的中奖行本来就是 `+${prize}`（毛额带加号），
+						// 这里跟它对齐，同一个 App 里两套写法会显得错乱。
+						amountText: pending
+							? this.formatMoney(stakeAmount)
+							: (winAmount > 0 ? this.formatSignedMoney(winAmount) : this.formatSignedMoney(-stakeAmount)),
+						amountTone: pending ? 'is-stake' : (winAmount > 0 ? 'is-income' : 'is-expense')
 					}
 				})
 			}
@@ -685,9 +695,8 @@
 				const isRace = isRaceProduk(produkCode) || (main && String(main.gameCode || '').toUpperCase() === 'RANK')
 				const list = state.records.map(item => {
 					const status = this.getDetailStatus(item)
-					const profit = item.profit != null
-						? Number(item.profit)
-						: Number(item.totalWinAmount || 0) - Number(item.totalAmount || 0)
+					const stakeAmount = Number(item.totalAmount || 0)
+					const winAmount = Number(item.totalWinAmount || 0)
 					const isCancel = this.isCancelled(item)
 					const race = (isRace || isRaceProduk(item.produkCode))
 						? describeRaceBet(item.produkCode || produkCode || 'RACE_CAR', item.modeKey, item.betNumbers, (k, p) => this.$t(k, p))
@@ -698,9 +707,13 @@
 						isCancel,
 						statusText: status.text,
 						statusTone: status.tone,
-						profit,
-						amountText: pending ? this.formatMoney(item.totalAmount) : this.formatSignedMoney(profit),
-						amountTone: pending ? 'is-stake' : (profit > 0 ? 'is-income' : profit < 0 ? 'is-expense' : 'is-neutral'),
+						stakeAmount,
+						winAmount,
+						// 与主单同口径：中奖显示中奖金额，未中显示 -投注额
+						amountText: pending
+							? this.formatMoney(stakeAmount)
+							: (winAmount > 0 ? this.formatSignedMoney(winAmount) : this.formatSignedMoney(-stakeAmount)),
+						amountTone: pending ? 'is-stake' : (winAmount > 0 ? 'is-income' : 'is-expense'),
 						playTitle: race ? race.title : this.getDetailPlayTitle(item),
 						mergeMode: race ? false : this.getDetailMergeMode(item),
 						display: race ? null : this.getDetailDisplay(item),
@@ -735,12 +748,12 @@
 						const total = (Number(prev.display.numberTotal) || prev.display.numberGroups.length) +
 							(Number(detail.display.numberTotal) || detail.display.numberGroups.length)
 						const shown = combined.slice(0, MERGE_MAX_CHIPS)
-						// 金额合计：未开奖求和投注额，已结算求和盈亏
+						// 金额合计：未开奖求和投注额，已结算求和「中奖金额」（全未中则求和投注额取负）
 						// 注意必须把累加结果写回 prev.totalAmount：之前只算「第一条 + 当前条」，
 						// 3 条以上合并时金额停在第 2 条的值（例如 15 注 x $1 的订单明细显示成 $2.00）
 						prev.totalAmount = Number(prev.totalAmount || 0) + Number(detail.totalAmount || 0)
 						prev.betCount = Number(prev.betCount || 0) + Number(detail.betCount || 0)
-						prev.profit = Number(prev.profit || 0) + Number(detail.profit || 0)
+						prev.winAmount = Number(prev.winAmount || 0) + Number(detail.winAmount || 0)
 						prev.display = {
 							...prev.display,
 							numberGroups: shown,
@@ -749,7 +762,7 @@
 						}
 						prev.amountText = prev.amountTone === 'is-stake'
 							? this.formatMoney(prev.totalAmount)
-							: this.formatSignedMoney(prev.profit)
+							: (prev.winAmount > 0 ? this.formatSignedMoney(prev.winAmount) : this.formatSignedMoney(-prev.totalAmount))
 					} else {
 						merged.push(detail)
 					}
@@ -859,8 +872,9 @@
 					const isWin = Number(item.isWin) === 1
 					// 行自带 settleStatus 就按行判;不带则跟随主单的未结算状态
 					const pending = !isWin && (item.settleStatus != null ? Number(item.settleStatus) === 0 : this.numberModal.pending)
-					// 金额栏与外层 detail 口径统一,显示净输赢:中奖 = winAmount - 本行投注额(绿),
-					// 其余(未开奖/未中) = -投注额(红)。各行相加恰好等于外层 detail 的盈亏,不会出现 +9/-1 加不出 +5 的误导
+					// 金额栏与外层 detail 口径统一,显示实际到账金额:中奖 = +本行中奖金额(绿),
+					// 其余(未开奖/未中) = 投注额 / -投注额。不再用 winAmount - 本行投注额 的净额,
+					// 否则外层显示「+12」、里面显示「+11」两个数对不上
 					// 合并卡的行优先用所属明细的单注单价(_unitAmount),普通卡回退整单摊算价
 					const lineUnit = Number(item._unitAmount) || this.numberModal.lineUnitAmount
 					const lineAmount = lineUnit * Math.max(1, Number(item.betCount) || 1)
@@ -874,7 +888,7 @@
 						amountText: pending
 							? this.formatMoney(lineAmount)
 							: (isWin
-								? this.formatSignedMoney((Number(item.winAmount) || 0) - lineAmount)
+								? this.formatSignedMoney(Number(item.winAmount) || 0)
 								: this.formatSignedMoney(-lineAmount)),
 						betNumberText: this.getBetValueText(item.betNumbers),
 						mpWinText: this.getMpWinText(item.mpWinAmount)

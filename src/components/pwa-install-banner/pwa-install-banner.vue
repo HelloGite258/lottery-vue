@@ -213,6 +213,26 @@
 		font-size: 12px;
 		font-weight: 800;
 		line-height: 1;
+		/*
+		 * 视觉居中补偿（不是布局居中）。
+		 *
+		 * 布局本身没问题：.pib-cta 已经 align-items:center，文字盒在 29px 按钮里
+		 * 上下各 8.5px，完全对称。偏的是「字形」不是「盒子」——
+		 * line-height:1 时行盒只有 12px，而字体 ascent(13)+descent(3)=16px，
+		 * 字形在行盒里天然偏下；"Instalar" 又只有 I/t/l 三个上伸字母，
+		 * 眼睛判断重心时主要看小写主体(x-height)，所以会觉得贴着下边。
+		 *
+		 * 实测（Segoe UI、456px 宽、29px 按钮）补偿量与偏移关系：
+		 *   padding-bottom: 0px → 字形bbox +0.50px，x-height重心 +2.00px  ← 现状
+		 *   padding-bottom: 1px → 字形bbox  0.00px，x-height重心 +1.50px
+		 *   padding-bottom: 3px → 字形bbox -1.00px，x-height重心 +0.50px  ← 采用
+		 *   padding-bottom: 4px → 字形bbox -1.50px，x-height重心  0.00px
+		 * 取 3px 是折中：小写主体基本居中，上伸字母只高 1px，肉眼看不出。
+		 *
+		 * 底部补 padding 会把行盒整体上顶上移；中文「安装」无降部，
+		 * 补偿后视觉上移约 1px，仍在可接受范围内。
+		 */
+		padding-bottom: 3px;
 	}
 
 	.pib-close {

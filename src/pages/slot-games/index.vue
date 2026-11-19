@@ -163,6 +163,8 @@
 				brandRequestSerial: 0,
 				initialBrand: '',
 				initialCategoryId: null,
+				// 首页「热门游戏」的 Ver todos 带 ?hot=1 进来：首屏直接落在热门，不要先闪一下第一个厂商
+				initialHot: false,
 				// 封面 CDN 缺图（当前 tada/31102~31104 返回 403）时记下来，改用文字兜底，
 				// 否则 0 高度的图会把卡片撑成一条、同排高度全乱
 				coverErrors: {},
@@ -205,10 +207,13 @@
 		created() {
 			// Vue Router + KeepAlive/Transition 时 onLoad 可能晚于首屏；created 先吃路由 query 并拉品牌
 			this.applyRouteQuery((this.$route && this.$route.query) || {})
+			// 热门不依赖厂商列表（/image/blist 挂了也要能进），先起热门请求
+			if (this.initialHot) this.selectHot()
 			this.loadBrands()
 		},
 		onLoad(query) {
 			this.applyRouteQuery(query)
+			if (this.initialHot && !this.hotMode && !this.hotLoading) this.selectHot()
 			this.loadBrands()
 		},
 		mounted() {
@@ -233,6 +238,9 @@
 				const rawCategory = query && (query.categoryId != null ? query.categoryId : query.category)
 				const parsedCategory = Number(rawCategory)
 				this.initialCategoryId = Number.isFinite(parsedCategory) && parsedCategory > 0 ? parsedCategory : null
+				// hot=1 / hot=true 都认；首页热门区「Ver todos」走这条
+				const rawHot = query && query.hot
+				this.initialHot = rawHot === true || rawHot === '1' || rawHot === 'true'
 			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
@@ -270,6 +278,12 @@
 							.map((item, index) => this.normalizeBrand(item, index))
 							.filter(Boolean)
 						this.brands = brands
+						// ?hot=1：热门优先，别再默认选中第一个厂商
+						if (this.hotMode || this.initialHot) {
+							this.loading = false
+							this.selectHot()
+							return
+						}
 						const titles = brands.map((item) => item.title)
 						const preferred = titles.indexOf(this.initialBrand) !== -1 ? this.initialBrand : (titles[0] || '')
 						if (preferred) this.selectBrand(preferred, true)
@@ -278,7 +292,8 @@
 					.catch(() => {
 						if (serial !== this.brandRequestSerial) return
 						this.brands = []
-						this.games = []
+						// 热门模式下别把已拿到的热门游戏清掉（厂商列表挂了不影响热门）
+						if (!this.hotMode) this.games = []
 						this.loading = false
 					})
 			},
