@@ -70,38 +70,27 @@
 						</view>
 					</view>
 
+					<!-- 一个等级一条记录，指标按三列自动排。
+					     手机屏放不下 6 列表格：写死列宽会切字，横向滚动又没人知道可以滑。
+					     所以改成「等级 + 指标网格」的规格表形态，全部数据一屏可见。 -->
 					<view v-else class="vip-table-wrap">
-						<view class="vip-fixed-col">
-							<view class="fixed-cell fixed-head">{{ levelColumn.label }}</view>
-							<view
-								v-for="row in vipRows"
-								:key="'fixed-' + (row.id || row.vip_lever)"
-								:class="['fixed-cell fixed-body', rowToneClass(row)]"
-							>{{ levelColumn.format(row) }}</view>
-						</view>
-						<scroll-view scroll-x class="vip-table-scroll">
-							<view class="vip-table" :style="{ width: scrollTableWidth + 'rpx' }">
-								<view class="table-row table-head" :style="{ gridTemplateColumns: scrollTableGridColumns }">
-									<text
-										v-for="col in scrollTableColumns"
-										:key="col.key"
-										class="cell"
-									>{{ col.label }}</text>
-								</view>
+						<view
+							v-for="row in vipRows"
+							:key="row.id || row.vip_lever"
+							:class="['vip-record', rowToneClass(row)]"
+						>
+							<text class="record-level">{{ levelColumn.format(row) }}</text>
+							<view class="record-metrics">
 								<view
-								v-for="row in vipRows"
-								:key="row.id || row.vip_lever"
-								:class="['table-row', rowToneClass(row)]"
-								:style="{ gridTemplateColumns: scrollTableGridColumns }"
-							>
-									<text
-										v-for="col in scrollTableColumns"
-										:key="col.key"
-										:class="['cell', isRewardColumn(col.key) && 'gold-text']"
-									>{{ col.format(row) }}</text>
+									v-for="col in scrollTableColumns"
+									:key="col.key"
+									class="metric"
+								>
+									<text class="metric-label">{{ col.label }}</text>
+									<text :class="['metric-value', isRewardColumn(col.key) && 'is-reward']">{{ col.format(row) }}</text>
 								</view>
 							</view>
-						</scroll-view>
+						</view>
 					</view>
 				</view>
 
@@ -247,14 +236,6 @@
 					}
 				)
 				return columns
-			},
-			scrollTableWidth() {
-				// 与 scrollTableGridColumns 保持同一常量：可视区 522rpx（750−56 页边−44 卡内边−128 固定列）
-				// 恰好 = 3 × 174rpx，初始视图正好停在列边界，不会露出半列文字
-				return this.scrollTableColumns.reduce((sum) => sum + 174, 0)
-			},
-			scrollTableGridColumns() {
-				return this.scrollTableColumns.map(() => '174rpx').join(' ')
 			}
 		},
 		created() {
@@ -715,10 +696,12 @@
 		background: rgba(var(--th-accent-rgb), 0.1);
 	}
 
+	/* 规格表容器：一个等级一条记录，指标按三列自动排。
+	   不再做横向滚动 —— 手机屏放不下 6 列表格，写死列宽会切字，
+	   横向滚动又没人知道能滑，所以改成「等级 + 指标网格」 */
 	.vip-table-wrap {
-		--vip-head-height: 72rpx;
-		--vip-row-height: 58rpx;
 		display: flex;
+		flex-direction: column;
 		width: 100%;
 		overflow: hidden;
 		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
@@ -726,152 +709,67 @@
 		background: rgba(var(--th-ink-rgb), 0.04);
 	}
 
-	.vip-fixed-col {
-		position: relative;
-		z-index: 2;
-		flex-shrink: 0;
-		width: 128rpx;
-		/* 让固定列右移 1rpx 压住与滚动列的接缝：
-		   flex 布局在非整数缩放（125%/150%）下，两个兄弟元素的边界会落到
-		   半个物理像素上，中间漏出 1 条深色缝，看起来像表头被掰开。
-		   固定列 z-index 更高，负 margin 之后由它盖住这条缝。 */
-		margin-right: -1rpx;
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-		/* 这里原本有一条 box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1)，
-		   --th-shadow-rgb 是 0,0,0，等于黑色 10% 阴影。在深色的数据行上看不出来，
-		   但压在金色表头上会叠出一条暗赭色竖带，位置正好在 Nivel 与第一列之间，
-		   看起来像多出一根装饰条。
-		   固定列背景本就不透明 + z-index:2，滚动时已足够分层，
-		   分隔交给 .fixed-cell 的 border-right，不再用阴影。 */
-	}
-
-	.fixed-cell {
+	.vip-record {
 		display: flex;
 		align-items: center;
-		box-sizing: border-box;
-		width: 128rpx;
-		padding: 0 14rpx;
-		border-right: 1rpx solid rgba(var(--th-accent-rgb), 0.12);
-		border-bottom: 1rpx solid rgba(var(--th-accent-rgb), 0.1);
-		color: var(--th-gold);
-		font-size: 21rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.fixed-head {
-		height: var(--vip-head-height);
-		min-height: 0;
-		color: var(--th-white);
-		background: var(--th-accent);
-		/* 原来是白色 1rpx（rgba(255,255,255,0.18)）：在金色底上偏亮，
-		   和滚动列表头的白线连在一起，看起来像把表头切成了几块独立卡片。
-		   改成本色系深棕极淡线，只留一点列边界，不抢视觉。 */
-		border-right-color: rgba(31, 23, 6, 0.1);
-	}
-
-	.fixed-body {
-		height: var(--vip-row-height);
-		min-height: 0;
-	}
-
-	.fixed-body.is-even-row {
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-	}
-
-	.fixed-body.is-odd-row {
-		background: rgba(var(--th-accent-rgb), 0.05);
-	}
-
-	.vip-fixed-col .fixed-cell:last-child {
-		border-bottom: 0;
-	}
-
-	.vip-table-scroll {
-		flex: 1;
-		min-width: 0;
-		white-space: nowrap;
-		box-sizing: border-box;
-		/* 不能再加 padding-right：它会吃掉 10rpx，可视宽度变成 512rpx，
-		   除不尽 174rpx，右侧又会切出半列 */
-	}
-
-	.vip-table {
-		overflow: hidden;
-	}
-
-	.table-row {
-		display: grid;
-		box-sizing: border-box;
-		height: var(--vip-row-height);
-		min-height: 0;
+		gap: 12rpx;
+		padding: 15rpx 16rpx;
 		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.09);
 	}
 
-	/* 表体隔行：白 / 极浅绿（对照设计稿） */
-	.table-row.is-even-row {
+	.vip-record.is-even-row {
 		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 	}
 
-	.table-row.is-odd-row {
+	.vip-record.is-odd-row {
 		background: rgba(var(--th-accent-rgb), 0.05);
 	}
 
-	.table-row:last-child {
+	.vip-record:last-child {
 		border-bottom: 0;
 	}
 
-	/* 表头：深绿实底 + 浅金文字（对照设计稿） */
-	.table-head {
-		height: var(--vip-head-height);
-		min-height: 0;
-		background: var(--th-accent);
-	}
-
-	.cell {
-		display: flex;
-		align-items: center;
-		height: 100%;
-		min-width: 0;
-		padding: 0 14rpx;
-		color: rgba(var(--th-tx-rgb), 0.88);
-		font-size: 21rpx;
-		font-weight: 800;
-		box-sizing: border-box;
-		border-right: 1rpx solid rgba(var(--th-accent-rgb), 0.1);
-		/* 行高写死 58rpx：单元格一旦换行，第二行会被行高裁掉，看起来就是「错位/变形」 */
-		white-space: nowrap;
-		overflow: hidden;
+	.record-level {
+		flex: 0 0 104rpx;
+		color: var(--th-gold);
+		font-size: 23rpx;
+		font-weight: 900;
 		line-height: 1.2;
 	}
 
-	.table-head .cell {
-		color: var(--th-white);
-		/* 列宽收到 174rpx 后，"Dep. requerido" 正好卡在换行临界点：
-		   字号降 1rpx，保证表头仍是单行（.cell 已统一 nowrap） */
-		font-size: 19rpx;
-		font-weight: 900;
-		align-items: center;
-		/* 同 .fixed-head：白线在金色底上像裂缝，换成深棕极淡线 */
-		border-right-color: rgba(31, 23, 6, 0.1);
+	.record-metrics {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14rpx 12rpx;
 	}
 
-	.cell:last-child {
-		border-right: 0;
+	.metric {
+		display: flex;
+		flex-direction: column;
+		gap: 3rpx;
+		min-width: 0;
 	}
 
-	.cell-level {
-		color: var(--th-tx-strong);
-		font-weight: 900;
-		background: rgba(var(--th-gold-rgb), 0.06);
+	.metric-label {
+		color: rgba(var(--th-tx-rgb), 0.55);
+		font-size: 17rpx;
+		font-weight: 700;
+		line-height: 1.15;
 	}
 
-	.level-cell {
-		color: var(--th-gold);
+	.metric-value {
+		color: rgba(var(--th-tx-rgb), 0.92);
+		font-size: 23rpx;
+		font-weight: 800;
+		line-height: 1.15;
+		/* 金额绝不换行：断了会看成两个数 */
+		white-space: nowrap;
 	}
 
-	/* 奖励列：深绿强调（对照设计稿） */
-	.gold-text {
+	/* 奖励列：略压灰，和"需要投入"的门槛数字区分开 */
+	.metric-value.is-reward {
 		color: rgba(232, 232, 235, 0.65);
 		font-weight: 900;
 	}
