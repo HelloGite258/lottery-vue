@@ -1,7 +1,10 @@
 /* =====================================================================
- * 活动详情页共享样式（亏损救济金 / 每日签到 / 投注转盘）
- * 视觉基线对齐首页：近黑底（#0A0A0B）+ 深灰面（#17171A）+ 灰白文字，
- * 金色只做点缀（分区细竖条、关键金额、主按钮），不做描边、发光、流光。
+ * 活动详情页共享样式（亏损救济金 / 每日签到 / 投注转盘 / 红包）
+ * 视觉基线（2026-11 改版，解决「整页黑灰、太单调」）：
+ *   近黑底 + 四处极淡暖光；卡片分三层明度——英雄卡「暖棕金面」当主角，
+ *   区块卡中性提亮，规则区压暗；金色从「只染文字」升级为氛围色
+ *   （金边 / 顶部金线 / 卡脚金线 / 金色小徽章 / 微光）。
+ *   仍不做流光动画、不做满屏亮金描边。
  * ===================================================================== */
 
 .campaign-page {
@@ -33,13 +36,17 @@
 	--th-accent: #D4B475;
 }
 
-/* 背景：首页同款近黑底 + 极淡香槟光晕（原来顶部光晕 0.12 太亮，压到 0.07） */
+/* 背景：近黑底 + 四处极淡暖光落点（顶部香槟主光 / 右上琥珀 / 左中 / 底部收敛）。
+   只提氛围、不抢内容，避免整页变成「一块死黑」 */
 .page-bg {
 	position: fixed;
 	inset: 0;
 	background:
-		radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
-		linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
+		radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
+		radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
+		radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
+		radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
+		linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
 	pointer-events: none;
 }
 
@@ -115,8 +122,7 @@
 	padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
 }
 
-/* ── 卡片基底：贴首页的深色面（#17171A→#121214 + 1px 白 6% 细边），
-   去掉金色描边、内高光和投影，只保留一层极淡的边界 ── */
+/* ── 卡片基底：两层明度——英雄卡用「暖面」当主角，区块卡用中性灰退后一层 ── */
 .hero-card,
 .section-card {
 	position: relative;
@@ -124,14 +130,43 @@
 	padding: 30rpx 28rpx;
 	border: 1rpx solid rgba(255, 255, 255, 0.06);
 	border-radius: 16px;
-	background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+	background: linear-gradient(180deg, #191920 0%, #121216 100%);
 	animation: rise-in 0.45s ease both;
+	box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
 }
 
 .hero-card {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
+	border-color: rgba(226, 190, 122, 0.22);
+	background:
+		radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.15) 0%, transparent 62%),
+		linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+	box-shadow:
+		inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+		0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
+}
+
+/* 英雄卡顶部一条金线 + 底部收口线，把「主角卡」和下面的区块卡分开 */
+.hero-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 12%;
+	right: 12%;
+	height: 2rpx;
+	background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
+}
+
+.hero-card::after {
+	content: '';
+	position: absolute;
+	right: 26%;
+	bottom: 0;
+	left: 0;
+	height: 2rpx;
+	background: linear-gradient(90deg, rgba(233, 190, 110, 0.5), rgba(233, 190, 110, 0.1) 58%, transparent);
 }
 
 /* 进场节奏：英雄卡 → 按钮 → 规则卡依次浮现 */
@@ -165,29 +200,31 @@
 }
 
 /* ── 英雄区 ─────────────────────────────────────────── */
-/* 小标签：中性底 + 淡金字，不用金色渐变和描边 */
+/* 小标签：暗金胶囊（有实色块才提得亮顶部，纯透明底在近黑上几乎看不见） */
 .hero-kicker {
 	display: inline-flex;
 	align-items: center;
 	align-self: flex-start;
-	padding: 8rpx 18rpx;
+	padding: 7rpx 18rpx;
+	border: 1rpx solid rgba(226, 190, 122, 0.24);
 	border-radius: 999rpx;
-	background: rgba(255, 255, 255, 0.06);
-	color: rgba(212, 180, 117, 0.92);
+	background: rgba(226, 190, 122, 0.12);
+	color: #E9C88C;
 	font-size: 22rpx;
 	font-weight: 600;
 	letter-spacing: 1rpx;
 }
 
-/* 金额：主视觉数字用香槟金，去掉发光，避免「霓虹感」 */
+/* 金额：主视觉数字用香槟金 + 一层极淡暖光，让「钱」这个主角跳出来 */
 .hero-amount {
 	display: block;
 	margin-top: 18rpx;
-	color: var(--th-gold);
+	color: #F3D095;
 	font-size: 62rpx;
 	font-weight: 800;
 	line-height: 1.1;
 	letter-spacing: 1rpx;
+	text-shadow: 0 0 26rpx rgba(240, 196, 110, 0.28);
 }
 
 .stat-row {
@@ -200,26 +237,34 @@
 	flex: 1;
 	min-width: 0;
 	padding: 18rpx;
-	border: 1rpx solid rgba(255, 255, 255, 0.05);
+	border: 1rpx solid rgba(226, 190, 122, 0.14);
 	border-radius: 12rpx;
-	background: rgba(255, 255, 255, 0.035);
+	background: linear-gradient(180deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+	box-shadow: inset 0 1rpx 0 rgba(255, 236, 196, 0.07);
 }
 
 .stat-label,
 .stat-value {
 	display: block;
 	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
 }
 
+/* 标签允许两行：三个统计格并排时，"Apuesta ya canjeada" 这类长文案
+   单行截成 "Apuesta ya can…" 反而更难读 */
 .stat-label {
-	color: rgba(var(--th-tx-rgb), 0.6);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	color: rgba(var(--th-tx-rgb), 0.62);
 	font-size: 22rpx;
+	line-height: 1.3;
 }
 
 .stat-value {
 	margin-top: 8rpx;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	color: var(--th-tx);
 	font-size: 28rpx;
 	font-weight: 600;
@@ -231,14 +276,15 @@
 	height: 8rpx;
 	margin-top: 12rpx;
 	border-radius: 999rpx;
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(255, 255, 255, 0.09);
 	overflow: hidden;
 }
 
 .progress-fill {
 	height: 100%;
 	border-radius: 999rpx;
-	background: rgba(212, 180, 117, 0.85);
+	background: linear-gradient(90deg, #B9905A 0%, #E8C68B 70%, #FFE4B4 100%);
+	box-shadow: 0 0 12rpx rgba(233, 194, 122, 0.5);
 	transition: width 0.5s ease;
 }
 
@@ -327,7 +373,7 @@
 	color: #E5CFA4;
 }
 
-/* ── 主按钮：香槟金实色（同首页「注册」），去掉流光与光晕 ──── */
+/* ── 主按钮：香槟金实色 + 顶部内高光 + 一层暖金投影，压住页面底部 ──── */
 .cta {
 	position: relative;
 	display: flex;
@@ -335,13 +381,17 @@
 	justify-content: center;
 	height: 92rpx;
 	margin-top: 8rpx;
+	border: 1rpx solid rgba(255, 236, 196, 0.38);
 	border-radius: 14rpx;
-	background: linear-gradient(180deg, #E3C896 0%, #D4B475 100%);
+	background: linear-gradient(180deg, #F3DAA8 0%, #D9B87A 52%, #C9A463 100%);
 	color: #1F1706;
 	font-size: 30rpx;
-	font-weight: 700;
+	font-weight: 800;
 	letter-spacing: 1rpx;
 	overflow: hidden;
+	box-shadow:
+		inset 0 1rpx 0 rgba(255, 250, 236, 0.6),
+		0 10rpx 26rpx -8rpx rgba(233, 190, 118, 0.45);
 	transition: transform 0.15s ease, opacity 0.2s ease;
 }
 
@@ -351,9 +401,11 @@
 }
 
 .cta.is-disabled {
-	/* 禁用态：实色深底 + 高可读灰白字。禁用可以弱化，但不可以不可读 */
+	/* 禁用态：实色深底 + 高可读灰白字。禁用可以弱化，但不可以不可读；
+	   同时清掉金色投影，否则灰按钮还带着一层金光 */
 	background: rgba(255, 255, 255, 0.05);
 	border: 1rpx solid rgba(255, 255, 255, 0.07);
+	box-shadow: none;
 	color: rgba(var(--th-tx-rgb), 0.58);
 }
 
@@ -387,16 +439,17 @@
 	line-height: 1.7;
 }
 
-/* 规则条目前的小圆点 */
+/* 规则条目前的小圆点：金色小点（原来是灰点，在近黑底上几乎不可见） */
 .desc-line::before {
 	content: '';
 	position: absolute;
 	left: 2rpx;
 	top: 16rpx;
-	width: 6rpx;
-	height: 6rpx;
+	width: 7rpx;
+	height: 7rpx;
 	border-radius: 50%;
-	background: rgba(var(--th-tx-rgb), 0.35);
+	background: rgba(226, 190, 122, 0.75);
+	box-shadow: 0 0 8rpx rgba(226, 190, 122, 0.35);
 }
 
 .desc-line + .desc-line {
@@ -406,8 +459,9 @@
 .html-desc {
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
-	border-radius: 12rpx;
-	background: rgba(255, 255, 255, 0.03);
+	border-left: 2rpx solid rgba(212, 180, 117, 0.22);
+	border-radius: 0 12rpx 12rpx 0;
+	background: linear-gradient(90deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .html-desc::before {

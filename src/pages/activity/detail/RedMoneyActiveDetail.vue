@@ -386,8 +386,9 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	gap: 14rpx;
 	padding: 14rpx 16rpx;
 	box-sizing: border-box;
-	border-radius: 12rpx;
-	background: rgba(255, 255, 255, 0.03);
+	border-left: 2rpx solid rgba(212, 180, 117, 0.22);
+	border-radius: 0 12rpx 12rpx 0;
+	background: linear-gradient(90deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .step-no {
@@ -398,11 +399,12 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	width: 36rpx;
 	height: 36rpx;
 	margin-top: 2rpx;
+	border: 1rpx solid rgba(226, 190, 122, 0.3);
 	border-radius: 8rpx;
-	background: rgba(255, 255, 255, 0.07);
-	color: rgba(var(--th-tx-rgb), 0.75);
+	background: rgba(226, 190, 122, 0.16);
+	color: #EBCA93;
 	font-size: 21rpx;
-	font-weight: 600;
+	font-weight: 700;
 	line-height: 1;
 }
 

@@ -442,8 +442,11 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
-			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
+			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
+			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
+			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
+			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
+			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
 		pointer-events: none;
 	}
 
@@ -534,12 +537,29 @@
 		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
 	}
 
+	/* 英雄卡：暖棕金面 + 金边（与首充详情统一），下面卡片保持中性灰 */
 	.hero-card {
 		position: relative;
 		overflow: hidden;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		border: 1rpx solid rgba(226, 190, 122, 0.22);
+		border-radius: 18px;
+		background:
+			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.16) 0%, transparent 62%),
+			linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
+	}
+
+	.hero-card::before {
+		content: '';
+		position: absolute;
+		z-index: 3;
+		top: 0;
+		left: 12%;
+		right: 12%;
+		height: 2rpx;
+		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
 	}
 
 	/* 顶部装饰线已去掉：与首页一致的纯平面卡片 */
@@ -720,13 +740,17 @@
 		gap: 18rpx;
 	}
 
+	/* 导语：卡外的说明文字。原来是无内边距的大号白字，看着像「样式没加载」，
+	   改成左侧细金线的引导语，与卡片区衔接得自然一些 */
 	.desc-lead {
 		display: block;
-		margin: 8rpx 4rpx 18rpx;
-		color: #E8E8EB;
-		font-size: 28rpx;
-		font-weight: 600;
-		line-height: 1.45;
+		margin: 4rpx 4rpx 18rpx;
+		padding-left: 16rpx;
+		border-left: 3rpx solid rgba(226, 190, 122, 0.45);
+		color: rgba(232, 232, 235, 0.78);
+		font-size: 24rpx;
+		font-weight: 500;
+		line-height: 1.55;
 	}
 
 	.rule-block {
@@ -767,7 +791,7 @@
 		padding: 20rpx 0;
 	}
 
-	/* 步骤连接虚线 */
+	/* 步骤连接虚线：改暖金细虚线，与编号徽章同一色系 */
 	.step-item:not(:last-child)::after {
 		content: '';
 		position: absolute;
@@ -775,7 +799,7 @@
 		top: 74rpx;
 		bottom: -8rpx;
 		width: 0;
-		border-left: 2rpx dashed rgba(255, 255, 255, 0.1);
+		border-left: 2rpx dashed rgba(226, 190, 122, 0.18);
 		pointer-events: none;
 	}
 
@@ -792,11 +816,12 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.3);
 		border-radius: 10rpx;
-		color: rgba(212, 180, 117, 0.95);
-		background: rgba(255, 255, 255, 0.07);
+		color: #EBCA93;
+		background: rgba(226, 190, 122, 0.16);
 		font-size: 22rpx;
-		font-weight: 600;
+		font-weight: 700;
 	}
 
 	.rule-bullet {

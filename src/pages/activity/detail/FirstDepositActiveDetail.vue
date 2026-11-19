@@ -53,7 +53,7 @@
 					<view class="tier-table-head">
 						<text>{{ $t('firstDepositDetail.columns.deposit') }}</text><text>{{ $t('firstDepositDetail.columns.bonus') }}</text><text>{{ $t('firstDepositDetail.columns.condition') }}</text>
 					</view>
-					<view v-for="(tier, index) in tiers" :key="tier.key" :class="['tier-row', isRecommended(index) && 'is-recommended']" @tap="selectTier(index)">
+					<view v-for="(tier, index) in tiers" :key="tier.key" :class="['tier-row', isRecommended(index) && 'is-recommended', selectedIndex === index && 'is-selected']" @tap="selectTier(index)">
 						<view class="tier-deposit"><text class="tier-money">{{ money(tier.depositAmountLimit) }}</text><text v-if="isRecommended(index)" class="recommended-tag">{{ $t('firstDepositDetail.recommended') }}</text></view>
 						<view class="tier-reward"><text class="reward-main">{{ rewardDisplay(tier) }}</text><text class="reward-sub">{{ rewardDescription(tier, index) }}</text></view>
 						<view class="tier-condition"><text>{{ termLabel(tier) }}</text><text>{{ wagerLabel(tier) }}</text></view>
@@ -297,8 +297,11 @@
 </script>
 
 <style scoped>
-	/* 首充详情：与首页 / 其它活动详情统一——近黑底 + 深灰面 + 灰白文字，
-	   金色只用于金额与主按钮，不做金框、发光、光球、渐变描边 */
+	/* 首充详情视觉基线（2026-11 改版，解决「整页黑灰、太单调」）：
+	   ① 背景不再是死黑，而是近黑 + 四处极淡暖光落点；
+	   ② 卡片分三层明度：英雄卡「暖棕金面」当主角 → 流程/档位卡中性提亮 → 规则卡压暗下沉；
+	   ③ 金色从「只染文字」升级为氛围色：金边、顶部金线、卡脚金线、金色小徽章、微光；
+	   仍不做流光动画、不做满屏亮金描边，保持深色高级感。 */
 	.first-deposit-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
@@ -318,13 +321,18 @@
 		--th-accent-2: #8E8E93;
 	}
 
+	/* 背景：三处极淡暖光落点（顶部香槟主光 / 右侧琥珀副光 / 底部收敛），
+	   让整页黑底不再是「一块死黑」，仍不抢卡片内容 */
 	.page-bg {
 		position: fixed;
 		inset: 0;
 		pointer-events: none;
 		background:
-			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.07) 0%, transparent 42%),
-			linear-gradient(180deg, #131316 0%, #0A0A0B 32%);
+			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.17) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
+			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.11) 0%, transparent 72%),
+			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
+			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
+			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
 	}
 
 	.page-header {
@@ -339,8 +347,9 @@
 		box-sizing: border-box;
 		height: calc(118rpx + env(safe-area-inset-top));
 		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.55));
+		background: linear-gradient(180deg, rgba(18, 16, 15, 0.95), rgba(10, 10, 11, 0.52));
 		backdrop-filter: blur(14px);
+		box-shadow: 0 1rpx 0 rgba(226, 190, 122, 0.1);
 	}
 
 	.back-btn {
@@ -410,18 +419,68 @@
 		padding: calc(132rpx + env(safe-area-inset-top)) 24rpx 0;
 	}
 
-	/* ── 英雄卡：深灰面 + 一行细金标，没有光球和彩色渐变 ── */
+	/* ── 英雄卡：整页唯一「暖面」——深棕金渐变 + 金色细描边 + 角部光晕，
+	    与下面三张冷灰卡形成主次，避免通篇一个灰度 ── */
 	.hero-card {
 		position: relative;
 		overflow: hidden;
-		padding: 32rpx 30rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		padding: 32rpx 30rpx 34rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.22);
+		border-radius: 18px;
+		background:
+			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.16) 0%, transparent 62%),
+			linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+			inset 0 -1rpx 0 rgba(255, 210, 140, 0.06),
+			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
 	}
 
+	/* 顶部一条金色细光，模拟灯打到卡沿（1rpx 会被抗锯齿抹平，用 2rpx） */
+	.hero-card::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 12%;
+		right: 12%;
+		height: 2rpx;
+		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.62), transparent);
+	}
+
+	/* 卡脚金线：从左侧实到右侧透明，给卡片一个「收口」 */
+	.hero-card::after {
+		content: '';
+		position: absolute;
+		right: 26%;
+		bottom: 0;
+		left: 0;
+		height: 2rpx;
+		background: linear-gradient(90deg, rgba(233, 190, 110, 0.55), rgba(233, 190, 110, 0.12) 58%, transparent);
+	}
+
+	/* 原设计把光晕关掉了，属于「太单调」的元凶之一：此处恢复成两团极柔的暖光 */
 	.hero-orb {
-		display: none;
+		position: absolute;
+		display: block;
+		border-radius: 50%;
+		pointer-events: none;
+		filter: blur(2rpx);
+	}
+
+	.hero-orb-one {
+		top: -70rpx;
+		right: -50rpx;
+		width: 300rpx;
+		height: 300rpx;
+		background: radial-gradient(circle, rgba(240, 194, 108, 0.24) 0%, rgba(240, 194, 108, 0.06) 46%, transparent 70%);
+	}
+
+	.hero-orb-two {
+		bottom: -90rpx;
+		left: -60rpx;
+		width: 240rpx;
+		height: 240rpx;
+		background: radial-gradient(circle, rgba(178, 116, 62, 0.16) 0%, transparent 68%);
 	}
 
 	.hero-copy {
@@ -445,40 +504,50 @@
 		bottom: 0;
 		width: 200rpx;
 		height: 188rpx;
-		opacity: 0.95;
+		opacity: 1;
+		/* 礼物图下方打一圈暖光，让它「浮」在卡面上而不是贴上去 */
+		filter: drop-shadow(0 6rpx 18rpx rgba(232, 168, 74, 0.45)) drop-shadow(0 0 34rpx rgba(240, 186, 96, 0.22));
 	}
 
+	/* 眉标从纯文字改成暗金胶囊：小面积实色块能立刻提亮顶部 */
 	.eyebrow {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		gap: 8rpx;
-		color: rgba(212, 180, 117, 0.9);
-		font-size: 24rpx;
+		padding: 7rpx 16rpx 7rpx 12rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.24);
+		border-radius: 999rpx;
+		background: rgba(226, 190, 122, 0.12);
+		color: #E9C88C;
+		font-size: 22rpx;
 		font-weight: 600;
 		letter-spacing: 0.5rpx;
 	}
 
 	.hero-title {
 		display: block;
-		margin-top: 16rpx;
-		color: #F2F2F4;
+		margin-top: 18rpx;
+		color: #F6F2EA;
 		font-size: 38rpx;
 		font-weight: 700;
 		line-height: 1.25;
+		letter-spacing: 0.2rpx;
 	}
 
 	.hero-title-accent {
-		color: #D4B475;
+		color: #F2D293;
+		text-shadow: 0 0 18rpx rgba(240, 196, 110, 0.35);
 	}
 
 	.hero-desc {
 		display: block;
-		margin-top: 14rpx;
-		color: rgba(232, 232, 235, 0.62);
+		margin-top: 16rpx;
+		color: rgba(236, 228, 216, 0.66);
 		font-size: 22rpx;
-		line-height: 1.5;
+		line-height: 1.55;
 	}
 
+	/* 「HASTA / 8% / EXTRA」徽章：原本是淡金底，改成暖金渐变 + 金边，作为右上角视觉锚点 */
 	.hero-bonus {
 		position: absolute;
 		z-index: 2;
@@ -488,44 +557,80 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-width: 84rpx;
-		padding: 8rpx 12rpx;
-		border-radius: 12rpx;
-		background: rgba(212, 180, 117, 0.14);
+		min-width: 92rpx;
+		padding: 9rpx 14rpx;
+		border: 1rpx solid rgba(248, 214, 150, 0.34);
+		border-radius: 14rpx;
+		background: linear-gradient(160deg, rgba(248, 212, 145, 0.26) 0%, rgba(178, 124, 54, 0.14) 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 240, 208, 0.28);
 	}
 
 	.hero-bonus-label {
-		color: rgba(232, 232, 235, 0.6);
-		font-size: 20rpx;
-		font-weight: 500;
+		color: rgba(255, 246, 230, 0.72);
+		font-size: 19rpx;
+		font-weight: 600;
 		line-height: 1;
+		letter-spacing: 0.4rpx;
 	}
 
 	.hero-bonus-value {
 		margin-top: 4rpx;
-		color: #E5CFA4;
-		font-size: 28rpx;
-		font-weight: 700;
+		color: #FFE7B8;
+		font-size: 30rpx;
+		font-weight: 800;
 		line-height: 1;
+		text-shadow: 0 0 12rpx rgba(255, 206, 120, 0.5);
 	}
 
 	.hero-bonus-suffix {
 		margin-top: 2rpx;
-		color: rgba(232, 232, 235, 0.5);
+		color: rgba(255, 246, 230, 0.6);
 		font-size: 18rpx;
 		font-weight: 500;
 		line-height: 1;
 	}
 
-	/* ── 通用卡片 ── */
+	/* ── 通用卡片：三档不同「明度」形成主次，不再是同一张卡复制四遍 ── */
 	.how-card,
 	.tiers-card,
 	.rules-card {
+		position: relative;
 		margin-top: 22rpx;
 		padding: 26rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+	}
+
+	/* ① 流程卡：中性灰，主色用金线引导 */
+	.how-card {
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		background: linear-gradient(180deg, #191920 0%, #121216 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
+	}
+
+	/* ② 档位卡：全页最亮的卡面 + 顶部金线，明确它是主角 */
+	.tiers-card {
+		overflow: hidden;
+		border: 1rpx solid rgba(226, 190, 122, 0.16);
+		background:
+			radial-gradient(88% 40% at 50% 0%, rgba(226, 190, 122, 0.1) 0%, transparent 62%),
+			linear-gradient(180deg, #1C1B20 0%, #141318 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 236, 196, 0.1);
+	}
+
+	.tiers-card::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 18%;
+		left: 18%;
+		height: 2rpx;
+		background: linear-gradient(90deg, transparent, rgba(233, 194, 122, 0.62), transparent);
+	}
+
+	/* ③ 规则卡：压暗下沉，阅读区不抢戏 */
+	.rules-card {
+		border: 1rpx solid rgba(255, 255, 255, 0.045);
+		background: linear-gradient(180deg, #101014 0%, #0C0C0E 100%);
 	}
 
 	.section-title-row {
@@ -535,16 +640,18 @@
 	}
 
 	.section-mark {
-		width: 4rpx;
-		height: 26rpx;
+		width: 5rpx;
+		height: 28rpx;
 		border-radius: 999rpx;
-		background: rgba(212, 180, 117, 0.7);
+		background: linear-gradient(180deg, #FFE0A6 0%, #D4B475 55%, rgba(212, 180, 117, 0.25) 100%);
+		box-shadow: 0 0 12rpx rgba(226, 190, 122, 0.35);
 	}
 
 	.section-title {
-		color: #E8E8EB;
+		color: #F0EDE7;
 		font-size: 28rpx;
 		font-weight: 600;
+		letter-spacing: 0.2rpx;
 	}
 
 	.steps-row {
@@ -559,31 +666,38 @@
 		flex-direction: column;
 		align-items: center;
 		text-align: center;
-		color: rgba(232, 232, 235, 0.62);
+		color: rgba(232, 232, 235, 0.7);
 		font-size: 21rpx;
 		font-weight: 400;
 		line-height: 1.4;
 	}
 
+	/* 步骤圆点：暖金渐变的「实心小币」，比原来的灰白底更醒目，也呼应金币主题 */
 	.mini-icon {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 44rpx;
-		height: 44rpx;
-		margin-bottom: 10rpx;
+		width: 48rpx;
+		height: 48rpx;
+		margin-bottom: 12rpx;
+		border: 1rpx solid rgba(240, 202, 138, 0.42);
 		border-radius: 50%;
-		color: rgba(212, 180, 117, 0.95);
-		background: rgba(255, 255, 255, 0.06);
-		font-size: 22rpx;
-		font-weight: 600;
+		color: #2A1D08;
+		background: linear-gradient(160deg, #F7DCA6 0%, #D9B678 60%, #B9905A 100%);
+		font-size: 23rpx;
+		font-weight: 800;
+		box-shadow:
+			0 0 0 4rpx rgba(226, 190, 122, 0.08),
+			0 4rpx 12rpx rgba(0, 0, 0, 0.45);
 	}
 
 	.step-line {
 		flex: 0 0 35rpx;
-		height: 1rpx;
-		margin-top: 22rpx;
-		background: rgba(255, 255, 255, 0.08);
+		height: 3rpx;
+		margin-top: 23rpx;
+		border-radius: 999rpx;
+		background: linear-gradient(90deg, rgba(233, 194, 122, 0.05), rgba(233, 194, 122, 0.5), rgba(233, 194, 122, 0.05));
+		box-shadow: 0 0 10rpx rgba(233, 194, 122, 0.18);
 	}
 
 	.tier-heading {
@@ -594,18 +708,20 @@
 	.section-note {
 		display: block;
 		margin-top: 6rpx;
-		color: rgba(232, 232, 235, 0.5);
+		color: rgba(232, 232, 235, 0.52);
 		font-size: 20rpx;
 		font-weight: 400;
 	}
 
 	.tier-count {
-		padding: 6rpx 14rpx;
+		flex-shrink: 0;
+		padding: 7rpx 16rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.24);
 		border-radius: 999rpx;
-		background: rgba(255, 255, 255, 0.05);
-		color: rgba(232, 232, 235, 0.6);
+		background: rgba(226, 190, 122, 0.1);
+		color: #E4C48C;
 		font-size: 20rpx;
-		font-weight: 500;
+		font-weight: 600;
 	}
 
 	.tier-table-head,
@@ -619,26 +735,67 @@
 	.tier-table-head {
 		margin: 25rpx 8rpx 0;
 		padding-bottom: 14rpx;
-		border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
-		color: rgba(232, 232, 235, 0.42);
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.07);
+		color: rgba(226, 190, 122, 0.55);
 		font-size: 20rpx;
-		font-weight: 500;
-		letter-spacing: 0.5rpx;
+		font-weight: 600;
+		letter-spacing: 0.6rpx;
 		text-transform: uppercase;
 	}
 
+	/* 档位行：深色玻璃条 + 左侧隐藏金条，选中/推荐时金条点亮 */
 	.tier-row {
+		position: relative;
+		overflow: hidden;
 		min-height: 102rpx;
 		margin-top: 10rpx;
 		padding: 14rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.05);
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
+		background: rgba(255, 255, 255, 0.035);
 	}
 
+	.tier-row::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 5rpx;
+		background: linear-gradient(180deg, #FFE2AD, #C9A268);
+		opacity: 0;
+	}
+
+	/* 推荐档：只给一层很淡的暖底做提示，不抢「选中」的表现 */
 	.tier-row.is-recommended {
-		border-color: rgba(212, 180, 117, 0.32);
-		background: rgba(212, 180, 117, 0.06);
+		border-color: rgba(232, 196, 130, 0.2);
+		background: linear-gradient(100deg, rgba(34, 30, 24, 0.85) 0%, rgba(24, 23, 22, 0.85) 100%);
+	}
+
+	/* 选中档：金边 + 暗金玻璃底 + 左金条点亮 + 一点外发光，点哪行一眼看得出 */
+	.tier-row.is-selected {
+		border-color: rgba(240, 202, 138, 0.58);
+		background:
+			radial-gradient(126% 170% at 0% 50%, rgba(243, 202, 132, 0.22) 0%, rgba(240, 198, 128, 0.06) 46%, transparent 72%),
+			linear-gradient(100deg, rgba(64, 50, 28, 0.96) 0%, rgba(32, 29, 25, 0.94) 100%);
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 238, 198, 0.22),
+			0 8rpx 24rpx -10rpx rgba(226, 180, 100, 0.5);
+	}
+
+	.tier-row.is-recommended::before,
+	.tier-row.is-selected::before {
+		opacity: 1;
+	}
+
+	.tier-row.is-selected::before {
+		box-shadow: 0 0 14rpx rgba(255, 208, 128, 0.65);
+	}
+
+	/* 点按反馈：按下去轻微内缩，避免「点了没反应」 */
+	.tier-row:active {
+		transform: scale(0.988);
+		transition: transform 0.12s ease;
 	}
 
 	.tier-money,
@@ -649,38 +806,47 @@
 	}
 
 	.tier-money {
-		color: #E8E8EB;
-		font-size: 28rpx;
-		font-weight: 600;
+		color: #F0EDE7;
+		font-size: 29rpx;
+		font-weight: 700;
+		letter-spacing: 0.2rpx;
 	}
 
 	.recommended-tag {
 		display: inline-block;
-		margin-top: 6rpx;
-		padding: 3rpx 8rpx;
+		margin-top: 7rpx;
+		padding: 3rpx 10rpx;
 		border-radius: 6rpx;
-		color: #E5CFA4;
-		background: rgba(212, 180, 117, 0.16);
+		color: #241704;
+		background: linear-gradient(160deg, #F7DCA6 0%, #D9B678 100%);
 		font-size: 18rpx;
-		font-weight: 500;
+		font-weight: 800;
+		letter-spacing: 0.2rpx;
 	}
 
 	.reward-main {
-		color: #D4B475;
-		font-size: 34rpx;
-		font-weight: 700;
+		color: #F5CE8C;
+		font-size: 36rpx;
+		font-weight: 800;
 		line-height: 1;
+		letter-spacing: 0.2rpx;
+		text-shadow: 0 0 16rpx rgba(240, 196, 110, 0.32);
+	}
+
+	.tier-row.is-selected .reward-main {
+		color: #FFE3AF;
+		text-shadow: 0 0 22rpx rgba(255, 200, 110, 0.5);
 	}
 
 	.reward-sub {
 		margin-top: 8rpx;
-		color: rgba(232, 232, 235, 0.55);
+		color: rgba(232, 232, 235, 0.58);
 		font-size: 20rpx;
 		font-weight: 400;
 	}
 
 	.tier-condition {
-		color: rgba(232, 232, 235, 0.7);
+		color: rgba(232, 232, 235, 0.72);
 		font-size: 20rpx;
 		line-height: 1.55;
 		font-weight: 400;
@@ -697,13 +863,14 @@
 	.fd-rule-title {
 		display: block;
 		padding-bottom: 14rpx;
-		border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
-		color: #E8E8EB;
+		border-bottom: 1rpx solid rgba(226, 190, 122, 0.14);
+		color: #EFE9DE;
 		font-size: 28rpx;
 		font-weight: 600;
 		line-height: 1.4;
 	}
 
+	/* 规则条目：左侧一条极细金线做「目录感」，比纯灰块更有结构 */
 	.fd-rule-item {
 		display: flex;
 		align-items: flex-start;
@@ -711,8 +878,9 @@
 		margin-top: 14rpx;
 		padding: 16rpx 18rpx;
 		box-sizing: border-box;
-		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
+		border-left: 2rpx solid rgba(212, 180, 117, 0.22);
+		border-radius: 0 12rpx 12rpx 0;
+		background: linear-gradient(90deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0.02) 100%);
 	}
 
 	.fd-rule-no {
@@ -723,11 +891,12 @@
 		width: 34rpx;
 		height: 34rpx;
 		margin-top: 2rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.3);
 		border-radius: 8rpx;
-		background: rgba(255, 255, 255, 0.07);
-		color: rgba(232, 232, 235, 0.72);
+		background: rgba(226, 190, 122, 0.16);
+		color: #EBCA93;
 		font-size: 21rpx;
-		font-weight: 600;
+		font-weight: 700;
 		line-height: 1;
 	}
 
@@ -760,7 +929,7 @@
 		gap: 6rpx;
 		margin-top: 8rpx;
 		padding-left: 16rpx;
-		border-left: 2rpx solid rgba(255, 255, 255, 0.08);
+		border-left: 2rpx solid rgba(212, 180, 117, 0.2);
 	}
 
 	.fd-rule-example {
@@ -768,9 +937,10 @@
 		flex-direction: column;
 		gap: 6rpx;
 		margin-top: 18rpx;
-		padding: 14rpx 16rpx;
+		padding: 15rpx 16rpx;
+		border: 1rpx solid rgba(226, 190, 122, 0.18);
 		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
+		background: rgba(226, 190, 122, 0.07);
 	}
 
 	.fd-rule-note {
@@ -778,7 +948,7 @@
 		align-items: flex-start;
 		gap: 12rpx;
 		margin-top: 14rpx;
-		color: rgba(232, 232, 235, 0.68);
+		color: rgba(232, 232, 235, 0.72);
 		font-size: 23rpx;
 		font-weight: 400;
 		line-height: 1.65;
@@ -786,11 +956,12 @@
 
 	.fd-rule-dot {
 		flex-shrink: 0;
-		width: 6rpx;
-		height: 6rpx;
+		width: 7rpx;
+		height: 7rpx;
 		margin-top: 14rpx;
 		border-radius: 50%;
-		background: rgba(232, 232, 235, 0.32);
+		background: rgba(226, 190, 122, 0.75);
+		box-shadow: 0 0 8rpx rgba(226, 190, 122, 0.4);
 	}
 
 	.bottom-pad {
@@ -808,8 +979,10 @@
 		align-items: center;
 		gap: 16rpx;
 		padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
-		border-top: 1rpx solid rgba(255, 255, 255, 0.06);
-		background: rgba(10, 10, 11, 0.94);
+		border-top: 1rpx solid rgba(226, 190, 122, 0.16);
+		background:
+			radial-gradient(90% 120% at 50% 130%, rgba(226, 190, 122, 0.12) 0%, transparent 66%),
+			rgba(10, 10, 11, 0.94);
 		backdrop-filter: blur(16px);
 	}
 
@@ -827,16 +1000,16 @@
 	}
 
 	.cta-label {
-		color: rgba(232, 232, 235, 0.6);
+		color: rgba(232, 232, 235, 0.58);
 		font-size: 22rpx;
 		font-weight: 400;
 	}
 
 	.cta-value {
 		margin-top: 6rpx;
-		color: rgba(232, 232, 235, 0.9);
+		color: #F2D19A;
 		font-size: 28rpx;
-		font-weight: 600;
+		font-weight: 700;
 	}
 
 	.cta-button {
@@ -846,11 +1019,15 @@
 		gap: 8rpx;
 		min-width: 236rpx;
 		padding: 22rpx 16rpx;
+		border: 1rpx solid rgba(255, 236, 196, 0.4);
 		border-radius: 12rpx;
 		color: #1F1706;
-		background: linear-gradient(180deg, #E3C896 0%, #D4B475 100%);
+		background: linear-gradient(180deg, #F3DAA8 0%, #D9B87A 52%, #C9A463 100%);
 		font-size: 26rpx;
-		font-weight: 700;
+		font-weight: 800;
+		box-shadow:
+			inset 0 1rpx 0 rgba(255, 250, 236, 0.6),
+			0 8rpx 22rpx -6rpx rgba(233, 190, 118, 0.5);
 	}
 
 	@media screen and (min-width: 99999px) {

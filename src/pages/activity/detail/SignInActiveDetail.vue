@@ -457,12 +457,13 @@
 }
 
 .ring-track {
-	stroke: rgba(255, 255, 255, 0.1);
+	stroke: rgba(226, 190, 122, 0.16);
 }
 
 .ring-bar {
-	stroke: var(--th-gold);
+	stroke: #EBCA93;
 	stroke-linecap: round;
+	filter: drop-shadow(0 0 2rpx rgba(255, 208, 128, 0.7));
 }
 
 .ring-hole {
@@ -472,12 +473,13 @@
 	justify-content: center;
 	width: 104rpx;
 	height: 104rpx;
+	border: 1rpx solid rgba(226, 190, 122, 0.16);
 	border-radius: 50%;
-	background: #141416;
+	background: radial-gradient(circle at 50% 0%, #241E15 0%, #141416 70%);
 }
 
 .ring-pct {
-	color: var(--th-gold);
+	color: #F0CE96;
 	font-size: 26rpx;
 	font-weight: 700;
 	line-height: 1.2;
@@ -568,26 +570,50 @@
 	white-space: nowrap;
 }
 
-/* 已签：淡金底 + 金字，不用高饱和金渐变 */
+/* 已签：金色实心徽章，一眼看出「这天已经领了」 */
 .strip-cell.is-done .cell-badge {
-	background: rgba(212, 180, 117, 0.16);
+	background: linear-gradient(160deg, #F7DCA6 0%, #D9B678 100%);
+	color: #241704;
+	font-weight: 800;
+}
+
+.strip-cell.is-done .cell-money {
 	color: #E5CFA4;
 }
 
-/* 今天：细金边标出，不做光晕 */
+/* 今天：与首充档位的「选中态」同一套视觉——金边 + 暗金渐变底 + 左侧金条 */
 .strip-cell.is-today {
-	border-color: rgba(212, 180, 117, 0.36);
-	background: rgba(212, 180, 117, 0.06);
+	position: relative;
+	overflow: hidden;
+	border-color: rgba(240, 202, 138, 0.55);
+	background:
+		radial-gradient(126% 160% at 0% 50%, rgba(243, 202, 132, 0.2) 0%, rgba(240, 198, 128, 0.05) 48%, transparent 74%),
+		linear-gradient(100deg, rgba(62, 49, 28, 0.95) 0%, rgba(30, 28, 24, 0.94) 100%);
+	box-shadow:
+		inset 0 1rpx 0 rgba(255, 238, 198, 0.2),
+		0 8rpx 22rpx -12rpx rgba(226, 180, 100, 0.5);
+}
+
+.strip-cell.is-today::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 5rpx;
+	background: linear-gradient(180deg, #FFE2AD, #C9A268);
+	box-shadow: 0 0 12rpx rgba(255, 208, 128, 0.6);
 }
 
 .strip-cell.is-today .cell-day,
 .strip-cell.is-today .cell-money {
-	color: #E5CFA4;
+	color: #FFE3AF;
 }
 
 .strip-cell.is-today .cell-badge {
-	background: rgba(212, 180, 117, 0.16);
-	color: #E5CFA4;
+	background: linear-gradient(160deg, #F7DCA6 0%, #D9B678 100%);
+	color: #241704;
+	font-weight: 800;
 }
 
 /* 未到：金额置灰 */
@@ -660,6 +686,13 @@
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);
 	gap: 12rpx 8rpx;
+	margin-top: 14rpx;
+	padding: 20rpx 14rpx 16rpx;
+	border: 1rpx solid rgba(255, 255, 255, 0.055);
+	border-radius: 14rpx;
+	background:
+		radial-gradient(130% 60% at 50% 0%, rgba(226, 190, 122, 0.05) 0%, transparent 62%),
+		rgba(0, 0, 0, 0.22);
 }
 
 .cal-week {
@@ -696,9 +729,10 @@
 	color: rgba(var(--th-tx-rgb), 0.26);
 }
 
-/* 已签：淡金实心圆 + 深色勾 */
+/* 已签：金色实心圆 + 深色勾，微光让「已领」在日历里跳出来 */
 .cal-day.is-signed {
-	background: rgba(212, 180, 117, 0.9);
+	background: linear-gradient(160deg, #F7DCA6 0%, #D9B678 100%);
+	box-shadow: 0 0 10rpx rgba(233, 194, 122, 0.45);
 }
 
 .cal-check {
@@ -707,14 +741,15 @@
 	font-weight: 800;
 }
 
-/* 今天未签：细金圈 + 淡金数字 */
+/* 今天未签：金圈 + 淡金底 + 金色数字 */
 .cal-day.is-today {
-	border-color: rgba(212, 180, 117, 0.55);
+	border-color: rgba(240, 202, 138, 0.6);
+	background: rgba(226, 190, 122, 0.14);
 }
 
 .cal-day.is-today .cal-num {
-	color: #E5CFA4;
-	font-weight: 700;
+	color: #FFE3AF;
+	font-weight: 800;
 }
 
 .rule-block {
@@ -724,14 +759,15 @@
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
 	box-sizing: border-box;
-	border-radius: 12rpx;
-	background: rgba(255, 255, 255, 0.03);
+	border-left: 2rpx solid rgba(212, 180, 117, 0.22);
+	border-radius: 0 12rpx 12rpx 0;
+	background: linear-gradient(90deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .rule-head {
 	padding-left: 14rpx;
-	border-left: 4rpx solid rgba(212, 180, 117, 0.6);
-	color: rgba(var(--th-tx-rgb), 0.92);
+	border-left: 4rpx solid rgba(233, 194, 122, 0.75);
+	color: rgba(var(--th-tx-rgb), 0.94);
 	font-size: 26rpx;
 	font-weight: 600;
 	line-height: 1.4;

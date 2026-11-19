@@ -153,7 +153,26 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true
+    host: true,
+    /*
+     * 冷启动预热（Vite 4.3+）：dev server 是「按需编译」的——第一个请求打到哪个
+     * 模块，才现编哪个。首页链路的 MobileHome.vue 源码 0.3MB，首编 + 依赖预构建
+     * 实测要 6~11 秒，刚 `npm run dev` 完立刻打开就会一直白屏/转圈，
+     * 看起来像「服务没起来 / 打不开」。
+     *
+     * 这里让服务启动完后先在后台把这几个文件编译掉，首次访问直接命中缓存。
+     * 只列首屏真正会走到的文件：加太多会拖慢 `npm run dev` 本身的启动时间。
+     */
+    warmup: {
+      clientFiles: [
+        './src/main.js',
+        './src/App.vue',
+        './src/router/index.js',
+        './src/pages/index/index.vue',
+        './src/pages/index/components/MobileHome.vue',
+        './src/components/home-drawer/home-drawer.vue'
+      ]
+    }
   },
   preview: {
     port: 4173,

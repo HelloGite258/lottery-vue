@@ -751,6 +751,8 @@
 	// 不额外叠标题和角标，换素材只需替换同名文件；新增一档往数组里加一项即可，顺序即展示顺序。
 	// to 为空表示暂无对应落地页（点击无反应，靠 .is-static 关掉按压反馈）。
 	const LOBBY_ACTIVITY_BANNERS = [
+		// 首充（PRIMER DEPÓSITO）：转化优先级最高，放第一张
+		{ id: 'first-deposit', src: '/static/home/huodong/c4fcbe43e56242d88bbf3dcd29751906.avif', to: '/activity/first-deposit' },
 		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },
 		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
 		{ id: 'vip-mensual', src: '/static/home/huodong/823cf991bcae4192bb42c56ec3108ff1.avif', to: '/activity/vip' },
