@@ -731,6 +731,11 @@
 		z-index: 2;
 		flex-shrink: 0;
 		width: 128rpx;
+		/* 让固定列右移 1rpx 压住与滚动列的接缝：
+		   flex 布局在非整数缩放（125%/150%）下，两个兄弟元素的边界会落到
+		   半个物理像素上，中间漏出 1 条深色缝，看起来像表头被掰开。
+		   固定列 z-index 更高，负 margin 之后由它盖住这条缝。 */
+		margin-right: -1rpx;
 		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 		/* 这里原本有一条 box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1)，
 		   --th-shadow-rgb 是 0,0,0，等于黑色 10% 阴影。在深色的数据行上看不出来，
@@ -759,7 +764,10 @@
 		min-height: 0;
 		color: var(--th-white);
 		background: var(--th-accent);
-		border-right-color: rgba(var(--th-white-rgb), 0.18);
+		/* 原来是白色 1rpx（rgba(255,255,255,0.18)）：在金色底上偏亮，
+		   和滚动列表头的白线连在一起，看起来像把表头切成了几块独立卡片。
+		   改成本色系深棕极淡线，只留一点列边界，不抢视觉。 */
+		border-right-color: rgba(31, 23, 6, 0.1);
 	}
 
 	.fixed-body {
@@ -844,7 +852,8 @@
 		font-size: 19rpx;
 		font-weight: 900;
 		align-items: center;
-		border-right-color: rgba(var(--th-white-rgb), 0.18);
+		/* 同 .fixed-head：白线在金色底上像裂缝，换成深棕极淡线 */
+		border-right-color: rgba(31, 23, 6, 0.1);
 	}
 
 	.cell:last-child {
