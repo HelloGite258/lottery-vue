@@ -249,10 +249,12 @@
 				return columns
 			},
 			scrollTableWidth() {
-				return this.scrollTableColumns.reduce((sum) => sum + 178, 0)
+				// 与 scrollTableGridColumns 保持同一常量：可视区 522rpx（750−56 页边−44 卡内边−128 固定列）
+				// 恰好 = 3 × 174rpx，初始视图正好停在列边界，不会露出半列文字
+				return this.scrollTableColumns.reduce((sum) => sum + 174, 0)
 			},
 			scrollTableGridColumns() {
-				return this.scrollTableColumns.map(() => '178rpx').join(' ')
+				return this.scrollTableColumns.map(() => '174rpx').join(' ')
 			}
 		},
 		created() {
@@ -360,12 +362,13 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
+		/* 与 campaign-detail.css 同步压暗一档：原暖光在真机上像「开了顶灯」 */
 		background:
-			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
-			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
-			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
-			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
-			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
+			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.085) 0%, rgba(212, 180, 117, 0.028) 38%, transparent 66%),
+			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.055) 0%, transparent 72%),
+			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.038) 0%, transparent 74%),
+			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.045) 0%, transparent 70%),
+			linear-gradient(180deg, #121014 0%, #0B0A0C 34%, #09090A 100%);
 		pointer-events: none;
 	}
 
@@ -460,10 +463,10 @@
 		border: 1rpx solid rgba(226, 190, 122, 0.22);
 		border-radius: 18px;
 		background:
-			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.16) 0%, transparent 62%),
-			linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.09) 0%, transparent 62%),
+			linear-gradient(158deg, #1E1912 0%, #171415 44%, #111013 100%);
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+			inset 0 1rpx 0 rgba(255, 232, 186, 0.1),
 			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
 	}
 
@@ -474,7 +477,7 @@
 		left: 12%;
 		right: 12%;
 		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
+		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.4), transparent);
 	}
 
 	.hero-glow {
@@ -571,7 +574,7 @@
 		padding: 20rpx 18rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 		box-sizing: border-box;
 	}
 
@@ -620,7 +623,7 @@
 		padding: 22rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 24rpx;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 		box-sizing: border-box;
 	}
 
@@ -728,8 +731,13 @@
 		z-index: 2;
 		flex-shrink: 0;
 		width: 128rpx;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
-		box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
+		/* 这里原本有一条 box-shadow: 8rpx 0 18rpx rgba(var(--th-shadow-rgb), 0.1)，
+		   --th-shadow-rgb 是 0,0,0，等于黑色 10% 阴影。在深色的数据行上看不出来，
+		   但压在金色表头上会叠出一条暗赭色竖带，位置正好在 Nivel 与第一列之间，
+		   看起来像多出一根装饰条。
+		   固定列背景本就不透明 + z-index:2，滚动时已足够分层，
+		   分隔交给 .fixed-cell 的 border-right，不再用阴影。 */
 	}
 
 	.fixed-cell {
@@ -760,7 +768,7 @@
 	}
 
 	.fixed-body.is-even-row {
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 	}
 
 	.fixed-body.is-odd-row {
@@ -776,7 +784,8 @@
 		min-width: 0;
 		white-space: nowrap;
 		box-sizing: border-box;
-		padding-right: 10rpx;
+		/* 不能再加 padding-right：它会吃掉 10rpx，可视宽度变成 512rpx，
+		   除不尽 174rpx，右侧又会切出半列 */
 	}
 
 	.vip-table {
@@ -793,7 +802,7 @@
 
 	/* 表体隔行：白 / 极浅绿（对照设计稿） */
 	.table-row.is-even-row {
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 	}
 
 	.table-row.is-odd-row {
@@ -822,13 +831,17 @@
 		font-weight: 800;
 		box-sizing: border-box;
 		border-right: 1rpx solid rgba(var(--th-accent-rgb), 0.1);
-		white-space: normal;
+		/* 行高写死 58rpx：单元格一旦换行，第二行会被行高裁掉，看起来就是「错位/变形」 */
+		white-space: nowrap;
+		overflow: hidden;
 		line-height: 1.2;
 	}
 
 	.table-head .cell {
 		color: var(--th-white);
-		font-size: 20rpx;
+		/* 列宽收到 174rpx 后，"Dep. requerido" 正好卡在换行临界点：
+		   字号降 1rpx，保证表头仍是单行（.cell 已统一 nowrap） */
+		font-size: 19rpx;
 		font-weight: 900;
 		align-items: center;
 		border-right-color: rgba(var(--th-white-rgb), 0.18);
@@ -855,7 +868,7 @@
 	}
 
 	.claim-card {
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #151519 0%, #101013 100%);
 	}
 
 	.claim-list {

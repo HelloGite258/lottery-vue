@@ -2791,6 +2791,7 @@ export default {
       continueBetting: 'Seguir apostando',
       viewBets: 'Ver apuestas',
       successSummary: '{count} apuestas · ${amount}',
+      successSummaryOne: '1 apuesta · ${amount}',
       guide: {
         step1: 'Aquí cambias entre modo manual y automático',
         step2: 'Elige una o varias fechas para apostar',
@@ -4049,6 +4050,8 @@ export default {
     rule: 'Elige números del 1 al 28, máximo {count}. Más aciertos, mayor premio.',
     disclaimer: 'Al jugar aceptas los Términos. Juega con responsabilidad. Solo mayores de 18 años.',
     betOk: 'Apuesta realizada',
+    successSummary: '{count} jugadas · ${amount}',
+    successSummaryOne: '1 jugada · ${amount}',
     betTooMany: 'Máximo {count} jugadas por vez',
     sessionClosed: 'Venta cerrada',
     notOpen: 'No disponible',

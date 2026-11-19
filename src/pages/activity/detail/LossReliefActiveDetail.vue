@@ -16,7 +16,6 @@
 			<view class="page-content">
 				<view v-if="loading" class="state-text"><text>{{ $t('common.loading') }}</text></view>
 				<template v-else>
-					<image v-if="bannerUrl" class="banner" :src="bannerUrl" mode="widthFix" />
 					<view class="section-card">
 						<text class="section-title">{{ $t('lossReliefActivity.levels') }}</text>
 						<view v-for="(level, index) in levels" :key="index" class="relief-tier">
@@ -78,7 +77,6 @@
 <script>
 	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { queryLossRelief } from '@/api/campaigns.js'
-	import { siteConfig } from '@/config/config.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
 	export default {
@@ -95,9 +93,6 @@
 			},
 			levels() {
 				return Array.isArray(this.info.levels) ? this.info.levels : []
-			},
-			bannerUrl() {
-				return this.buildImageUrl(this.info.imgUrl)
 			},
 			extraDescHtml() {
 				const raw = String(this.info.description || '').trim()
@@ -122,13 +117,6 @@
 					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})
-			},
-			buildImageUrl(path) {
-				if (!path) return ''
-				if (/^https?:\/\//.test(path)) return path
-				const base = String(siteConfig.imageBaseUrl || '').replace(/\/$/, '')
-				const cleanPath = path.startsWith('/') ? path : '/' + path
-				return base + cleanPath
 			},
 			rateNum(level) {
 				const rate = Number(level && level.reliefRate)
@@ -159,13 +147,6 @@
 
 <style scoped>
 @import './campaign-detail.css';
-
-.banner {
-	display: block;
-	width: 100%;
-	margin-bottom: 24rpx;
-	border-radius: 12px;
-}
 
 .relief-tier {
 	display: flex;

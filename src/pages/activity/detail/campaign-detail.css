@@ -37,16 +37,18 @@
 }
 
 /* 背景：近黑底 + 四处极淡暖光落点（顶部香槟主光 / 右上琥珀 / 左中 / 底部收敛）。
-   只提氛围、不抢内容，避免整页变成「一块死黑」 */
+   只提氛围、不抢内容，避免整页变成「一块死黑」。
+   2026-11-20：整体再压一档——原值在真机上看顶部像「开了顶灯」，暖光叠加后
+   卡片边缘发灰。所有光斑强度下调约 45%，起始色 #16141A → #121014。 */
 .page-bg {
 	position: fixed;
 	inset: 0;
 	background:
-		radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
-		radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
-		radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
-		radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
-		linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
+		radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.085) 0%, rgba(212, 180, 117, 0.028) 38%, transparent 66%),
+		radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.055) 0%, transparent 72%),
+		radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.038) 0%, transparent 74%),
+		radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.045) 0%, transparent 70%),
+		linear-gradient(180deg, #121014 0%, #0B0A0C 34%, #09090A 100%);
 	pointer-events: none;
 }
 
@@ -130,7 +132,7 @@
 	padding: 30rpx 28rpx;
 	border: 1rpx solid rgba(255, 255, 255, 0.06);
 	border-radius: 16px;
-	background: linear-gradient(180deg, #191920 0%, #121216 100%);
+	background: linear-gradient(180deg, #151519 0%, #101013 100%);
 	animation: rise-in 0.45s ease both;
 	box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
 }
@@ -141,10 +143,10 @@
 	overflow: hidden;
 	border-color: rgba(226, 190, 122, 0.22);
 	background:
-		radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.15) 0%, transparent 62%),
-		linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+		radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.085) 0%, transparent 62%),
+		linear-gradient(158deg, #1E1912 0%, #171415 44%, #111013 100%);
 	box-shadow:
-		inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+		inset 0 1rpx 0 rgba(255, 232, 186, 0.1),
 		0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
 }
 
@@ -156,7 +158,7 @@
 	left: 12%;
 	right: 12%;
 	height: 2rpx;
-	background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
+	background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.4), transparent);
 }
 
 .hero-card::after {
@@ -224,7 +226,7 @@
 	font-weight: 800;
 	line-height: 1.1;
 	letter-spacing: 1rpx;
-	text-shadow: 0 0 26rpx rgba(240, 196, 110, 0.28);
+	text-shadow: 0 0 26rpx rgba(240, 196, 110, 0.16);
 }
 
 .stat-row {
@@ -239,7 +241,7 @@
 	padding: 18rpx;
 	border: 1rpx solid rgba(226, 190, 122, 0.14);
 	border-radius: 12rpx;
-	background: linear-gradient(180deg, rgba(226, 190, 122, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+	background: linear-gradient(180deg, rgba(226, 190, 122, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
 	box-shadow: inset 0 1rpx 0 rgba(255, 236, 196, 0.07);
 }
 

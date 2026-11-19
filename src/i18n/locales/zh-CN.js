@@ -2791,6 +2791,7 @@ export default {
       continueBetting: '继续投注',
       viewBets: '查看注单',
       successSummary: '{count} 注 · ${amount}',
+      successSummaryOne: '1 注 · ${amount}',
       guide: {
         step1: '在这里切换「手选 / 机选」投注模式',
         step2: '选择要投注的场次，支持多选',
@@ -4049,6 +4050,8 @@ export default {
     rule: '从 1 到 28 里选择号码，最多 {count} 个。命中越多，奖金越高。',
     disclaimer: '参与即表示接受条款与条件。请理性游戏。仅限 18 岁以上。',
     betOk: '投注成功',
+    successSummary: '{count} 注 · ${amount}',
+    successSummaryOne: '1 注 · ${amount}',
     betTooMany: '一次最多 {count} 注',
     sessionClosed: '这场已截止',
     notOpen: '暂未开放',

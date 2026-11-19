@@ -2791,6 +2791,7 @@ export default {
       continueBetting: 'Keep betting',
       viewBets: 'View bets',
       successSummary: '{count} bets · ${amount}',
+      successSummaryOne: '1 bet · ${amount}',
       guide: {
         step1: 'Switch between manual and quick pick mode here',
         step2: 'Pick one or more draws to bet on',
@@ -4049,6 +4050,8 @@ export default {
     rule: 'Pick numbers from 1 to 28, up to {count}. More hits, higher prize.',
     disclaimer: 'By playing you accept the Terms. Play responsibly. 18+ only.',
     betOk: 'Bet placed',
+    successSummary: '{count} plays · ${amount}',
+    successSummaryOne: '1 play · ${amount}',
     betTooMany: 'Up to {count} bets at a time',
     sessionClosed: 'Sales closed',
     notOpen: 'Not open',

@@ -155,13 +155,17 @@
 				<text>{{ $t('bet.mobileStep.play') }}</text>
 			</view>
 		</view>
+
+		<!-- 投注成功提示：2s 后自动消失，底部进度条同步走完 -->
+		<bet-success-toast ref="betSuccessToast" />
 	</view>
 </template>
 
 <script>
 	import { getChispazoConfig, getChispazoSessions, placeChispazoBet } from '@/api/chispazo.js'
 	import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
-	import { showToast } from '@/utils/toast.js'
+	// 投注成功提示:与 TRIS 投注页共用同一组件(同一套深灰卡片 + 左侧金条 + 倒计时进度条)
+	import BetSuccessToast from '@/components/bet-success-toast/bet-success-toast.vue'
 	import { refreshGlobalUserInfo, subscribeGlobalState } from '@/store/global-state.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import {
@@ -215,7 +219,7 @@
 
 	export default {
 		name: 'Hispazoo',
-		components: { PlayPageHeader },
+		components: { PlayPageHeader, BetSuccessToast },
 		data() {
 			return {
 				numbers: Array.from({ length: NUMBER_MAX }, (_, index) => index + 1),
@@ -473,13 +477,22 @@
 					.filter((number) => Number.isFinite(number))
 					.sort((a, b) => a - b)
 				this.betting = true
+				// 提示里的注数/金额必须在 clearSelection() 之前取，否则读到的是清空后的 0
+				const betCount = this.combosTotal * Math.max(this.pickedSessions.length, 1)
+				const betAmount = this.formatMoney(this.stakeAmount)
 				placeChispazoBet({
 					batchNos: chosen.map((item) => String(item.batchNo)),
 					playCount: Number(this.selectedHits),
 					ticketAmount,
 					numbers
 				}).then(() => {
-					showToast.success(this.$t('hispazoo.betOk'))
+					const summaryKey = betCount === 1 ? 'hispazoo.successSummaryOne' : 'hispazoo.successSummary'
+					if (this.$refs.betSuccessToast) {
+						this.$refs.betSuccessToast.show({
+							title: this.$t('hispazoo.betOk'),
+							detail: this.$t(summaryKey, { count: betCount, amount: betAmount })
+						})
+					}
 					this.clearSelection()
 					refreshGlobalUserInfo({ force: true }).catch(() => {})
 				}).catch(() => {}).finally(() => {
