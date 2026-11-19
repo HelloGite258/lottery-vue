@@ -772,15 +772,17 @@
 			<view class="content-spacer"></view>
 		</scroll-view>
 
-		<!-- 提交成功轻反馈：顶部提示（2s） -->
-		<view v-if="successToastVisible" class="success-toast">
+		<!-- 提交成功反馈：顶部卡片（2s，底部进度条走完即消失）
+		     :key 保证连投多注时整条动画重播，不会「第二次只改文案不动画」 -->
+		<view v-if="successToastVisible" :key="successToastKey" class="success-toast">
 			<view class="success-toast-badge">
-				<uni-icons type="checkmarkempty" size="16" color="#09090B"></uni-icons>
+				<uni-icons type="checkmarkempty" size="16" color="#C9A663"></uni-icons>
 			</view>
 			<view class="success-toast-copy">
 				<text class="success-toast-title">{{ $t('bet.betSuccess') }}</text>
 				<text class="success-toast-sub">{{ successToastDetail }}</text>
 			</view>
+			<view class="success-toast-bar"></view>
 		</view>
 
 		<!-- 底部查看注单浮动按钮：已下线（右上角有常驻的历史注单入口）
@@ -1191,6 +1193,8 @@ export default {
 			// 提交成功轻反馈：顶部提示 + 底部临时查看注单按钮
 			successToastVisible: false,
 			successToastDetail: '',
+			// 每次成功投注自增，配合 :key 强制重播提示动画
+			successToastKey: 0,
 			viewBetsVisible: false,
 			// 首次进入分步引导
 			guideVisible: false,
@@ -5393,8 +5397,11 @@ export default {
 			this.scrollManualToTop()
 		},
 		showBetSuccessFeedback(count, amountText) {
-			this.successToastDetail = this.$t('bet.mobileStep2.successSummary', { count, amount: amountText })
+			// 单注用单数文案：西语/英语不加这条会显示 "1 apuestas" / "1 bets"
+			const summaryKey = Number(count) === 1 ? 'bet.mobileStep2.successSummaryOne' : 'bet.mobileStep2.successSummary'
+			this.successToastDetail = this.$t(summaryKey, { count, amount: amountText })
 			this.successToastVisible = true
+			this.successToastKey += 1
 			clearTimeout(this._successToastTimer)
 			this._successToastTimer = setTimeout(() => {
 				this.successToastVisible = false
@@ -6083,7 +6090,12 @@ page,
 	50% { opacity: 1; transform: scale(1.15); }
 }
 
-/* ===== 提交成功轻反馈 ===== */
+/* ===== 提交成功反馈 =====
+   与 CHISPAZO 投注页保持同一套（那边走全局 msg-toast）：中性深灰卡片 + 左侧竖向金条
+   + 暗金圆形徽章 + 暖白标题，金色只做点缀，不做大面积填充（金底太亮，压过页面内容）。
+   注意：底色/字色一律写死，不用 var(--th-chrome) / var(--th-on-accent)。
+   本页 .manual-page 把这两个变量覆盖成 #09090B 与 #111111，
+   历史上就是它们把提示变成黑字压黑底（对比度 1.05:1），用户以为提示消失了。 */
 .success-toast {
 	position: fixed;
 	z-index: 220;
@@ -6091,21 +6103,36 @@ page,
 	left: 50%;
 	display: flex;
 	align-items: center;
-	gap: 16rpx;
-	max-width: 82vw;
-	padding: 16rpx 30rpx 16rpx 16rpx;
-	border: 1rpx solid rgba(255, 255, 255, 0.22);
-	border-radius: 999rpx;
-	/* 底色跟当前主题：浅色（实际是黑金）用 --th-chrome，深色没有该变量时用同色兜底 */
-	background: linear-gradient(160deg, var(--th-chrome, #267a3d), var(--th-chrome-deep, #185b2e));
+	gap: 18rpx;
+	max-width: 86vw;
+	/* 底部预留 20rpx 给进度条，文字不会被压到 */
+	padding: 16rpx 30rpx 20rpx 22rpx;
+	border-radius: 20rpx;
+	overflow: hidden;
+	border: 1rpx solid rgba(255, 255, 255, 0.12);
+	/* 取 CHISPAZO 提示条的实测色：卡片 #2D2D31 附近，比页面黑底亮一档但不抢眼 */
+	background: linear-gradient(180deg, rgba(49, 49, 54, 0.97) 0%, rgba(41, 41, 45, 0.97) 100%);
 	box-shadow:
-		0 14rpx 34rpx rgba(var(--th-shadow-rgb), 0.42),
-		0 0 26rpx rgba(var(--th-accent-rgb), 0.35),
-		inset 0 1rpx 0 rgba(255, 255, 255, 0.28);
+		0 16rpx 40rpx rgba(0, 0, 0, 0.55),
+		inset 0 1rpx 0 rgba(255, 255, 255, 0.07);
+	backdrop-filter: blur(16rpx);
+	-webkit-backdrop-filter: blur(16rpx);
 	pointer-events: none;
-	/* 生命周期动画与 2s 隐藏定时器对齐：淡入 → 停留 → 淡出 */
+	/* 生命周期与 2s 隐藏定时器对齐：淡入 → 停留 → 淡出 */
 	animation: successToastLife 2000ms ease both;
 	transform: translateX(-50%);
+}
+
+/* 左侧竖向金条：CHISPAZO 那条的身份标识，只占 6rpx，不发光不外扩 */
+.success-toast::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 14rpx;
+	bottom: 14rpx;
+	width: 6rpx;
+	border-radius: 0 4rpx 4rpx 0;
+	background: #c9a663;
 }
 
 .success-toast-badge {
@@ -6113,11 +6140,12 @@ page,
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 52rpx;
-	height: 52rpx;
+	width: 54rpx;
+	height: 54rpx;
 	border-radius: 50%;
-	background: var(--th-white);
-	box-shadow: 0 4rpx 12rpx rgba(var(--th-shadow-rgb), 0.18);
+	/* 暗金：18% 金底 + 金色对勾，跟 CHISPAZO 一致；不用亮金实心圆 */
+	background: rgba(201, 166, 99, 0.18);
+	animation: successBadgePop 420ms ease-out both;
 }
 
 .success-toast-copy {
@@ -6125,30 +6153,60 @@ page,
 	flex-direction: column;
 	gap: 4rpx;
 	min-width: 0;
+	overflow: hidden;
 }
 
-/* 底色是金色或深绿，字用按钮上的深色，避免白字压在金底上看不清 */
 .success-toast-title {
-	color: var(--th-on-accent);
-	font-size: 26rpx;
-	font-weight: 900;
-	line-height: 1.15;
+	display: block;
+	color: #ede5d4;
+	font-size: 27rpx;
+	font-weight: 800;
+	letter-spacing: 0.2rpx;
+	line-height: 1.2;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .success-toast-sub {
-	color: var(--th-on-accent);
+	display: block;
+	/* 注数/金额用金色：这是用户最关心的信息，压灰后一眼扫不到 */
+	color: #c9a663;
 	font-size: 21rpx;
 	font-weight: 700;
-	line-height: 1.15;
+	line-height: 1.25;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 底部进度条：2s 走完 = 提示消失，用户知道还剩多久（CHISPAZO 没有，这里保留） */
+.success-toast-bar {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	height: 3rpx;
+	width: 100%;
+	background: linear-gradient(90deg, rgba(201, 166, 99, 0.9) 0%, rgba(201, 166, 99, 0.35) 100%);
+	transform-origin: left center;
+	animation: successToastBar 2000ms linear both;
 }
 
 @keyframes successToastLife {
-	0% { opacity: 0; transform: translateX(-50%) translateY(-14rpx) scale(0.96); }
+	0% { opacity: 0; transform: translateX(-50%) translateY(-14rpx) scale(0.97); }
 	9% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-	86% { opacity: 1; }
-	100% { opacity: 0; }
+	86% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+	100% { opacity: 0; transform: translateX(-50%) translateY(-6rpx) scale(0.99); }
+}
+
+@keyframes successBadgePop {
+	0% { transform: scale(0.86); opacity: 0; }
+	100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes successToastBar {
+	0% { transform: scaleX(1); }
+	100% { transform: scaleX(0); }
 }
 
 .view-bets-float {
