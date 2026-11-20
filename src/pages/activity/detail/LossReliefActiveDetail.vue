@@ -77,7 +77,16 @@
 <script>
 	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { queryLossRelief } from '@/api/campaigns.js'
+	import { getLocale } from '@/i18n/index.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+
+	/* 后台几个文案字段（activityName / description）是运营手填的**单语言**字符串，
+	   这条活动填的是中文。西语、英语页面直接显示就会穿帮（页头标题、页底描述都会是中文），
+	   所以统一在这里挡一道：非中文语种下，含中文的字段一律走 i18n 兜底。 */
+	const CJK_TEXT = /[\u3400-\u9FFF]/
+	function isChineseLocale() {
+		return /^zh/i.test(String(getLocale() || ''))
+	}
 
 	export default {
 		components: { ActivitySwitcher },
@@ -89,7 +98,9 @@
 		},
 		computed: {
 			titleText() {
-				return this.info.activityName || this.$t('lossReliefActivity.title')
+				const name = String(this.info.activityName || '').trim()
+				if (name && (isChineseLocale() || !CJK_TEXT.test(name))) return name
+				return this.$t('lossReliefActivity.title')
 			},
 			levels() {
 				return Array.isArray(this.info.levels) ? this.info.levels : []
@@ -100,6 +111,10 @@
 				const text = raw.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim()
 				const title = String(this.info.activityName || this.$t('lossReliefActivity.title')).trim()
 				if (!text || text === title) return ''
+				/* 这条活动的 description 就是中文「亏损救济金」（2026-11-20 用户截图实锤：
+				   规则卡末尾多出一块中文）。本页规则已全部走 i18n（ruleLossTitle 等），
+				   不依赖后端描述，所以非中文语种下含中文就整段不渲染。 */
+				if (!isChineseLocale() && CJK_TEXT.test(text)) return ''
 				return raw
 			}
 		},

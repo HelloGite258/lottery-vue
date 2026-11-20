@@ -629,56 +629,12 @@
 		</view>
 		-->
 
-		<view v-if="firstDepositPopupVisible" class="first-deposit-popup-mask" @tap="closeFirstDepositPopup">
-			<view class="first-deposit-popup-wrap" @tap.stop>
-				<view class="first-deposit-popup">
-					<view class="first-deposit-popup-hero">
-						<view class="first-deposit-popup-copy">
-							<view class="first-deposit-popup-badge-row">
-								<text class="first-deposit-popup-badge">{{ $t('home.firstDepositPopup.badge') }}</text>
-								<button class="first-deposit-popup-detail" @tap="goFirstDepositDetail">
-									{{ $t('home.firstDepositPopup.detail') }}
-									<uni-icons type="right" size="13" color="currentColor"></uni-icons>
-								</button>
-							</view>
-							<view class="first-deposit-popup-title-row">
-								<text class="first-deposit-popup-title">{{ $t('home.firstDepositPopup.title') }}</text>
-							</view>
-							<text class="first-deposit-popup-desc">{{ $t('home.firstDepositPopup.desc') }}</text>
-						</view>
-						<image class="first-deposit-popup-image" src="/static/active/activity-gift-chest-transparent.webp" mode="aspectFit"></image>
-					</view>
-					<scroll-view
-						v-if="firstDepositPopupTiers.length"
-						scroll-y
-						:show-scrollbar="false"
-						class="first-deposit-tier-grid"
-						:style="{ '--tier-viewport': firstDepositTierViewportHeight }"
-					>
-						<view class="first-deposit-tier-list">
-							<view
-								v-for="(tier, index) in firstDepositPopupTiers"
-								:key="tier.deposit"
-								:class="['first-deposit-tier-card', { 'is-even': index % 2 === 1, recommended: isFirstDepositTierSelected(tier), selected: isFirstDepositTierSelected(tier) }]"
-								@tap="selectFirstDepositTier(tier)"
-							>
-								<text class="first-deposit-tier-label">{{ $t('home.firstDepositPopup.deposit') }}</text>
-								<text class="first-deposit-tier-deposit">${{ formatFirstDepositAmount(tier.deposit) }}</text>
-								<text class="first-deposit-tier-bonus">+ ${{ formatFirstDepositAmount(tier.bonus) }} {{ $t('home.firstDepositPopup.bonus') }}</text>
-								<text v-if="tier.isRecommended" class="first-deposit-tier-recommended">{{ $t('home.firstDepositPopup.recommended') }}</text>
-							</view>
-						</view>
-					</scroll-view>
-					<button class="first-deposit-popup-action" @tap="goSelectedRecharge">
-						{{ $t('home.firstDepositPopup.mobileAction', { bonus: formatFirstDepositAmount(selectedFirstDepositTier && selectedFirstDepositTier.bonus) }) }}
-						<uni-icons type="arrow-right" size="17" color="currentColor"></uni-icons>
-					</button>
-				</view>
-				<button class="first-deposit-popup-close" @tap="closeFirstDepositPopup">
-					<uni-icons type="closeempty" size="25" color="var(--th-tx-strong)"></uni-icons>
-				</button>
-			</view>
-		</view>
+		<!-- 首充弹窗：视觉与档位交互全部收在组件内（green glass / VIP 页签 / 三栏档位） -->
+		<first-deposit-popup
+			:visible="firstDepositPopupVisible"
+			:activity="firstDepositActivity"
+			@close="closeFirstDepositPopup"
+		/>
 
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
@@ -725,7 +681,7 @@
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
-	import { buildFirstDepositPopupTiers, findEnabledFirstDepositActivity, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
+	import { findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { queryChispazoCountdown } from '@/api/chispazo.js'
 	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
@@ -735,6 +691,7 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
 	import HomeCommunity from '@/components/home-community/home-community.vue'
+	import FirstDepositPopup from '@/components/first-deposit-popup/first-deposit-popup.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
 	const LOBBY_BRAND_POSTERS = [
@@ -789,9 +746,9 @@
 	const REGISTER_BONUS_HEAD_AMOUNT = 100
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
 	const LOBBY_PAGE_SIZE = 12
-	/* 首充弹窗总开关：false = 暂时下线（不自动弹、点入口也不弹），弹窗模板 / 样式 / 接口全部保留，
-	   要恢复上线把这里改回 true 即可，别处不用动。 */
-	const FIRST_DEPOSIT_POPUP_ENABLED = false
+	/* 首充弹窗总开关：false = 暂时下线（不自动弹、点入口也不弹），弹窗组件 / 接口全部保留，
+	   要下线把这里改回 false 即可，别处不用动。 */
+	const FIRST_DEPOSIT_POPUP_ENABLED = true
 	/* 首页装饰动效节奏：每 7s 集中动 1.3s，其余 5.7s 所有装饰动画停摆。
 	   常驻 infinite 动画会让浏览器一直以满刷新率合成（实测首页常驻占满约 44% CPU 单核），
 	   这是「首页亮屏久了发烫」的主因；改成间歇后静止期实测回到 0%。 */
@@ -805,6 +762,7 @@
 			PwaInstallBanner,
 			HomeNoticeBar,
 			HomeCommunity,
+			FirstDepositPopup,
 			RegisterBonusWheel
 		},
 		props: {
@@ -934,7 +892,6 @@
 				trisWinFeed: buildTrisWinFeed(12),
 				firstDepositPopupVisible: false,
 				firstDepositPopupDismissed: false,
-				selectedFirstDepositDeposit: null,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unsubscribeGameBetConfig: null,
@@ -1210,31 +1167,6 @@
 				// 那种固定字段 —— 渠道表是可扩展的，写死字段名以后加渠道又得改这里
 				return buildSocialChannels(this.gameBaseSet && this.gameBaseSet.base)
 					.filter((item) => this.dismissedSocialKeys.indexOf(item.key) === -1)
-			},
-			firstDepositPopupTiers() {
-				return buildFirstDepositPopupTiers(this.firstDepositActivity).map((tier, index) => ({
-					...tier,
-					isRecommended: index === 0
-				}))
-			},
-			firstDepositTierViewportHeight() {
-				const visibleCount = Math.min(5, this.firstDepositPopupTiers.length)
-				if (!visibleCount) return '0px'
-				const cardHeight = 78
-				const gap = 8
-				const topInset = 14
-				const bottomInset = 8
-				const total = visibleCount * cardHeight + Math.max(0, visibleCount - 1) * gap + topInset + bottomInset
-				// 内联 style 不走构建期的 rpx→vw 转换，直接写 "Nrpx" 是非法值会让 max-height 整条失效（列表无法滚动），
-				// 这里用 calc + vw 等价换算（1rpx = 100vw / 750）
-				return `calc(${total} * 100vw / 750)`
-			},
-			recommendedFirstDepositTier() {
-				return this.firstDepositPopupTiers.find((item) => item.isRecommended) || null
-			},
-			selectedFirstDepositTier() {
-				const selected = Number(this.selectedFirstDepositDeposit)
-				return this.firstDepositPopupTiers.find((item) => Number(item.deposit) === selected) || this.recommendedFirstDepositTier
 			},
 			drawHubSchedules() {
 				return Array.isArray(this.homeData.todayDraws) ? this.homeData.todayDraws : []
@@ -1850,7 +1782,7 @@
 			openFirstDepositActivity() {
 				if (!FIRST_DEPOSIT_POPUP_ENABLED) return
 				if (!this.firstDepositActivity) return
-				this.selectedFirstDepositDeposit = Number(this.recommendedFirstDepositTier && this.recommendedFirstDepositTier.deposit) || null
+				// 档位默认选中（推荐档）+ VIP 页签状态都在弹窗组件内部算，这里只负责打开
 				this.firstDepositPopupVisible = true
 			},
 			tryOpenFirstDepositPopupAfterAuth() {
@@ -1877,7 +1809,6 @@
 				}
 				if (!this.firstDepositActivity) return
 				clearPendingFirstDepositPopup()
-				this.selectedFirstDepositDeposit = Number(this.recommendedFirstDepositTier && this.recommendedFirstDepositTier.deposit) || null
 				this.firstDepositPopupVisible = true
 			},
 			closeFirstDepositPopup() {
@@ -1886,36 +1817,8 @@
 				this.firstDepositPopupDismissed = true
 				this.firstDepositPopupVisible = false
 			},
-			goFirstDepositDetail() {
-				if (!this.firstDepositActivity) return
-				this.firstDepositPopupVisible = false
-				saveActivityDetailContext('first-deposit', this.firstDepositActivity)
-				navigateToWithProgress({ url: '/activity/first-deposit' })
-			},
-			selectFirstDepositTier(tier) {
-				if (!tier) return
-				this.selectedFirstDepositDeposit = Number(tier.deposit)
-			},
-			isFirstDepositTierSelected(tier) {
-				return !!tier && !!this.selectedFirstDepositTier && Number(tier.deposit) === Number(this.selectedFirstDepositTier.deposit)
-			},
-			goSelectedRecharge() {
-				const tier = this.selectedFirstDepositTier
-				if (!tier) {
-					this.goFirstDepositDetail()
-					return
-				}
-				this.firstDepositPopupVisible = false
-				saveRechargePrefillAmount(tier.deposit)
-				openRecharge()
-			},
-			formatFirstDepositAmount(value) {
-				const amount = Number(value || 0)
-				return amount.toLocaleString('en-US', {
-					minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-					maximumFractionDigits: 2
-				})
-			},
+			// 详情跳转 / 档位选中 / 跳充值全部搬进 first-deposit-popup 组件，
+			// 首页只保留「是否可见」这一个状态，避免同一套逻辑两处维护。
 			openTelegramSupport() {
 				const rawUrl = this.telegramSupportUrl
 				if (!rawUrl) return
@@ -2787,9 +2690,20 @@
 			openQuickPage(url) {
 				navigateToWithProgress({ url })
 			},
-			// 首页活动横幅：to 为空的是「暂无落地页」的档位，不跳也不给按压反馈
+			// 首页活动横幅：「首充」不走详情页，直接弹窗口（选中档位 → 充值一步到位）；
+			// 其余 to 为空的是「暂无落地页」的档位，不跳也不给按压反馈
 			openActivityBanner(banner) {
-				if (!banner || !banner.to) return
+				if (!banner) return
+				if (banner.id === 'first-deposit') {
+					if (FIRST_DEPOSIT_POPUP_ENABLED && this.firstDepositActivity) {
+						this.openFirstDepositActivity()
+						return
+					}
+					// 活动没拉到 / 开关关着：退回详情页，不让点击变成「点了没反应」
+					if (banner.to) this.openQuickPage(banner.to)
+					return
+				}
+				if (!banner.to) return
 				this.openQuickPage(banner.to)
 			},
 			// 游戏分类：带 categoryId（及来源品牌）进 slot-games；无分类数据则进全部游戏
@@ -7587,259 +7501,7 @@
 		box-shadow: 0 4rpx 12rpx rgba(var(--th-shadow-rgb), 0.36);
 	}
 
-	.first-deposit-popup-mask {
-		position: fixed;
-		inset: 0;
-		z-index: 80;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		padding: 42rpx;
-		background: rgba(0, 0, 0, 0.68);
-		backdrop-filter: blur(10rpx);
-	}
-
-	.first-deposit-popup {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		overflow: hidden !important;
-		box-sizing: border-box;
-		width: 100%;
-		max-width: 620rpx;
-		max-height: calc(var(--real-vh, 100lvh) - 210rpx);
-		padding: calc(16px + 12px) calc(12px + 12px) calc(12px + 12px);
-		border: 1px solid rgba(212, 175, 115, 0.22) !important;
-		border-radius: 20px !important;
-		background-color: #131315 !important;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
-		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55) !important;
-	}
-
-	.first-deposit-popup-wrap {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: 100%;
-		max-width: 620rpx;
-	}
-
-	.first-deposit-popup-close {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 66rpx;
-		height: 66rpx;
-		margin-top: 26rpx;
-		padding: 0;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.7);
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.12);
-		box-shadow: 0 8rpx 18rpx rgba(var(--th-shadow-rgb), 0.22);
-	}
-
-	.first-deposit-popup-close::after,
-	.first-deposit-popup-action::after {
-		border: none;
-	}
-
-	.first-deposit-popup-hero {
-		position: relative;
-		flex-shrink: 0;
-		min-height: 218rpx;
-		padding-right: 0;
-	}
-
-	.first-deposit-popup-copy {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		flex: 1;
-		min-width: 0;
-	}
-
-	.first-deposit-popup-image {
-		position: absolute;
-		right: -8rpx;
-		bottom: -6rpx;
-		width: 172rpx;
-		height: 158rpx;
-		margin: 0;
-		filter: drop-shadow(0 12rpx 14rpx rgba(var(--th-shadow-rgb), 0.26));
-	}
-
-	.first-deposit-popup-badge {
-		padding: 7rpx 14rpx;
-		border-radius: 999rpx;
-		background: rgba(255, 210, 102, 0.16);
-		color: #ffd66e;
-		font-size: 20rpx;
-		font-weight: 900;
-	}
-
-	.first-deposit-popup-badge-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		width: 100%;
-		padding-right: 2rpx;
-	}
-
-	.first-deposit-popup-title {
-		display: block;
-		flex: 1;
-		min-width: 0;
-		color: #fff2c6;
-		font-size: 30rpx;
-		font-weight: 950;
-		line-height: 1.18;
-		white-space: nowrap;
-	}
-
-	.first-deposit-popup-title-row {
-		display: flex;
-		align-items: center;
-		width: 100%;
-		margin-top: 14rpx;
-	}
-
-	.first-deposit-popup-detail {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		margin-left: auto;
-		gap: 1rpx;
-		min-width: 96rpx;
-		height: 42rpx;
-		padding: 0 8rpx;
-		border: 1rpx solid rgba(255, 214, 106, 0.52);
-		border-radius: 999rpx;
-		background: rgba(255, 215, 113, 0.1);
-		color: #ffd66e;
-		font-size: 17rpx;
-		font-weight: 900;
-	}
-
-	.first-deposit-popup-detail::after {
-		border: none;
-	}
-
-	.first-deposit-popup-desc {
-		display: block;
-		width: calc(100% - 178rpx);
-		margin-top: 14rpx;
-		color: rgba(var(--th-tx-rgb), 0.74);
-		font-size: 23rpx;
-		font-weight: 700;
-		line-height: 1.45;
-	}
-
-	.first-deposit-tier-grid {
-		flex: 1 1 auto;
-		box-sizing: border-box;
-		width: 100%;
-		height: auto !important;
-		min-height: 0;
-		max-height: var(--tier-viewport, 430rpx);
-		margin-top: 22rpx;
-		overflow-x: hidden !important;
-		overflow-y: auto !important;
-		-webkit-overflow-scrolling: touch;
-	}
-
-	.first-deposit-tier-list {
-		display: flex;
-		flex-direction: column;
-		box-sizing: border-box;
-		gap: 8rpx;
-		padding-top: 14rpx;
-		padding-bottom: 6rpx;
-	}
-
-	.first-deposit-tier-card {
-		position: relative;
-		display: flex;
-		align-items: center;
-		box-sizing: border-box;
-		flex: 0 0 78rpx;
-		height: 78rpx;
-		padding: 12rpx 18rpx;
-		border: 1rpx solid rgba(255, 215, 113, 0.18);
-		border-radius: 12rpx;
-		background: rgba(255, 220, 126, 0.11);
-		transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
-	}
-
-	.first-deposit-tier-card.is-even {
-		background: rgba(var(--th-ink-rgb), 0.045);
-	}
-
-	.first-deposit-tier-card.recommended {
-		border-color: rgba(255, 215, 113, 0.72);
-		background: linear-gradient(90deg, rgba(255, 218, 118, 0.18), rgba(var(--th-ink-rgb), 0.06));
-		box-shadow: inset 3rpx 0 0 #f2b83e;
-	}
-
-	.first-deposit-tier-card.selected,
-	.first-deposit-tier-card.selected.is-even {
-		border-color: rgba(255, 215, 113, 0.72);
-		background: linear-gradient(90deg, rgba(255, 218, 118, 0.18), rgba(var(--th-ink-rgb), 0.06));
-		box-shadow: inset 3rpx 0 0 #f2b83e;
-	}
-
-	.first-deposit-tier-label {
-		color: rgba(var(--th-tx-rgb), 0.58);
-		font-size: 18rpx;
-		font-weight: 800;
-		width: 116rpx;
-	}
-
-	.first-deposit-tier-deposit {
-		flex: 1;
-		color: var(--th-tx-strong);
-		font-size: 27rpx;
-		font-weight: 950;
-	}
-
-	.first-deposit-tier-bonus {
-		margin-left: 16rpx;
-		color: #ffd66e;
-		font-size: 19rpx;
-		font-weight: 900;
-	}
-
-	.first-deposit-tier-recommended {
-		position: absolute;
-		top: -10rpx;
-		right: 12rpx;
-		padding: 3rpx 10rpx;
-		border-radius: 999rpx;
-		background: #f2b83e;
-		color: #3a2605;
-		font-size: 16rpx;
-		font-weight: 950;
-	}
-
-	.first-deposit-popup-action {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		gap: 6rpx;
-		width: 100%;
-		height: 88rpx;
-		margin-top: 26rpx;
-		border: none;
-		border-radius: 16rpx;
-		background: linear-gradient(135deg, #fff0a3, #e7a52d);
-		color: #18220f;
-		font-size: 27rpx;
-		font-weight: 950;
-		box-shadow: 0 4rpx 12rpx rgba(var(--th-shadow-rgb), 0.28);
-	}
-
+	/* 首充弹窗样式已迁到 components/first-deposit-popup/first-deposit-popup.vue */
 	.home-side-ad-close::after {
 		border: none;
 	}

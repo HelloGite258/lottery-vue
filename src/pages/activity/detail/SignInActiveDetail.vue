@@ -1,17 +1,20 @@
 <template>
-	<view class="campaign-page">
-		<view class="page-bg"></view>
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
-			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ titleText }}</text>
-				<text class="header-subtitle">{{ $t('signInActivity.streak', { day: info.signInDay || 0 }) }}</text>
+	<view class="campaign-layer">
+		<!-- 遮罩：点一下等同关闭（带下滑退场，不是硬切） -->
+		<view :class="['layer-mask', closing && 'is-closing']" @tap="closeSheet"></view>
+		<view :class="['campaign-page', 'is-sheet', closing && 'is-closing']">
+			<view class="page-bg"></view>
+			<view class="page-header">
+				<view class="header-copy">
+					<text class="header-title">{{ titleText }}</text>
+					<text class="header-subtitle">{{ $t('signInActivity.streak', { day: info.signInDay || 0 }) }}</text>
+				</view>
+				<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
+				<activity-switcher v-if="false" :current-id="5"  />
+				<view class="close-btn" @tap="closeSheet">
+					<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.82)"></uni-icons>
+				</view>
 			</view>
-			<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
-			<activity-switcher v-if="false" :current-id="5"  />
-		</view>
 		<scroll-view scroll-y class="content-scroll">
 			<view class="page-content">
 				<view v-if="loading" class="state-text"><text>{{ $t('common.loading') }}</text></view>
@@ -74,19 +77,19 @@
 					</view>
 					<view class="section-card">
 						<text class="section-title">{{ $t('signInActivity.daysStrip', { n: days.length || 7 }) }}</text>
-						<scroll-view scroll-x class="day-strip">
-							<view class="strip-row">
-								<view
-									v-for="(day, index) in days"
-									:key="index"
-									:class="['strip-cell', 'is-' + dayState(day)]"
-								>
-									<text class="cell-day">{{ $t('signInActivity.day', { n: day.signInDay }) }}</text>
-									<text class="cell-money">{{ money(day.rewardMoney) }}</text>
-									<text class="cell-badge">{{ dayState(day) === 'done' ? '✓ ' : '' }}{{ dayStateText(day) }}</text>
-								</view>
+						<!-- 原来是横向滑动条：一屏只露 4 天多一点，右侧没露出半个卡片就等于没提示。
+						     改成 4 列换行网格，7 天一眼全看完（对照弹窗设计稿的日卡排布） -->
+						<view class="strip-grid">
+							<view
+								v-for="(day, index) in days"
+								:key="index"
+								:class="['strip-cell', 'is-' + dayState(day)]"
+							>
+								<text class="cell-day">{{ $t('signInActivity.day', { n: day.signInDay }) }}</text>
+								<text class="cell-money">{{ money(day.rewardMoney) }}</text>
+								<text class="cell-badge">{{ dayState(day) === 'done' ? '✓ ' : '' }}{{ dayStateText(day) }}</text>
 							</view>
-						</scroll-view>
+						</view>
 					</view>
 					<view class="section-card">
 						<view class="cal-head">
@@ -151,15 +154,24 @@
 				</template>
 			</view>
 		</scroll-view>
+		</view>
 	</view>
 </template>
 
 <script>
 	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { queryDailySignIn, signDailySignIn } from '@/api/campaigns.js'
+	import { getLocale } from '@/i18n/index.js'
 	import { isLoggedIn, getAuthSession } from '@/utils/auth-storage.js'
 	import { showLoginRequiredConfirm } from '@/utils/auth-navigation.js'
-	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
+	import { navigateBackWithProgress } from '@/utils/route-progress.js'
+
+	/* 后台 activityName / description 是运营手填的单语言字符串（实测是中文），
+	   西语、英语页面直接显示会穿帮，非中文语种下含中文就退回 i18n 文案。 */
+	const CJK_TEXT = /[\u3400-\u9FFF]/
+	function isChineseLocale() {
+		return /^zh/i.test(String(getLocale() || ''))
+	}
 
 	export default {
 		components: { ActivitySwitcher },
@@ -167,12 +179,18 @@
 			return {
 				loading: true,
 				acting: false,
+				/* 关闭中：遮罩淡出 + 面板下滑，动画播完再真正跳走，
+				   否则点 X 那一刻整页被路由瞬间换掉，看着像闪退 */
+				closing: false,
 				info: {}
 			}
 		},
 		computed: {
 			titleText() {
-				return this.info.activityName || this.$t('signInActivity.title')
+				const name = String(this.info.activityName || '').trim()
+				// 后台 activityName 是单语言文案，非中文语种下含中文就用 i18n 标题兜底
+				if (name && (isChineseLocale() || !CJK_TEXT.test(name))) return name
+				return this.$t('signInActivity.title')
 			},
 			days() {
 				return Array.isArray(this.info.signInParam) ? this.info.signInParam : []
@@ -317,6 +335,9 @@
 				const text = raw.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim()
 				const title = String(this.info.activityName || this.$t('signInActivity.title')).trim()
 				if (!text || text === title || text === '签到奖励') return ''
+				// 同亏损救济金页：后台 description 是单语言运营文案（中文），
+				// 非中文语种下整段含中文就不渲染，避免页底露出中文
+				if (!isChineseLocale() && CJK_TEXT.test(text)) return ''
 				return raw
 			}
 		},
@@ -380,16 +401,180 @@
 					.catch(() => {})
 					.finally(() => { this.acting = false })
 			},
+			/* 关闭：先播下滑退场（200ms），再走返回。
+			   改为 navigateBack 而不是 reLaunch('/home')——弹层是「就地打开」的，
+			   从活动中心点开再关掉应该回到活动中心；只有直接开链接（无上一页）才回落首页 */
+			closeSheet() {
+				if (this.closing) return
+				this.closing = true
+				clearTimeout(this._closeTimer)
+				this._closeTimer = setTimeout(() => {
+					this._closeTimer = null
+					this.goBack()
+				}, 200)
+			},
 			goBack() {
-				startDualPageSlide('back')
-				reLaunchWithProgress({ url: '/home' })
+				navigateBackWithProgress({ fallbackUrl: '/home' })
 			}
+		},
+		beforeDestroy() {
+			clearTimeout(this._closeTimer)
+		},
+		beforeUnmount() {
+			clearTimeout(this._closeTimer)
 		}
 	}
 </script>
 
 <style scoped>
 @import './campaign-detail.css';
+
+/* ═══════════════════════════════════════════════════════════════
+ * 底部弹出面板（对照弹窗设计稿）
+ * 结构：.campaign-layer（铺满视口、内容贴底）
+ *        ├─ .layer-mask   半透明遮罩，点一下关闭
+ *        └─ .campaign-page.is-sheet   圆角面板，从下方滑入
+ * 原来是一整页（页头带返回箭头 + 内容占满屏）。改成弹层后：
+ *   · 顶部两个大圆角 + 上滑入场，关掉时下滑退场
+ *   · 页头改为「大标题 + 副标题 + 右上圆形 X」，不再用返回箭头
+ *   · 面板高度写死 92vh，内部滚动区才有确定高度可分配
+ *     （只给 max-height 时父容器高度不确定，flex:1 + height:0 的
+ *      滚动区会被压成 0，内容直接消失）
+ * ═══════════════════════════════════════════════════════════════ */
+.campaign-layer {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+}
+
+.layer-mask {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.66);
+	animation: sheetMaskIn 220ms ease;
+}
+
+.layer-mask.is-closing {
+	animation: sheetMaskOut 200ms ease forwards;
+}
+
+.campaign-page.is-sheet {
+	position: relative;
+	z-index: 1;
+	height: 92vh;
+	height: 92dvh;
+	max-height: 92vh;
+	border-radius: 26px 26px 0 0;
+	background: #121116;
+	box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.62);
+	animation: sheetUp 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 顶沿一条极细暖光：遮罩是黑的、面板也是深的，没有这道线时
+   「弹层边缘」和「页面顶部」几乎分不出来（整块看起来像一张全屏页） */
+.campaign-page.is-sheet::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 10%;
+	right: 10%;
+	z-index: 3;
+	height: 1rpx;
+	background: linear-gradient(90deg, transparent, rgba(255, 236, 196, 0.3), transparent);
+	pointer-events: none;
+}
+
+.campaign-page.is-sheet.is-closing {
+	animation: sheetDown 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* 背景光晕原来是 position: fixed（铺满整屏），弹层里必须改成 absolute，
+   否则会把遮罩一起盖住、圆角也裁不到它 */
+.campaign-page.is-sheet .page-bg {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+/* 页头：去掉磨砂底与分隔线，改成弹窗式「标题 + 副标题 + X」 */
+.campaign-page.is-sheet .page-header {
+	padding: 26rpx 28rpx 12rpx;
+	background: transparent;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+
+.campaign-page.is-sheet .header-title {
+	font-size: 38rpx;
+	font-weight: 700;
+	letter-spacing: 0.5rpx;
+}
+
+.campaign-page.is-sheet .header-subtitle {
+	margin-top: 6rpx;
+	font-size: 23rpx;
+}
+
+.close-btn {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 62rpx;
+	height: 62rpx;
+	border: 1rpx solid rgba(var(--th-tx-rgb), 0.16);
+	border-radius: 50%;
+	background: rgba(var(--th-tx-rgb), 0.06);
+	transition: background 0.18s ease;
+}
+
+.close-btn:active {
+	background: rgba(var(--th-tx-rgb), 0.14);
+}
+
+/* 弹层里内容从页头下方开始，不需要原来「距页头 24rpx」那段空隙 */
+.campaign-page.is-sheet .page-content {
+	padding-top: 16rpx;
+}
+
+@keyframes sheetUp {
+	from {
+		transform: translateY(100%);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+@keyframes sheetDown {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes sheetMaskIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes sheetMaskOut {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
 
 /* ── 英雄卡上部：左侧连签文案，右侧周期进度环 ── */
 .hero-top {
@@ -517,29 +702,23 @@
 	line-height: 1.5;
 }
 
-/* ── 本轮奖励：横向滑动卡条 ── */
-.day-strip {
-	width: 100%;
-	white-space: nowrap;
-}
-
-.strip-row {
-	display: inline-flex;
-	gap: 14rpx;
-	padding-bottom: 6rpx;
+/* ── 本轮奖励：4 列日卡网格（原来横向滑动，右侧露半张卡也没提示） ── */
+.strip-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12rpx;
 }
 
 .strip-cell {
-	display: inline-flex;
+	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 6rpx;
-	width: 168rpx;
-	flex-shrink: 0;
-	padding: 22rpx 8rpx;
+	gap: 5rpx;
+	min-width: 0;
+	padding: 18rpx 6rpx;
 	border: 1rpx solid rgba(255, 255, 255, 0.05);
-	border-radius: 12rpx;
+	border-radius: 14rpx;
 	background: rgba(255, 255, 255, 0.03);
 	text-align: center;
 	transition: border-color 0.2s ease;
@@ -547,25 +726,26 @@
 
 .cell-day {
 	color: rgba(var(--th-tx-rgb), 0.58);
-	font-size: 21rpx;
+	font-size: 20rpx;
 	white-space: nowrap;
 }
 
 .cell-money {
 	color: var(--th-tx);
-	font-size: 28rpx;
+	font-size: 26rpx;
 	font-weight: 700;
 	white-space: nowrap;
 }
 
-/* 状态徽章：中性药丸 */
+/* 状态徽章：中性药丸。4 列并排后单格只剩 ~74px，
+   徽章字号和左右内边距都收一档，避免「Pendiente」被挤成两行 */
 .cell-badge {
-	margin-top: 4rpx;
-	padding: 4rpx 14rpx;
+	margin-top: 2rpx;
+	padding: 3rpx 10rpx;
 	border-radius: 999rpx;
 	background: rgba(255, 255, 255, 0.06);
 	color: rgba(var(--th-tx-rgb), 0.55);
-	font-size: 20rpx;
+	font-size: 17rpx;
 	font-weight: 600;
 	white-space: nowrap;
 }
