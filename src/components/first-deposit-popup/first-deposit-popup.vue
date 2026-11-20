@@ -366,7 +366,7 @@
 	.fdp-panel {
 		position: absolute;
 		top: 74rpx;
-		bottom: 31rpx;
+		bottom: 41rpx;
 		left: 50%;
 		z-index: 3;
 		width: 651rpx;
