@@ -45,32 +45,6 @@
 					</view>
 				</view>
 
-				<!-- VIP 等级页签：当前等级可点，更高等级带锁（与参考实现一致） -->
-				<view class="fdp-tabs">
-					<scroll-view scroll-x :show-scrollbar="false" class="fdp-tabs-scroll">
-						<view class="fdp-tabs-row">
-							<view
-								v-for="tab in vipTabs"
-								:key="'vip-' + tab"
-								:class="['fdp-tab', { 'is-active': tab === vipLevel }]"
-								@tap.stop="selectVip(tab)"
-							>
-								<text class="fdp-tab-text">VIP{{ tab }}</text>
-								<svg v-if="tab > vipLevel" class="fdp-tab-lock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-									<path
-										d="M20 10.5H3.5C2.67 10.5 2 11.17 2 12V21C2 22.66 3.34 24 5 24H18.5C20.16 24 21.5 22.66 21.5 21V12C21.5 11.17 20.83 10.5 20 10.5Z"
-										fill="currentColor"
-									/>
-									<path
-										d="M7.93 6.75C7.93 4.68 9.61 3 11.68 3C13.75 3 15.43 4.68 15.43 6.75V9H18.5V6.75C18.5 3.02 15.48 0 11.75 0C8.02 0 5 3.02 5 6.75V9H7.93V6.75Z"
-										fill="currentColor"
-									/>
-								</svg>
-							</view>
-						</view>
-					</scroll-view>
-				</view>
-
 				<!-- 卡片左右散落的金币（装饰，与参考坐标一致） -->
 				<image class="fdp-coin fdp-coin-l" src="/static/home/shouchong/coin-l.avif" mode="scaleToFill"></image>
 				<image class="fdp-coin fdp-coin-r" src="/static/home/shouchong/coin-l.avif" mode="scaleToFill"></image>
@@ -105,7 +79,7 @@
 									v-if="useSpanishArt"
 									class="fdp-hot"
 									src="/static/home/shouchong/ht-es.avif"
-									mode="aspectFit"
+									mode="scaleToFill"
 								></image>
 								<!-- 非西语种没有烧字素材，用同样尺寸的橙色小标签兜底 -->
 								<view v-else class="fdp-hot fdp-hot-fallback">
@@ -117,7 +91,7 @@
 				</view>
 			</view>
 
-			<!-- CTA 在卡片外：参考实现 top 466px（卡片高 385），即卡底下方 81px -->
+			<!-- CTA 在卡片外，紧贴卡底下方（16rpx ≈ 8px，与线上参考实现一致） -->
 			<view class="fdp-cta" @tap.stop="goRecharge">
 				<text class="fdp-cta-text">{{ $t('home.firstDepositPopup.cta') }}</text>
 			</view>
@@ -129,17 +103,22 @@
 <script>
 	import { getLocale } from '@/i18n/index.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
-	import { getVipLever } from '@/api/promotions.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { parseActivityParams, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
 
 	/* 首充弹窗：结构、坐标、配色全部取自参考实现（static_activity/65_vip-first-deposit/x04-gold）。
 	   设计尺寸 364×385，换算 rpx 的系数是 750/364 ≈ 2.0604，注释里保留原始 px 便于对照。 */
-	const MAX_VIP = 15
-	/* 设计稿整块尺寸（rpx 口径）与缩放上限 */
+	/* 设计稿整块尺寸（rpx 口径）。
+	   弹窗尺寸不再写死：卡片按屏幕宽度等比缩放（屏大就大、屏小就小），
+	   但左右始终留出固定比例的空隙，屏再宽也只放大到 MAX_BOX_WIDTH 为止。 */
 	const DESIGN_WIDTH = 750
-	const DESIGN_HEIGHT = 1241
+	/* 整块高度：礼盒探出 190 + 卡片 719 + 按钮间距 16 + 按钮 91 = 1016rpx */
+	const DESIGN_HEIGHT = 1016
+	/* 左右留白：每边 6% 屏宽，且不少于 16px（小屏也看得出边距） */
+	const SIDE_GAP_RATIO = 0.06
+	const MIN_SIDE_GAP = 16
+	/* 视觉宽度上限：平板 / 桌面浏览器再宽也不再放大，避免出现巨型弹窗 */
 	const MAX_BOX_WIDTH = 460
 
 	function isSpanishLocale() {
@@ -155,9 +134,7 @@
 		data() {
 			return {
 				selectedDeposit: null,
-				vipLevel: 2,
-				vipLevelLoaded: false,
-				/* 整块弹窗的等比缩放系数：设计稿按 750rpx 宽 + 1241rpx 高排的，
+				/* 整块弹窗的等比缩放系数：设计稿按 750rpx 宽 + 1016rpx 高排的，
 				   屏幕比例不一致时靠它把整块缩到一屏内（不再出现上下被裁） */
 				scale: 1,
 				/* 视口尺寸（px）：遮罩直接按它铺满，避开 100vh 在移动端浏览器里的地址栏误差 */
@@ -171,17 +148,13 @@
 				return { width: `${this.viewW}px`, height: `${this.viewH}px` }
 			},
 			fitStyle() {
+				// scale 恰好为 1 时不要写 transform：即使 matrix(1,0,0,1,0,0) 也会新建
+				// 层叠上下文，个别 iOS / Android WebView 版本会因此让卡内 overflow 滚动失效
+				if (Math.abs(this.scale - 1) < 0.001) return {}
 				return { transform: `scale(${this.scale})` }
 			},
 			useSpanishArt() {
 				return isSpanishLocale()
-			},
-			/* 当前等级起、到 VIP15 的页签（参考实现就是 VIP2 可点、3 以上带锁） */
-			vipTabs() {
-				const start = Math.max(1, Math.min(MAX_VIP, Number(this.vipLevel) || 2))
-				const list = []
-				for (let n = start; n <= MAX_VIP; n++) list.push(n)
-				return list
 			},
 			/* 后端 params 每条档位：depositAmountLimit / rewardMoney / modelType(2=百分比) */
 			allTiers() {
@@ -240,10 +213,13 @@
 				const hot = this.tiers[this.hotIndex] || this.tiers[0]
 				if (!this.selectedDeposit && hot) this.selectedDeposit = Number(hot.deposit) || null
 				this.updateScale()
-				this.loadVipLevel()
 			},
-			/* 等比缩放：设计稿整块 750rpx 宽 × 1241rpx 高（礼盒探出 190 + 卡片 793 + 按钮 91 + 间距 167）。
-			   取"高度放得下"和"宽度不超上限"两个约束里更小的那个，任何屏幕都能整块看见。 */
+			/* 自适应尺寸：卡片不写死宽度，跟着屏幕走。
+			   设计稿整块是 750rpx 宽 × 1016rpx 高（礼盒探出 190 + 卡片 719 + 按钮 91 + 间距 16），
+			   rpx 本身就等于 vw/750，所以只要算一个整体 scale：
+			   - 宽度：视觉宽度 = min(屏宽 - 两侧留白, 460)，小屏两侧留 16px、大屏留 6%，
+			     于是 375 屏约 330px、447 屏约 402px，屏越大弹窗越大且两边一定有空白；
+			   - 高度：整块不超过可视高度的 94%（上下各留 3%），矮屏时按高度让步。 */
 			updateScale() {
 				let vw = 375
 				let vh = 667
@@ -253,33 +229,14 @@
 					vh = Number(info.windowHeight) || vh
 				} catch (err) {}
 				const designH = vw * DESIGN_HEIGHT / DESIGN_WIDTH
+				const sideGap = Math.max(MIN_SIDE_GAP, vw * SIDE_GAP_RATIO)
+				const targetW = Math.min(vw - sideGap * 2, MAX_BOX_WIDTH)
+				const byWidth = targetW / vw
 				const byHeight = (vh * 0.94) / designH
-				const byWidth = MAX_BOX_WIDTH / vw
-				const next = Math.min(1, byHeight, byWidth)
+				const next = Math.min(byWidth, byHeight)
 				this.viewW = vw
 				this.viewH = vh
 				this.scale = Math.max(0.2, Math.round(next * 1000) / 1000)
-			},
-			loadVipLevel() {
-				if (this.vipLevelLoaded) return
-				const session = getAuthSession()
-				if (!session || !session.token) return
-				this.vipLevelLoaded = true
-				getVipLever()
-					.then((data) => {
-						const info = data || {}
-						const level = Number(
-							info.vip_lever != null ? info.vip_lever
-								: info.vipLever != null ? info.vipLever
-									: info.lever
-						)
-						if (Number.isFinite(level) && level > 0) this.vipLevel = Math.min(MAX_VIP, level)
-					})
-					.catch(() => {})
-			},
-			selectVip(tab) {
-				// 更高等级带锁，点击无反应（与参考实现一致）
-				if (Number(tab) > Number(this.vipLevel)) return
 			},
 			selectTier(tier) {
 				if (!tier) return
@@ -362,11 +319,13 @@
 		to { opacity: 1; transform: translateY(0) scale(1); }
 	}
 
-	/* ── 卡片本体：h5-bg.avif 拉伸铺满 364×385 ── */
+	/* ── 卡片本体：h5-bg.avif 拉伸铺满 364×349 ──
+	   参考页是 364×385，高度里含 36px 的 VIP 页签区。页签去掉后必须把卡片同高收掉，
+	   否则那 36px 会变成标题下方一条空带（"空白太多"）。 */
 	.fdp-stage {
 		position: relative;
 		width: 100%;
-		height: 793rpx;
+		height: 719rpx;
 		background-image: url('/static/home/shouchong/h5-bg.avif');
 		background-size: 100% 100%;
 		background-repeat: no-repeat;
@@ -397,14 +356,15 @@
 		pointer-events: none;
 	}
 
-	/* ── 毛玻璃面板：316×324，top 35.91px ── */
+	/* ── 毛玻璃面板：316×324 宽，底边必须和档位列表底边对齐 ──
+	     一旦面板比列表多探出几像素，就会在最后一行下方留一条浅色横带（"白白的一条"）。 */
 	.fdp-panel {
 		position: absolute;
 		top: 74rpx;
+		bottom: 63rpx;
 		left: 50%;
 		z-index: 3;
 		width: 651rpx;
-		height: 668rpx;
 		transform: translateX(-50%);
 		border-radius: 31rpx;
 		background: rgba(240, 255, 203, 0.3);
@@ -478,70 +438,6 @@
 		height: 21rpx;
 	}
 
-	/* ── VIP 页签：轨道 300×36，top 61px ── */
-	.fdp-tabs {
-		position: absolute;
-		top: 126rpx;
-		left: 50%;
-		z-index: 4;
-		width: 618rpx;
-		height: 74rpx;
-		transform: translateX(-50%);
-		box-sizing: border-box;
-		border-radius: 16rpx;
-		background: rgba(18, 56, 36, 0.6);
-	}
-
-	.fdp-tabs-scroll {
-		width: 100%;
-		height: 74rpx;
-		box-sizing: border-box;
-		padding: 8rpx;
-		white-space: nowrap;
-	}
-
-	.fdp-tabs-row {
-		display: inline-flex;
-		align-items: center;
-		gap: 8rpx;
-		height: 58rpx;
-	}
-
-	.fdp-tab {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex: none;
-		gap: 4rpx;
-		box-sizing: border-box;
-		height: 58rpx;
-		min-width: 140rpx;
-		padding: 0 21rpx;
-		border: 2rpx solid transparent;
-		border-radius: 12rpx;
-		color: #FFF8DA;
-		font-weight: 600;
-	}
-
-	.fdp-tab.is-active {
-		border-color: rgba(255, 254, 251, 0.26);
-		background: rgba(78, 213, 48, 0.6);
-		color: #FFE439;
-		font-weight: 900;
-	}
-
-	.fdp-tab-text {
-		font-size: 27rpx;
-		line-height: 33rpx;
-		white-space: nowrap;
-	}
-
-	.fdp-tab-lock {
-		width: 21rpx;
-		height: 21rpx;
-		flex: none;
-	}
-
 	/* ── 装饰金币：18×17，left 3 / top 191，right 344 / top 276 ── */
 	.fdp-coin {
 		position: absolute;
@@ -561,20 +457,28 @@
 		left: 709rpx;
 	}
 
-	/* ── 档位列表：300×248，top 105px，底部与卡内边缘留 66rpx ── */
+	/* ── 档位列表：卡高 719 = 标题下 148 + 4 行 508 + 卡底 63 ──
+	   单行 115rpx、行距 16rpx：4 行正好 508rpx，可视区高度卡死在 508rpx，
+	   第 5 行起在卡内滚动，不会露出半行。 */
 	.fdp-list {
 		position: absolute;
-		top: 216rpx;
-		bottom: 66rpx;
+		top: 148rpx;
+		bottom: 63rpx;
 		left: 50%;
 		z-index: 5;
-		width: 618rpx;
+		box-sizing: border-box;
+		width: 642rpx;
 		height: auto;
+		/* 左右各 12rpx 的缓冲：overflow 的裁剪边界是 padding box，
+		   炸标左边缘正好压在白底左边缘上，没有这点缓冲，素材最左侧一列会被裁掉。 */
+		padding: 0 12rpx;
 		transform: translateX(-50%);
-		/* 用普通 div 的滚动，比 scroll-view 在 H5 上更可控：超出卡片的部分一定被裁掉 */
+		/* 用普通 div 的滚动，比 scroll-view 在 H5 上更可控：超出卡片的部分一定被裁掉。
+		   touch-action 必须显式给 pan-y：父层有 transform 时，iOS/WebView 会把纵向滑动
+		   当成页面手势，导致"滑不动 / 滑不到最底"。 */
+		touch-action: pan-y;
 		overflow-y: auto;
 		overflow-x: hidden;
-		-webkit-overflow-scrolling: touch;
 		overscroll-behavior: contain;
 	}
 
@@ -709,13 +613,17 @@
 		white-space: nowrap;
 	}
 
-	/* ── Caliente 炸标：25px 高，向上探出 9px ── */
+	/* ── Caliente 炸标：骑在白底左上角，左边与白底左边**齐平** ──
+	   按参考页逐像素量：炸标左边缘 x=9、白底左边缘 x=9，两者对齐；
+	   若写成 left:-21rpx 向左探出，白底的左上圆角就会在炸标左边露出一个白色小方块。
+	   尺寸严格按素材比例（ht-es.avif 156×50 ≈ 3.12:1），
+	   不要写"看着差不多"的宽高，否则字会被横向拉扁。 */
 	.fdp-hot {
 		position: absolute;
 		top: 0;
 		left: 0;
 		z-index: 6;
-		width: 190rpx;
+		width: 162rpx;
 		height: 52rpx;
 		transform: translateY(-19rpx);
 		pointer-events: none;
@@ -743,7 +651,7 @@
 		white-space: nowrap;
 	}
 
-	/* ── CTA：200×44，卡底下方 81px ── */
+	/* ── CTA：200×44，紧贴卡底下方 ── */
 	.fdp-cta {
 		display: flex;
 		align-items: center;
@@ -751,7 +659,7 @@
 		box-sizing: border-box;
 		width: 412rpx;
 		height: 91rpx;
-		margin: 167rpx auto 0;
+		margin: 16rpx auto 0;
 		background-image: url('/static/home/shouchong/h5-btn.avif');
 		background-size: 100% 104%;
 		background-repeat: no-repeat;
