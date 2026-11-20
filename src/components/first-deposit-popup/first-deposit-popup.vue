@@ -7,7 +7,7 @@
 		     所有子元素都用绝对定位，坐标与参考实现一一对应 -->
 		<view class="fdp-pop" @tap.stop>
 			<view class="fdp-stage">
-				<!-- 礼盒背后的放射光（素材 gift-bg.png） -->
+				<!-- 礼盒背后的放射光（素材 gift-h5-bg.avif） -->
 				<image class="fdp-gift-bg" src="/static/home/shouchong/h5-gift-bg.avif" mode="scaleToFill"></image>
 				<!-- 礼盒本体（素材 gift.png） -->
 				<image class="fdp-gift" src="/static/home/shouchong/gift.avif" mode="aspectFit"></image>
@@ -73,7 +73,7 @@
 
 				<!-- 卡片左右散落的金币（装饰，与参考坐标一致） -->
 				<image class="fdp-coin fdp-coin-l" src="/static/home/shouchong/coin-l.avif" mode="scaleToFill"></image>
-				<image class="fdp-coin fdp-coin-r" src="/static/home/shouchong/coin-r.png" mode="scaleToFill"></image>
+				<image class="fdp-coin fdp-coin-r" src="/static/home/shouchong/coin-l.avif" mode="scaleToFill"></image>
 
 				<!-- 档位列表：卡内固定区域的滚动区（高度由 CSS 撑到卡底），6 档以上在卡内滚动 -->
 				<view class="fdp-list">
@@ -362,18 +362,18 @@
 		to { opacity: 1; transform: translateY(0) scale(1); }
 	}
 
-	/* ── 卡片本体：bg.png 拉伸铺满 364×385 ── */
+	/* ── 卡片本体：h5-bg.avif 拉伸铺满 364×385 ── */
 	.fdp-stage {
 		position: relative;
 		width: 100%;
 		height: 793rpx;
-		background-image: url('/static/home/shouchong/bg.png');
+		background-image: url('/static/home/shouchong/h5-bg.avif');
 		background-size: 100% 100%;
 		background-repeat: no-repeat;
 	}
 
 	/* ── 礼盒与放射光 ── */
-	/* gift-bg.png：364×212，top -92.37px */
+	/* gift-h5-bg.avif：364×212，top -92.37px */
 	.fdp-gift-bg {
 		position: absolute;
 		top: -190rpx;
