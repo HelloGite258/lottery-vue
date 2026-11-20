@@ -321,7 +321,8 @@
 
 	/* ── 卡片本体：h5-bg.avif 拉伸铺满 364×349 ──
 	   参考页是 364×385，高度里含 36px 的 VIP 页签区。页签去掉后必须把卡片同高收掉，
-	   否则那 36px 会变成标题下方一条空带（"空白太多"）。 */
+	   否则那 36px 会变成标题下方一条空带（"空白太多"）。
+	   719 = 标题下 148 + 4 行 508 + 卡底 63（≈29px），这是确认过的版本，别再动。 */
 	.fdp-stage {
 		position: relative;
 		width: 100%;
@@ -356,18 +357,22 @@
 		pointer-events: none;
 	}
 
-	/* ── 毛玻璃面板：316×324 宽，底边必须和档位列表底边对齐 ──
-	     一旦面板比列表多探出几像素，就会在最后一行下方留一条浅色横带（"白白的一条"）。 */
+	/* ── 毛玻璃面板：316×324 宽 ──
+	     参考实现是 rgba(240,255,203,.3)，但那套底图更亮；我们的卡底本身是深绿，
+	     同样 30% 的米白叠上去会发灰发白（行间、最后一行下方都显脏），
+	     所以这里只留一层极淡的提亮，保持"深绿通透"的观感。
+	     底边（31rpx）要比档位列表底边（63rpx）**再低 32rpx**：
+	     最后一行下方要能看到这块面板/深绿，行底才不像被刀切；4 档 6 档都成立。 */
 	.fdp-panel {
 		position: absolute;
 		top: 74rpx;
-		bottom: 63rpx;
+		bottom: 31rpx;
 		left: 50%;
 		z-index: 3;
 		width: 651rpx;
 		transform: translateX(-50%);
 		border-radius: 31rpx;
-		background: rgba(240, 255, 203, 0.3);
+		background: rgba(240, 255, 203, 0.07);
 		backdrop-filter: blur(8rpx);
 		-webkit-backdrop-filter: blur(8rpx);
 	}
@@ -458,28 +463,34 @@
 	}
 
 	/* ── 档位列表：卡高 719 = 标题下 148 + 4 行 508 + 卡底 63 ──
-	   单行 115rpx、行距 16rpx：4 行正好 508rpx，可视区高度卡死在 508rpx，
-	   第 5 行起在卡内滚动，不会露出半行。 */
+	   可视区必须**正好 4 行**（4×115 + 3×16 = 508）：
+	   - 小于 508：第 4 行被切一截；
+	   - 大于 508：第 5 行会在第 4 行下方露出一条白边。
+	   行下方的留白不靠这里做，而是让毛玻璃面板往下多探 32rpx（见 .fdp-panel）。 */
 	.fdp-list {
 		position: absolute;
 		top: 148rpx;
-		bottom: 63rpx;
 		left: 50%;
 		z-index: 5;
 		box-sizing: border-box;
 		width: 642rpx;
-		height: auto;
+		height: 508rpx;
 		/* 左右各 12rpx 的缓冲：overflow 的裁剪边界是 padding box，
 		   炸标左边缘正好压在白底左边缘上，没有这点缓冲，素材最左侧一列会被裁掉。 */
 		padding: 0 12rpx;
 		transform: translateX(-50%);
 		/* 用普通 div 的滚动，比 scroll-view 在 H5 上更可控：超出卡片的部分一定被裁掉。
 		   touch-action 必须显式给 pan-y：父层有 transform 时，iOS/WebView 会把纵向滑动
-		   当成页面手势，导致"滑不动 / 滑不到最底"。 */
+		   当成页面手势，导致"滑不动 / 滑不到最底"。
+		   scroll-snap 是"下方永远留空隙"的关键：可视区正好 4 行，行距 131rpx，
+		   任何一次滑动都必须停在行的起点上，于是最后一行永远是**整行**，
+		   行下方永远是面板那 32rpx 深绿 —— 不会滑出半行、也不会露出下一行的白边。
+		   （内容高 = n×115+(n-1)×16，减掉 508 后恒为 131 的整数倍，所以末点也正好对齐。） */
 		touch-action: pan-y;
 		overflow-y: auto;
 		overflow-x: hidden;
 		overscroll-behavior: contain;
+		scroll-snap-type: y mandatory;
 	}
 
 	.fdp-list::-webkit-scrollbar {
@@ -491,6 +502,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 16rpx;
+		/* 末尾不加气口：行下方的留白统一由面板往下探 32rpx 提供。
+		   这里一旦加 padding-bottom，4 档时列表会凭空多出可滚动距离（能上下抖 17px），
+		   6 档滚到底时又会和首屏对齐方式不一致。 */
+		padding-bottom: 0;
 	}
 
 	/* 行：56px 高，满宽 */
@@ -500,6 +515,8 @@
 		flex: none;
 		width: 100%;
 		height: 115rpx;
+		/* 吸附点落在行顶：配合 .fdp-list 的 mandatory，滑完一定露出整行 */
+		scroll-snap-align: start;
 	}
 
 	/* 白底：宽 100%、圆角 8px */
