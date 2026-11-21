@@ -170,6 +170,8 @@
 	/* 标题栏做“压暗”而不是“提亮”：之前铺了一层淡金光，整条都发黄发亮，
 	   现在改成比正文略深一点，靠一条细金线分隔，稳重不闪。 */
 	.fdrs-head {
+    width: 95%;
+    margin: 20rpx auto;
 		position: relative;
 		z-index: 2;
 		flex: none;

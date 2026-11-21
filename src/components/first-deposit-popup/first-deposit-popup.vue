@@ -18,12 +18,10 @@
 				<!-- 标题：西语直接用运营烧字图 tit-es.png（设计稿就是这张图），
 				     其它语种没有对应素材，才回落到文案 + 描边 -->
 				<image
-					v-if="useSpanishArt"
 					class="fdp-title-art"
 					src="/static/home/shouchong/tit-es.png"
 					mode="scaleToFill"
 				></image>
-				<text v-else class="fdp-title">{{ $t('home.firstDepositPopup.title') }}</text>
 
 				<!-- 右上角：规则 / 关闭 -->
 				<view class="fdp-topbar">
@@ -76,15 +74,10 @@
 							<!-- Caliente 炸标：贴在推荐档左上角，向上探出行外 -->
 							<template v-if="index === hotIndex">
 								<image
-									v-if="useSpanishArt"
 									class="fdp-hot"
 									src="/static/home/shouchong/ht-es.avif"
 									mode="scaleToFill"
 								></image>
-								<!-- 非西语种没有烧字素材，用同样尺寸的橙色小标签兜底 -->
-								<view v-else class="fdp-hot fdp-hot-fallback">
-									<text class="fdp-hot-text">{{ $t('home.firstDepositPopup.hot') }}</text>
-								</view>
 							</template>
 						</view>
 					</view>
@@ -430,28 +423,6 @@
 		transform: translateX(-50%);
 	}
 
-	/* 非西语种的文字兜底：金色 + 深棕描边，尺寸对齐素材 */
-	.fdp-title {
-		position: absolute;
-		top: 45rpx;
-		left: 50%;
-		z-index: 4;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 548rpx;
-		height: 74rpx;
-		transform: translateX(-50%);
-		color: #FFD54A;
-		font-size: 40rpx;
-		font-weight: 900;
-		line-height: 1;
-		text-align: center;
-		text-shadow:
-			0 2rpx 0 #5A2E00, 0 -2rpx 0 #5A2E00, 2rpx 0 0 #5A2E00, -2rpx 0 0 #5A2E00,
-			2rpx 2rpx 0 #5A2E00, -2rpx 2rpx 0 #5A2E00, 2rpx -2rpx 0 #5A2E00, -2rpx -2rpx 0 #5A2E00,
-			0 0 6rpx rgba(255, 255, 255, 0.8);
-	}
 
 	/* ── 右上角按钮：24×24，top -79.5px，right -0.89px ── */
 	.fdp-topbar {
@@ -631,10 +602,11 @@
 	}
 
 	.fdp-total-wrap {
+    margin-right: -2rpx;
 		display: flex;
 		flex: 1;
 		justify-content: flex-end;
-		height: 100%;
+		height: 105%;
 		min-width: 0;
 	}
 
@@ -679,36 +651,15 @@
 	   不要写"看着差不多"的宽高，否则字会被横向拉扁。 */
 	.fdp-hot {
 		position: absolute;
-		top: 0;
-		left: 0;
+		top: 11rpx;
+		left: 1rpx;
 		z-index: 6;
-		width: 162rpx;
-		height: 52rpx;
+		width: 132rpx;
+		height: 40rpx;
 		transform: translateY(-19rpx);
 		pointer-events: none;
 	}
 
-	/* 非西语兜底：同尺寸的橙色小标签 */
-	.fdp-hot-fallback {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		width: auto;
-		min-width: 120rpx;
-		padding: 0 14rpx;
-		border-radius: 8rpx;
-		background: linear-gradient(90deg, #FF7A18 0%, #F03B0B 100%);
-		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.35);
-	}
-
-	.fdp-hot-text {
-		color: #FFFFFF;
-		font-size: 22rpx;
-		font-weight: 900;
-		line-height: 1;
-		white-space: nowrap;
-	}
 
 	/* ── CTA：200×44，紧贴卡底下方 ── */
 	.fdp-cta {
