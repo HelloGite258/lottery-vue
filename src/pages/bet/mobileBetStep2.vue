@@ -6701,11 +6701,6 @@ page,
 	border-width: 12px;
 	border-color: transparent;
 	border-radius: 0;
-	border-image-source: url('/static/beijn/chouti.webp');
-	border-image-slice: 12 fill;
-	border-image-width: 12px;
-	border-image-outset: 0;
-	border-image-repeat: stretch;
 	overflow: visible;
 }
 
@@ -6718,11 +6713,6 @@ page,
 	border-width: 12px;
 	border-color: transparent;
 	border-radius: 0;
-	border-image-source: url('/static/beijn/tanchuang.webp');
-	border-image-slice: 12 fill;
-	border-image-width: 12px;
-	border-image-outset: 0;
-	border-image-repeat: stretch;
 	overflow: visible;
 }
 

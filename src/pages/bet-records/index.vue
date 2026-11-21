@@ -2125,11 +2125,6 @@
 		border-width: 12px;
 		border-color: transparent;
 		border-radius: 0;
-		border-image-source: url('/static/beijn/chouti.webp');
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
 		background-color: transparent;
 		background-image: none;
 		background-clip: padding-box;
@@ -2435,7 +2430,6 @@
 		padding: 0;
 		border: 0;
 		border-radius: 0;
-		background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat;
 		box-shadow: none;
 		color: #DFC79E;
 		font-size: 20rpx;

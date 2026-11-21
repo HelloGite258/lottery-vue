@@ -1508,12 +1508,10 @@ html[data-theme='light'] .pc-page .page {
 
 /* ── 子页面顶部返回头 ── */
 html .page-header,
-html .common-page-header,
 html .rh-header,
 html .games-header,
 html .results-page .tabs-shell,
 html[data-theme='light'] .page-header,
-html[data-theme='light'] .common-page-header,
 html[data-theme='light'] .rh-header,
 html[data-theme='light'] .games-header,
 html[data-theme='light'] .results-page .tabs-shell,
@@ -1562,12 +1560,10 @@ html[data-theme='light'] .play-page-header {
 
 /* 子页面标题栏压矮：金框上下 8px，内边距收紧。与 uniapp 一致，避免顶栏盖住正文 */
 html .page-header,
-html .common-page-header,
 html .rh-header,
 html .games-header,
 html .play-page-header,
 html[data-theme='light'] .page-header,
-html[data-theme='light'] .common-page-header,
 html[data-theme='light'] .rh-header,
 html[data-theme='light'] .games-header,
 html[data-theme='light'] .play-page-header,
@@ -1597,7 +1593,6 @@ html .detail-page .page-header {
 }
 
 html .page-header .back-btn,
-html .common-page-header .common-page-header__back,
 html .play-page-header .back-btn,
 html .games-header .back-btn,
 html .rh-header .back-btn {
@@ -2131,17 +2126,14 @@ html[data-theme='light'] .header-row .back-btn [class*='uniui-'] {
 }
 
 /* 无 data-theme 时也保持金环返回（防主题未写入时掉回灰白） */
-html .page-header .back-btn,
-html .common-page-header .common-page-header__back {
+html .page-header .back-btn {
 	border-color: rgba(246, 217, 138, 0.92) !important;
 	background: transparent !important;
 	color: #f6d98a !important;
 }
 
 html .page-header .back-btn .uni-icons,
-html .page-header .back-btn [class*='uniui-'],
-html .common-page-header .common-page-header__back .uni-icons,
-html .common-page-header .common-page-header__back [class*='uniui-'] {
+html .page-header .back-btn [class*='uniui-'] {
 	color: #f6d98a !important;
 }
 
@@ -2666,19 +2658,7 @@ html .mp-info-sheet,
 html[data-theme='light'] .mp-info-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html[data-theme='light'] .mp-info-box-desc {
@@ -4280,38 +4260,14 @@ html .manual-page .editor-card,
 html[data-theme='light'] .manual-page .editor-card {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .manual-page .amount-card,
 html[data-theme='light'] .manual-page .amount-card {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html[data-theme='light'] .manual-page .session-title-line .line {
@@ -4965,26 +4921,14 @@ html[data-theme='light'] .invite-page .member-status.st-invalid {
 	color: var(--th-danger);
 }
 
-/* 邀请中心时间筛选弹层（佣金记录等）：外框改用 chouti.webp */
+/* 邀请中心时间筛选弹层（佣金记录等）：外框已改由文件末尾的统一弹层皮肤负责，这里只留盒模型 */
 html .invite-page .modal-box,
 html .time-filter-root .modal-box,
 html[data-theme='light'] .invite-page .modal-box,
 html[data-theme='light'] .time-filter-root .modal-box {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html[data-theme='light'] .invite-page .detail-user,
@@ -5308,24 +5252,12 @@ html[data-theme='light'] .results-page .section-date {
 	color: #f6d98a !important;
 }
 
-/* 日期弹层：tanchuang 九宫格 */
+/* 日期弹层：外框已改由文件末尾的统一弹层皮肤负责，这里只留盒模型 */
 html .results-page .date-panel,
 html[data-theme='light'] .results-page .date-panel {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html[data-theme='light'] .results-page .date-panel-title {
@@ -6147,40 +6079,6 @@ html[data-theme='light'] .pc-wallet-dialog {
 	box-shadow: none !important;
 }
 
-/* 安全密码弹层：外框和底纹改用 chouti.webp */
-html .pin-sheet,
-html[data-theme='light'] .pin-sheet {
-	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	background-color: transparent !important;
-	background-image: none !important;
-}
-
-html .pwa-sheet,
-html .install-modal-box,
-html[data-theme='light'] .pwa-sheet,
-html[data-theme='light'] .install-modal-box {
-	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	background-color: transparent !important;
-	background-image: none !important;
-}
-
-/* 邀请海报弹窗：外框改用 chouti.webp */
-html .poster-modal-panel,
-html[data-theme='light'] .poster-modal-panel {
-	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	background-color: transparent !important;
-	background-image: none !important;
-}
-
 /* 中奖弹窗：外框用 chouti.webp，中间透出图本身，不要再铺一层白/浅底 */
 html .dnw-card,
 html[data-theme='light'] .dnw-card {
@@ -6246,81 +6144,28 @@ html .position-help-sheet,
 html[data-theme='light'] .position-help-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .mode-sheet,
 html[data-theme='light'] .mode-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .result-select-sheet,
 html[data-theme='light'] .result-select-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .modal-sheet,
 html[data-theme='light'] .modal-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
-}
-
-html .result-select-sheet.is-period,
-html[data-theme='light'] .result-select-sheet.is-period {
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
 }
 
 html .drawer-layer .lang-modal-mask,
@@ -6462,19 +6307,7 @@ html .first-deposit-popup,
 html[data-theme='light'] .first-deposit-popup {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .home-announcement-card,
@@ -6500,19 +6333,7 @@ html .doc-sheet,
 html[data-theme='light'] .doc-sheet {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 /* 底部弹窗离屏幕边留一圈，金框四边都能露出来 */
@@ -6980,19 +6801,7 @@ html .bet-records-page .detail-card,
 html[data-theme='light'] .bet-records-page .detail-card {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .bet-records-page .slip-num-ball,
@@ -7012,19 +6821,7 @@ html .bet-records-page .number-modal,
 html[data-theme='light'] .bet-records-page .number-modal {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
 }
 
 html .bet-records-page .filter-chip,
@@ -7128,21 +6925,6 @@ html .bet-records-page .number-win.is-stake,
 html[data-theme='light'] .bet-records-page .record-profit.is-stake,
 html[data-theme='light'] .bet-records-page .detail-profit.is-stake,
 html[data-theme='light'] .bet-records-page .number-win.is-stake {
-	color: #f6d98a !important;
-}
-
-html .bet-records-page .detail-page-btn,
-html .bet-records-page .detail-page-current,
-html[data-theme='light'] .bet-records-page .detail-page-btn,
-html[data-theme='light'] .bet-records-page .detail-page-current {
-	width: 64rpx !important;
-	height: 64rpx !important;
-	min-width: 64rpx !important;
-	border: 0 !important;
-	border-image: none !important;
-	border-radius: 0 !important;
-	background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
-	box-shadow: none !important;
 	color: #f6d98a !important;
 }
 
