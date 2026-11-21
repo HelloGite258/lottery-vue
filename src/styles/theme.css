@@ -1506,59 +1506,50 @@ html[data-theme='light'] .pc-page .page {
  * 浅色主题：组件级覆盖（绿色导航铬 + 首页底部信任区）
  * ===================================================================== */
 
-/* ── 子页面顶部返回头 ── */
+/* ── 子页面顶部返回头：纯色磨砂横条 + 底部细白分隔线 ──
+   原 tanchuang.webp 的 12px 图片九宫格已废弃：border-image fill 会把大理石纹理
+   连页头一起铺满，和全站深色玻璃皮肤是两套语言。这里直接归零边框，改磨砂底。 */
 html .page-header,
 html .rh-header,
 html .games-header,
-html .results-page .tabs-shell,
 html[data-theme='light'] .page-header,
 html[data-theme='light'] .rh-header,
 html[data-theme='light'] .games-header,
-html[data-theme='light'] .results-page .tabs-shell,
 html[data-theme='light'] .invite-page .page-header {
 	box-sizing: border-box !important;
 	height: auto !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
+	border: 0 !important;
+	border-width: 0 !important;
+	border-image: none !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
+	background-color: rgba(10, 10, 11, 0.86) !important;
 	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 	overflow: visible !important;
-	backdrop-filter: none !important;
-	-webkit-backdrop-filter: none !important;
+	backdrop-filter: blur(16px) saturate(1.15) !important;
+	-webkit-backdrop-filter: blur(16px) saturate(1.15) !important;
 }
 
 html .play-page-header,
 html[data-theme='light'] .play-page-header {
 	box-sizing: border-box !important;
 	height: auto !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
+	border: 0 !important;
+	border-width: 0 !important;
+	border-image: none !important;
 	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
+	background-color: rgba(10, 10, 11, 0.86) !important;
 	background-image: none !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 	overflow: visible !important;
-	backdrop-filter: none !important;
-	-webkit-backdrop-filter: none !important;
+	backdrop-filter: blur(16px) saturate(1.15) !important;
+	-webkit-backdrop-filter: blur(16px) saturate(1.15) !important;
 }
 
-/* 子页面标题栏压矮：金框上下 8px，内边距收紧。与 uniapp 一致，避免顶栏盖住正文 */
+/* 子页面标题栏内边距：原来靠 12px 金框做内缩，现在直接给 padding，
+   与 uniapp 顶栏对齐，避免盖住正文 */
 html .page-header,
 html .rh-header,
 html .games-header,
@@ -1568,9 +1559,25 @@ html[data-theme='light'] .rh-header,
 html[data-theme='light'] .games-header,
 html[data-theme='light'] .play-page-header,
 html[data-theme='light'] .invite-page .page-header {
-	border-width: 8px 12px !important;
-	border-image-width: 8px 12px !important;
-	padding: calc(env(safe-area-inset-top) + 4px) 12px 4px !important;
+	padding: calc(env(safe-area-inset-top) + 10px) 16px 10px !important;
+}
+
+/* 开奖结果页顶部页签栏：深色卡 + 细金边，与页面内其它卡同一套表面 */
+html .results-page .tabs-shell,
+html[data-theme='light'] .results-page .tabs-shell {
+	box-sizing: border-box !important;
+	height: auto !important;
+	border: 1px solid rgba(212, 175, 115, 0.18) !important;
+	border-radius: 14px !important;
+	padding: 11px !important;
+	/* 页签是横向滚动列表，下一个页签会画进右侧内边距区（overflow 裁不到 padding 区），
+	   用右边缘渐隐把它化掉，同时保留「还能往右滑」的提示 */
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%) !important;
+	mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%) !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+	overflow: hidden !important;
 }
 
 /* 活动详情页头豁免：上面两条把 .page-header 套成了 tanchuang.webp 的弹窗金框
@@ -1660,7 +1667,13 @@ html .results-page .tabs-shell {
 	top: 8px !important;
 	margin: 0 0 12px !important;
 	min-height: 0 !important;
-	overflow: visible !important;
+	/* 页签是横向滚动列表，超出部分必须由滚动层自己裁：
+	   原来靠 12px 不透明图片边框盖住，换成细边后会露出下一个页签的一条边 */
+	overflow: hidden !important;
+}
+
+html .results-page .tabs-shell .uni-scroll-view {
+	overflow-x: auto !important;
 }
 
 html .pwa-mask {
@@ -5235,16 +5248,21 @@ html[data-theme='light'] .results-page .result-tab.is-active {
 	color: var(--th-white);
 }
 
-/* 日期左右切换和日期胶囊：与首页左右切换同一张 biankuang2 */
+/* 日期左右切换和日期胶囊：软面小方钮（原 biankuang2.webp 图片底已废弃） */
 html .results-page .date-step,
 html .results-page .date-picker-trigger,
 html[data-theme='light'] .results-page .date-step,
 html[data-theme='light'] .results-page .date-picker-trigger {
-	border: 0 !important;
-	border-radius: 0 !important;
-	background: url('/static/beijn/biankuang2.webp') center / 100% 100% no-repeat !important;
+	border: 1px solid rgba(255, 255, 255, 0.10) !important;
+	border-radius: 9px !important;
+	background: rgba(255, 255, 255, 0.05) !important;
 	box-shadow: none !important;
 	overflow: visible !important;
+}
+
+html .results-page .date-picker-trigger,
+html[data-theme='light'] .results-page .date-picker-trigger {
+	border-radius: 999px !important;
 }
 
 html .results-page .section-date,
@@ -5302,25 +5320,22 @@ html[data-theme='light'] .results-page .date-cell.is-active .date-day-label {
 	color: var(--th-white);
 }
 
+/* 开奖卡 / 官方源卡：深色卡 + 细金边（原 tanchuang.webp 图片花边已废弃）。
+   原来靠 12px 图框做内缩，改成 12px padding，内容位置基本不变。 */
 html .results-page .draw-card,
 html .results-page .official-source-card,
 html[data-theme='light'] .results-page .draw-card,
 html[data-theme='light'] .results-page .official-source-card {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
+	border: 1px solid rgba(212, 175, 115, 0.18) !important;
+	border-width: 1px !important;
+	border-radius: 16px !important;
+	padding: 12px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
 /* 展开区的「基础 / 扩展」切换：选中浅绿，未选中浅灰 */
@@ -5999,7 +6014,9 @@ html .lobby-page .draw-board-count-unit .draw-board-slot-num {
 	font-size: 40rpx !important;
 }
 
-/* 所有弹窗面板：biankuang2 九宫格，只拉中间，四个角不变形 */
+/* 全站弹窗面板：统一深色卡（#131315 径向）+ 1px 香槟金细边 + 20px 圆角。
+   原 biankuang2.webp 九宫格图框已废弃——border-image fill 会把小方块纹理铺满整个
+   面板，和后来统一的玻璃皮肤是两套语言。 */
 html .modal-box,
 html .modal-card,
 html .bottom-sheet-panel,
@@ -6064,30 +6081,16 @@ html[data-theme='light'] .pc-take-pin-dialog,
 html[data-theme='light'] .pc-wallet-dialog {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 8px 11px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/biankuang2.webp') !important;
-	border-image-slice: 8 fill !important;
-	border-image-width: 8px 11px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: #0a0a0a !important;
-	background-image: none !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-width: 1px !important;
+	border-radius: 20px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.55) !important;
 }
 
-/* 中奖弹窗：外框用 chouti.webp，中间透出图本身，不要再铺一层白/浅底 */
-html .dnw-card,
-html[data-theme='light'] .dnw-card {
-	border-width: 12px !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	background-color: transparent !important;
-}
+/* 中奖弹窗：沿用上面统一深色卡皮肤（原 chouti.webp 12px 图框已废弃） */
 
 html .dnw-info,
 html[data-theme='light'] .dnw-info {
@@ -6310,23 +6313,19 @@ html[data-theme='light'] .first-deposit-popup {
 	background-clip: padding-box !important;
 }
 
+/* 首页公告卡：深色卡 + 细金边（原 chouti.webp 12px 图框已废弃） */
 html .home-announcement-card,
 html[data-theme='light'] .home-announcement-card {
 	box-sizing: border-box !important;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/chouti.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-width: 1px !important;
+	border-radius: 16px !important;
+	padding: 12px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
 html .doc-sheet,

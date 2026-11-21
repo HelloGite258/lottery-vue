@@ -6998,22 +6998,19 @@ page,
 .dan-col-key.active { border-color: var(--th-accent); background: rgba(var(--th-accent-rgb), 0.16); }
 .dan-col-key.disabled { opacity: 0.24; }
 
+/* 金额卡：深色卡 + 细金边（原 tanchuang.webp 12px 图框已废弃）。
+   原来靠 12px 图片边框做内缩，改成 12px padding 保持内容位置。 */
 .manual-page .amount-card {
 	margin-top: 16rpx;
 	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 12px !important;
-	border-color: transparent !important;
-	border-radius: 0 !important;
-	border-image-source: url('/static/beijn/tanchuang.webp') !important;
-	border-image-slice: 12 fill !important;
-	border-image-width: 12px !important;
-	border-image-outset: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: transparent !important;
-	background-image: none !important;
+	border: 1px solid rgba(212, 175, 115, 0.22) !important;
+	border-width: 1px !important;
+	border-radius: 16px !important;
+	padding: 12px !important;
+	background-color: #131315 !important;
+	background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
 	background-clip: padding-box !important;
-	box-shadow: none !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 .amount-control { min-height: 92rpx; padding: 0 22rpx; display: flex; align-items: center; justify-content: space-between; gap: 18rpx; border-bottom: 1px solid rgba(var(--th-tx-rgb), 0.08); }
 .amount-control.disabled { opacity: 0.42; }

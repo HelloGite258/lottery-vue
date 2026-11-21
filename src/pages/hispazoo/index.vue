@@ -621,27 +621,22 @@
 	.hz-amount {
 		box-sizing: border-box;
 		margin-top: 16rpx;
-		border-style: solid;
-		border-width: 12px;
-		border-color: transparent;
-		border-radius: 0;
-		border-image-slice: 12 fill;
-		border-image-width: 12px;
-		border-image-outset: 0;
-		border-image-repeat: stretch;
-		background-color: transparent;
+		border: 1px solid rgba(212, 175, 115, 0.22);
+		border-radius: 16rpx;
+		background-color: #131315;
+		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
 		background-clip: padding-box;
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
 		overflow: visible;
 	}
 
+	/* 原来靠 12px 图片边框做内缩，改细边后把等量留白并入 padding */
 	.hz-editor {
-		padding: 8rpx 12rpx 16rpx;
-		border-image-source: url('/static/beijn/chouti.webp');
+		padding: 32rpx 36rpx 40rpx;
 	}
 
 	.hz-amount {
-		padding: 8rpx 16rpx 12rpx;
-		border-image-source: url('/static/beijn/tanchuang.webp');
+		padding: 32rpx 40rpx 36rpx;
 	}
 
 	.hz-amount-row {
