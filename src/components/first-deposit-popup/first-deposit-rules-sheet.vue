@@ -13,21 +13,30 @@
 				<view class="fdrs-head">
 					<view class="fdrs-head-main">
 						<view class="fdrs-head-badge">
+							<!-- 盾牌：24 网格的标准 shield-check（顶弧 - 两侧竖直 - 底部圆收 - 内部对勾），
+							     别再自己手画 top 收尖的路径：宽 8.8×高 14.8 那种梭形看着就像被压扁了。
+							     这里图形本身占 16×20 / 24，比例 0.8，等比缩放永远不走形。 -->
 							<svg
-								width="12"
+								width="16"
 								height="16"
-								viewBox="0 0 12 16"
-								preserveAspectRatio="xMidYMid meet"
+								viewBox="0 0 24 24"
 								fill="none"
-								aria-hidden="true"
-							>
+								preserveAspectRatio="xMidYMid meet"
+								aria-hidden="true">
 								<path
-									d="M6 0.6l4.4 2.1v5.1c0 3.1-1.9 5.7-4.4 7.6C3.5 13.5 1.6 10.9 1.6 7.8V2.7L6 .6z"
+									d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.73a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
 									stroke="currentColor"
-									stroke-width="1.3"
+									stroke-width="2"
+									stroke-linecap="round"
 									stroke-linejoin="round"
 								/>
-								<path d="M4.1 7.6l1.4 1.4 2.5-2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+								<path
+									d="m9.2 12.2 1.9 1.9 3.7-3.8"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
 							</svg>
 						</view>
 						<text class="fdrs-head-title">{{ $t('firstDepositDetail.claimRulesTitle') }}</text>
@@ -216,8 +225,8 @@
 	.fdrs-head-badge svg {
 		display: block;
 		flex: none;
-		width: 12px;
-		min-width: 12px;
+		width: 16px;
+		min-width: 16px;
 		height: 16px;
 	}
 
