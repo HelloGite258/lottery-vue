@@ -600,7 +600,10 @@
 		--u-rpx: calc(100vw / 750);
 		position: fixed;
 		inset: 0;
-		z-index: 120;
+		/* 登录/注册是全站最高优先级的模态：必须压过所有业务弹层
+		   （活动详情 300、充值 110、PWA 安装条 101），否则从活动弹窗里
+		   点「充值」拉起的登录会垫在活动弹窗底下露出一半 */
+		z-index: 1000;
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
@@ -1541,9 +1544,9 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
-	/* 条款弹层在登录页里，要盖过固定的标题栏 */
+	/* 条款弹层在登录页里，要盖过固定的标题栏（同时保持高于 .auth-layer 的 1000） */
 	.auth-layer.is-doc-open {
-		z-index: 200 !important;
+		z-index: 1010 !important;
 	}
 
 	@media screen and (min-width: 768px) {

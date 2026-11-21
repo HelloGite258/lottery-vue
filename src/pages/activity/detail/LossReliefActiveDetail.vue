@@ -160,8 +160,9 @@
 <script>
 import {queryLossRelief} from '@/api/campaigns.js'
 import {getLocale} from '@/i18n/index.js'
-import {reLaunchWithProgress, startDualPageSlide} from '@/utils/route-progress.js'
+import {navigateToWithProgress, reLaunchWithProgress, startDualPageSlide} from '@/utils/route-progress.js'
 import {openRecharge} from '@/utils/recharge-sheet.js'
+import {getAuthSession} from '@/utils/auth-storage.js'
 import View from "@/compat/UniView.vue";
 
 /* 后台几个文案字段（activityName / description）是运营手填的**单语言**字符串，
@@ -291,7 +292,18 @@ export default {
     closeRules() {
       this.rulesOpen = false
     },
+    /* 点「Depositar」：和首充弹窗 first-deposit-popup.vue 的 goRecharge() 完全一致：
+       ① 立刻关掉自己（$emit('close')，不等下滑退场动画）
+       ② 未登录 → 跳注册整页 /auth?mode=register（不就地弹登录层）
+       ③ 已登录 → 直接拉起充值面板
+       救济金没有档位可选，所以省掉首充那步 saveRechargePrefillAmount。 */
     goDeposit() {
+      if (this.popup) this.$emit('close')
+      const session = getAuthSession()
+      if (!session || !session.token) {
+        navigateToWithProgress({url: '/auth?mode=register'})
+        return
+      }
       openRecharge()
     },
     load() {
