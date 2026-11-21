@@ -1,241 +1,224 @@
 <template>
-	<view class="vip-activity-page">
+	<view class="vip-page">
 		<view class="page-bg"></view>
 
-		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+		<view class="vp-header">
+			<button class="vp-back" @tap="goBack">
+				<uni-icons type="left" size="18" color="rgba(232, 232, 235, 0.92)"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ displayTitle }}</text>
-				<text class="header-subtitle">{{ $t('vipActivity.subtitle') }}</text>
+			<view class="vp-header-copy">
+				<text class="vp-header-title">{{ displayTitle }}</text>
+				<text class="vp-header-subtitle">{{ $t('vipActivity.subtitle') }}</text>
 			</view>
-			<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
-			<activity-switcher v-if="false" class="header-switcher" :current-id="VIP_ACTIVITY_ID"  />
 		</view>
 
 		<scroll-view scroll-y class="content-scroll">
 			<view class="page-content">
-				<view class="hero-card">
-					<view class="hero-glow"></view>
-					<view class="hero-kicker">
-						<svg-icon name="crown" :size="31" class="hero-kicker-crown" />
-						<text>{{ $t('vipActivity.kicker') }}</text>
+				<!-- ── 主视觉：绿色光带 + 台座光斑（参考 AFUN VIP 顶部条） ── -->
+				<view class="vp-hero">
+					<view class="vp-hero-copy">
+						<view class="vp-hero-top">
+							<text class="vp-hero-label">{{ $t('vipActivity.heroLabel', { n: currentLevel }) }}</text>
+							<view class="vp-hero-more" @tap="goVipCenter">
+								<text class="vp-hero-more-text">{{ $t('vipActivity.heroDetails') }}</text>
+								<uni-icons type="right" size="11" color="#19E978"></uni-icons>
+							</view>
+						</view>
+						<text class="vp-hero-amount">{{ heroAmount }}</text>
+						<text class="vp-hero-hint">{{ $t('vipActivity.heroHint') }}</text>
 					</view>
-					<text class="hero-title">{{ $t('vipActivity.heroTitle') }}</text>
-					<text class="hero-desc">{{ $t('vipActivity.heroDesc') }}</text>
-
-					<view class="hero-actions">
-						<view class="primary-btn" @tap="goVipCenter">
-							<text>{{ $t('vipActivity.viewMyVip') }}</text>
-							<uni-icons type="right" size="15" color="#221500"></uni-icons>
-						</view>
-					</view>
-
-					<image class="hero-art" src="/static/active/vipGift.webp" mode="aspectFit"></image>
-				</view>
-
-				<view class="quick-grid">
-					<view class="quick-card" v-for="item in highlights" :key="item.key">
-						<view class="quick-icon">
-							<svg-icon v-if="item.key === 'upgrade'" name="gift" :size="34" class="quick-icon-svg" />
-							<svg-icon v-if="item.key === 'daily'" name="calendar" :size="34" class="quick-icon-svg" />
-							<svg-icon v-if="item.key === 'withdraw'" name="trend-up" :size="34" class="quick-icon-svg" />
-							<svg-icon v-if="item.key === 'fair'" name="shield-check" :size="34" class="quick-icon-svg" />
-						</view>
-						<view class="quick-copy">
-							<text class="quick-title">{{ item.title }}</text>
-							<text class="quick-desc">{{ item.desc }}</text>
-						</view>
+					<view class="vp-hero-stage">
+						<view class="vp-hero-pad"></view>
+						<image
+							class="vp-hero-chest"
+							src="/static/active/inviteBoxGift.webp"
+							mode="aspectFit"
+						></image>
 					</view>
 				</view>
 
-				<view class="section-card">
-					<view class="section-head">
-						<view>
-							<text class="section-title">{{ $t('vipActivity.tableTitle') }}</text>
-							<text class="section-desc">{{ $t('vipActivity.tableDesc') }}</text>
-						</view>
-					</view>
-
-					<view v-if="loading" class="table-loading">
-						<view v-for="i in 6" :key="i" class="loading-line"></view>
-					</view>
-
-					<view v-else-if="vipRows.length === 0" class="empty-wrap">
-						<uni-icons type="star" size="34" color="rgba(var(--th-gold-rgb), 0.38)"></uni-icons>
-						<text>{{ $t('vipActivity.empty') }}</text>
-						<view class="retry-btn" @tap="loadVipList">
-							<text>{{ $t('promotions.retry') }}</text>
-						</view>
-					</view>
-
-					<!-- 一个等级一条记录，指标按三列自动排。
-					     手机屏放不下 6 列表格：写死列宽会切字，横向滚动又没人知道可以滑。
-					     所以改成「等级 + 指标网格」的规格表形态，全部数据一屏可见。 -->
-					<view v-else class="vip-table-wrap">
+				<!-- ── 等级切换：横向滚动的 VIP 1..n ── -->
+				<view v-if="vipRows.length || loading" class="vp-tabs-wrap">
+					<view class="vp-tabs">
 						<view
-							v-for="row in vipRows"
+							v-for="(row, index) in vipRows"
 							:key="row.id || row.vip_lever"
-							:class="['vip-record', rowToneClass(row)]"
+							:class="['vp-tab', index === activeIndex && 'is-active']"
+							@tap="selectLevel(index)"
 						>
-							<text class="record-level">{{ levelColumn.format(row) }}</text>
-							<view class="record-metrics">
-								<view
-									v-for="col in scrollTableColumns"
-									:key="col.key"
-									class="metric"
-								>
-									<text class="metric-label">{{ col.label }}</text>
-									<text :class="['metric-value', isRewardColumn(col.key) && 'is-reward']">{{ col.format(row) }}</text>
-								</view>
+							<text class="vp-tab-text">VIP {{ row.vip_lever }}</text>
+							<view v-if="index === activeIndex" class="vp-tab-dot"></view>
+						</view>
+						<view v-if="!vipRows.length && loading" class="vp-tabs-skeleton">
+							<view v-for="i in 3" :key="i" class="vp-tab-skeleton"></view>
+						</view>
+					</view>
+				</view>
+
+				<view v-if="!loading && !vipRows.length" class="vp-empty">
+					<text class="vp-empty-text">{{ $t('vipActivity.empty') }}</text>
+					<view class="vp-empty-btn" @tap="loadVipList">
+						<text class="vp-empty-btn-text">{{ $t('promotions.retry') }}</text>
+					</view>
+				</view>
+
+				<!-- ── 权益卡：一张卡 = 一类奖金 ── -->
+				<view v-for="card in cards" :key="card.key" class="vp-card">
+					<view class="vp-card-head">
+						<text class="vp-card-title">{{ card.title }}</text>
+						<view class="vp-help" @tap.stop="openHelp(card.key)">
+							<text class="vp-help-mark">?</text>
+						</view>
+					</view>
+
+					<view class="vp-card-body">
+						<view class="vp-card-art">
+							<image class="vp-card-img" :src="card.art" mode="aspectFit"></image>
+						</view>
+						<view class="vp-card-rows">
+							<view v-for="(row, i) in card.rows" :key="i" class="vp-row">
+								<text class="vp-row-label">{{ row.label }}</text>
+								<text class="vp-row-value">{{ row.value }}</text>
 							</view>
 						</view>
 					</view>
-				</view>
 
-				<view class="section-card claim-card">
-					<view class="section-head compact section-head-accent">
-						<view class="section-accent"></view>
-						<text class="section-title">{{ $t('vipActivity.claimGuideTitle') }}</text>
-					</view>
-					<view class="claim-list">
-						<view v-for="(item, index) in claimGuideList" :key="index" class="claim-item">
-							<view class="claim-step">{{ index + 1 }}</view>
-							<view class="claim-copy">
-								<text class="claim-title">{{ item.title }}</text>
-								<text class="claim-desc">{{ item.desc }}</text>
-							</view>
+					<view class="vp-card-foot">
+						<view :class="['vp-chip', card.primary && 'is-primary']" @tap="goVipCenter">
+							<text class="vp-chip-text">{{ card.action }}</text>
+							<uni-icons type="right" size="10" color="#19E978"></uni-icons>
 						</view>
 					</view>
 				</view>
 
-				<view class="section-card rules-card">
-					<view class="section-head compact">
-						<view class="section-icon">
-							<uni-icons type="info" size="15" color="var(--th-gold)"></uni-icons>
-						</view>
-						<text class="section-title">{{ $t('vipActivity.rulesTitle') }}</text>
+				<!-- ── 规则 ── -->
+				<view class="vp-card vp-rules-card">
+					<view class="vp-card-head">
+						<text class="vp-card-title">{{ $t('vipActivity.rulesTitle') }}</text>
 					</view>
-					<view class="rules-list">
-						<view v-for="(rule, index) in rulesList" :key="index" class="rule-item">
-							<view class="rule-bullet"></view>
-							<text class="rule-text">{{ rule }}</text>
+					<view class="vp-rules">
+						<view v-for="(rule, index) in rulesList" :key="index" class="vp-rule">
+							<view class="vp-rule-bullet"></view>
+							<text class="vp-rule-text">{{ rule }}</text>
 						</view>
 					</view>
 				</view>
 
-				<view class="bottom-pad"></view>
+				<view class="vp-bottom-pad"></view>
 			</view>
 		</scroll-view>
+
+		<!-- ── 卡片说明：底部滑出 ── -->
+		<view v-if="helpOpen" class="vp-sheet-mask" @tap="closeHelp">
+			<view class="vp-sheet" @tap.stop>
+				<view class="vp-sheet-grip"></view>
+				<text class="vp-sheet-title">{{ helpTitle }}</text>
+				<text class="vp-sheet-text">{{ helpText }}</text>
+				<view class="vp-sheet-btn" @tap="closeHelp">
+					<text class="vp-sheet-btn-text">{{ $t('common.confirm') }}</text>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script>
-	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { getVipList } from '@/api/promotions.js'
 	import { navigateToWithProgress, reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
-	const VIP_ACTIVITY_ID = 6
-
 	export default {
 		name: 'VipActiveDetail',
-		components: { ActivitySwitcher },
 		data() {
 			return {
 				loading: true,
 				vipRows: [],
+				activeIndex: 0,
 				activityTitle: '',
-				VIP_ACTIVITY_ID
+				helpOpen: false,
+				helpKey: ''
 			}
 		},
 		computed: {
 			displayTitle() {
 				return this.activityTitle || this.$t('vipActivity.title')
 			},
-			highlights() {
-				return [
-					{
-						key: 'upgrade',
-						icon: 'gift',
-						title: this.$t('vipActivity.highlights.upgrade.title'),
-						desc: this.$t('vipActivity.highlights.upgrade.desc')
-					},
-					{
-						key: 'daily',
-						icon: 'calendar',
-						title: this.$t('vipActivity.highlights.daily.title'),
-						desc: this.$t('vipActivity.highlights.daily.desc')
-					},
-					{
-						key: 'withdraw',
-						icon: 'home',
-						title: this.$t('vipActivity.highlights.withdraw.title'),
-						desc: this.$t('vipActivity.highlights.withdraw.desc')
-					},
-					{
-						key: 'fair',
-						icon: 'locked',
-						title: this.$t('vipActivity.highlights.fair.title'),
-						desc: this.$t('vipActivity.highlights.fair.desc')
-					}
-				]
+			currentRow() {
+				return this.vipRows[this.activeIndex] || null
+			},
+			currentLevel() {
+				return this.currentRow ? this.currentRow.vip_lever : 1
+			},
+			/* 主视觉大数字：该等级的月度奖金，没有就退回日奖金 */
+			heroAmount() {
+				const row = this.currentRow
+				if (!row) return '$0'
+				const month = this.numberValue(row.month_send)
+				if (month > 0) return this.money(month)
+				return this.money(row.day_send)
 			},
 			rulesList() {
 				const rules = this.$t('vipActivity.rules.items')
 				return Array.isArray(rules) ? rules : []
 			},
-			claimGuideList() {
-				const list = this.$t('vipActivity.claimGuide.items')
-				return Array.isArray(list) ? list : []
-			},
-			levelColumn() {
-				return {
-					key: 'level',
-					label: this.$t('vipActivity.columns.level'),
-					format: (row) => `VIP ${row.vip_lever}`
+			/* 卡片按「一类奖金一张」排，行内容为 0 的自动省略 */
+			cards() {
+				const row = this.currentRow
+				if (!row) return []
+				const t = (k) => this.$t('vipActivity.' + k)
+				const level = this.currentLevel
+				const action = this.$t('vipActivity.cardAction')
+
+				const levelRows = [{ label: this.$t('vipActivity.columns.upgrade'), value: this.money(row.up_bouns) }]
+				if (this.numberValue(row.need_deposit) > 0) {
+					levelRows.push({ label: this.$t('vipActivity.columns.deposit'), value: this.money(row.need_deposit) })
 				}
-			},
-			scrollTableColumns() {
-				const columns = [
-				]
-				if (this.hasColumnValue('need_deposit')) {
-					columns.push({
-						key: 'need_deposit',
-						label: this.$t('vipActivity.columns.deposit'),
-						format: (row) => this.money(row.need_deposit)
-					})
+				if (this.numberValue(row.need_game) > 0) {
+					levelRows.push({ label: this.$t('vipActivity.columns.turnover'), value: this.money(row.need_game) })
 				}
-				if (this.hasColumnValue('need_game')) {
-					columns.push({
-						key: 'need_game',
-						label: this.$t('vipActivity.columns.turnover'),
-						format: (row) => this.money(row.need_game)
-					})
+
+				const monthRows = [{ label: t('amount'), value: this.money(row.month_send) }]
+				monthRows.push({ label: this.$t('vipActivity.columns.level'), value: 'VIP ' + level })
+
+				const dailyRows = [{ label: t('amount'), value: this.money(row.day_send) }]
+				if (this.numberValue(row.week_send) > 0) {
+					dailyRows.push({ label: this.$t('vipActivity.columns.week'), value: this.money(row.week_send) })
 				}
-				columns.push(
+
+				return [
 					{
-						key: 'up_bouns',
-						label: this.$t('vipActivity.columns.upgrade'),
-						format: (row) => this.money(row.up_bouns)
+						key: 'level',
+						title: t('cardLevel'),
+						art: '/static/home/vip/31.avif',
+						rows: levelRows,
+						action,
+						primary: true
 					},
 					{
-						key: 'day_send',
-						label: this.$t('vipActivity.columns.day'),
-						format: (row) => this.money(row.day_send)
+						key: 'month',
+						title: t('cardMonth'),
+						art: '/static/home/vip/27.avif',
+						rows: monthRows,
+						action
 					},
 					{
-						key: 'week_send',
-						label: this.$t('vipActivity.columns.week'),
-						format: (row) => this.money(row.week_send)
-					},
-					{
-						key: 'month_send',
-						label: this.$t('vipActivity.columns.month'),
-						format: (row) => this.money(row.month_send)
+						key: 'daily',
+						title: t('cardDaily'),
+						art: '/static/home/vip/42.avif',
+						rows: dailyRows,
+						action
 					}
-				)
-				return columns
+				]
+			},
+			helpTitle() {
+				const map = {
+					level: 'cardLevel',
+					month: 'cardMonth',
+					daily: 'cardDaily'
+				}
+				return this.helpKey ? this.$t('vipActivity.' + map[this.helpKey]) : ''
+			},
+			helpText() {
+				return this.helpKey ? this.$t('vipActivity.help.' + this.helpKey) : ''
 			}
 		},
 		created() {
@@ -256,7 +239,11 @@
 				getVipList()
 					.then((data) => {
 						const rows = Array.isArray(data) ? data : []
-						this.vipRows = rows.sort((a, b) => Number(a.vip_lever || 0) - Number(b.vip_lever || 0))
+						this.vipRows = rows.sort(
+							(a, b) => Number(a.vip_lever || 0) - Number(b.vip_lever || 0)
+						)
+						if (this.activeIndex >= this.vipRows.length) this.activeIndex = 0
+						this.scrollActiveTab()
 					})
 					.catch(() => {
 						this.vipRows = []
@@ -266,27 +253,53 @@
 						this.loading = false
 					})
 			},
+			selectLevel(index) {
+				if (index === this.activeIndex) return
+				this.activeIndex = index
+				this.scrollActiveTab()
+			},
+			/* 选中项只是「保证可见」，不做居中 —— 居中会让首尾两档永远各被切一半，
+			   看着像页面被裁；按需最小滚动则初始态总是从 VIP 1 完整开始 */
+			scrollActiveTab() {
+				if (typeof document === 'undefined') return
+				this.$nextTick(() => {
+					const wrap = document.querySelector('.vp-tabs-wrap')
+					const el = document.querySelector('.vp-tab.is-active')
+					if (!wrap || !el) return
+					const pad = 8
+					const start = el.offsetLeft - pad
+					const end = el.offsetLeft + el.offsetWidth + pad
+					const viewStart = wrap.scrollLeft
+					const viewEnd = viewStart + wrap.clientWidth
+					let target = null
+					if (start < viewStart) target = start
+					else if (end > viewEnd) target = end - wrap.clientWidth
+					if (target === null) return
+					const left = Math.max(0, target)
+					if (typeof wrap.scrollTo === 'function') {
+						wrap.scrollTo({ left, behavior: 'smooth' })
+					} else {
+						wrap.scrollLeft = left
+					}
+				})
+			},
+			openHelp(key) {
+				this.helpKey = key
+				this.helpOpen = true
+			},
+			closeHelp() {
+				this.helpOpen = false
+			},
 			goBack() {
 				startDualPageSlide('back')
 				reLaunchWithProgress({ url: '/home' })
 			},
 			goVipCenter() {
-				// 「查看我的 VIP」进独立等级页，不再回活动页 VIP 分页
 				navigateToWithProgress({ url: '/vip-levels' })
 			},
 			numberValue(value) {
 				const num = Number(value)
 				return Number.isFinite(num) ? num : 0
-			},
-			hasColumnValue(key) {
-				return this.vipRows.some((row) => this.numberValue(row && row[key]) > 0)
-			},
-			isRewardColumn(key) {
-				return ['up_bouns', 'day_send', 'week_send', 'month_send'].includes(key)
-			},
-			rowToneClass(row) {
-				const index = this.vipRows.findIndex((item) => item === row)
-				return index % 2 === 0 ? 'is-even-row' : 'is-odd-row'
 			},
 			money(value) {
 				const num = this.numberValue(value)
@@ -301,7 +314,7 @@
 
 <style>
 	page {
-		background: var(--th-bg);
+		background: #13181E;
 	}
 </style>
 
@@ -319,41 +332,43 @@
 		display: none;
 	}
 
-	.vip-activity-page {
+	/* =====================================================================
+	 * VIP 活动详情（参考 AFUN「Club VIP」）
+	 *   绿系：#19E978 亮绿 / #0E3B2B 深墨绿 / 金额黄橙渐变
+	 *   骨架：光带主视觉 → 等级胶囊切换 → 一类奖金一张卡 → 规则
+	 * ===================================================================== */
+
+	.vip-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: #09090B;
-		color: var(--th-tx-strong);
 		overflow: hidden;
-		/* 局部令牌：与首页一致（近黑底 + 灰白字） */
-		--th-bg: #0A0A0B;
-		--th-bg-top: #131316;
-		--th-bg-rgb: 10, 10, 11;
-		--th-panel-rgb: 21, 21, 24;
-		--th-tx-rgb: 232, 232, 235;
-		--th-tx: #E8E8EB;
-		--th-tx-strong: #F2F2F4;
-		--th-gold-rgb: 212, 180, 117;
-		--th-gold: #D4B475;
-		--th-accent-rgb: 212, 180, 117;
-		--th-accent: #D4B475;
+		color: #E8E8EB;
+		background: #13181E;
+		--vp-green: #19E978;
+		--vp-green-dim: rgba(25, 233, 120, 0.16);
+		--vp-green-deep: #0E3B2B;
+		--vp-ink: #B3B8C1;
+		--vp-card-top: #252B32;
+		--vp-card-bottom: #191E23;
+		--vp-chip: #343B41;
+		--vp-gold-a: #F3DF00;
+		--vp-gold-b: #FF7300;
 	}
 
 	.page-bg {
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		/* 与 campaign-detail.css 同步压暗一档：原暖光在真机上像「开了顶灯」 */
 		background:
-			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.085) 0%, rgba(212, 180, 117, 0.028) 38%, transparent 66%),
-			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.055) 0%, transparent 72%),
-			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.038) 0%, transparent 74%),
-			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.045) 0%, transparent 70%),
-			linear-gradient(180deg, #121014 0%, #0B0A0C 34%, #09090A 100%);
+			radial-gradient(120% 46% at 50% 0%, rgba(25, 233, 120, 0.07) 0%, transparent 62%),
+			radial-gradient(80% 40% at 100% 26%, rgba(25, 233, 120, 0.05) 0%, transparent 70%),
+			linear-gradient(180deg, #141A20 0%, #13181E 40%, #10141A 100%);
 		pointer-events: none;
 	}
 
-	.page-header {
+	/* 页头：不用 .page-header —— campaign-detail.css 给那套类加了金色描边与大理石底，
+	   本页是绿系，必须自己起名，否则会被主题压成金色 */
+	.vp-header {
 		position: fixed;
 		top: 0;
 		left: 0;
@@ -364,30 +379,24 @@
 		gap: 20rpx;
 		box-sizing: border-box;
 		height: calc(118rpx + env(safe-area-inset-top));
-		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.55));
+		padding: calc(22rpx + env(safe-area-inset-top)) 24rpx 18rpx;
+		background: linear-gradient(180deg, rgba(19, 24, 30, 0.98), rgba(19, 24, 30, 0.86));
 		backdrop-filter: blur(14px);
 	}
 
-	.back-btn {
+	.vp-back {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
 		width: 72rpx;
 		height: 72rpx;
-		margin: 0;
-		padding: 0;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(255, 255, 255, 0.07);
 	}
 
-	.back-btn::after {
-		display: none;
-	}
-
-	.header-copy {
+	.vp-header-copy {
 		display: flex;
 		flex-direction: column;
 		flex: 1;
@@ -395,10 +404,10 @@
 		min-width: 0;
 	}
 
-	.header-title {
+	.vp-header-title {
 		display: block;
 		overflow: hidden;
-		color: #E8E8EB;
+		color: #F2F2F4;
 		font-size: 30rpx;
 		font-weight: 600;
 		line-height: 1.15;
@@ -406,19 +415,14 @@
 		white-space: nowrap;
 	}
 
-	.header-subtitle {
+	.vp-header-subtitle {
 		display: block;
 		overflow: hidden;
-		color: rgba(232, 232, 235, 0.55);
+		color: rgba(179, 184, 193, 0.72);
 		font-size: 22rpx;
-		font-weight: 400;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.header-switcher {
-		flex-shrink: 0;
 	}
 
 	.content-scroll {
@@ -433,435 +437,451 @@
 		width: 100%;
 		max-width: 860rpx;
 		margin: 0 auto;
-		padding: calc(132rpx + env(safe-area-inset-top)) 28rpx 0;
+		padding: calc(118rpx + env(safe-area-inset-top)) 23rpx 0;
 	}
 
-	/* 英雄卡：暖棕金面（与首充详情同一套语言），下面功能区保持中性灰形成主次 */
-	.hero-card {
+	/* ── 主视觉：光带 + 台座光斑 ─────────────────────────────── */
+	.vp-hero {
 		position: relative;
 		overflow: hidden;
-		padding: 34rpx;
-		border: 1rpx solid rgba(226, 190, 122, 0.22);
-		border-radius: 18px;
+		box-sizing: border-box;
+		height: 330rpx;
+		border-radius: 16rpx;
+		/* pc_info_bg 是 2400×530 的深绿光带，放大裁切后仍是无接缝的抽象光，用 cover 安全 */
 		background:
-			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.09) 0%, transparent 62%),
-			linear-gradient(158deg, #1E1912 0%, #171415 44%, #111013 100%);
-		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 186, 0.1),
-			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
+			linear-gradient(90deg, rgba(10, 14, 18, 0.72) 0%, rgba(10, 14, 18, 0.1) 58%, rgba(10, 14, 18, 0) 100%),
+			#0B110E url('/static/home/vip/pc_info_bg.avif') center right / cover no-repeat;
 	}
 
-	.hero-card::before {
-		content: '';
+	.vp-hero-copy {
 		position: absolute;
-		top: 0;
-		left: 12%;
-		right: 12%;
-		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.4), transparent);
+		top: 30rpx;
+		left: 28rpx;
+		right: 28rpx;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
 	}
 
-	.hero-glow {
-		display: none;
+	.vp-hero-top {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
 	}
 
-	/* 右侧插图：绝对定位不占位，下移到卡片右下区，让主标题可占满整宽（少一行、卡片更矮） */
-	.hero-art {
+	.vp-hero-label {
+		color: var(--vp-ink);
+		font-size: 24rpx;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.vp-hero-more {
+		display: flex;
+		align-items: center;
+		gap: 2rpx;
+		padding: 2rpx 0;
+	}
+
+	.vp-hero-more-text {
+		color: var(--vp-green);
+		font-size: 24rpx;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	/* 金额：黄→橙渐变字（参考页那串 $0.00 的确切处理） */
+	.vp-hero-amount {
+		margin-top: 8rpx;
+		font-size: 64rpx;
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: -1rpx;
+		background: linear-gradient(90deg, var(--vp-gold-a) 0%, var(--vp-gold-b) 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.vp-hero-hint {
+		margin-top: 8rpx;
+		color: rgba(179, 184, 193, 0.6);
+		font-size: 21rpx;
+		line-height: 1.4;
+	}
+
+	/* 台座 + 宝箱：参考里金币下方那块绿色发光圆盘，宝箱（首充活动那颗红金礼盒）
+	   斜着立在光斑上，右侧留白与 hero 圆角对齐 */
+	.vp-hero-stage {
 		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 340rpx;
+		height: 300rpx;
 		z-index: 1;
-		right: -10rpx;
-		bottom: 10rpx;
-		width: 290rpx;
-		height: 290rpx;
 		pointer-events: none;
 	}
 
-	.hero-kicker {
-		position: relative;
-		z-index: 2;
+	.vp-hero-pad {
+		position: absolute;
+		right: 38rpx;
+		bottom: 18rpx;
+		width: 210rpx;
+		height: 48rpx;
+		border-radius: 50%;
+		background: radial-gradient(50% 50% at 50% 50%, rgba(25, 233, 120, 0.55) 0%, rgba(25, 233, 120, 0.18) 52%, rgba(25, 233, 120, 0) 100%);
+		box-shadow: 0 0 40rpx 6rpx rgba(25, 233, 120, 0.32);
+	}
+
+	/* 宝箱：inviteBoxGift（绿盒 + 金丝带）原图四周留白大（左右各约 26%、下方留 25%），
+	   按 aspectFit 直接塞进 hero 会把礼盒缩得很小。这里把图放大到 533×355rpx，再用
+	   负的 right/bottom 把空白部分甩到 hero 外，由 hero 的 overflow:hidden 裁掉——
+	   结果礼盒本体约 200×222rpx，正放，底沿正好压在下面那块台座光斑上。 */
+	.vp-hero-chest {
+		position: absolute;
+		right: -110rpx;
+		bottom: -49rpx;
+		width: 533rpx;
+		height: 355rpx;
+		filter: drop-shadow(0 10rpx 22rpx rgba(3, 16, 10, 0.55)) drop-shadow(0 0 26rpx rgba(25, 233, 120, 0.2));
+	}
+
+	/* 等级切换：自己横向滚动（原生 overflow，不用 scroll-view —— 本页不是 uni-app，
+	   scroll-view 只是普通标签，既不能滚也控制不了 scrollLeft） */
+	.vp-tabs-wrap {
+		margin-top: 22rpx;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+
+	.vp-tabs-wrap::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	.vp-tabs {
 		display: flex;
 		align-items: center;
-		gap: 10rpx;
-		margin-bottom: 20rpx;
-		color: var(--th-gold);
-		font-size: 23rpx;
-		font-weight: 900;
+		gap: 6rpx;
+		box-sizing: border-box;
+		width: max-content;
+		min-width: 100%;
+		padding: 4rpx;
+		border-radius: 38rpx;
+		background: #22272C;
 	}
 
-	/* 与活动列表页 VIP 标签的皇冠同款（宽高比 1138:1024，按此换算避免变形） */
-	.hero-kicker-crown {
-		display: block;
-		flex-shrink: 0;
-		width: 34rpx;
-		height: 31rpx;
-	}
-
-	.hero-title {
+	.vp-tab {
 		position: relative;
-		z-index: 2;
-		display: block;
-		color: var(--th-tx-strong);
-		font-size: 42rpx;
-		font-weight: 900;
-		line-height: 1.24;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 1 0 auto;
+		gap: 8rpx;
+		box-sizing: border-box;
+		min-width: 168rpx;
+		height: 64rpx;
+		padding: 0 22rpx;
+		border-radius: 14rpx;
 	}
 
-	.hero-desc {
-		position: relative;
-		z-index: 2;
-		display: block;
-		max-width: 62%;
-		margin-top: 14rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 23rpx;
+	.vp-tab-text {
+		color: var(--vp-ink);
+		font-size: 26rpx;
 		font-weight: 700;
+		line-height: 1;
+	}
+
+	.vp-tab.is-active {
+		background: linear-gradient(180deg, rgba(25, 233, 120, 0.2) 0%, rgba(25, 233, 120, 0.1) 100%);
+		box-shadow: inset 0 0 0 1rpx rgba(25, 233, 120, 0.24);
+	}
+
+	.vp-tab.is-active .vp-tab-text {
+		color: var(--vp-green);
+	}
+
+	.vp-tab-dot {
+		width: 8rpx;
+		height: 8rpx;
+		border-radius: 50%;
+		background: var(--vp-green);
+		box-shadow: 0 0 10rpx 2rpx rgba(25, 233, 120, 0.7);
+	}
+
+	.vp-tabs-skeleton {
+		display: flex;
+		gap: 6rpx;
+	}
+
+	.vp-tab-skeleton {
+		width: 168rpx;
+		height: 64rpx;
+		border-radius: 14rpx;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	/* ── 权益卡 ───────────────────────────────────────────── */
+	.vp-card {
+		overflow: hidden;
+		margin-top: 22rpx;
+		border-radius: 16rpx;
+		background: linear-gradient(180deg, var(--vp-card-top) 0%, var(--vp-card-bottom) 52%, var(--vp-card-bottom) 100%);
+	}
+
+	.vp-card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 20rpx 23rpx;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.04);
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.vp-card-title {
+		color: #FFFFFF;
+		font-size: 31rpx;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	.vp-help {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 40rpx;
+		height: 40rpx;
+		margin: -6rpx -6rpx -6rpx 0;
+		border: 1rpx solid rgba(179, 184, 193, 0.45);
+		border-radius: 50%;
+	}
+
+	.vp-help-mark {
+		color: rgba(179, 184, 193, 0.9);
+		font-size: 25rpx;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.vp-card-body {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
+		padding: 20rpx 23rpx 0;
+	}
+
+	.vp-card-art {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 154rpx;
+		height: 154rpx;
+	}
+
+	.vp-card-img {
+		width: 150rpx;
+		height: 150rpx;
+	}
+
+	.vp-card-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.vp-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 14rpx;
+	}
+
+	.vp-row-label {
+		flex-shrink: 0;
+		color: var(--vp-ink);
+		font-size: 23rpx;
+		font-weight: 500;
 		line-height: 1.5;
 	}
 
-	.hero-actions {
-		position: relative;
-		z-index: 2;
-		display: flex;
-		max-width: 62%;
-		margin-top: 28rpx;
+	.vp-row-value {
+		color: #FFFFFF;
+		font-size: 23rpx;
+		font-weight: 600;
+		line-height: 1.5;
+		text-align: right;
+		word-break: break-word;
 	}
 
-	.primary-btn {
+	.vp-card-foot {
+		display: flex;
+		justify-content: flex-end;
+		padding: 16rpx 23rpx 22rpx;
+	}
+
+	/* 底部胶囊：参考页那颗「🔒 VIP 5 para desbloquear」的同款形状 */
+	.vp-chip {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 76rpx;
+		gap: 8rpx;
+		box-sizing: border-box;
+		height: 54rpx;
+		padding: 0 20rpx;
 		border-radius: 12rpx;
-		font-size: 26rpx;
-		font-weight: 700;
-		gap: 8rpx;
-		color: #1F1706;
-		background: linear-gradient(180deg, #E3C896 0%, #D4B475 100%);
+		background: var(--vp-chip);
 	}
 
-	.quick-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16rpx;
-		margin-top: 20rpx;
-	}
-
-	.quick-card {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		min-height: 116rpx;
-		padding: 20rpx 18rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 20rpx;
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-		box-sizing: border-box;
-	}
-
-	/* 四个图标统一浅绿圆角方底 + 深绿描线（对照设计稿） */
-	.quick-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 66rpx;
-		height: 66rpx;
-		border-radius: 18rpx;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: rgba(232, 232, 235, 0.65);
-	}
-
-	.quick-icon-svg {
-		display: block;
-		width: 34rpx;
-		height: 34rpx;
-	}
-
-	.quick-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 5rpx;
-		min-width: 0;
-	}
-
-	.quick-title {
-		color: var(--th-tx-strong);
+	.vp-chip-text {
+		color: var(--vp-ink);
 		font-size: 24rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.quick-desc {
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 21rpx;
 		font-weight: 700;
-		line-height: 1.35;
+		line-height: 1;
 	}
 
-	.section-card {
-		margin-top: 20rpx;
-		padding: 22rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 24rpx;
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-		box-sizing: border-box;
+	.vp-chip.is-primary {
+		background: linear-gradient(180deg, rgba(25, 233, 120, 0.22) 0%, rgba(25, 233, 120, 0.12) 100%);
+		box-shadow: inset 0 0 0 1rpx rgba(25, 233, 120, 0.4);
 	}
 
-	.section-head {
-		display: flex;
-		gap: 8rpx;
-		margin-bottom: 18rpx;
+	.vp-chip.is-primary .vp-chip-text {
+		color: var(--vp-green);
 	}
 
-	.section-head.compact {
-		margin-bottom: 12rpx;
-	}
-
-	.section-head-accent {
-		align-items: center;
-		justify-content: flex-start;
-		gap: 10rpx;
-	}
-
-	.section-accent {
-		width: 6rpx;
-		height: 28rpx;
-		border-radius: 999rpx;
-		background: var(--th-gold);
-		
-	}
-
-	.section-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-gold-rgb), 0.12);
-	}
-
-	.section-title {
-		display: block;
-		color: var(--th-tx-strong);
-		font-size: 30rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.section-desc {
-		display: block;
-		margin-top: 6rpx;
-		color: rgba(var(--th-tx-rgb), 0.85);
-		font-size: 22rpx;
-		font-weight: 700;
-	}
-
-	.table-loading {
+	/* ── 规则 ─────────────────────────────────────────────── */
+	.vp-rules {
 		display: flex;
 		flex-direction: column;
-		gap: 10rpx;
-	}
-
-	.loading-line {
-		height: 58rpx;
-		border-radius: 14rpx;
-		background: linear-gradient(90deg, rgba(var(--th-ink-rgb), 0.04), rgba(var(--th-ink-rgb), 0.1), rgba(var(--th-ink-rgb), 0.04));
-		background-size: 800rpx 100%;
-		animation: shimmer 1.3s infinite linear;
-	}
-
-	@keyframes shimmer {
-		0% { background-position: -400rpx 0; }
-		100% { background-position: 400rpx 0; }
-	}
-
-	.empty-wrap {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
 		gap: 14rpx;
-		padding: 54rpx 20rpx;
-		color: rgba(var(--th-tx-rgb), 0.8);
-		font-size: 24rpx;
-		font-weight: 800;
+		padding: 22rpx 23rpx 26rpx;
 	}
 
-	.retry-btn {
-		margin-top: 4rpx;
-		padding: 13rpx 30rpx;
-		border-radius: 999rpx;
-		color: var(--th-accent);
-		background: rgba(var(--th-accent-rgb), 0.1);
-	}
-
-	/* 规格表容器：一个等级一条记录，指标按三列自动排。
-	   不再做横向滚动 —— 手机屏放不下 6 列表格，写死列宽会切字，
-	   横向滚动又没人知道能滑，所以改成「等级 + 指标网格」 */
-	.vip-table-wrap {
+	.vp-rule {
 		display: flex;
-		flex-direction: column;
-		width: 100%;
-		overflow: hidden;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.08);
-		border-radius: 18rpx;
-		background: rgba(var(--th-ink-rgb), 0.04);
-	}
-
-	.vip-record {
-		display: flex;
-		align-items: center;
-		gap: 12rpx;
-		padding: 15rpx 16rpx;
-		border-bottom: 1rpx solid rgba(var(--th-steel-rgb), 0.09);
-	}
-
-	.vip-record.is-even-row {
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-	}
-
-	.vip-record.is-odd-row {
-		background: rgba(var(--th-accent-rgb), 0.05);
-	}
-
-	.vip-record:last-child {
-		border-bottom: 0;
-	}
-
-	.record-level {
-		flex: 0 0 104rpx;
-		color: var(--th-gold);
-		font-size: 23rpx;
-		font-weight: 900;
-		line-height: 1.2;
-	}
-
-	.record-metrics {
-		flex: 1;
-		min-width: 0;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 14rpx 12rpx;
-	}
-
-	.metric {
-		display: flex;
-		flex-direction: column;
-		gap: 3rpx;
-		min-width: 0;
-	}
-
-	.metric-label {
-		color: rgba(var(--th-tx-rgb), 0.55);
-		font-size: 17rpx;
-		font-weight: 700;
-		line-height: 1.15;
-	}
-
-	.metric-value {
-		color: rgba(var(--th-tx-rgb), 0.92);
-		font-size: 23rpx;
-		font-weight: 800;
-		line-height: 1.15;
-		/* 金额绝不换行：断了会看成两个数 */
-		white-space: nowrap;
-	}
-
-	/* 奖励列：略压灰，和"需要投入"的门槛数字区分开 */
-	.metric-value.is-reward {
-		color: rgba(232, 232, 235, 0.65);
-		font-weight: 900;
-	}
-
-	.claim-card {
-		background: linear-gradient(180deg, #151519 0%, #101013 100%);
-	}
-
-	.claim-list {
-		display: flex;
-		flex-direction: column;
+		align-items: flex-start;
 		gap: 12rpx;
 	}
 
-	.claim-item {
-		display: flex;
-		align-items: center;
-		gap: 14rpx;
-		padding: 16rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 16rpx;
-		background: rgba(var(--th-accent-rgb), 0.05);
-	}
-
-	/* 步骤序号：浅绿方底 + 深绿数字（对照设计稿） */
-	.claim-step {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 44rpx;
-		height: 44rpx;
-		border-radius: 14rpx;
-		color: rgba(232, 232, 235, 0.65);
-		background: rgba(var(--th-accent-rgb), 0.14);
-		font-size: 22rpx;
-		font-weight: 900;
-	}
-
-	.claim-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 5rpx;
-		min-width: 0;
-	}
-
-	.claim-title {
-		color: var(--th-tx-strong);
-		font-size: 24rpx;
-		font-weight: 900;
-		line-height: 1.25;
-	}
-
-	.claim-desc {
-		color: rgba(var(--th-tx-rgb), 0.8);
-		font-size: 21rpx;
-		font-weight: 700;
-		line-height: 1.42;
-	}
-
-	.rules-list {
-		display: flex;
-		flex-direction: column;
-		gap: 12rpx;
-	}
-
-	/* 规则条：白底纯列表（对照设计稿，不再用灰色底条） */
-	.rule-item {
-		display: flex;
-		gap: 14rpx;
-		padding: 8rpx 4rpx;
-	}
-
-	.rule-bullet {
+	.vp-rule-bullet {
 		flex-shrink: 0;
 		width: 8rpx;
 		height: 8rpx;
 		margin-top: 12rpx;
 		border-radius: 50%;
-		background: rgba(232, 232, 235, 0.32);
+		background: rgba(25, 233, 120, 0.7);
 	}
 
-	.rule-text {
+	.vp-rule-text {
 		flex: 1;
-		color: rgba(232, 232, 235, 0.72);
+		color: rgba(179, 184, 193, 0.92);
 		font-size: 23rpx;
-		font-weight: 400;
 		line-height: 1.6;
 	}
 
-	.bottom-pad {
-		/* 内容延伸到 tabbar 后面：留白顶过 tabbar 高度，末行能完整滚出导航栏 */
-		height: calc(143rpx + env(safe-area-inset-bottom) + 88rpx);
+	/* ── 空态 ─────────────────────────────────────────────── */
+	.vp-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 20rpx;
+		padding: 70rpx 0;
+	}
+
+	.vp-empty-text {
+		color: rgba(179, 184, 193, 0.7);
+		font-size: 26rpx;
+	}
+
+	.vp-empty-btn {
+		padding: 14rpx 40rpx;
+		border-radius: 40rpx;
+		background: var(--vp-green-dim);
+	}
+
+	.vp-empty-btn-text {
+		color: var(--vp-green);
+		font-size: 25rpx;
+		font-weight: 600;
+	}
+
+	.vp-bottom-pad {
+		height: calc(60rpx + env(safe-area-inset-bottom));
+	}
+
+	/* ── 说明面板 ─────────────────────────────────────────── */
+	.vp-sheet-mask {
+		position: fixed;
+		inset: 0;
+		z-index: 400;
+		display: flex;
+		align-items: flex-end;
+		background: rgba(0, 0, 0, 0.52);
+		animation: vp-fade 0.2s ease both;
+	}
+
+	.vp-sheet {
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 18rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+		border-radius: 28rpx 28rpx 0 0;
+		background: linear-gradient(180deg, #232A31 0%, #191E23 100%);
+		animation: vp-slide-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.vp-sheet-grip {
+		align-self: center;
+		width: 72rpx;
+		height: 8rpx;
+		margin-bottom: 24rpx;
+		border-radius: 8rpx;
+		background: rgba(255, 255, 255, 0.16);
+	}
+
+	.vp-sheet-title {
+		color: #FFFFFF;
+		font-size: 32rpx;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	.vp-sheet-text {
+		margin-top: 16rpx;
+		color: rgba(179, 184, 193, 0.92);
+		font-size: 25rpx;
+		line-height: 1.7;
+	}
+
+	.vp-sheet-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 88rpx;
+		margin-top: 32rpx;
+		border-radius: 16rpx;
+		background: linear-gradient(180deg, #20F183 0%, #19E978 100%);
+	}
+
+	.vp-sheet-btn-text {
+		color: #0B221A;
+		font-size: 29rpx;
+		font-weight: 700;
+	}
+
+	@keyframes vp-fade {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	@keyframes vp-slide-up {
+		from { transform: translateY(100%); }
+		to { transform: translateY(0); }
 	}
 </style>

@@ -890,6 +890,22 @@ export default {
   vipActivity: {
     title: 'Premios VIP',
     subtitle: 'Más nivel, más bonos',
+    heroLabel: 'Nivel VIP {n}',
+    heroDetails: 'Detalles',
+    heroHint: 'Bono mensual de tu nivel',
+    cardLevel: 'Bono de Nivel',
+    cardMonth: 'Bono mensual',
+    cardDaily: 'Bono diario de apuestas',
+    cardAction: 'Ver en Club VIP',
+    amount: 'Monto',
+    help: {
+      level:
+        'Alcanza el depósito y la apuesta válida del nivel para subir y recibir el bono de ascenso. El bono se cobra desde la página Club VIP.',
+      month:
+        'El bono mensual se paga cada mes según tu nivel VIP actual. Cóbralo antes de que venza.',
+      daily:
+        'Los bonos diario y semanal se liberan en cada ciclo según tu nivel VIP. Cóbralos a tiempo desde la página Club VIP.'
+    },
     kicker: 'Plan exclusivo',
     heroTitle: 'Sube de nivel y cobra bonos frecuentes',
     heroDesc: 'Cumple depósito y apuesta válida para subir de nivel VIP y desbloquear bono de ascenso, premios periódicos y más límite de retiro.',

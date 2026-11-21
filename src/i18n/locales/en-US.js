@@ -890,6 +890,22 @@ export default {
   vipActivity: {
     title: 'Lifetime VIP Rewards',
     subtitle: 'Higher level, bigger rewards',
+    heroLabel: 'VIP {n} level',
+    heroDetails: 'Details',
+    heroHint: 'Monthly bonus of your level',
+    cardLevel: 'Level Bonus',
+    cardMonth: 'Monthly bonus',
+    cardDaily: 'Daily betting bonus',
+    cardAction: 'Open in Club VIP',
+    amount: 'Amount',
+    help: {
+      level:
+        'Reach the required deposit and valid turnover of the level to upgrade and receive the level-up bonus. Claim it from the Club VIP page.',
+      month:
+        'The monthly bonus is paid every month based on your current VIP level. Claim it before it expires.',
+      daily:
+        'Daily and weekly bonuses are released every cycle based on your VIP level. Claim them on time from the Club VIP page.'
+    },
     kicker: 'Exclusive member plan',
     heroTitle: 'Level up for bonuses, every day and every month',
     heroDesc: 'Meet deposit and valid turnover requirements to upgrade your VIP level and unlock upgrade rewards, recurring rewards and higher withdrawal benefits.',

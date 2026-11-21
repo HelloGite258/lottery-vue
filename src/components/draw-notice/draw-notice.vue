@@ -175,9 +175,6 @@
 			titleText() {
 				return this.$t(this.win ? 'drawNotice.winTitle' : 'drawNotice.loseTitle')
 			},
-			heroSrc() {
-				return '/static/noticeBackground/lose.webp'
-			},
 			// 自营赛车/飞机的通知(produkCode=RACE_*):结果按车色球显示,名称用游戏名而非场次名("PLANE"/"CAR")
 			isRace() {
 				return isRaceProduk(this.notice && this.notice.produkCode)
@@ -793,7 +790,7 @@
 
 	/*
 		高度按「源图里真正有画面的那部分」给，不是按整张图的比例。
-		lose.webp 1280x911，画面铺到底，按原比例：320 / 1.405 ≈ 228px = 452rpx。
+	 1280x911，画面铺到底，按原比例：320 / 1.405 ≈ 228px = 452rpx。
 	*/
 	.dnw-hero-img.is-win {
 		height: 452rpx;

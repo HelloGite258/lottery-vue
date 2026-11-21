@@ -890,6 +890,19 @@ export default {
   vipActivity: {
     title: '终身VIP奖励',
     subtitle: '等级越高，奖励越多',
+    heroLabel: 'VIP {n} 等级',
+    heroDetails: '详情',
+    heroHint: '该等级的月度奖金',
+    cardLevel: '等级晋升奖金',
+    cardMonth: '月度奖金',
+    cardDaily: '每日投注奖金',
+    cardAction: '前往 VIP 中心',
+    amount: '金额',
+    help: {
+      level: '满足该等级的充值与有效投注要求即可升级，并领取晋升奖金。奖金需在 VIP 中心领取。',
+      month: '月度奖金按当前 VIP 等级每月发放，请在有效期内领取。',
+      daily: '每日与每周奖金按当前 VIP 等级在周期内发放，请及时在 VIP 中心领取。'
+    },
     kicker: '专属会员计划',
     heroTitle: '升级领奖金，每日每周每月都有奖励',
     heroDesc: '满足充值与有效投注即可提升 VIP 等级，解锁晋升奖金、周期奖励与更高提现权益。',

@@ -733,8 +733,7 @@ html[data-theme='light'] .page {
 	background-size: 100% 100% !important;
 }
 
-/* 活动详情（签到/转盘/救济金）：与活动中心同底——深黑 + 顶部香槟光晕，
-   不再铺 wede.jpg 金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭） */
+/* 活动详情（签到/转盘/救济金）：与活动中心同底——深黑 + 顶部香槟光晕，金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭） */
 html[data-theme='light'] .campaign-page > .page-bg,
 html .campaign-page > .page-bg {
 	background-color: #0B0B0D !important;
@@ -1393,7 +1392,7 @@ html[data-theme='light'] .register-gift-page .uni-scroll-view-content {
 	background-image: none !important;
 }
 
-/* VIP 活动 / 新人礼金详情：同活动中心底色（深黑 + 顶部香槟光晕），不再用 wede.jpg */
+/* VIP 活动 / 新人礼金详情：同活动中心底色（深黑 + 顶部香槟光晕） */
 html .vip-activity-page,
 html .vip-activity-page .page-bg,
 html .register-gift-page,
@@ -1411,7 +1410,7 @@ html[data-theme='light'] .register-gift-page .page-bg {
 	background-size: 100% 100% !important;
 }
 
-/* 「我的」页：wode.html 的深色光影底（金/蓝光斑 + 纵向渐变），不再用 wede.jpg */
+/* 「我的」页：wode.html 的深色光影底（金/蓝光斑 + 纵向渐变） */
 html .account-page,
 html .account-page .page-bg,
 html[data-theme='light'] .account-page,
@@ -4362,7 +4361,7 @@ html[data-theme='light'] .activity-page .deco-line-r {
 	opacity: 0.72;
 }
 
-/* 顶部 tab：huodong.html .main-segment（#0D0D0F 分段 + 金色渐变滑块），不再铺 hengfu.webp */
+/* 顶部 tab：huodong.html .main-segment（#0D0D0F 分段 + 金色渐变滑块） */
 html[data-theme='light'] .activity-page .tabs-inner {
 	border: 1px solid rgba(255, 255, 255, 0.07);
 	border-radius: 12px;
@@ -4582,7 +4581,7 @@ html[data-theme='light'] .quick-pick-card .mode-radio.active .uni-icons {
 }
 
 /* Invite center: overview / team / commission / benefits
-   agent.html 的暗金光影底（右下沉金斑 + 左上蓝灰斑 + 纵向渐变），不再用 wede.jpg。
+   agent.html 的暗金光影底（右下沉金斑 + 左上蓝灰斑 + 纵向渐变）。
    多层 background-image 的 !important 只能写在整条声明末尾。 */
 html .invite-page,
 html[data-theme='light'] .invite-page,
@@ -6008,7 +6007,7 @@ html[data-theme='light'] .settings-page .section-title {
 	color: #f6d98a !important;
 }
 
-/* 首页开奖卡：简洁深底金边（参考新版布局），不再用 wode.webp 九宫格 */
+/* 首页开奖卡：简洁深底金边（参考新版布局） */
 html .lobby-page .draw-hub-card.draw-board {
 	border: 1rpx solid rgba(212, 175, 55, 0.4) !important;
 	border-radius: 20rpx !important;
