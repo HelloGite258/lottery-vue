@@ -636,6 +636,14 @@
 			@close="closeFirstDepositPopup"
 		/>
 
+		<!-- 签到活动：点活动横幅就地弹层（从底部滑出、占满全屏），不再跳 /activity/sign-in。
+		     v-if 挂载 = 每次打开都重新拉一遍签到数据，关掉即卸载、页面栈不动 -->
+		<sign-in-active-detail
+			v-if="signInPopupVisible"
+			popup
+			@close="signInPopupVisible = false"
+		/>
+
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
@@ -692,6 +700,7 @@
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
 	import HomeCommunity from '@/components/home-community/home-community.vue'
 	import FirstDepositPopup from '@/components/first-deposit-popup/first-deposit-popup.vue'
+	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
 	const LOBBY_BRAND_POSTERS = [
@@ -763,6 +772,7 @@
 			HomeNoticeBar,
 			HomeCommunity,
 			FirstDepositPopup,
+			SignInActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -892,6 +902,8 @@
 				trisWinFeed: buildTrisWinFeed(12),
 				firstDepositPopupVisible: false,
 				firstDepositPopupDismissed: false,
+				// 签到活动弹层（点活动横幅就地滑出，不跳页）
+				signInPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unsubscribeGameBetConfig: null,
@@ -2701,6 +2713,11 @@
 					}
 					// 活动没拉到 / 开关关着：退回详情页，不让点击变成「点了没反应」
 					if (banner.to) this.openQuickPage(banner.to)
+					return
+				}
+				// 签到：就地弹全屏层从底部滑出，不跳页（页面栈不动，关掉还停在首页原位置）
+				if (banner.id === 'check-in') {
+					this.signInPopupVisible = true
 					return
 				}
 				if (!banner.to) return

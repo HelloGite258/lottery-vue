@@ -1,5 +1,5 @@
 <template>
-	<view class="campaign-layer">
+	<view :class="['campaign-layer', popup && 'is-popup', popup && closing && 'is-closing']">
 		<!-- 遮罩：点一下等同关闭（带下滑退场，不是硬切） -->
 		<view :class="['layer-mask', closing && 'is-closing']" @tap="closeSheet"></view>
 		<view :class="['campaign-page', 'is-sheet', 'si-page', isZhLocale && 'is-zh', closing && 'is-closing']">
@@ -18,9 +18,8 @@
 				<view class="si-content">
 					<view v-if="loading" class="si-state"><text>{{ $t('common.loading') }}</text></view>
 					<template v-else>
-						<!-- ── 顶部视觉区：光效底 + 本轮标题 + 「最高可得」斜标签 ── -->
+						<!-- ── 顶部视觉区：bg.avif 主视觉铺底 + 左下本轮标题与「最高可得」斜标签 ── -->
 						<view class="si-banner">
-							<view class="si-banner-beam"></view>
 							<view class="si-banner-copy">
 								<text class="si-banner-title">{{ $t('signInActivity.daysStrip', { n: days.length || 7 }) }}</text>
 								<view class="si-banner-pill">
@@ -166,6 +165,14 @@
 	}
 
 	export default {
+		/* popup = 作为弹层使用（首页活动横幅点开）：不自带页面栈，
+		   从底部滑出占满全屏，关闭靠 emit('close') 交给宿主，不 navigateBack */
+		props: {
+			popup: {
+				type: Boolean,
+				default: false
+			}
+		},
 		data() {
 			return {
 				loading: true,
@@ -384,15 +391,22 @@
 					.catch(() => {})
 					.finally(() => { this.acting = false })
 			},
-			/* 关闭：先播下滑退场（200ms），再走返回。
-			   改为 navigateBack 而不是 reLaunch('/home')——弹层是「就地打开」的，
-			   从活动中心点开再关掉应该回到活动中心；只有直接开链接（无上一页）才回落首页 */
+			/* 关闭：先播下滑退场（200ms），再收尾。
+			   弹层模式只 emit('close') 交给宿主卸载，不碰路由——
+			   「不要跳页」，关掉应该还停在首页原位置；
+			   路由页模式（外部链接直接打开）才 navigateBack */
 			closeSheet() {
 				if (this.closing) return
 				this.closing = true
 				clearTimeout(this._closeTimer)
 				this._closeTimer = setTimeout(() => {
 					this._closeTimer = null
+					if (this.popup) {
+						this.$emit('close')
+						// 组件被宿主 destroy 前若还留着，重置一下以免下次打开是「已关闭」态
+						this.closing = false
+						return
+					}
 					this.goBack()
 				}, 200)
 			},
@@ -411,6 +425,68 @@
 
 <style scoped>
 @import './campaign-detail.css';
+
+/* ═══════════════════════════════════════════════════════════════════
+ * 弹层模式（popup = true，首页活动横幅点开时用）
+ *   - 不再跳页：组件挂在本页，靠 transform 从底部滑出，占满整屏
+ *   - 关闭只 emit('close')，宿主卸载即回到原位置，页面栈不动
+ *   - 路由页模式（外部链接直接打开）不加 .is-popup，保持原样
+ * ═══════════════════════════════════════════════════════════════════ */
+.campaign-layer.is-popup {
+	position: fixed;
+	inset: 0;
+	/* 要压过首页的 PWA 安装条（z-index 101）和 tabbar，否则顶部会被它们盖住 */
+	z-index: 300;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	background: rgba(0, 0, 0, 0.55);
+	animation: si-mask-in 0.24s ease both;
+}
+
+/* 遮罩铺满：占全屏时看不见，但下滑退场那 200ms 会露出来，点击也能关 */
+.campaign-layer.is-popup .layer-mask {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+.campaign-layer.is-popup .campaign-page {
+	position: relative;
+	z-index: 1;
+	height: 100%;
+	animation: si-sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+	will-change: transform;
+}
+
+/* 退场：面板下滑 + 遮罩淡出，时长和 closeSheet 里 200ms 的定时器对齐 */
+.campaign-layer.is-popup.is-closing {
+	animation: si-mask-out 0.2s ease both;
+}
+
+.campaign-layer.is-popup.is-closing .campaign-page {
+	animation: si-sheet-down 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes si-mask-in {
+	from { background: rgba(0, 0, 0, 0); }
+	to { background: rgba(0, 0, 0, 0.55); }
+}
+
+@keyframes si-mask-out {
+	from { background: rgba(0, 0, 0, 0.55); }
+	to { background: rgba(0, 0, 0, 0); }
+}
+
+@keyframes si-sheet-up {
+	from { transform: translateY(100%); }
+	to { transform: translateY(0); }
+}
+
+@keyframes si-sheet-down {
+	from { transform: translateY(0); }
+	to { transform: translateY(100%); }
+}
 
 /* ═══════════════════════════════════════════════════════════════════
  * 签到页主题：照活动中台「7 天登记」弹窗改的深青绿皮肤
@@ -495,32 +571,51 @@
 }
 
 /* ── 顶部视觉区 ─────────────────────────────────────── */
+/* bg.avif 是 1125×684 插画，原比例铺会把底部那片空草地全露出来，
+   所以容器只留上部（1125:520 ≈ 2.16:1），用 cover + top 对齐裁掉底部草地；
+   再用下负边距让第一张签到卡半压上来，头部就不会显得空 */
 .si-banner {
 	position: relative;
 	overflow: hidden;
-	margin: 10rpx 24rpx 18rpx;
-	padding: 30rpx 26rpx 28rpx;
+	aspect-ratio: 1125 / 520;
+	margin: 10rpx 24rpx 0;
+	padding: 0;
 	border-radius: 24rpx;
-	border: 1rpx solid rgba(0, 255, 160, 0.18);
-	background:
-		radial-gradient(70% 120% at 88% 8%, rgba(0, 255, 120, 0.28) 0%, rgba(0, 255, 120, 0) 62%),
-		linear-gradient(118deg, #00A088 0%, #017E7A 38%, #00565C 72%, #00424A 100%);
+	border: 0;
+	background: #00424A url('/static/home/qiandao/bg.avif') center top / cover no-repeat;
 }
 
-/* 一道斜光：参考页 bg.jpg 里那条从右上切下来的亮色带 */
-.si-banner-beam {
+/* 两层遮罩：
+   ① 左上角径向暗角 —— 压住标题区的彩底，保证白字可读
+   ② 底部渐隐到页面底色 #00424A —— 第一张半透明签到卡压上来时
+      底下是纯色而不是彩色插画，不会显得花 */
+.si-banner::after {
+	content: '';
 	position: absolute;
-	top: -40%;
-	left: 42%;
-	width: 52%;
-	height: 190%;
-	transform: rotate(16deg);
-	background: linear-gradient(180deg, rgba(180, 255, 220, 0.22) 0%, rgba(180, 255, 220, 0) 72%);
+	inset: 0;
+	background:
+		radial-gradient(
+			118% 112% at 0% 0%,
+			rgba(0, 30, 34, 0.92) 0%,
+			rgba(0, 30, 34, 0.7) 32%,
+			rgba(0, 30, 34, 0.28) 56%,
+			rgba(0, 30, 34, 0) 76%
+		),
+		linear-gradient(
+			180deg,
+			rgba(0, 66, 74, 0) 68%,
+			rgba(0, 66, 74, 0.6) 73%,
+			rgba(0, 66, 74, 0.9) 77%,
+			rgba(0, 66, 74, 1) 83%
+		);
 	pointer-events: none;
 }
 
 .si-banner-copy {
-	position: relative;
+	position: absolute;
+	left: 30rpx;
+	right: 30rpx;
+	top: 34rpx;
 	z-index: 1;
 	display: flex;
 	flex-direction: column;
@@ -530,24 +625,26 @@
 
 .si-banner-title {
 	display: block;
-	max-width: 100%;
+	max-width: 72%;
 	color: #FFFFFF;
-	font-size: 40rpx;
+	font-size: 44rpx;
 	font-weight: 900;
 	font-style: italic;
-	line-height: 1.24;
+	line-height: 1.18;
 	letter-spacing: 0.5rpx;
-	text-shadow: 0 3rpx 0 rgba(0, 60, 54, 0.45);
+	text-shadow:
+		0 2rpx 8rpx rgba(0, 18, 22, 0.7),
+		0 3rpx 0 rgba(0, 40, 36, 0.55);
 }
 
-/* 「最高可得 $X」：斜切黄标签，对应参考页的 Up to 177.00 */
+/* 「最高可得 $X」：斜切黄标签，底图用签到活动的牌匾图（边框、描边都在图里，别再叠 CSS 边） */
 .si-banner-pill {
 	display: inline-flex;
 	align-items: center;
-	padding: 6rpx 22rpx;
-	border-radius: 8rpx;
-	border: 1rpx solid rgba(255, 248, 30, 0.6);
-	background: linear-gradient(90deg, rgba(0, 122, 116, 0.9) 0%, rgba(0, 80, 84, 0.9) 100%);
+	padding: 8rpx 30rpx;
+	border: 0;
+	border-radius: 0;
+	background: transparent url('/static/home/qiandao/font_bg.avif') center / 100% 100% no-repeat;
 	transform: skewX(-8deg);
 }
 
@@ -561,8 +658,11 @@
 }
 
 /* ── 7 天链式列表 ───────────────────────────────────── */
+/* 负上边距把列表顶到主视觉上，第一张卡压住约半行高度（对照参考弹窗） */
 .si-days {
 	position: relative;
+	z-index: 2;
+	margin-top: -84rpx;
 	padding: 0 24rpx;
 }
 
