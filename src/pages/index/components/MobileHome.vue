@@ -644,6 +644,13 @@
 			@close="signInPopupVisible = false"
 		/>
 
+		<!-- 亏损救济金：同样就地弹窗（右上角 ? 看规则 / × 关闭），不跳 /activity/loss-relief -->
+		<loss-relief-active-detail
+			v-if="lossReliefPopupVisible"
+			popup
+			@close="lossReliefPopupVisible = false"
+		/>
+
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
@@ -701,6 +708,7 @@
 	import HomeCommunity from '@/components/home-community/home-community.vue'
 	import FirstDepositPopup from '@/components/first-deposit-popup/first-deposit-popup.vue'
 	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
+	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
 	const LOBBY_BRAND_POSTERS = [
@@ -773,6 +781,7 @@
 			HomeCommunity,
 			FirstDepositPopup,
 			SignInActiveDetail,
+			LossReliefActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -904,6 +913,8 @@
 				firstDepositPopupDismissed: false,
 				// 签到活动弹层（点活动横幅就地滑出，不跳页）
 				signInPopupVisible: false,
+				// 亏损救济金弹层（同上，弹窗形态：右上角 ? 看规则 / × 关闭）
+				lossReliefPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unsubscribeGameBetConfig: null,
@@ -2699,7 +2710,13 @@
 				return true
 			},
 			// 快捷入口：签到有礼 / 邀请有礼 / 幸运转盘 / 救济金
+			// 救济金改成弹窗形态：就地滑出，不跳 /activity/loss-relief
 			openQuickPage(url) {
+				const target = String(url || '')
+				if (target.indexOf('/activity/loss-relief') > -1) {
+					this.lossReliefPopupVisible = true
+					return
+				}
 				navigateToWithProgress({ url })
 			},
 			// 首页活动横幅：「首充」不走详情页，直接弹窗口（选中档位 → 充值一步到位）；

@@ -1,4 +1,8 @@
 <template>
+	<!-- 弹层模式挂到 body：宿主的 tab-panel 带 transform（页面切换滑动），
+	     会让 position: fixed 变成相对那块面板定位，弹层就铺不满屏。
+	     路由页模式（popup=false）不用 teleport，保持原渲染位置 -->
+	<teleport to="body" :disabled="!popup">
 	<view :class="['campaign-layer', popup && 'is-popup', popup && closing && 'is-closing']">
 		<!-- 遮罩：点一下等同关闭（带下滑退场，不是硬切） -->
 		<view :class="['layer-mask', closing && 'is-closing']" @tap="closeSheet"></view>
@@ -148,6 +152,7 @@
 			</scroll-view>
 		</view>
 	</view>
+	</teleport>
 </template>
 
 <script>

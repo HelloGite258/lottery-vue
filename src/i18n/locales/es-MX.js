@@ -998,6 +998,12 @@ export default {
   lossReliefActivity: {
     title: 'Alivio por pérdidas',
     subtitle: 'Se paga automáticamente a la 1:00',
+    heroA: 'Si tu nueva pérdida supera ',
+    heroB: ', recibirás un bono de alivio por pérdidas de ',
+    heroC: '.',
+    heroTip: 'Cuanto mayor sea tu pérdida, mayor será el alivio que recibas.',
+    deposit: 'Depositar',
+    rulesBtn: 'Reglas',
     levels: 'Niveles',
     lossLimit: 'Nueva pérdida desde',
     tierMax: 'Máximo {n}',

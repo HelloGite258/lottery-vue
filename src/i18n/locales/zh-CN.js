@@ -998,6 +998,12 @@ export default {
   lossReliefActivity: {
     title: '亏损救济金',
     subtitle: '每天凌晨 1 点自动发放',
+    heroA: '本次新增亏损超过 ',
+    heroB: '，即可获得 ',
+    heroC: ' 的亏损救济金。',
+    heroTip: '亏损越多，可返还的救济金比例越高。',
+    deposit: '立即充值',
+    rulesBtn: '规则',
     levels: '救济档位',
     lossLimit: '本次可返满',
     tierMax: '最高 {n}',

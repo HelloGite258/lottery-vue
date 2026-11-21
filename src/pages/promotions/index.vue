@@ -108,11 +108,27 @@
 		</scroll-view>
 
 		<app-tabbar v-if="!embedded" :items="navItems" current="promotions" />
+
+		<!-- 签到活动弹层：点列表里的签到卡就地滑出，不跳页 -->
+		<sign-in-active-detail
+			v-if="signInPopupVisible"
+			popup
+			@close="signInPopupVisible = false"
+		/>
+
+		<!-- 亏损救济金弹层：同样是就地滑出的全屏弹窗，点右上角 × 关闭 -->
+		<loss-relief-active-detail
+			v-if="lossReliefPopupVisible"
+			popup
+			@close="lossReliefPopupVisible = false"
+		/>
 	</view>
 </template>
 
 <script>
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
+	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
+	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
 	import { getGiftList } from '@/api/promotions.js'
 	import { RED_MONEY_ACTIVITY_ID } from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
@@ -121,7 +137,7 @@
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
-	import { campaignDetailUrl } from '@/utils/campaign-activity.js'
+	import { campaignDetailUrl, CAMPAIGN_ACTIVITY_ID } from '@/utils/campaign-activity.js'
 
 	/**
 	 * 活动分类表：关键词覆盖中文 / 西语 / 英语，顺序即优先级。
@@ -147,7 +163,7 @@
 
 	export default {
 		name: 'PromotionsPage',
-		components: { AppTabbar },
+		components: { AppTabbar, SignInActiveDetail, LossReliefActiveDetail },
 		props: {
 			active: { type: Boolean, default: true },
 			embedded: { type: Boolean, default: false }
@@ -159,7 +175,11 @@
 				loading: true,
 				loaded: false,
 				activeCat: 'all',
-				imageRatios: {}
+				imageRatios: {},
+				// 签到活动：就地弹层（底部滑出、占满全屏），不跳 /activity/sign-in
+				signInPopupVisible: false,
+				// 亏损救济金：同样就地弹层，不跳 /activity/loss-relief
+				lossReliefPopupVisible: false
 			}
 		},
 		computed: {
@@ -339,6 +359,15 @@
 				}
 				const campaignUrl = campaignDetailUrl(item)
 				if (campaignUrl) {
+					// 签到 / 亏损救济金：弹层展示，不跳页（和首页活动横幅一致）
+					if (Number(item && item.id) === CAMPAIGN_ACTIVITY_ID.SIGN_IN) {
+						this.signInPopupVisible = true
+						return
+					}
+					if (Number(item && item.id) === CAMPAIGN_ACTIVITY_ID.LOSS_RELIEF) {
+						this.lossReliefPopupVisible = true
+						return
+					}
 					this.navigateToDetail(campaignUrl)
 					return
 				}

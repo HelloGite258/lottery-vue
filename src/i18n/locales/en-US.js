@@ -998,6 +998,12 @@ export default {
   lossReliefActivity: {
     title: 'Loss relief',
     subtitle: 'Paid automatically at 1:00 AM',
+    heroA: 'When your new loss exceeds ',
+    heroB: ', you receive a loss relief bonus of ',
+    heroC: '.',
+    heroTip: 'The greater your loss, the bigger your relief.',
+    deposit: 'Deposit',
+    rulesBtn: 'Rules',
     levels: 'Tiers',
     lossLimit: 'New loss over',
     tierMax: 'Max {n}',
