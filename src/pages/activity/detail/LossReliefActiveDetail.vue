@@ -44,7 +44,17 @@
             </view>
             <view class="rl-tip">
               <view class="rl-tip-mark">
-                <text class="rl-tip-mark-i">!</text>
+                <svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g clip-path="url(#clip0_23250_42958)">
+                    <path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12ZM24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0C18.6274 0 24 5.37258 24 12Z" fill="currentColor"></path>
+                    <path d="M11.4244 13.475C11.4578 13.6574 11.554 13.8224 11.6962 13.9412C11.8384 14.0599 12.0177 14.125 12.2028 14.125C12.3879 14.125 12.5671 14.0599 12.7094 13.9412C12.8516 13.8224 12.9477 13.6574 12.9811 13.475L13.5 6.32498C13.4993 5.98042 13.3624 5.65018 13.1193 5.40654C12.8761 5.1629 12.5466 5.0257 12.2028 5.02498C12.0226 5.02943 11.8451 5.07045 11.6812 5.14556C11.5173 5.22067 11.3703 5.32831 11.249 5.46197C11.1277 5.59563 11.0348 5.75254 10.9758 5.92321C10.9167 6.09389 10.8928 6.27479 10.9055 6.45498L11.4244 13.475ZM12.2028 15.425C11.9462 15.425 11.6954 15.5012 11.4821 15.6441C11.2687 15.7869 11.1025 15.9899 11.0043 16.2275C10.9061 16.465 10.8804 16.7264 10.9305 16.9786C10.9805 17.2308 11.1041 17.4624 11.2855 17.6442C11.4669 17.826 11.6981 17.9498 11.9497 18C12.2013 18.0502 12.4622 18.0244 12.6992 17.926C12.9362 17.8276 13.1388 17.661 13.2814 17.4472C13.4239 17.2334 13.5 16.9821 13.5 16.725C13.5105 16.5515 13.4841 16.3778 13.4226 16.2154C13.3611 16.0529 13.2659 15.9053 13.1433 15.7825C13.0207 15.6596 12.8734 15.5642 12.7113 15.5026C12.5492 15.4409 12.3759 15.4145 12.2028 15.425Z" fill="currentColor"></path>
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_23250_42958">
+                      <rect width="24" height="24" fill="currentColor"></rect>
+                    </clipPath>
+                  </defs>
+                </svg>
               </view>
               <text class="rl-tip-text">{{ $t('lossReliefActivity.heroTip') }}</text>
             </view>
@@ -442,8 +452,8 @@ export default {
 /* ── 右上角工具条：「?」看规则、「×」关闭 ──────────────── */
 /* 单独占一条，不压在插图上：插图顶部就是艺术字，按钮浮上去会打架 */
 .rl-tools {
-  top: 60rpx;
-  left: -40rpx;
+  top: 30px;
+  left: -40px;
   position: relative;
   z-index: 3;
   flex: 0 0 auto;
@@ -688,12 +698,15 @@ export default {
 .rl-tip {
   position: absolute;
   top: 380px;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
+
   display: flex;
   align-items: flex-start;
   justify-content: center;
   gap: 4px;
-  width: 100%;
+
+  width: 90%;
   padding: 0 48px;
   box-sizing: border-box;
 }
@@ -705,17 +718,10 @@ export default {
   justify-content: center;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
-  border: 1.5px solid #F3DF00;
-  border-radius: 50%;
+  margin-top: 10px;
+  color: #F3DF00;
 }
 
-.rl-tip-mark-i {
-  color: #F3DF00;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
 
 .rl-tip-text {
   color: #F3DF00;
