@@ -1050,6 +1050,7 @@ export default {
     dayToday: 'Hoy',
     dayDone: 'Hecho',
     dayLater: 'Pendiente',
+    upTo: 'Hasta {amount}',
     rollover: 'Apuesta',
     rules: 'Reglas',
     ruleVip: 'El premio se calcula con tu VIP {vip}.',

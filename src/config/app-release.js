@@ -1,3 +1,3 @@
 // 发版时改这个值（数字或日期都行，例如 '2'、'20261107'）。
 // 线上浏览器发现和服务器不一致，会重新向服务器要页面、JS 和图片，不走本地缓存。
-export const APP_RELEASE = '3'
+export const APP_RELEASE = '4'

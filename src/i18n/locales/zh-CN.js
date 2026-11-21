@@ -1050,6 +1050,7 @@ export default {
     dayToday: '今天',
     dayDone: '已签',
     dayLater: '未到',
+    upTo: '最高可得 {amount}',
     rollover: '打码',
     rules: '活动说明',
     ruleVip: '奖励按当前 VIP {vip} 计算。',

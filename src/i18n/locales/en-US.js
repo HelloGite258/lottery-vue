@@ -1050,6 +1050,7 @@ export default {
     dayToday: 'Today',
     dayDone: 'Done',
     dayLater: 'Locked',
+    upTo: 'Up to {amount}',
     rollover: 'Wager',
     rules: 'Rules',
     ruleVip: 'Rewards follow your current VIP {vip}.',

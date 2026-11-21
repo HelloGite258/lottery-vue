@@ -10583,3 +10583,45 @@ html[data-theme='light'] .manual-page .amount-card {
 		font-size: 12px !important;
 	}
 }
+
+/* ── 每日签到页皮肤例外（追加在末尾：上面「活动详情页统一黑底 / 页头 /
+      标题」几条都带 !important，只有更高特异性 + 更靠后才能真正压过去）──
+   签到页照活动中台「7 天登记」弹窗做：深青绿 #00424A 底 + 两团绿光，
+   页头透明、标题白字斜体。其余活动页不受影响（选择器都带 .si-page）。 */
+html .campaign-page.si-page > .page-bg,
+html[data-theme='light'] .campaign-page.si-page > .page-bg {
+	background-color: #00424A !important;
+	background-image:
+		radial-gradient(45.45% 76.26% at 100% 102%, rgba(0, 255, 89, 0.38) 0%, rgba(0, 255, 89, 0) 100%),
+		radial-gradient(54% 33.51% at -3.47% 62.52%, rgba(0, 255, 89, 0.38) 0%, rgba(0, 255, 89, 0) 100%) !important;
+}
+
+html .campaign-page.si-page .page-header,
+html[data-theme='light'] .campaign-page.si-page .page-header {
+	background-color: rgba(0, 66, 74, 0) !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html .campaign-page.si-page .page-header .header-title,
+html[data-theme='light'] .campaign-page.si-page .page-header .header-title {
+	color: #FFFFFF !important;
+	font-size: 17px !important;
+	font-weight: 800 !important;
+	font-style: italic !important;
+	letter-spacing: 0.4px !important;
+	text-shadow: 0 2px 0 rgba(0, 60, 54, 0.45) !important;
+}
+
+html .campaign-page.si-page .page-header .header-subtitle,
+html[data-theme='light'] .campaign-page.si-page .page-header .header-subtitle {
+	color: rgba(255, 255, 255, 0.66) !important;
+}
+
+/* 中文下标题不走斜体（斜切中文字形会变形） */
+html .campaign-page.si-page.is-zh .page-header .header-title,
+html[data-theme='light'] .campaign-page.si-page.is-zh .page-header .header-title {
+	font-style: normal !important;
+}
