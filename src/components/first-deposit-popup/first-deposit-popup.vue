@@ -27,7 +27,7 @@
 
 				<!-- 右上角：规则 / 关闭 -->
 				<view class="fdp-topbar">
-					<view class="fdp-icon-btn" @tap.stop="goDetail">
+					<view class="fdp-icon-btn" @tap.stop="openRules">
 						<svg class="fdp-icon-q" viewBox="0 0 8 12" fill="none" aria-hidden="true">
 							<path
 								d="M2.77647 7.83896C2.44706 5.39221 5.78824 4.84675 5.78824 3.33507C5.78824 2.38442 5.03529 1.85455 3.79608 1.85455C2.83922 1.85455 2.0549 2.29091 1.28627 3.08571L0 1.91688C1.00392 0.763636 2.38431 0 4.06275 0C6.33726 0 8 1.05974 8 3.13247C8 5.40779 4.56471 5.68831 4.81569 7.83896H2.77647ZM3.81177 12C2.99608 12 2.41569 11.4234 2.41569 10.613C2.41569 9.8026 3.01177 9.24156 3.81177 9.24156C4.59608 9.24156 5.19216 9.8026 5.19216 10.613C5.19216 11.4234 4.59608 12 3.81177 12Z"
@@ -97,6 +97,15 @@
 			</view>
 		</view>
 		</view>
+
+		<!-- 规则面板：从底部滑出，就地展示「领取与提现规则」，不再跳活动详情页。
+		     必须放在 .fdp-fit 之外：那个层有 scale 变换，会把面板一起缩小，
+		     底部面板要按真实视口宽度铺满 -->
+		<first-deposit-rules-sheet
+			:visible="rulesVisible"
+			:tier="rulesTier"
+			@close="rulesVisible = false"
+		></first-deposit-rules-sheet>
 	</view>
 </template>
 
@@ -105,7 +114,8 @@
 	import { getAuthSession } from '@/utils/auth-storage.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
-	import { parseActivityParams, saveActivityDetailContext, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
+	import { parseActivityParams, saveRechargePrefillAmount } from '@/utils/activity-detail-context.js'
+	import FirstDepositRulesSheet from './first-deposit-rules-sheet.vue'
 
 	/* 首充弹窗：结构、坐标、配色全部取自参考实现（static_activity/65_vip-first-deposit/x04-gold）。
 	   设计尺寸 364×385，换算 rpx 的系数是 750/364 ≈ 2.0604，注释里保留原始 px 便于对照。 */
@@ -127,6 +137,7 @@
 
 	export default {
 		name: 'FirstDepositPopup',
+		components: { FirstDepositRulesSheet },
 		props: {
 			visible: { type: Boolean, default: false },
 			activity: { type: Object, default: null }
@@ -134,6 +145,8 @@
 		data() {
 			return {
 				selectedDeposit: null,
+				/* 规则面板（底部滑出）的开关：点右上角「?」打开 */
+				rulesVisible: false,
 				/* 整块弹窗的等比缩放系数：设计稿按 750rpx 宽 + 1016rpx 高排的，
 				   屏幕比例不一致时靠它把整块缩到一屏内（不再出现上下被裁） */
 				scale: 1,
@@ -168,7 +181,11 @@
 							key: `${deposit}-${reward}-${index}`,
 							deposit,
 							bonus,
-							total: deposit + bonus
+							total: deposit + bonus,
+							/* 规则面板要用：赠金打码倍数按档位配置，示例金额按档位折算 */
+							rewardMoney: reward,
+							modelType: Number(item && item.modelType) === 2 ? 2 : 1,
+							betAmountLimit: Number(item && item.betAmountLimit) || 0
 						}
 					})
 					.filter((tier) => Number.isFinite(tier.deposit) && tier.deposit > 0 && Number.isFinite(tier.bonus) && tier.bonus >= 0)
@@ -185,11 +202,23 @@
 			selectedTier() {
 				const selected = Number(this.selectedDeposit)
 				return this.tiers.find((tier) => Number(tier.deposit) === selected) || this.tiers[this.hotIndex] || this.tiers[0] || null
+			},
+			/* 传给规则面板的档位（口径对齐活动详情页：depositAmountLimit / rewardMoney / modelType / betAmountLimit） */
+			rulesTier() {
+				const tier = this.selectedTier
+				if (!tier) return null
+				return {
+					depositAmountLimit: tier.deposit,
+					rewardMoney: tier.rewardMoney,
+					modelType: tier.modelType,
+					betAmountLimit: tier.betAmountLimit
+				}
 			}
 		},
 		watch: {
 			visible(next) {
 				if (next) this.onOpen()
+				else this.rulesVisible = false
 			},
 			tiers() {
 				if (!this.tiers.length) return
@@ -206,9 +235,17 @@
 			uni.onWindowResize && uni.onWindowResize(this.onViewportChange)
 		},
 		beforeDestroy() {
-			uni.offWindowResize && this.onViewportChange && uni.offWindowResize(this.onViewportChange)
+			this.teardownResize()
+		},
+		beforeUnmount() {
+			// 项目是 Vue 3，beforeDestroy 不会触发；两个都留着兼容历史写法
+			this.teardownResize()
 		},
 		methods: {
+			teardownResize() {
+				uni.offWindowResize && this.onViewportChange && uni.offWindowResize(this.onViewportChange)
+				this.onViewportChange = null
+			},
 			onOpen() {
 				const hot = this.tiers[this.hotIndex] || this.tiers[0]
 				if (!this.selectedDeposit && hot) this.selectedDeposit = Number(hot.deposit) || null
@@ -253,12 +290,12 @@
 				this.emitClose()
 			},
 			emitClose() {
+				this.rulesVisible = false
 				this.$emit('close')
 			},
-			goDetail() {
-				this.$emit('close')
-				if (this.activity) saveActivityDetailContext('first-deposit', this.activity)
-				navigateToWithProgress({ url: '/activity/first-deposit' })
+			/* 「?」不再跳活动详情页（跳页会丢掉当前选中的档位），改为底部滑出规则面板 */
+			openRules() {
+				this.rulesVisible = true
 			},
 			goRecharge() {
 				const tier = this.selectedTier
@@ -311,12 +348,17 @@
 		margin: 0 auto;
 		/* 给礼盒留出探出卡片的高度（-92.37px） */
 		padding-top: 190rpx;
-		animation: fdpPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+		animation: fdpPopIn 180ms ease-out both;
 	}
 
+	/* 入场只做淡入，**不要加 scale / translateX**：
+	   原来这里是 translateY(24rpx) + scale(0.96)，缩放以中心为原点，
+	   左边会从 30.3px 一路滑到 23.4px（CDP 实测），看着就是"整块向左移动一下"。
+	   容器内部全是绝对定位 + translateX(-50%) 的 rpx 坐标，任何整体 transform
+	   都会让这些坐标一起动，所以入场只保留透明度。 */
 	@keyframes fdpPopIn {
-		from { opacity: 0; transform: translateY(24rpx) scale(0.96); }
-		to { opacity: 1; transform: translateY(0) scale(1); }
+		from { opacity: 0; }
+		to { opacity: 1; }
 	}
 
 	/* ── 卡片本体：h5-bg.avif 拉伸铺满 364×349 ──
