@@ -436,7 +436,7 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 860rpx;
-		margin: 0 auto;
+		margin: 10px auto 0 auto;
 		padding: calc(118rpx + env(safe-area-inset-top)) 23rpx 0;
 	}
 
