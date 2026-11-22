@@ -1091,7 +1091,7 @@
 		width: 100%;
 		max-width: 660rpx;
 		box-sizing: border-box;
-		/* 对齐首页：去掉 chouti.webp 图片花边，原 24rpx border 的内缩改用 padding */
+		/* 对齐首页：去掉  图片花边，原 24rpx border 的内缩改用 padding */
 		padding: 24rpx;
 		border: 1px solid rgba(212, 175, 115, 0.22);
 		border-radius: 20px;

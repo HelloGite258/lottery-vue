@@ -136,7 +136,7 @@
 	}
 
 	/* ── 日期弹层：类名走 tf-* 命名空间 ──
-	   theme.css 里 html .modal-box 会被 chouti.webp 金框接管、
+	   theme.css 里 html .modal-box 会被 金框接管、
 	   html[data-theme='light'] .invite-page .time-item.is-active 会刷成实心亮金，
 	   那几条都带 !important，所以这里**不复用** modal-* / time-item 这类公共类名。 */
 	.tf-mask {

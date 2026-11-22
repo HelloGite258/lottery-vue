@@ -871,12 +871,12 @@
 
 .gm-pillar-l {
 	left: 8.9%;
-	background: url('/static/home/touzhu/jiqi/2.webp') center / 100% 100% no-repeat;
+	background: url('/static/home/touzhu/jiqi/3.webp') center / 100% 100% no-repeat;
 }
 
 .gm-pillar-r {
 	left: 85.23%;
-	background: url('/static/home/touzhu/jiqi/3.webp') center / 100% 100% no-repeat;
+	background: url('/static/home/touzhu/jiqi/2.webp') center / 100% 100% no-repeat;
 }
 
 /* ── 出蛋口 jiqi/1：176×140 @ (287, 412)，紫红内腔就是出口 ── */

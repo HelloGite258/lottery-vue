@@ -1370,7 +1370,7 @@
 		width: 100%;
 		height: 88vh;
 		overflow: hidden;
-		/* 与登录卡同一套玻璃皮肤：半透明磨砂面 + 香槟金描边，去掉 chouti.webp 图片花边。
+		/* 与登录卡同一套玻璃皮肤：半透明磨砂面 + 香槟金描边，去掉  图片花边。
 		   原来 24rpx 的 border 兼作内缩，改用等量 padding 保持内容位置不变 */
 		padding: calc(24 * var(--u-rpx));
 		border: 1px solid rgba(212, 175, 55, 0.30);
