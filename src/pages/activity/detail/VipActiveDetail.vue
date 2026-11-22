@@ -24,16 +24,17 @@
 								<uni-icons type="right" size="11" color="#19E978"></uni-icons>
 							</view>
 						</view>
-						<text class="vp-hero-amount">{{ heroAmount }}</text>
-						<text class="vp-hero-hint">{{ $t('vipActivity.heroHint') }}</text>
+						<text class="vp-hero-desc">{{ $t('vipActivity.heroDesc') }}</text>
 					</view>
 					<view class="vp-hero-stage">
 						<view class="vp-hero-pad"></view>
+						<view class="vp-hero-contact"></view>
 						<image
 							class="vp-hero-chest"
 							src="/static/active/inviteBoxGift.webp"
 							mode="aspectFit"
 						></image>
+						<view class="vp-hero-light"></view>
 					</view>
 				</view>
 
@@ -148,14 +149,7 @@
 			currentLevel() {
 				return this.currentRow ? this.currentRow.vip_lever : 1
 			},
-			/* 主视觉大数字：该等级的月度奖金，没有就退回日奖金 */
-			heroAmount() {
-				const row = this.currentRow
-				if (!row) return '$0'
-				const month = this.numberValue(row.month_send)
-				if (month > 0) return this.money(month)
-				return this.money(row.day_send)
-			},
+			/* 主视觉不再放大数字，改为说明文（heroDesc），该等级金额放在下面的权益卡里 */
 			rulesList() {
 				const rules = this.$t('vipActivity.rules.items')
 				return Array.isArray(rules) ? rules : []
@@ -351,8 +345,6 @@
 		--vp-card-top: #252B32;
 		--vp-card-bottom: #191E23;
 		--vp-chip: #343B41;
-		--vp-gold-a: #F3DF00;
-		--vp-gold-b: #FF7300;
 	}
 
 	.page-bg {
@@ -457,7 +449,7 @@
 		position: absolute;
 		top: 30rpx;
 		left: 28rpx;
-		right: 28rpx;
+		right: 300rpx;
 		z-index: 2;
 		display: flex;
 		flex-direction: column;
@@ -490,60 +482,75 @@
 		line-height: 1.4;
 	}
 
-	/* 金额：黄→橙渐变字（参考页那串 $0.00 的确切处理） */
-	.vp-hero-amount {
-		margin-top: 8rpx;
-		font-size: 64rpx;
-		font-weight: 800;
-		line-height: 1.1;
-		letter-spacing: -1rpx;
-		background: linear-gradient(90deg, var(--vp-gold-a) 0%, var(--vp-gold-b) 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+	/* 说明文：原来那句「Nivel VIP n Detalles」下面挂的整段规则说明 */
+	.vp-hero-desc {
+		margin-top: 14rpx;
+		color: rgba(255, 255, 255, 0.92);
+		font-size: 24rpx;
+		font-weight: 600;
+		line-height: 1.5;
 	}
 
-	.vp-hero-hint {
-		margin-top: 8rpx;
-		color: rgba(179, 184, 193, 0.6);
-		font-size: 21rpx;
-		line-height: 1.4;
-	}
-
-	/* 台座 + 宝箱：参考里金币下方那块绿色发光圆盘，宝箱（首充活动那颗红金礼盒）
-	   斜着立在光斑上，右侧留白与 hero 圆角对齐 */
+	/* 台座 + 宝箱：整组放进 hero，靠「环境光 + 接触阴影」把它压进背景，
+	   不做任何外发光描边——加了就像贴纸贴在光带上 */
 	.vp-hero-stage {
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 340rpx;
-		height: 300rpx;
+		width: 360rpx;
+		height: 320rpx;
 		z-index: 1;
 		pointer-events: none;
 	}
 
 	.vp-hero-pad {
 		position: absolute;
-		right: 38rpx;
-		bottom: 18rpx;
-		width: 210rpx;
-		height: 48rpx;
+		right: 24rpx;
+		bottom: 10rpx;
+		width: 250rpx;
+		height: 52rpx;
 		border-radius: 50%;
-		background: radial-gradient(50% 50% at 50% 50%, rgba(25, 233, 120, 0.55) 0%, rgba(25, 233, 120, 0.18) 52%, rgba(25, 233, 120, 0) 100%);
-		box-shadow: 0 0 40rpx 6rpx rgba(25, 233, 120, 0.32);
+		background: radial-gradient(50% 50% at 50% 50%, rgba(25, 233, 120, 0.42) 0%, rgba(25, 233, 120, 0.13) 54%, rgba(25, 233, 120, 0) 100%);
+		filter: blur(2rpx);
+	}
+
+	/* 接触阴影：礼盒底部压出来的那圈暗，边缘完全化开，宝箱才像「落」在光圈上 */
+	.vp-hero-contact {
+		position: absolute;
+		right: 54rpx;
+		bottom: 30rpx;
+		width: 180rpx;
+		height: 40rpx;
+		border-radius: 50%;
+		background: radial-gradient(50% 50% at 50% 50%, rgba(2, 12, 8, 0.55) 0%, rgba(2, 12, 8, 0.22) 48%, rgba(2, 12, 8, 0) 100%);
 	}
 
 	/* 宝箱：inviteBoxGift（绿盒 + 金丝带）原图四周留白大（左右各约 26%、下方留 25%），
 	   按 aspectFit 直接塞进 hero 会把礼盒缩得很小。这里把图放大到 533×355rpx，再用
 	   负的 right/bottom 把空白部分甩到 hero 外，由 hero 的 overflow:hidden 裁掉——
-	   结果礼盒本体约 200×222rpx，正放，底沿正好压在下面那块台座光斑上。 */
+	   结果礼盒本体约 200×222rpx，正放，底沿正好压在下面那块台座光斑上。
+	   filter 只降亮度/饱和、不加外发光；底部用 mask 化开，礼盒下沿「溶」进光圈里 */
 	.vp-hero-chest {
 		position: absolute;
 		right: -110rpx;
 		bottom: -49rpx;
 		width: 533rpx;
 		height: 355rpx;
-		filter: drop-shadow(0 10rpx 22rpx rgba(3, 16, 10, 0.55)) drop-shadow(0 0 26rpx rgba(25, 233, 120, 0.2));
+		filter: brightness(0.9) saturate(0.86) contrast(0.97);
+		-webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, rgba(0, 0, 0, 0.74) 92%, rgba(0, 0, 0, 0) 100%);
+		mask-image: linear-gradient(180deg, #000 0%, #000 80%, rgba(0, 0, 0, 0.74) 92%, rgba(0, 0, 0, 0) 100%);
+	}
+
+	/* 环境光：只用纯径向（四边全透明，不会有硬边）在光圈位置补一层绿雾，
+	   让礼盒看着是「站在光里」，而不是贴上去的 */
+	.vp-hero-light {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		background:
+			radial-gradient(48% 54% at 67% 50%, rgba(14, 74, 50, 0.2) 0%, rgba(14, 74, 50, 0.07) 56%, rgba(14, 74, 50, 0) 82%),
+			radial-gradient(62% 56% at 57% 94%, rgba(25, 233, 120, 0.16) 0%, rgba(25, 233, 120, 0.05) 50%, rgba(25, 233, 120, 0) 82%);
+		pointer-events: none;
 	}
 
 	/* 等级切换：自己横向滚动（原生 overflow，不用 scroll-view —— 本页不是 uni-app，
