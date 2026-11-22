@@ -122,6 +122,13 @@
 			popup
 			@close="lossReliefPopupVisible = false"
 		/>
+
+		<!-- 投注转盘（扭蛋机）详情：底部滑出、占满全屏，不跳 /activity/betting-wheel -->
+		<betting-wheel-active-detail
+			v-if="bettingWheelPopupVisible"
+			popup
+			@close="bettingWheelPopupVisible = false"
+		/>
 	</view>
 </template>
 
@@ -129,6 +136,7 @@
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
+	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import { getGiftList } from '@/api/promotions.js'
 	import { RED_MONEY_ACTIVITY_ID } from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
@@ -163,7 +171,7 @@
 
 	export default {
 		name: 'PromotionsPage',
-		components: { AppTabbar, SignInActiveDetail, LossReliefActiveDetail },
+		components: { AppTabbar, SignInActiveDetail, LossReliefActiveDetail, BettingWheelActiveDetail },
 		props: {
 			active: { type: Boolean, default: true },
 			embedded: { type: Boolean, default: false }
@@ -179,7 +187,9 @@
 				// 签到活动：就地弹层（底部滑出、占满全屏），不跳 /activity/sign-in
 				signInPopupVisible: false,
 				// 亏损救济金：同样就地弹层，不跳 /activity/loss-relief
-				lossReliefPopupVisible: false
+				lossReliefPopupVisible: false,
+				// 投注转盘（扭蛋机）：就地弹层，不跳 /activity/betting-wheel
+				bettingWheelPopupVisible: false
 			}
 		},
 		computed: {
@@ -366,6 +376,11 @@
 					}
 					if (Number(item && item.id) === CAMPAIGN_ACTIVITY_ID.LOSS_RELIEF) {
 						this.lossReliefPopupVisible = true
+						return
+					}
+					// 投注转盘（扭蛋机）：同样是弹层，底部滑出、占满全屏
+					if (Number(item && item.id) === CAMPAIGN_ACTIVITY_ID.BETTING_WHEEL) {
+						this.bettingWheelPopupVisible = true
 						return
 					}
 					this.navigateToDetail(campaignUrl)

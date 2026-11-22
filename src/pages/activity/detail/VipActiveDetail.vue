@@ -1,9 +1,15 @@
 <template>
-	<view class="vip-page">
+	<!-- 弹层模式（popup=true，由首页 / 活动中心挂载）挂到 body：宿主的 tab-panel 带
+	     transform，会让 position: fixed 相对那块面板定位、铺不满屏。
+	     路由页模式（外部链接直接打开）不套这层，保持原渲染位置 -->
+	<teleport to="body" :disabled="!popup">
+	<view :class="['campaign-layer', popup && 'is-popup', popup && closing && 'is-closing']">
+		<view v-if="popup" class="layer-mask" @tap="closeSheet"></view>
+	<view class="vip-page sheet-page">
 		<view class="page-bg"></view>
 
 		<view class="vp-header">
-			<button class="vp-back" @tap="goBack">
+			<button class="vp-back" @tap="closeSheet">
 				<uni-icons type="left" size="18" color="rgba(232, 232, 235, 0.92)"></uni-icons>
 			</button>
 			<view class="vp-header-copy">
@@ -121,6 +127,8 @@
 			</view>
 		</view>
 	</view>
+	</view>
+	</teleport>
 </template>
 
 <script>
@@ -129,6 +137,19 @@
 
 	export default {
 		name: 'VipActiveDetail',
+		// popup：由首页 / 活动中心就地挂载，套弹层容器（底部滑出、占满整屏），
+		// 关闭只 emit('close')、页面栈不动；直接访问路由时是普通整页
+		props: {
+			popup: {
+				type: Boolean,
+				default: false
+			},
+			// 弹层模式下活动标题由宿主传进来（路由 query 拿不到）
+			title: {
+				type: String,
+				default: ''
+			}
+		},
 		data() {
 			return {
 				loading: true,
@@ -136,7 +157,8 @@
 				activeIndex: 0,
 				activityTitle: '',
 				helpOpen: false,
-				helpKey: ''
+				helpKey: '',
+				closing: false
 			}
 		},
 		computed: {
@@ -221,11 +243,17 @@
 		onLoad(options = {}) {
 			this.enterVipActivity(options)
 		},
+		beforeUnmount() {
+			clearTimeout(this._closeTimer)
+		},
 		methods: {
 			enterVipActivity(options = {}) {
 				if (this._vipActivityEntered) return
 				this._vipActivityEntered = true
-				this.activityTitle = decodeURIComponent(options.title || '') || this.$t('vipActivity.title')
+				this.activityTitle =
+					decodeURIComponent(options.title || '') ||
+					this.title ||
+					this.$t('vipActivity.title')
 				this.loadVipList()
 			},
 			loadVipList() {
@@ -284,11 +312,37 @@
 			closeHelp() {
 				this.helpOpen = false
 			},
+			// 关闭：弹层模式下滑退场后报给宿主卸载；路由页模式退回首页
+			closeSheet() {
+				if (this.closing) return
+				this.closing = true
+				clearTimeout(this._closeTimer)
+				this._closeTimer = setTimeout(() => {
+					this._closeTimer = null
+					if (this.popup) {
+						this.$emit('close')
+						this.closing = false
+						return
+					}
+					this.goBack()
+				}, 200)
+			},
 			goBack() {
 				startDualPageSlide('back')
 				reLaunchWithProgress({ url: '/home' })
 			},
+			/* 「Detalles」/「Ver en Club VIP」：进俱乐部等级页。
+			   弹层模式下这个按钮在弹层里，而弹层是 teleport 到 body 的整屏层、
+			   不受路由控制——直接 push 会变成「新页面被弹层压住」，看着像没反应。
+			   所以先 $emit('close') 让宿主卸载弹层，下一帧再跳。 */
 			goVipCenter() {
+				if (this.popup) {
+					this.$emit('close')
+					this.$nextTick(() => {
+						navigateToWithProgress({ url: '/vip-levels' })
+					})
+					return
+				}
 				navigateToWithProgress({ url: '/vip-levels' })
 			},
 			numberValue(value) {
@@ -890,5 +944,69 @@
 	@keyframes vp-slide-up {
 		from { transform: translateY(100%); }
 		to { transform: translateY(0); }
+	}
+
+	/* =====================================================================
+	 * 弹层骨架（popup 模式，宿主页就地挂载）
+	 *   本页没有 @import campaign-detail.css（自带一整套绿系样式），所以
+	 *   .campaign-layer / .layer-mask / .sheet-page 这套骨架得在这里补齐。
+	 *   缺了它 = 面板留在文档流里、只有 fixed 的页头浮在首页上，看着像
+	 *   「VIP 详情不见了，只剩一个标题」。骨架和 campaign-detail.css 保持
+	 *   一致（0.34s 滑出 / 0.2s 退场，和组件里 200ms 定时器对齐）。
+	 * ===================================================================== */
+	.campaign-layer.is-popup {
+		position: fixed;
+		inset: 0;
+		/* 压过首页 PWA 安装条（101）和 tabbar */
+		z-index: 300;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		background: rgba(0, 0, 0, 0.55);
+		animation: vp-layer-in 0.24s ease both;
+	}
+
+	.campaign-layer.is-popup .layer-mask {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	.campaign-layer.is-popup .sheet-page {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		height: var(--real-vh, 100dvh);
+		min-height: 0;
+		animation: vp-sheet-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+		will-change: transform;
+	}
+
+	.campaign-layer.is-popup.is-closing {
+		animation: vp-layer-out 0.2s ease both;
+	}
+
+	.campaign-layer.is-popup.is-closing .sheet-page {
+		animation: vp-sheet-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+	}
+
+	@keyframes vp-layer-in {
+		from { background: rgba(0, 0, 0, 0); }
+		to { background: rgba(0, 0, 0, 0.55); }
+	}
+
+	@keyframes vp-layer-out {
+		from { background: rgba(0, 0, 0, 0.55); }
+		to { background: rgba(0, 0, 0, 0); }
+	}
+
+	@keyframes vp-sheet-in {
+		from { transform: translateY(100%); }
+		to { transform: translateY(0); }
+	}
+
+	@keyframes vp-sheet-out {
+		from { transform: translateY(0); }
+		to { transform: translateY(100%); }
 	}
 </style>

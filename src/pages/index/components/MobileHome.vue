@@ -651,6 +651,20 @@
 			@close="lossReliefPopupVisible = false"
 		/>
 
+		<!-- VIP 活动详情：底部滑出、占满全屏，不跳 /activity/vip -->
+		<vip-active-detail
+			v-if="vipPopupVisible"
+			popup
+			@close="vipPopupVisible = false"
+		/>
+
+		<!-- 投注转盘（扭蛋机）活动详情：同样就地弹层，不跳 /activity/betting-wheel -->
+		<betting-wheel-active-detail
+			v-if="bettingWheelPopupVisible"
+			popup
+			@close="bettingWheelPopupVisible = false"
+		/>
+
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
@@ -709,6 +723,8 @@
 	import FirstDepositPopup from '@/components/first-deposit-popup/first-deposit-popup.vue'
 	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
+	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
+	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
 	const LOBBY_BRAND_POSTERS = [
@@ -782,6 +798,8 @@
 			FirstDepositPopup,
 			SignInActiveDetail,
 			LossReliefActiveDetail,
+			VipActiveDetail,
+			BettingWheelActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -915,6 +933,9 @@
 				signInPopupVisible: false,
 				// 亏损救济金弹层（同上，弹窗形态：右上角 ? 看规则 / × 关闭）
 				lossReliefPopupVisible: false,
+				// VIP 活动详情弹层 / 投注转盘活动详情弹层（都是底部滑出、占满全屏）
+				vipPopupVisible: false,
+				bettingWheelPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unsubscribeGameBetConfig: null,
@@ -937,6 +958,13 @@
 			}
 		},
 		watch: {
+			// 路由一变就收掉「就地弹层」：弹层是 teleport 到 body 的整屏层，
+			// 不受路由控制。它内部若还有跳转（VIP 详情 → Club VIP）而没先关自己，
+			// 就会变成「新页面被弹层压住」。这里做兜底，真正跳转的按钮仍会先 $emit('close')。
+			$route() {
+				this.vipPopupVisible = false
+				this.bettingWheelPopupVisible = false
+			},
 			authSession: {
 				deep: true,
 				handler(session, prev) {
@@ -2717,7 +2745,23 @@
 					this.lossReliefPopupVisible = true
 					return
 				}
+				// VIP 权益 / 投注转盘：同样是底部滑出的弹层，不跳详情页
+				if (this.openActivitySheet(target)) return
 				navigateToWithProgress({ url })
+			},
+			// 能弹层打开的活动详情（VIP / 投注转盘）：命中就就地滑出，页面栈不动
+			openActivitySheet(url) {
+				const target = String(url || '')
+				if (!target) return false
+				if (target.indexOf('/activity/vip') > -1) {
+					this.vipPopupVisible = true
+					return true
+				}
+				if (target.indexOf('/activity/betting-wheel') > -1) {
+					this.bettingWheelPopupVisible = true
+					return true
+				}
+				return false
 			},
 			// 首页活动横幅：「首充」不走详情页，直接弹窗口（选中档位 → 充值一步到位）；
 			// 其余 to 为空的是「暂无落地页」的档位，不跳也不给按压反馈

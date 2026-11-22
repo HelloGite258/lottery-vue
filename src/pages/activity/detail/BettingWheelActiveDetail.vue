@@ -1,10 +1,17 @@
 <template>
-	<view class="campaign-page bw-page">
+	<!-- 弹层模式（popup=true，由首页 / 活动中心挂载）挂到 body：
+	     宿主的 tab-panel 带 transform 做页面滑动，会让 position: fixed 相对那块面板
+	     定位，弹层就铺不满屏。路由页模式（外部链接直接打开）不套这层，保持原位置。 -->
+	<teleport to="body" :disabled="!popup">
+	<view :class="['campaign-layer', popup && 'is-popup', popup && closing && 'is-closing']">
+		<!-- 遮罩：点一下等同关闭（带下滑退场，不是硬切） -->
+		<view v-if="popup" class="layer-mask" @tap="closeSheet"></view>
+	<view class="campaign-page bw-page sheet-page">
 		<view class="bw-bg"></view>
 
 		<!-- 顶栏：参考页只有两个方块按钮（? / ×），这里换成返回 + 规则 -->
 		<view class="bw-header">
-			<button class="bw-icon-btn" @tap="goBack">
+			<button class="bw-icon-btn" @tap="closeSheet">
 				<uni-icons type="left" size="18" color="#FFFFFF"></uni-icons>
 			</button>
 			<view class="bw-header-fill"></view>
@@ -133,7 +140,7 @@
 							</view>
 						</view>
 
-						<view class="bw-block">
+						<view class="bw-block bw-block-last">
 							<view class="bw-tabs">
 								<view
 									:class="['bw-tab', { 'is-on': recordTab === 'spin' }]"
@@ -189,56 +196,59 @@
 							</template>
 						</view>
 
-						<view class="bw-block bw-block-last">
-							<view class="bw-card-head bw-card-head-tap" @tap="rulesOpen = !rulesOpen">
-								<text class="bw-card-title">{{ $t('bettingWheelActivity.rules') }}</text>
-								<view class="bw-card-toggle">
-									<text>{{ rulesOpen ? $t('bettingWheelActivity.hideRules') : $t('bettingWheelActivity.showRules') }}</text>
-									<uni-icons
-										:type="rulesOpen ? 'up' : 'down'"
-										size="12"
-										color="rgba(242, 247, 248, 0.5)"
-									></uni-icons>
-								</view>
-							</view>
-							<view v-if="rulesOpen" class="bw-rules">
-								<text class="rule-lead">{{ $t('bettingWheelActivity.ruleLead') }}</text>
-								<view class="rule-block">
-									<text class="rule-head">{{ $t('bettingWheelActivity.ruleGetTitle') }}</text>
-									<view class="rule-body">
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet1', { bet: money(info.betToPoint) }) }}</text>
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet2') }}</text>
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet3') }}</text>
-									</view>
-								</view>
-								<view class="rule-block">
-									<text class="rule-head">{{ $t('bettingWheelActivity.rulePlayTitle') }}</text>
-									<view class="rule-body">
-										<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay1') }}</text>
-										<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay2', { point: points(info.pointPerSpin) }) }}</text>
-										<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay3') }}</text>
-									</view>
-								</view>
-								<view class="rule-block">
-									<text class="rule-head">{{ $t('bettingWheelActivity.ruleClaimTitle') }}</text>
-									<view class="rule-body">
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim1') }}</text>
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim2') }}</text>
-									</view>
-								</view>
-								<view class="rule-block">
-									<text class="rule-head">{{ $t('bettingWheelActivity.ruleTipTitle') }}</text>
-									<view class="rule-body">
-										<text class="rule-line">{{ $t('bettingWheelActivity.ruleTip') }}</text>
-									</view>
-								</view>
-							</view>
-						</view>
+						<!-- 规则入口只留在顶栏的「?」，页内不再放一行「Reglas / Ver reglas」 -->
 					</view>
 				</template>
 			</view>
-		</scroll-view>
+			</scroll-view>
+
+			<!-- 规则面板：底部滑出 -->
+			<view class="bw-mask" :class="{ 'is-on': rulesOpen }" @tap="rulesOpen = false"></view>
+			<view class="bw-rules-panel" :class="{ 'is-on': rulesOpen }">
+				<view class="bw-rules-grab"></view>
+				<view class="bw-rules-head">
+					<text class="bw-rules-title">{{ $t('bettingWheelActivity.rules') }}</text>
+					<view class="bw-rules-close" @tap="rulesOpen = false">
+						<text>{{ $t('bettingWheelActivity.hideRules') }}</text>
+						<uni-icons type="down" size="12" color="rgba(242, 247, 248, 0.5)"></uni-icons>
+					</view>
+				</view>
+				<scroll-view scroll-y class="bw-rules-body">
+					<text class="rule-lead">{{ $t('bettingWheelActivity.ruleLead') }}</text>
+					<view class="rule-block">
+						<text class="rule-head">{{ $t('bettingWheelActivity.ruleGetTitle') }}</text>
+						<view class="rule-body">
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet1', { bet: money(info.betToPoint) }) }}</text>
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet2') }}</text>
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleGet3') }}</text>
+						</view>
+					</view>
+					<view class="rule-block">
+						<text class="rule-head">{{ $t('bettingWheelActivity.rulePlayTitle') }}</text>
+						<view class="rule-body">
+							<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay1') }}</text>
+							<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay2', { point: points(info.pointPerSpin) }) }}</text>
+							<text class="rule-line">{{ $t('bettingWheelActivity.rulePlay3') }}</text>
+						</view>
+					</view>
+					<view class="rule-block">
+						<text class="rule-head">{{ $t('bettingWheelActivity.ruleClaimTitle') }}</text>
+						<view class="rule-body">
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim1') }}</text>
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleClaim2') }}</text>
+						</view>
+					</view>
+					<view class="rule-block">
+						<text class="rule-head">{{ $t('bettingWheelActivity.ruleTipTitle') }}</text>
+						<view class="rule-body">
+							<text class="rule-line">{{ $t('bettingWheelActivity.ruleTip') }}</text>
+						</view>
+					</view>
+				</scroll-view>
+			</view>
+		</view>
 	</view>
+	</teleport>
 </template>
 
 <script>
@@ -256,11 +266,19 @@
 	// 吐到洞口那颗蛋也用真球贴图：中奖走金币球，没中走 Thank You 球
 	const EGG_HIT = '/static/home/touzhu/jiqi/7.webp'
 	const EGG_MISS = '/static/home/touzhu/jiqi/9.webp'
-	const SHAKE_MS = 1500 // 球摇多久才吐蛋
+	const SHAKE_MS = 2200 // 球要绕着球心转好几圈才够看，1.5s 太赶
 	const DROP_MS = 760 // 蛋从洞口弹出来到坐稳
 
 	export default {
 		components: { ActivitySwitcher },
+		// popup：由首页 / 活动中心就地挂载时打开，套一层弹层容器（底部滑出、占满整屏），
+		// 关闭只 emit('close')，页面栈不动；直接访问路由时保持普通整页
+		props: {
+			popup: {
+				type: Boolean,
+				default: false
+			}
+		},
 		data() {
 			return {
 				loading: true,
@@ -270,6 +288,7 @@
 				loggedIn: false,
 				recordTab: 'spin',
 				rulesOpen: false,
+				closing: false,
 				betRecords: [],
 				betPage: 1,
 				betTotal: 0,
@@ -288,12 +307,15 @@
 			prizes() {
 				return Array.isArray(this.info.lotteryOutDtoList) ? this.info.lotteryOutDtoList : []
 			},
-			// 剩余可摇次数 = 可用积分 / 每次消耗
+			// 剩余可摇次数：积分口径（可用积分 / 每次消耗），后端若另外下发了剩余次数，
+			// 两个口径取大者——任一边有效就能把按钮点亮，不至于字段对不上就永远是 0 次
 			spinsLeft() {
 				const cost = Number(this.info.pointPerSpin || 0)
 				const available = Number(this.info.availablePoints || 0)
-				if (!(cost > 0)) return 0
-				return Math.max(0, Math.floor(available / cost))
+				const byPoints = cost > 0 && Number.isFinite(available) ? Math.floor(available / cost) : 0
+				const draws = Number(this.info.drawsNumber)
+				const byDraws = Number.isFinite(draws) && draws > 0 ? Math.floor(draws) : 0
+				return Math.max(0, byPoints, byDraws)
 			},
 			// 还能兑换几次（用「待兑换投注额」算，和 canExchange 同一口径）
 			exchangeTimes() {
@@ -322,9 +344,7 @@
 				return rate > 0 && Math.floor(bet / rate) > 0 && !this.spinning
 			},
 			canSpin() {
-				const available = Number(this.info.availablePoints || 0)
-				const cost = Number(this.info.pointPerSpin || 0)
-				return cost > 0 && Math.floor(available / cost) > 0 && !this.exchanging
+				return this.spinsLeft > 0 && !this.exchanging
 			},
 			betHasMore() {
 				return this.loggedIn && this.betTotal > this.betRecords.length
@@ -346,6 +366,7 @@
 			this.initGlobe()
 		},
 		beforeUnmount() {
+			clearTimeout(this._closeTimer)
 			this.disposeGlobe()
 		},
 		onLoad() {
@@ -558,6 +579,7 @@
 				this.winIndex = -1
 				this.droppedEgg = null
 				this._pendingHit = null
+				this._pendingWinIndex = -1
 				this._aborted = false
 				// 球立刻开始摇：蛋在球里乱跳，球体本身也小幅晃
 				this.eggPhase = 'shake'
@@ -566,11 +588,9 @@
 					.then((data) => {
 						const hit = data || {}
 						const byType = this.prizes.findIndex((item) => Number(item.rewardType) === Number(hit.rewardType))
-						this.winIndex = byType >= 0 ? byType : 0
-						if (this.prizes[this.winIndex]) {
-							const prize = this.prizes[this.winIndex]
-							prize.issuedCount = Number(prize.issuedCount || 0) + 1
-						}
+						// 只记账，先不亮：接口往往几十毫秒就回来了，这时候球才刚开始摇，
+						// 下方奖池就先亮起来，等于提前剧透。等 dropEgg 吐蛋那一刻再点亮。
+						this._pendingWinIndex = byType >= 0 ? byType : 0
 						this._pendingHit = hit
 						clearTimeout(this._watchdog)
 						// 结果回来也先摇够 SHAKE_MS 再吐蛋，不然"一点就中"没有扭蛋的手感
@@ -599,6 +619,12 @@
 			dropEgg(hit) {
 				if (!this.spinning || this._aborted) return
 				const kind = Number(hit && hit.prizeKind)
+				// 球摇完、蛋落到洞口，这时才点亮奖池那一格
+				const idx = this._pendingWinIndex
+				if (idx != null && idx >= 0 && this.prizes[idx]) {
+					this.winIndex = idx
+					this.prizes[idx].issuedCount = Number(this.prizes[idx].issuedCount || 0) + 1
+				}
 				this.droppedEgg = kind === 1 ? EGG_HIT : EGG_MISS
 				this.eggPhase = 'drop'
 				if (this.globe) this.globe.drop()
@@ -633,6 +659,21 @@
 				if (kind === 1) return this.money(data && data.rewardAmount)
 				if (kind === 0) return (data && data.prizeName) || this.$t('bettingWheelActivity.missToast')
 				return (data && data.prizeName) || ''
+			},
+			// 关闭：弹层模式下滑退场后报给宿主卸载；路由页模式退回首页
+			closeSheet() {
+				if (this.closing) return
+				this.closing = true
+				clearTimeout(this._closeTimer)
+				this._closeTimer = setTimeout(() => {
+					this._closeTimer = null
+					if (this.popup) {
+						this.$emit('close')
+						this.closing = false
+						return
+					}
+					this.goBack()
+				}, 200)
 			},
 			goBack() {
 				startDualPageSlide('back')
@@ -672,7 +713,11 @@
 	position: relative;
 	display: flex;
 	flex-direction: column;
+	/* iOS：100vh 量的是「含地址栏和工具栏」的高度，底部会被浏览器工具栏
+	   盖住一截（规则那行正好被吃掉）。dvh 跟着可视区走，iOS 15.4+ 都支持；
+	   老浏览器退回 100vh，再用下面的 safe-area 内边距兜底。 */
 	height: 100vh;
+	height: 100dvh;
 	overflow: hidden;
 	background: var(--bw-base);
 	color: var(--bw-ink);
@@ -739,7 +784,8 @@
 }
 
 .bw-content {
-	padding-bottom: 40rpx;
+	/* 底部留出 iPhone 的 Home 指示条高度，最后那行规则才不会被挡住 */
+	padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
 }
 
 .bw-loading {
@@ -961,11 +1007,21 @@
 	transform: scale(0.975);
 }
 
+/* 摇奖键：有次数时是实心青绿（和机身同色系，但比右侧兑换键更深一档，两个键不会看混）；
+   没次数才转成灰。以前无论能不能摇都是浅灰，白字压在浅灰上，等于"看起来永远禁用"。 */
 .gm-btn-grey {
-	background: linear-gradient(180deg, #E6E8E7 0%, #CACECC 46%, #ADB3B2 100%);
+	background: linear-gradient(180deg, #8DEBF0 0%, #34B6C2 46%, #1C8894 100%);
 	box-shadow:
-		inset 0 2rpx 0 rgba(255, 255, 255, 0.85),
-		inset 0 -3rpx 0 rgba(0, 0, 0, 0.1),
+		inset 0 2rpx 0 rgba(255, 255, 255, 0.72),
+		inset 0 -4rpx 0 rgba(0, 58, 66, 0.28),
+		0 8rpx 18rpx -8rpx rgba(0, 28, 34, 0.75);
+}
+
+.gm-btn-grey.is-off {
+	background: linear-gradient(180deg, #B4BBB9 0%, #97A09E 48%, #7C8583 100%);
+	box-shadow:
+		inset 0 2rpx 0 rgba(255, 255, 255, 0.5),
+		inset 0 -3rpx 0 rgba(0, 0, 0, 0.12),
 		0 6rpx 12rpx -6rpx rgba(0, 20, 16, 0.55);
 }
 
@@ -984,7 +1040,7 @@
 	line-height: 1.2;
 	letter-spacing: 0;
 	text-align: center;
-	text-shadow: 0 2rpx 4rpx rgba(88, 94, 93, 0.72);
+	text-shadow: 0 2rpx 4rpx rgba(6, 62, 70, 0.55);
 }
 
 .gm-btn-word-green {
@@ -997,12 +1053,18 @@
 	font-size: 27rpx;
 	font-weight: 900;
 	line-height: 1;
-	text-shadow: 0 2rpx 4rpx rgba(88, 94, 93, 0.72);
+	text-shadow: 0 2rpx 4rpx rgba(6, 62, 70, 0.55);
 }
 
 .gm-btn.is-off {
-	opacity: 0.5;
-	filter: grayscale(0.45);
+	opacity: 0.62;
+	filter: grayscale(0.7);
+}
+
+.gm-btn.is-off .gm-btn-word,
+.gm-btn.is-off .gm-btn-num {
+	color: #F1F5F4;
+	text-shadow: none;
 }
 
 .bw-cta-dots {
@@ -1336,34 +1398,100 @@
 	text-align: center;
 }
 
-/* ── 规则 ── */
-.bw-card-head {
+/* ── 规则（入口在顶栏「?」，样式见下方弹层） ── */
+
+/* ── 规则：从底部滑出的面板 ──
+   遮罩和面板都常驻 DOM，只切 is-on 做 transform 过渡（比 v-if 顺：
+   进场不闪，退场也能看到往下滑走的过程）。
+   面板最高 82dvh，正文超长时在 .bw-rules-body 里滚，不会顶穿屏幕。 */
+.bw-mask {
+	position: fixed;
+	inset: 0;
+	z-index: 55;
+	background: rgba(1, 8, 16, 0.62);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.3s ease;
+}
+
+.bw-mask.is-on {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.bw-rules-panel {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	max-height: 82vh;
+	max-height: 82dvh;
+	padding: 0 24rpx calc(24rpx + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	border-radius: 30rpx 30rpx 0 0;
+	background: #13181E;
+	box-shadow:
+		inset 0 1rpx 0 rgba(255, 255, 255, 0.08),
+		0 -24rpx 60rpx -22rpx rgba(0, 0, 0, 0.86);
+	transform: translateY(101%);
+	transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform;
+}
+
+.bw-rules-panel.is-on {
+	transform: translateY(0);
+}
+
+/* 顶部小横条：暗示这一层可以往下推走 */
+.bw-rules-grab {
+	flex: none;
+	width: 64rpx;
+	height: 8rpx;
+	margin: 16rpx auto 2rpx;
+	border-radius: 999rpx;
+	background: rgba(242, 247, 248, 0.18);
+}
+
+.bw-rules-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16rpx;
+	flex: none;
+	padding: 14rpx 2rpx 18rpx;
+	border-bottom: 1rpx solid var(--bw-line);
 }
 
-.bw-card-head-tap {
-	padding: 0;
-}
-
-.bw-card-title {
+.bw-rules-title {
 	color: var(--bw-ink);
-	font-size: 28rpx;
-	font-weight: 700;
+	font-size: 30rpx;
+	font-weight: 800;
 }
 
-.bw-card-toggle {
+.bw-rules-close {
 	display: flex;
 	align-items: center;
 	gap: 8rpx;
+	padding: 8rpx 0 8rpx 16rpx;
 	color: var(--bw-ink-2);
 	font-size: 22rpx;
 }
 
-.bw-rules {
-	margin-top: 18rpx;
+/* flex:1 1 auto 而不是 1 1 0——面板高度是内容撑开的（只受 max-height 约束），
+   basis 写 0 会让它在 auto 高度下直接塌成 0 */
+.bw-rules-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	max-height: calc(82vh - 190rpx);
+	max-height: calc(82dvh - 190rpx);
+	box-sizing: border-box;
+}
+
+.bw-rules-body .rule-lead {
+	padding-top: 20rpx;
 }
 
 .rule-lead {

@@ -14,7 +14,8 @@
  */
 
 const TAU = Math.PI * 2
-const BALL_COUNT = 24
+/** 球仓里放多少颗：太满就没有"滚"的余地，13 颗刚好铺一层多一点 */
+const BALL_COUNT = 13
 /** 球壳内壁可占用半径：留 0.1 给玻璃厚度与高光，蛋不会贴到球壁上 */
 const SHELL = 0.9
 /**
@@ -117,6 +118,8 @@ class GachaGlobe {
 		this.R = 0
 		this.balls = []
 		this.gx = 0
+		this.swirl = 0
+		this.swirlT = 0
 		this.shaking = false
 		this.shakeAt = 0
 		this.dropT = 0
@@ -164,7 +167,7 @@ class GachaGlobe {
 		const rand = seeded(20261122)
 		const list = []
 		for (let i = 0; i < BALL_COUNT; i++) {
-			const r = 0.12 + rand() * 0.03
+			const r = 0.135 + rand() * 0.035
 			// 先撒在球心周围的框里，后面的 relax 会挤成堆
 			const a = rand() * TAU
 			const d = rand() * 0.45
@@ -178,6 +181,8 @@ class GachaGlobe {
 				spin: 0,
 				color: FALLBACK[i % FALLBACK.length],
 				sprite: i % SPRITES.length,
+				// 每颗球固定的相位：摇奖时径向"呼吸"各走各的，球才不会挤成同心圆
+				jit: rand() * TAU,
 				scale: 1,
 				alpha: 1
 			})
@@ -199,14 +204,31 @@ class GachaGlobe {
 	/* ── 物理 ── */
 	step(dt) {
 		const balls = this.balls
-		const G = 5.2
+		// 摇奖时重力只减半：留点重量，球才会"抛起来再落下"，不会浮在半空
+		const G = this.shaking ? 3 : 5.2
 		// 速度上限：不夹住的话，一帧的位移会超过整个球径，蛋会直接穿墙飞出去
-		const MAXV = 1.9
+		const MAXV = this.shaking ? 2.4 : 1.9
+		const swirl = this.swirl || 0
 
 		for (const b of balls) {
 			if (b.alpha <= 0.01) continue
 			b.vy += G * dt
 			b.vx += this.gx * dt
+			if (swirl) {
+				const d = Math.hypot(b.x, b.y) || 1e-6
+				const tx = -b.y / d
+				const ty = b.x / d
+				// 切向推力：整堆球绕着球心环流，这才是"在球里转起来"
+				b.vx += tx * swirl * dt
+				b.vy += ty * swirl * dt
+				// 径向：向内兜 + 每颗球自己的呼吸相位。
+				// 只用固定向内力的话，球会整整齐齐贴成一圈，像离心机。
+				const pull = 0.62 + Math.sin(this.swirlT * 3.4 + b.jit) * 0.42
+				b.vx -= (b.x / d) * swirl * pull * dt
+				b.vy -= (b.y / d) * swirl * pull * dt
+				// 跟着公转走，贴图才会滚，不是平移
+				b.spin += tx * swirl * dt * 1.8
+			}
 			const v = Math.hypot(b.vx, b.vy)
 			if (v > MAXV) {
 				const k = MAXV / v
@@ -245,6 +267,9 @@ class GachaGlobe {
 		for (const b of balls) {
 			if (b.alpha <= 0.01) continue
 			if (this.flying && this.flying.ball === b) continue
+			// 摇奖时放开托盘：球要能绕过球底才转得起来，
+			// 球底那一截被机身挡住，本来也看不见
+			if (this.shaking) continue
 			const lim = FLOOR - b.r
 			if (b.y <= lim) continue
 			b.y = lim
@@ -267,7 +292,7 @@ class GachaGlobe {
 				if (d >= min) continue
 				const nx = dx / d
 				const ny = dy / d
-				const push = (min - d) * 0.5
+				const push = (min - d) * 0.58
 				a.x -= nx * push
 				a.y -= ny * push
 				b.x += nx * push
@@ -284,6 +309,30 @@ class GachaGlobe {
 					b.spin += imp * 0.8
 				}
 			}
+		}
+	}
+
+	/* ── 摇奖搅动 ──
+	 * 试过纯切向涡旋：球会被离心力甩到壁上、排成整齐一圈贴着球壁转，像离心机。
+	 * 真实的扭蛋机是搅拌桨一下一下扫过去——球被抛起来、撞、落回去。
+	 * 所以这里用"脉冲抛掷"当主力，弱涡旋只负责给一个大致方向。
+	 * 抽成独立方法，是为了让离线页面能以固定 dt 复现同一套动作。 */
+	stir(dt) {
+		this.swirlT += dt
+		this.swirl = 2.4 + Math.sin(this.swirlT * 2.6) * 1.4
+		this.gx = Math.cos(this.swirlT * 9) * 2.2
+
+		this.stirT = (this.stirT || 0) + dt
+		if (this.stirT < 0.075) return
+		this.stirT = 0
+		const n = this.balls.length
+		for (let k = 0; k < 4; k++) {
+			const b = this.balls[(Math.random() * n) | 0]
+			if (!b || b.alpha <= 0.01) continue
+			const ang = Math.random() * TAU
+			b.vx += Math.cos(ang) * (0.9 + Math.random() * 0.9)
+			b.vy += Math.sin(ang) * (0.9 + Math.random() * 0.9) - 0.6
+			b.spin += (Math.random() - 0.5) * 7
 		}
 	}
 
@@ -323,18 +372,12 @@ class GachaGlobe {
 		let busy = false
 
 		if (this.shaking) {
-			// 机器在摇：相当于给球里的蛋一个横向交变的惯性力
-			const t = (ts - this.shakeAt) / 1000
-			this.gx = Math.cos(t * 15) * 6.2
-			for (const b of this.balls) {
-				if (b.alpha <= 0.01) continue
-				b.vx += (Math.random() - 0.5) * 9 * dt
-				b.vy -= Math.random() * 7 * dt
-				b.spin += (Math.random() - 0.5) * 14 * dt
-			}
+			// 摇奖：脉冲抛掷 + 弱涡旋，球在球仓里翻腾（细节见 stir()）
+			this.stir(dt)
 			busy = true
 		} else {
 			this.gx *= 0.86
+			this.swirl *= 0.86
 		}
 
 		// 中奖那颗往洞口滑：位置 + 缩放 + 淡出
@@ -414,11 +457,13 @@ class GachaGlobe {
 	shake() {
 		this.shaking = true
 		this.shakeAt = performance.now()
-		// 先给一记上抛，蛋立刻腾空，不会等两帧才动
+		// 一上来就给切向初速：球立刻顺着同一个方向转起来，不用等涡旋慢慢加速
 		for (const b of this.balls) {
 			if (b.alpha <= 0.01) continue
-			b.vy -= 0.9 + Math.random() * 0.7
-			b.vx += (Math.random() - 0.5) * 1.4
+			const d = Math.hypot(b.x, b.y) || 1e-6
+			b.vx += (-b.y / d) * 1.5 + (Math.random() - 0.5) * 0.5
+			b.vy += (b.x / d) * 1.5 - 0.5 + (Math.random() - 0.5) * 0.5
+			b.spin += (Math.random() - 0.5) * 6
 		}
 		this.dirty = true
 		this.start()
@@ -434,6 +479,7 @@ class GachaGlobe {
 	drop() {
 		this.shaking = false
 		this.gx = 0
+		this.swirl = 0
 		let pick = null
 		for (const b of this.balls) {
 			if (b.alpha <= 0.01) continue
@@ -455,6 +501,7 @@ class GachaGlobe {
 		this.shaking = false
 		this.flying = null
 		this.gx = 0
+		this.swirl = 0
 		this.seed()
 		this.relax()
 		this.start()
