@@ -3,7 +3,7 @@
 		<view class="page-bg"></view>
 
 		<!-- 顶部导航：与首页 topbar 同一套（58px 高 / 左右 16px / 深黑金渐层 + 1px 金线）。
-		     类名走 rec-* 命名空间：theme.css 里 html .page-header 会给页头套 tanchuang.webp 金框，
+		     类名走 rec-* 命名空间：theme.css 里 html .page-header 会给页头套  金框，
 		     那几条带 !important，scoped 样式压不过，换类名是最稳的隔离方式。 -->
 		<view class="rec-header">
 			<button class="rec-back" @tap="goBack">

@@ -727,7 +727,7 @@
 		background-size: 100% 100%;
 	}
 
-	/* ── 顶部固定块：去掉旧 tanchuang.webp 弹窗金框，改首页同款毛玻璃横条 ── */
+	/* ── 顶部固定块：去掉旧  弹窗金框，改首页同款毛玻璃横条 ── */
 	.rh-top {
 		position: fixed;
 		z-index: 20;
@@ -1315,7 +1315,7 @@
 </style>
 
 <style>
-	/* theme.css 用 `html .rh-header`（0,1,1）!important 把子页头强铺成 tanchuang.webp
+	/* theme.css 用 `html .rh-header`（0,1,1）!important 把子页头强铺成
 	   弹窗金框并收缩内边距；这里类名双写抬到 (0,2,1) 拉回纯净毛玻璃横条 */
 	html .rh-header.rh-header,
 	html[data-theme='light'] .rh-header.rh-header {

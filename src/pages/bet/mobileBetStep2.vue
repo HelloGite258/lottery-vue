@@ -6998,7 +6998,7 @@ page,
 .dan-col-key.active { border-color: var(--th-accent); background: rgba(var(--th-accent-rgb), 0.16); }
 .dan-col-key.disabled { opacity: 0.24; }
 
-/* 金额卡：深色卡 + 细金边（原 tanchuang.webp 12px 图框已废弃）。
+/* 金额卡：深色卡 + 细金边（原  12px 图框已废弃）。
    原来靠 12px 图片边框做内缩，改成 12px padding 保持内容位置。 */
 .manual-page .amount-card {
 	margin-top: 16rpx;

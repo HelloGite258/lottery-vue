@@ -1507,7 +1507,7 @@ html[data-theme='light'] .pc-page .page {
  * ===================================================================== */
 
 /* ── 子页面顶部返回头：纯色磨砂横条 + 底部细白分隔线 ──
-   原 tanchuang.webp 的 12px 图片九宫格已废弃：border-image fill 会把大理石纹理
+   原  的 12px 图片九宫格已废弃：border-image fill 会把大理石纹理
    连页头一起铺满，和全站深色玻璃皮肤是两套语言。这里直接归零边框，改磨砂底。 */
 html .page-header,
 html .rh-header,
@@ -1580,7 +1580,7 @@ html[data-theme='light'] .results-page .tabs-shell {
 	overflow: hidden !important;
 }
 
-/* 活动详情页头豁免：上面两条把 .page-header 套成了 tanchuang.webp 的弹窗金框
+/* 活动详情页头豁免：上面两条把 .page-header 套成了  的弹窗金框
    （border-image fill 会把大理石纹理铺进页头），和活动中心的纯色磨砂页头完全是两种语言。
    这里把这几个详情页的页头拉回：无边框图、纯色半透明底 + 细白分隔线。 */
 html .campaign-page .page-header,
@@ -2466,7 +2466,7 @@ html[data-theme='light'] .drawer-panel .drawer-close {
 	box-shadow: none !important;
 }
 
-/* ── 侧边抽屉：玩家卡片改半透明玻璃卡（弃用 tanchuang.webp 金框） ── */
+/* ── 侧边抽屉：玩家卡片改半透明玻璃卡（弃用  金框） ── */
 html .drawer-user-card,
 html[data-theme='light'] .drawer-user-card {
 	box-sizing: border-box !important;
@@ -5320,7 +5320,7 @@ html[data-theme='light'] .results-page .date-cell.is-active .date-day-label {
 	color: var(--th-white);
 }
 
-/* 开奖卡 / 官方源卡：深色卡 + 细金边（原 tanchuang.webp 图片花边已废弃）。
+/* 开奖卡 / 官方源卡：深色卡 + 细金边（原  图片花边已废弃）。
    原来靠 12px 图框做内缩，改成 12px padding，内容位置基本不变。 */
 html .results-page .draw-card,
 html .results-page .official-source-card,
@@ -8248,7 +8248,7 @@ html .quick-select-generate .quick-select-generate-text {
 
 /* ═══════════════════════════════════════════════════════════════════
    全站底部弹层 / 提示弹窗皮肤 = 首页材质
-   背景：theme.css 中多处 `html .xxx { border-image-source: tanchuang.webp
+   背景：theme.css 中多处 `html .xxx { border-image-source:
    !important }` 把弹层套成图片花边，scoped 样式压不过。这里用类名双写
    把特异性抬到 (0,3,1) 并统一改回首页材质：
      面 #131315 + radial-gradient(130% 130% at 15% 10%, #2B2B2F, #131315)
@@ -8335,7 +8335,7 @@ html .records-page.records-page {
 	--rec-shadow-row: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
-/* ── 页头：去掉 tanchuang.webp 弹窗金框，回到纯净横条 ── */
+/* ── 页头：去掉  弹窗金框，回到纯净横条 ── */
 html .records-page.records-page .page-header {
 	box-sizing: border-box !important;
 	border: 0 !important;

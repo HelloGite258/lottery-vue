@@ -1,7 +1,7 @@
 <template>
 	<view class="messages-page">
 		<!-- 参考 messages.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #e5b84b。
-		     类名统一用 ms-* 命名空间：theme.css 里 html .page-header 会套 tanchuang.webp
+		     类名统一用 ms-* 命名空间：theme.css 里 html .page-header 会套
 		     金框、.back-btn 会刷金环，.retry-btn / .read-all-btn 会命中全站按钮皮肤，
 		     那些规则带 !important，scoped 样式压不过。 -->
 		<view class="ms-header">

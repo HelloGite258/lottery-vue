@@ -4,7 +4,7 @@
 
 		<!-- ── 固定顶部 header ──
 		     类名用 rd-* 命名空间：theme.css 的 html .page-header 会给所有同名页头套
-		     tanchuang.webp 金框，html .page-header .back-btn 还会把返回键刷成金环，
+		      金框，html .page-header .back-btn 还会把返回键刷成金环，
 		     和设计稿的 36px 深灰圆键冲突。 -->
 		<view class="rd-header">
 			<button class="rd-back" @tap="goBack">
@@ -330,7 +330,7 @@
 	 * 参考 redeem.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #e5b84b
 	 * 尺寸直接沿用设计稿 px，不用 rpx，避免在 390 屏上整体放大走形。
 	 * header 用 rd-* 命名空间，绕开 theme.css 里 html .page-header 的
-	 * tanchuang.webp 金框和 .back-btn 金环（那两条带 !important，scoped 压不过）。
+	 *  金框和 .back-btn 金环（那两条带 !important，scoped 压不过）。
 	 * ===================================================================== */
 	button {
 		padding: 0; margin: 0; border: 0;
