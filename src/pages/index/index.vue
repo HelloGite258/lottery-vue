@@ -76,11 +76,10 @@
 
 <script>
 	import { homeMock } from '@/mock/home.js'
-	import { getHomeLotteryDrawSchedule, queryOpenDrawSchedule, queryGamePrizeConfig } from '@/api/draw-schedule.js'
+	import { getHomeLotteryDrawSchedule, queryGamePrizeConfig } from '@/api/draw-schedule.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { refreshGameBaseSet, setGamePrizeConfig, getGamePrizeConfig as getCachedGamePrizeConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
-	import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import MobileHome from './components/MobileHome.vue'
 	import MobileBetStep2 from '@/pages/bet/mobileBetStep2.vue'
@@ -155,9 +154,6 @@
 			this.loadGamePrizeConfig()
 			this.loadGameBetConfig()
 			this.loadHomeDrawSchedule()
-			// 首页渲染稳定后，静默预热投注页赛程缓存
-			// 800ms 延迟确保首页自身的请求优先完成，不争抢带宽
-			setTimeout(() => this.prefetchBetDrawSchedule(), 800)
 		},
 		onShow() {
 			this.syncTabFromRoute()
@@ -175,16 +171,6 @@
 			this.unbindAuthEvents()
 		},
 		methods: {
-			/**
-			 * 静默预热投注页赛程缓存
-			 * 已有缓存则跳过（避免重复请求）
-			 */
-			prefetchBetDrawSchedule() {
-				if (hasDrawScheduleCache()) return
-				queryOpenDrawSchedule()
-					.then((list) => setDrawScheduleCache(list))
-					.catch(() => {}) // 静默失败，不影响首页
-			},
 			refreshAuthSession() {
 				this.authSession = getAuthSession()
 			},

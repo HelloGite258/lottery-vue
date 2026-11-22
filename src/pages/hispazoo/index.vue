@@ -162,7 +162,14 @@
 </template>
 
 <script>
-	import { getChispazoConfig, getChispazoSessions, placeChispazoBet } from '@/api/chispazo.js'
+	import { getChispazoConfig, getChispazoSessions, placeChispazoBet, queryChispazoCountdown } from '@/api/chispazo.js'
+	import {
+		getChispazoSessionCache,
+		hasChispazoSessionCache,
+		isChispazoSessionCacheStale,
+		normalizeChispazoSessionList,
+		setChispazoSessionCache
+	} from '@/store/chispazo-session-cache.js'
 	import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
 	// 投注成功提示:与 TRIS 投注页共用同一组件(同一套深灰卡片 + 左侧金条 + 倒计时进度条)
 	import BetSuccessToast from '@/components/bet-success-toast/bet-success-toast.vue'
@@ -207,6 +214,50 @@
 		const parts = text.split(':')
 		if (parts.length < 2) return text
 		return `${parts[0]}:${parts[1]}`
+	}
+
+	// iOS 不认 "2026-11-23 19:00:00" 这种带连字符的格式，先按标准 ISO 试，
+	// 不行再换成 "/" 分隔（两种写法在各自支持的平台上都按同一坐标系解析）
+	function parseLocalTimestamp(text) {
+		const raw = String(text || '').trim()
+		if (!raw) return 0
+		let ts = Date.parse(raw)
+		if (!Number.isFinite(ts)) ts = Date.parse(raw.replace(/-/g, '/'))
+		return Number.isFinite(ts) ? ts : 0
+	}
+
+	// 设备本地日期 yyyy-MM-dd：服务器时间没到之前，先用它挡住「昨天及更早」的场次
+	function formatLocalDate(date) {
+		const year = date.getFullYear()
+		const month = String(date.getMonth() + 1).padStart(2, '0')
+		const day = String(date.getDate()).padStart(2, '0')
+		return `${year}-${month}-${day}`
+	}
+
+	/**
+	 * 场次截止（开奖）时间戳，单位 ms；拿不到返回 0（未知，不参与过滤，避免误删）
+	 *
+	 * 只用「服务器墙上时间」这一套坐标：
+	 *   - drawTime / sessionDate 都是不带时区的字符串，按设备本地时区解析
+	 *   - 页面再用 /chispazo/countdown 的 nowTime（同样不带时区）求偏移校准，
+	 *     两个字符串用同一个解析器，时区偏移相减后抵消，剩余时长是准的
+	 * 因此即使手机时区不是服务器所在时区，截止判断也不会偏。
+	 * 带时区标记（Z / +08:00）的时间串刻意不用：会和上面这套坐标系混在一起。
+	 */
+	function resolveSessionDeadline(item, dateText) {
+		const rawDatetime = String(item.drawDatetime || '').trim()
+		const hasZone = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(rawDatetime)
+		if (rawDatetime && !hasZone) {
+			const ts = parseLocalTimestamp(rawDatetime)
+			if (ts) return ts
+		}
+		const date = dateText || (item.sessionDate ? String(item.sessionDate).slice(0, 10) : '')
+		const time = String(item.drawTime || '').trim()
+		if (date && time) {
+			const ts = parseLocalTimestamp(`${date} ${time}`)
+			if (ts) return ts
+		}
+		return 0
 	}
 
 	// 兼容层 <input> 是原生元素：uni 的 event.detail.value 不存在，
@@ -301,15 +352,33 @@
 			}
 		},
 		created() {
+			// null = 还没拿到服务器时间；为 null 时不按绝对时间过滤，避免设备时区不同导致误删
+			this._serverOffsetMs = null
+			this._serverTodayText = ''
+			this._deviceTodayText = formatLocalDate(new Date())
 			this._unsubGlobalState = subscribeGlobalState((state) => {
 				this.userInfo = state.userInfo || null
 			})
 			this.loadChispazo()
+			// 每 1s 检查一次：场次到点立刻从列表摘掉并自动切下一场（同 TRIS 的倒计时归零处理）
+			this.startSessionTicker()
+			// 后台标签页里 setInterval 会被浏览器降频，回到前台立刻补剪一次
+			if (typeof document !== 'undefined' && document.addEventListener) {
+				this._onVisibilityChange = () => {
+					if (document.visibilityState === 'visible') this.pruneExpiredSessions()
+				}
+				document.addEventListener('visibilitychange', this._onVisibilityChange)
+			}
 		},
 		mounted() {
 			this._unbindSessionHScroll = attachPcHScroll(this, '.hz-session-scroll')
 		},
 		beforeUnmount() {
+			this.stopSessionTicker()
+			if (this._onVisibilityChange && typeof document !== 'undefined') {
+				document.removeEventListener('visibilitychange', this._onVisibilityChange)
+				this._onVisibilityChange = null
+			}
 			if (this._unbindSessionHScroll) this._unbindSessionHScroll()
 			if (this._unsubGlobalState) this._unsubGlobalState()
 		},
@@ -373,14 +442,31 @@
 				uni.showToast({ title: this.$t('hispazoo.rule', { count: NUMBER_PICK_MAX }), icon: 'none' })
 			},
 			loadChispazo() {
+				const cached = getChispazoSessionCache()
+				const hasCache = hasChispazoSessionCache()
+				// 缓存先上屏：里面若混着已截止的场次，applySessions 会按绝对截止时间剔掉
+				if (hasCache && cached && cached.length) this.applySessions(cached)
+
+				const needSessions = !hasCache || !cached || !cached.length || isChispazoSessionCacheStale()
 				Promise.all([
 					getChispazoConfig().catch(() => null),
-					getChispazoSessions().catch(() => null)
-				]).then(([config, sessions]) => {
-					this.applyConfig(config, sessions)
+					needSessions ? getChispazoSessions().catch(() => null) : Promise.resolve(null),
+					// 只为拿服务器当前时间做校准：手机时区/时钟不准时，截止判断也不会偏
+					queryChispazoCountdown().catch(() => null)
+				]).then(([config, sessionRows, countdown]) => {
+					this.syncServerClock(countdown)
+					if (config) this.applyConfig(config)
+					if (sessionRows) {
+						setChispazoSessionCache(sessionRows)
+						this.applySessions(sessionRows)
+					} else {
+						// 没拉到新数据：用校准后的时间再剪一次缓存里的过期场次
+						// （进页面时缓存已先上屏，这一步是「不弹提示」的补剪）
+						this.pruneExpiredSessions(true)
+					}
 				})
 			},
-			applyConfig(payload, sessionRows) {
+			applyConfig(payload) {
 				const config = payload && payload.config
 				this.configActive = !!(config && Number(config.active) === 1)
 				const min = Number(config && config.numberMin) || 1
@@ -411,26 +497,113 @@
 				} else {
 					this.maxWin = 0
 				}
-				const rawSessions = Array.isArray(sessionRows) ? sessionRows : []
-				this.sessions = rawSessions.filter((item) => item && item.batchNo).map((item) => {
-					const dateText = item.sessionDate ? String(item.sessionDate).slice(0, 10) : ''
-					const batchNo = String(item.batchNo)
-					return {
-						batchNo,
-						sessionDate: dateText,
-						sessionNo: Number(item.sessionNo) || 0,
-						sessionCode: item.sessionCode || '',
-						open: true,
-						key: batchNo,
-						dateLabel: dateText.length >= 10 ? dateText.slice(5) : dateText,
-						nameLabel: item.sessionName || '',
-						drawTimeText: clockText(item.drawTime)
-					}
-				})
-				const openKeys = this.sessions.filter((item) => item.open && item.batchNo).map((item) => item.key)
+			},
+			/**
+			 * 场次列表：把截止时间换算成绝对时间戳，已截止的直接剔出列表
+			 * （后端「开放场次」接口有延迟，不能只信 open 标记）
+			 */
+			applySessions(sessionRows) {
+				const rows = normalizeChispazoSessionList(sessionRows)
+				const now = this.nowMs()
+				this.sessions = rows
+					.filter((item) => item && item.batchNo)
+					.map((item) => {
+						const dateText = item.sessionDate ? String(item.sessionDate).slice(0, 10) : ''
+						const batchNo = String(item.batchNo)
+						const deadlineMs = resolveSessionDeadline(item, dateText)
+						return {
+							batchNo,
+							sessionDate: dateText,
+							sessionNo: Number(item.sessionNo) || 0,
+							sessionCode: item.sessionCode || '',
+							deadlineMs,
+							// 截止时间已知且已过 → 不可投
+							open: !this.isSessionExpired(dateText, deadlineMs, now),
+							key: batchNo,
+							dateLabel: dateText.length >= 10 ? dateText.slice(5) : dateText,
+							nameLabel: item.sessionName || '',
+							drawTimeText: clockText(item.drawTime)
+						}
+					})
+					.filter((item) => item.open)
+
+				const openKeys = this.sessions.map((item) => item.key)
 				const kept = this.selectedSessionKeys.filter((key) => openKeys.indexOf(key) !== -1)
 				this.selectedSessionKeys = kept.length ? kept : (openKeys[0] ? [openKeys[0]] : [])
 				this.syncHero()
+			},
+			/** 当前时间 = 本机时钟 + 服务器偏移（进页面时用 /chispazo/countdown 校准一次） */
+			nowMs() {
+				return Date.now() + (this._serverOffsetMs || 0)
+			},
+			/**
+			 * 场次是否已截止
+			 * - 日期早于服务器「今天」→ 一定截止（纯字符串比较，不受设备时区影响）
+			 * - 已用服务器时间校准过，且截止时刻已过 → 截止
+			 * - 未校准（countdown 拉失败）→ 不按时刻判断，宁可显示也不误删
+			 */
+			isSessionExpired(dateText, deadlineMs, now) {
+				const todayText = this._serverTodayText || this._deviceTodayText || ''
+				if (todayText && dateText && dateText < todayText) return true
+				if (this._serverOffsetMs == null) return false
+				return !!deadlineMs && deadlineMs <= now
+			},
+			syncServerClock(countdown) {
+				if (!countdown) return
+				const nowText = String(countdown.nowTime || '').trim()
+				// 只有「不带时区」的服务器时间才能和场次的 drawTime 同一坐标系；
+				// 带 Z / +08:00 的串会让两套时间轴错位，这种情况下只取日期、不做时刻校准
+				const hasZone = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(nowText)
+				if (!hasZone) {
+					const ts = parseLocalTimestamp(nowText)
+					if (ts) this._serverOffsetMs = ts - Date.now()
+				}
+				if (nowText.length >= 10) this._serverTodayText = nowText.slice(0, 10)
+			},
+			startSessionTicker() {
+				this.stopSessionTicker()
+				this._sessionTicker = setInterval(() => this.pruneExpiredSessions(), 1000)
+			},
+			stopSessionTicker() {
+				if (!this._sessionTicker) return
+				clearInterval(this._sessionTicker)
+				this._sessionTicker = null
+			},
+			/** 到点的场次立刻下架；选中的那场被下架时切到下一场并静默补拉 */
+			pruneExpiredSessions(silent = false) {
+				if (!this.sessions.length) return
+				const now = this.nowMs()
+				const alive = this.sessions.filter(
+					(item) => !this.isSessionExpired(item.sessionDate, item.deadlineMs, now)
+				)
+				if (alive.length === this.sessions.length) return
+
+				const expiredSelected = this.selectedSessionKeys.some(
+					(key) => !alive.some((item) => item.key === key)
+				)
+				this.sessions = alive
+				const openKeys = alive.map((item) => item.key)
+				const kept = this.selectedSessionKeys.filter((key) => openKeys.indexOf(key) !== -1)
+				this.selectedSessionKeys = kept.length ? kept : (openKeys[0] ? [openKeys[0]] : [])
+				this.syncHero()
+
+				if (expiredSelected) {
+					if (!silent) uni.showToast({ title: this.$t('bet.sessionClosed'), icon: 'none' })
+					this.refreshSessionsSilently()
+				}
+			},
+			refreshSessionsSilently() {
+				if (this._sessionsRefreshing) return
+				this._sessionsRefreshing = true
+				getChispazoSessions()
+					.then((payload) => {
+						setChispazoSessionCache(payload)
+						this.applySessions(payload)
+					})
+					.catch(() => {})
+					.finally(() => {
+						this._sessionsRefreshing = false
+					})
 			},
 			selectSession(session) {
 				if (!session || !session.open || !session.batchNo) return

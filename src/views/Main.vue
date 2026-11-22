@@ -46,6 +46,8 @@ import {
   refreshGameBetConfig
 } from '@/store/app-store.js'
 import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
+import { setChispazoSessionCache, hasChispazoSessionCache } from '@/store/chispazo-session-cache.js'
+import { getChispazoSessions } from '@/api/chispazo.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
@@ -112,6 +114,8 @@ export default {
     this.loadGamePrizeConfig()
     this.loadGameBetConfig()
     setTimeout(() => this.prefetchBetDrawSchedule(), 800)
+    // 28 选 5 场次同理预热；错开 400ms，避免和 TRIS 赛程同时抢首屏带宽
+    setTimeout(() => this.prefetchChispazoSessions(), 1200)
   },
   beforeUnmount() {
     this.unbindAuthEvents()
@@ -156,6 +160,12 @@ export default {
       if (hasDrawScheduleCache()) return
       queryOpenDrawSchedule()
         .then((list) => setDrawScheduleCache(list))
+        .catch(() => {})
+    },
+    prefetchChispazoSessions() {
+      if (hasChispazoSessionCache()) return
+      getChispazoSessions()
+        .then((payload) => setChispazoSessionCache(payload))
         .catch(() => {})
     }
   }
