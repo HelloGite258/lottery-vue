@@ -146,6 +146,9 @@
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { campaignDetailUrl, CAMPAIGN_ACTIVITY_ID } from '@/utils/campaign-activity.js'
+	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
+	import { preloadLossReliefAssets } from '@/utils/loss-relief-assets.js'
+	import { preloadBettingWheelAssets } from '@/utils/betting-wheel-assets.js'
 
 	/**
 	 * 活动分类表：关键词覆盖中文 / 西语 / 英语，顺序即优先级。
@@ -265,7 +268,13 @@
 			active: {
 				immediate: true,
 				handler(value) {
-					if (value && this.embedded && !this.loaded) {
+					if (!value) return
+					// 三个弹层的素材提前下好：这页既能当 /promotions 页面，
+					// 也能被活动页内嵌（此时 onLoad 不触发），所以挂在 active 上
+					preloadSignInAssets()
+					preloadLossReliefAssets()
+					preloadBettingWheelAssets()
+					if (this.embedded && !this.loaded) {
 						this.loaded = true
 						this.loadList()
 					}

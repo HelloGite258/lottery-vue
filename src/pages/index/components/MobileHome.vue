@@ -715,6 +715,10 @@
 	import { queryChispazoCountdown } from '@/api/chispazo.js'
 	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
+	import { preloadFirstDepositAssets } from '@/utils/first-deposit-assets.js'
+	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
+	import { preloadLossReliefAssets } from '@/utils/loss-relief-assets.js'
+	import { preloadBettingWheelAssets } from '@/utils/betting-wheel-assets.js'
 	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
@@ -1462,6 +1466,12 @@
 			this.loadLiveGameBetConfig()
 			this.loadHomeLiveStream()
 			this.loadHomeActivities()
+			// 三个弹层的素材提前下好：入口都是静态横幅（签到 / 救济金 / 转盘），
+			// 不等活动列表接口。new Image() 不插入 DOM，浏览器按最低优先级排队，
+			// 不抢首屏的 CSS / JS / 首屏图；preloadImages 内部幂等，重复调不会重复请求。
+			preloadSignInAssets()
+			preloadLossReliefAssets()
+			preloadBettingWheelAssets()
 			this.loadRegisterBonusActivity()
 
 			this.initWinNoticeMessages()
@@ -1684,6 +1694,9 @@
 			},
 			applyHomeActivities(list) {
 				this.firstDepositActivity = findEnabledFirstDepositActivity(list)
+				// 首充弹窗素材提前下好：弹窗是 v-if 挂载的，等它可见才请求就会「先出文字后补图」。
+				// new Image() 在浏览器里是低优先级请求，不会抢首屏的 CSS/JS；素材总量 < 100KB
+				if (this.firstDepositActivity) preloadFirstDepositAssets()
 				// 红包雨场次配置跟首充活动同一份列表，顺手取出来算「进行中」的本场剩余时间
 				const redMoneyRow = this.extractActivityList(list).find((row) => (
 					Number(row && row.id) === Number(RED_MONEY_ACTIVITY_ID)
@@ -1833,6 +1846,8 @@
 			openFirstDepositActivity() {
 				if (!FIRST_DEPOSIT_POPUP_ENABLED) return
 				if (!this.firstDepositActivity) return
+				// 手动点横幅进来时可能还没预热过（幂等，已经预热就是空转）
+				preloadFirstDepositAssets()
 				// 档位默认选中（推荐档）+ VIP 页签状态都在弹窗组件内部算，这里只负责打开
 				this.firstDepositPopupVisible = true
 			},

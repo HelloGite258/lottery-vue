@@ -209,9 +209,15 @@
 			}
 		},
 		watch: {
-			visible(next) {
-				if (next) this.onOpen()
-				else this.rulesVisible = false
+			visible: {
+				immediate: true,
+				handler(next) {
+					if (next) {
+						this.onOpen()
+						return
+					}
+					this.rulesVisible = false
+				}
 			},
 			tiers() {
 				if (!this.tiers.length) return
@@ -341,14 +347,11 @@
 		margin: 0 auto;
 		/* 给礼盒留出探出卡片的高度（-92.37px） */
 		padding-top: 190rpx;
+		/* 打开时 180ms 淡入。只做透明度：容器内部全是绝对定位 +
+		   translateX(-50%) 的 rpx 坐标，任何整体 transform 都会让这些坐标一起动。 */
 		animation: fdpPopIn 180ms ease-out both;
 	}
 
-	/* 入场只做淡入，**不要加 scale / translateX**：
-	   原来这里是 translateY(24rpx) + scale(0.96)，缩放以中心为原点，
-	   左边会从 30.3px 一路滑到 23.4px（CDP 实测），看着就是"整块向左移动一下"。
-	   容器内部全是绝对定位 + translateX(-50%) 的 rpx 坐标，任何整体 transform
-	   都会让这些坐标一起动，所以入场只保留透明度。 */
 	@keyframes fdpPopIn {
 		from { opacity: 0; }
 		to { opacity: 1; }
