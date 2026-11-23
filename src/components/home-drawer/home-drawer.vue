@@ -875,6 +875,9 @@
 		gap: 18px;
 		min-height: 100%;
 		box-sizing: border-box;
+		/* 底部留一截滑行余量：否则滚到底时最后一张卡的边框正好贴着可视区下沿，
+		   看起来像被切了一半。24px ≈ 一张卡圆角的视觉呼吸量，再多就显空。 */
+		padding-bottom: 24px;
 	}
 
 	.drawer-menu-card {
