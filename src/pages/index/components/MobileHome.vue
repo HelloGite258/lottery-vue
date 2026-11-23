@@ -347,8 +347,8 @@
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
-										<!-- 收藏星标：点它只切收藏，不冒泡进游戏；首页 4 列卡比全部游戏页小，星标也跟着小一号 -->
-										<game-fav-btn :game="card" small />
+										<!-- 收藏星标：点它只切收藏，不冒泡进游戏。几何与「全部游戏」页完全一致（46rpx / 10rpx） -->
+										<game-fav-btn :game="card" />
 										<!-- 左上角在线人数角标已按要求去掉（封面自带游戏名，角标会压住画面）；
 										     要恢复就把 .lobby-online 这段节点加回来，样式块还在 -->
 									</view>
@@ -494,8 +494,8 @@
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
-										<!-- 收藏星标：点它只切收藏，不冒泡进游戏；首页 4 列卡比全部游戏页小，星标也跟着小一号 -->
-										<game-fav-btn :game="card" small />
+										<!-- 收藏星标：点它只切收藏，不冒泡进游戏。几何与「全部游戏」页完全一致（46rpx / 10rpx） -->
+										<game-fav-btn :game="card" />
 									</view>
 									<!-- 封面图自带游戏名，这里不再重复显示标题（要恢复就把下面这行节点加回来） -->
 								</view>

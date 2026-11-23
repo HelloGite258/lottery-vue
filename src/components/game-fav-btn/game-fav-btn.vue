@@ -1,5 +1,5 @@
 <template>
-	<view :class="['game-fav', { 'is-active': active, 'is-bursting': bursting, 'is-small': small }]" @tap.stop="toggle">
+	<view :class="['game-fav', { 'is-active': active, 'is-bursting': bursting }]" @tap.stop="toggle">
 		<!-- 点收藏时的扩散圈：key 变化才会重播，所以用 burstSeq 当 key -->
 		<view v-if="bursting" :key="burstSeq" class="game-fav-burst"></view>
 		<svg v-if="active" viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
@@ -19,9 +19,8 @@
 
 	/**
 	 * 游戏封面上的收藏星标。
-	 * 首页(移动端 lobby)与「全部游戏」(slot-games)共用这一份样式与动效，
-	 * 页面里不要再写 :deep(.game-fav) 覆盖几何 —— 一改就会两边不一致。
-	 * 首页一张卡只有「全部游戏」的 3/4 宽，那边传 small 用小一号，不要另写覆盖。
+	 * 首页(移动端 lobby)、「全部游戏」(slot-games)、收藏页共用这一份样式与动效，
+	 * 三处几何完全一致（46rpx 直径 + 10rpx 内边距），页面里不要写 :deep(.game-fav) 覆盖。
 	 *
 	 * 数据落在 game-favorites.js（本地缓存，存完整快照，收藏面板要靠它渲染封面 + 再开局）。
 	 * 传 game 整卡最好；只有 id 时退回 gameKey。
@@ -36,11 +35,6 @@
 			gameKey: {
 				type: String,
 				default: ''
-			},
-			// 小一号（38rpx）：首页 4 列卡的封面只有 85px 宽，46rpx 会压住画面
-			small: {
-				type: Boolean,
-				default: false
 			}
 		},
 		data() {
@@ -107,7 +101,9 @@
 </script>
 
 <style scoped>
-	/* 几何按「全部游戏」页的参考稿定：半透明圆底、无描边、不抢封面主体。
+	/* 直径 46rpx、内边距 10rpx：首页 / 全部游戏 / 收藏页三处共用同一套几何。
+	   首页 4 列卡封面约 85px 宽，星标会盖住右上角一点画面 —— 这是刻意的，
+	   小一号反而让圆内那颗星小得看不清、像没对齐。
 	   不加 backdrop-filter：首页一屏三四十个图块各背一层合成层，iOS 上会黑块。 */
 	.game-fav {
 		position: absolute;
@@ -118,7 +114,6 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		/* 直径由 CSS 定：默认 46rpx，「全部游戏」用；首页 4 列小卡用 is-small */
 		width: 46rpx;
 		height: 46rpx;
 		border: 0;
@@ -129,16 +124,8 @@
 		transition: transform 160ms ease, background-color 160ms ease;
 	}
 
-	/* 首页大厅卡：封面约 85px 宽，46rpx 会盖住右上角画面，收成 38rpx 并贴紧边角 */
-	.game-fav.is-small {
-		top: 8rpx;
-		right: 8rpx;
-		width: 38rpx;
-		height: 38rpx;
-	}
-
+	/* 按下只变底色，不做 scale：星标是绝对定位的小圆点，一缩放就会被看成"位置动了" */
 	.game-fav:active {
-		transform: scale(0.84);
 		background: rgba(0, 0, 0, 0.72);
 	}
 
@@ -146,7 +133,7 @@
 		background: rgba(0, 0, 0, 0.66);
 	}
 
-	/* 图标按圆圈直径的比例走（61% ≈ 46rpx 时的 28rpx），换 size 不用再改这里 */
+	/* 图标按圆圈直径的比例走（61% × 46rpx ≈ 28rpx）：改直径时这里不用跟着改 */
 	.game-fav-icon {
 		width: 61%;
 		height: 61%;
@@ -161,10 +148,19 @@
 		animation: game-fav-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* 金色扩散圈：从圆底边缘往外扩一圈再消失（inset:0 直接等于直径，不用再算负 margin） */
+	/* 扩散圈：必须让它在任何内核下都「不占流」。
+	   原来只写 inset: 0，旧内核（X5 等）不认 inset → 退化成普通元素参与 flex 排版，
+	   把图标往旁边挤，表现就是「点过收藏的那张卡星标位置偏了」。
+	   这里显式写 left/top/width/height，另加 flex: none 兜底。 */
 	.game-fav-burst {
 		position: absolute;
-		inset: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		flex: none;
 		border-radius: 50%;
 		border: 2rpx solid rgba(233, 223, 204, 0.62);
 		opacity: 0;

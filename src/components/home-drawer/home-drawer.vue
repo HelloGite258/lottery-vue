@@ -136,6 +136,7 @@
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
 				<view class="drawer-menu-card">
+				<!-- 「Promociones」入口按要求先注释掉（方法 goPromotions 保留，恢复时把这段解开即可）
 				<view class="drawer-menu-row" @tap="goPromotions">
 					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -147,6 +148,7 @@
 					<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
 					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
+				-->
 				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
 					<view class="drawer-menu-icon">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
