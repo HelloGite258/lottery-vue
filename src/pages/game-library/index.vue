@@ -13,7 +13,10 @@
 		<!-- ① 顶栏 -->
 		<view class="gl-header">
 			<view class="gl-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E8E8EB"></uni-icons>
+				<!-- 与充值页 .rc-circle 同款：细描边 + 上下渐变 + 内高光，箭头用香槟金（#E5CFA4） -->
+				<svg class="gl-back-ico" viewBox="0 0 24 24" aria-hidden="true">
+					<polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+				</svg>
 			</view>
 			<text class="gl-title">{{ $t('home.lobby.gameLibrary') }}</text>
 			<view
@@ -212,6 +215,8 @@
 		padding: calc(env(safe-area-inset-top) + 20rpx) 28rpx 16rpx;
 	}
 
+	/* 返回钮对齐充值页 .rc-circle：上下渐变 + 1rpx 白描边 + 顶部内高光，
+	   图标走香槟金 —— 这一处是全站统一的「返回」语言，别按页面主色另调 */
 	.gl-back {
 		display: flex;
 		align-items: center;
@@ -219,13 +224,21 @@
 		flex-shrink: 0;
 		width: 68rpx;
 		height: 68rpx;
-		border: 1rpx solid rgba(226, 212, 188, 0.08);
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
 		border-radius: 50%;
-		background: #17171A;
+		background: linear-gradient(180deg, #26262a 0%, #19191c 100%);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+		color: #e5cfa4;
 	}
 
 	.gl-back:active {
-		background: rgba(226, 212, 188, 0.07);
+		background: linear-gradient(180deg, #2e2e33 0%, #202024 100%);
+	}
+
+	.gl-back-ico {
+		display: block;
+		width: 34rpx;
+		height: 34rpx;
 	}
 
 	.gl-title {
