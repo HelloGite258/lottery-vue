@@ -1,31 +1,46 @@
 <template>
-	<view :class="['game-fav', { 'is-active': active, 'is-bursting': bursting }]" @tap.stop="toggle">
-		<!-- 点收藏时的金色扩散圈：key 变化才会重播，所以用 burstSeq 当 key -->
+	<view :class="['game-fav', { 'is-active': active, 'is-bursting': bursting, 'is-small': small }]" @tap.stop="toggle">
+		<!-- 点收藏时的扩散圈：key 变化才会重播，所以用 burstSeq 当 key -->
 		<view v-if="bursting" :key="burstSeq" class="game-fav-burst"></view>
 		<svg v-if="active" viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
-			<path fill="#ffe14a" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+			<path fill="#E9DFCC" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
 		</svg>
 		<svg v-else viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
-			<path fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+			<path fill="none" stroke="#F0E9DC" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
 		</svg>
 	</view>
 </template>
 
 <script>
-	const STORAGE_KEY = 'gameFavoriteIds'
+	import { normalizeGameMeta } from '@/utils/game-meta.js'
+	import { isFavoriteGame, toggleFavoriteGame, FAVORITE_CHANGED_EVENT } from '@/utils/game-favorites.js'
+
 	const BURST_MS = 460
 
 	/**
 	 * 游戏封面上的收藏星标。
 	 * 首页(移动端 lobby)与「全部游戏」(slot-games)共用这一份样式与动效，
 	 * 页面里不要再写 :deep(.game-fav) 覆盖几何 —— 一改就会两边不一致。
+	 * 首页一张卡只有「全部游戏」的 3/4 宽，那边传 small 用小一号，不要另写覆盖。
+	 *
+	 * 数据落在 game-favorites.js（本地缓存，存完整快照，收藏面板要靠它渲染封面 + 再开局）。
+	 * 传 game 整卡最好；只有 id 时退回 gameKey。
 	 */
 	export default {
 		name: 'GameFavBtn',
 		props: {
+			game: {
+				type: Object,
+				default: null
+			},
 			gameKey: {
 				type: String,
 				default: ''
+			},
+			// 小一号（38rpx）：首页 4 列卡的封面只有 85px 宽，46rpx 会压住画面
+			small: {
+				type: Boolean,
+				default: false
 			}
 		},
 		data() {
@@ -35,34 +50,47 @@
 				burstSeq: 0
 			}
 		},
+		computed: {
+			// 统一成快照：首页卡没有 gameCode，要从 raw.game_code 里取
+			meta() {
+				if (this.game) return normalizeGameMeta(this.game)
+				const key = String(this.gameKey || '').trim()
+				return key ? { gameCode: key, title: '', imageUrl: '', url: '', raw: {} } : null
+			},
+			code() {
+				return this.meta ? this.meta.gameCode : ''
+			}
+		},
 		watch: {
-			gameKey: {
+			code: {
 				immediate: true,
 				handler() {
-					this.active = this.read().indexOf(this.gameKey) !== -1
+					this.sync()
 				}
 			}
 		},
+		created() {
+			// 收藏面板里取消收藏时，主网格上同一游戏的星标要跟着灭
+			this._onFavoriteChanged = () => this.sync()
+			try {
+				uni.$on(FAVORITE_CHANGED_EVENT, this._onFavoriteChanged)
+			} catch (error) {}
+		},
 		beforeUnmount() {
 			if (this._burstTimer) clearTimeout(this._burstTimer)
+			try {
+				uni.$off(FAVORITE_CHANGED_EVENT, this._onFavoriteChanged)
+			} catch (error) {}
 		},
 		methods: {
-			read() {
-				try {
-					const list = uni.getStorageSync(STORAGE_KEY)
-					return Array.isArray(list) ? list.map((item) => String(item)) : []
-				} catch (error) {
-					return []
-				}
+			sync() {
+				this.active = this.code ? isFavoriteGame(this.code) : false
 			},
 			toggle() {
-				if (!this.gameKey) return
-				const list = this.read().filter((id) => id !== this.gameKey)
-				this.active = !this.active
-				if (this.active) list.push(this.gameKey)
-				try {
-					uni.setStorageSync(STORAGE_KEY, list)
-				} catch (error) {}
+				if (!this.meta) return
+				const result = toggleFavoriteGame(this.meta)
+				if (!result.changed) return
+				this.active = result.active
 				this.playBurst()
 			},
 			playBurst() {
@@ -90,6 +118,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		/* 直径由 CSS 定：默认 46rpx，「全部游戏」用；首页 4 列小卡用 is-small */
 		width: 46rpx;
 		height: 46rpx;
 		border: 0;
@@ -98,6 +127,14 @@
 		background: rgba(0, 0, 0, 0.56);
 		box-shadow: none;
 		transition: transform 160ms ease, background-color 160ms ease;
+	}
+
+	/* 首页大厅卡：封面约 85px 宽，46rpx 会盖住右上角画面，收成 38rpx 并贴紧边角 */
+	.game-fav.is-small {
+		top: 8rpx;
+		right: 8rpx;
+		width: 38rpx;
+		height: 38rpx;
 	}
 
 	.game-fav:active {
@@ -109,35 +146,27 @@
 		background: rgba(0, 0, 0, 0.66);
 	}
 
+	/* 图标按圆圈直径的比例走（61% ≈ 46rpx 时的 28rpx），换 size 不用再改这里 */
 	.game-fav-icon {
-		width: 28rpx;
-		height: 28rpx;
+		width: 61%;
+		height: 61%;
 		display: block;
 		filter: drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.7));
 		transform: scale(1);
 		transform-origin: 50% 50%;
 	}
 
-	/* 星标本身弹一下：放大回弹 + 金色光晕，收藏/取消都播 */
+	/* 星标本身弹一下：放大回弹，收藏/取消都播（只动形变，不发光） */
 	.game-fav.is-bursting .game-fav-icon {
 		animation: game-fav-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	.game-fav.is-bursting.is-active .game-fav-icon {
-		filter: drop-shadow(0 0 6rpx rgba(255, 225, 74, 0.85)) drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.7));
-	}
-
-	/* 金色扩散圈：从圆底边缘往外扩一圈再消失 */
+	/* 金色扩散圈：从圆底边缘往外扩一圈再消失（inset:0 直接等于直径，不用再算负 margin） */
 	.game-fav-burst {
 		position: absolute;
-		left: 50%;
-		top: 50%;
-		width: 46rpx;
-		height: 46rpx;
-		margin-left: -23rpx;
-		margin-top: -23rpx;
+		inset: 0;
 		border-radius: 50%;
-		border: 2rpx solid rgba(255, 225, 74, 0.9);
+		border: 2rpx solid rgba(233, 223, 204, 0.62);
 		opacity: 0;
 		pointer-events: none;
 		animation: game-fav-ring 460ms ease-out forwards;

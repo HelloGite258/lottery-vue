@@ -347,6 +347,8 @@
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
+										<!-- 收藏星标：点它只切收藏，不冒泡进游戏；首页 4 列卡比全部游戏页小，星标也跟着小一号 -->
+										<game-fav-btn :game="card" small />
 										<!-- 左上角在线人数角标已按要求去掉（封面自带游戏名，角标会压住画面）；
 										     要恢复就把 .lobby-online 这段节点加回来，样式块还在 -->
 									</view>
@@ -492,6 +494,8 @@
 											@error="onLobbyCoverError(card)"
 										></image>
 										<text v-else class="lobby-tile-variant">{{ card.title }}</text>
+										<!-- 收藏星标：点它只切收藏，不冒泡进游戏；首页 4 列卡比全部游戏页小，星标也跟着小一号 -->
+										<game-fav-btn :game="card" small />
 									</view>
 									<!-- 封面图自带游戏名，这里不再重复显示标题（要恢复就把下面这行节点加回来） -->
 								</view>
@@ -724,6 +728,7 @@
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
 	import HomeCommunity from '@/components/home-community/home-community.vue'
+	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
 	import FirstDepositPopup from '@/components/first-deposit-popup/first-deposit-popup.vue'
 	import SignInActiveDetail from '@/pages/activity/detail/SignInActiveDetail.vue'
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
@@ -799,6 +804,7 @@
 			PwaInstallBanner,
 			HomeNoticeBar,
 			HomeCommunity,
+			GameFavBtn,
 			FirstDepositPopup,
 			SignInActiveDetail,
 			LossReliefActiveDetail,
@@ -2977,14 +2983,14 @@
 			launchLobbyGame(card) {
 				const raw = card && card.raw
 				if (!raw) {
-					if (card && card.url) openLobbyGameFrame(card.url)
+					if (card && card.url) openLobbyGameFrame(card.url, card)
 					return
 				}
 				if (raw.isMaintain === true || raw.is_maintain === true) return
 				const gameCode = raw.game_code || raw.gameCode || ''
 				const gameCode2 = raw.game_code2 || raw.gameCode2 || ''
 				if (!gameCode) {
-					if (card.url) openLobbyGameFrame(card.url)
+					if (card.url) openLobbyGameFrame(card.url, card)
 					return
 				}
 				if (!this.isUserLoggedIn) {
@@ -3008,7 +3014,7 @@
 					const link = typeof url === 'string'
 						? url.trim()
 						: String((url && (url.url || url.gameUrl || url.data)) || '').trim()
-					if (link) openLobbyGameFrame(link)
+					if (link) openLobbyGameFrame(link, card)
 				}).catch(() => {})
 			},
 			goCustomerService() {

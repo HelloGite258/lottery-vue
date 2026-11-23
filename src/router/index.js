@@ -34,6 +34,8 @@ const stackChildren = [
   { path: 'vip-levels', name: 'VipLevels', component: page('vip-levels/index'), meta: { hideTabbar: true } },
   { path: 'games', name: 'Games', component: page('games/index'), meta: { hideTabbar: true } },
   { path: 'slot-games', name: 'SlotGames', component: page('slot-games/index'), meta: { hideTabbar: true } },
+  // 我的游戏库：历史记录 / 收藏（本地缓存），?tab=history|favorite
+  { path: 'game-library', name: 'GameLibrary', component: page('game-library/index'), meta: { hideTabbar: true } },
   { path: 'racing', name: 'Racing', component: page('racing/index'), meta: { hideTabbar: true } },
   { path: 'bet', name: 'Bet', component: page('bet/index'), meta: { hideTabbar: true } },
   { path: 'bet/step2', name: 'BetStep2', component: page('bet/mobileBetStep2'), meta: { hideTabbar: true } },

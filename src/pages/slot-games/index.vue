@@ -18,6 +18,21 @@
 				<text class="sg-title">{{ $t('home.lobby.allGames') }}</text>
 				<text class="sg-desc">{{ $t('home.lobby.allGamesDesc') }}</text>
 			</view>
+			<!-- 历史 / 收藏：各自是独立界面（/game-library），这里只做入口 -->
+			<view class="sg-actions">
+				<view class="sg-action" @tap="goGameLibrary('history')">
+					<svg class="sg-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 7.2v5.1l3.2 1.9M3.7 8.6A9 9 0 1 1 3 13.4M3 4.2v4.6h4.6"/>
+					</svg>
+					<text v-if="historyCount" class="sg-action-badge">{{ historyCount > 99 ? '99+' : historyCount }}</text>
+				</view>
+				<view class="sg-action" @tap="goGameLibrary('favorite')">
+					<svg class="sg-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+					</svg>
+					<text v-if="favCount" class="sg-action-badge">{{ favCount > 99 ? '99+' : favCount }}</text>
+				</view>
+			</view>
 		</view>
 
 		<!-- ② 搜索 -->
@@ -113,6 +128,8 @@
 								@error="onCoverError(card)"
 							></image>
 							<text v-else class="sg-cover-fallback">{{ card.title }}</text>
+							<!-- 收藏星标：点它只切收藏，不冒泡进游戏 -->
+							<game-fav-btn :game="card" />
 						</view>
 					</view>
 				</view>
@@ -129,6 +146,7 @@
 				<view class="sg-page-arrow is-next"></view>
 			</view>
 		</view>
+
 	</view>
 </template>
 
@@ -139,11 +157,16 @@
 	import { normalizeBannerImageUrl } from '@/utils/pc-home-banners.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
+	import { navigateToWithProgress } from '@/utils/route-progress.js'
+	import GameFavBtn from '@/components/game-fav-btn/game-fav-btn.vue'
+	import { getPlayedGames, HISTORY_CHANGED_EVENT } from '@/utils/game-history.js'
+	import { getFavoriteGames, FAVORITE_CHANGED_EVENT } from '@/utils/game-favorites.js'
 
 	// 每页固定 20 个（4 列 × 5 行）
 	const PAGE_SIZE = 20
 
 	export default {
+		components: { GameFavBtn },
 		data() {
 			return {
 				brands: [],
@@ -169,7 +192,10 @@
 				// 否则 0 高度的图会把卡片撑成一条、同排高度全乱
 				coverErrors: {},
 				// 封面已加载的（按 card.key 记）→ 收掉转圈
-				coverLoaded: {}
+				coverLoaded: {},
+				// 头部历史 / 收藏入口的角标条数（数据在 /game-library，本页只显示数量）
+				historyCount: 0,
+				favCount: 0
 			}
 		},
 		computed: {
@@ -210,6 +236,13 @@
 			// 热门不依赖厂商列表（/image/blist 挂了也要能进），先起热门请求
 			if (this.initialHot) this.selectHot()
 			this.loadBrands()
+			// 历史 / 收藏全部读本地缓存；在别处玩了游戏、或面板里切了收藏，本页要跟着变
+			this.refreshLocalGames()
+			this._onLocalGameChanged = () => this.refreshLocalGames()
+			try {
+				uni.$on(HISTORY_CHANGED_EVENT, this._onLocalGameChanged)
+				uni.$on(FAVORITE_CHANGED_EVENT, this._onLocalGameChanged)
+			} catch (error) {}
 		},
 		onLoad(query) {
 			this.applyRouteQuery(query)
@@ -225,6 +258,10 @@
 		},
 		beforeUnmount() {
 			this.unbindHScroll()
+			try {
+				uni.$off(HISTORY_CHANGED_EVENT, this._onLocalGameChanged)
+				uni.$off(FAVORITE_CHANGED_EVENT, this._onLocalGameChanged)
+			} catch (error) {}
 		},
 		methods: {
 			unbindHScroll() {
@@ -232,6 +269,16 @@
 				if (this._unbindCatsHScroll) this._unbindCatsHScroll()
 				this._unbindPillsHScroll = null
 				this._unbindCatsHScroll = null
+			},
+			/* ── 历史 / 收藏：数据在 /game-library，本页只维护头部角标 ── */
+			refreshLocalGames() {
+				this.historyCount = getPlayedGames().length
+				this.favCount = getFavoriteGames().length
+			},
+			goGameLibrary(tab) {
+				navigateToWithProgress({
+					url: `/game-library?tab=${tab === 'favorite' ? 'favorite' : 'history'}`
+				})
 			},
 			applyRouteQuery(query) {
 				this.initialBrand = decodeURIComponent(String((query && query.brand) || ''))
@@ -569,7 +616,7 @@
 				const raw = card && card.raw
 				const directUrl = String((card && card.url) || '').trim()
 				if (!raw) {
-					if (directUrl) openLobbyGameFrame(directUrl)
+					if (directUrl) openLobbyGameFrame(directUrl, card)
 					return
 				}
 				if (raw.isMaintain === true || raw.is_maintain === true) return
@@ -581,7 +628,7 @@
 				}
 				// 热门(pg2)的推荐位只有直达链接,没有 game_code,直接进 iframe
 				if (!gameCode) {
-					if (directUrl) openLobbyGameFrame(directUrl)
+					if (directUrl) openLobbyGameFrame(directUrl, card)
 					return
 				}
 				getGameLaunchUrl({
@@ -600,7 +647,7 @@
 					const link = typeof url === 'string'
 						? url.trim()
 						: String((url && (url.url || url.gameUrl || url.data)) || '').trim()
-					if (link) openLobbyGameFrame(link)
+					if (link) openLobbyGameFrame(link, card)
 				}).catch(() => {})
 			}
 		}
@@ -1123,6 +1170,54 @@
 		font-size: 24rpx;
 		font-weight: 600;
 		letter-spacing: 1rpx;
+		text-align: center;
+	}
+
+	/* ⑧ 头部右侧：历史 / 收藏入口 */
+	.sg-actions {
+		display: flex;
+		flex-shrink: 0;
+		gap: 12rpx;
+	}
+
+	.sg-action {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 68rpx;
+		height: 68rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 50%;
+		background: #17171A;
+		color: rgba(232, 232, 235, 0.72);
+		transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+	}
+
+	.sg-action:active {
+		transform: scale(0.94);
+	}
+
+	.sg-action-icon {
+		display: block;
+		width: 34rpx;
+		height: 34rpx;
+	}
+
+	.sg-action-badge {
+		position: absolute;
+		top: -6rpx;
+		right: -6rpx;
+		box-sizing: border-box;
+		min-width: 30rpx;
+		height: 30rpx;
+		padding: 0 6rpx;
+		border-radius: 15rpx;
+		background: #FF4D4F;
+		color: #FFFFFF;
+		font-size: 18rpx;
+		font-weight: 700;
+		line-height: 30rpx;
 		text-align: center;
 	}
 </style>

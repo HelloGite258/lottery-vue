@@ -84,6 +84,27 @@
 
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
+				<!-- 我的游戏：历史记录 / 收藏，左右并排。两个都是本地缓存，不发请求、不上报 -->
+				<view class="drawer-game-links">
+					<view class="drawer-game-link" @tap="goGameLibrary('history')">
+						<view class="drawer-game-link-ico">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 7.2v5.1l3.2 1.9M3.7 8.6A9 9 0 1 1 3 13.4M3 4.2v4.6h4.6"></path>
+							</svg>
+						</view>
+						<text class="drawer-game-link-label">{{ $t('home.lobby.history') }}</text>
+						<text class="drawer-game-link-count">{{ gameHistoryCount }}</text>
+					</view>
+					<view class="drawer-game-link" @tap="goGameLibrary('favorite')">
+						<view class="drawer-game-link-ico">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"></path>
+							</svg>
+						</view>
+						<text class="drawer-game-link-label">{{ $t('home.lobby.favorites') }}</text>
+						<text class="drawer-game-link-count">{{ gameFavoriteCount }}</text>
+					</view>
+				</view>
 				<view class="drawer-menu-card">
 				<view class="drawer-menu-row" @tap="goResults">
 					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
@@ -240,6 +261,8 @@
 	import { accountLabel } from '@/utils/user-display.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
+	import { getPlayedGames } from '@/utils/game-history.js'
+	import { getFavoriteGames } from '@/utils/game-favorites.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
 	import { getInstallGuideMode, requestInstall } from '@/utils/pwa-install.js'
@@ -289,6 +312,9 @@
 				installGuideVisible: false,
 				installMode: 'iosSafari',
 				authEventOffs: [],
+				// 「我的游戏」两个入口右上角的条数（本地缓存，打开抽屉时刷新）
+				gameHistoryCount: 0,
+				gameFavoriteCount: 0,
 				// 社群渠道数据源（gameBaseSet.base），挂载后订阅 store 更新
 				socialBase: (appStore.gameBaseSet && appStore.gameBaseSet.base) || {},
 				unsubscribeSocial: null
@@ -433,6 +459,7 @@
 			openDrawer() {
 				this.clearCloseTimer()
 				this.syncLatestAuthSession()
+				this.refreshGameCounts()
 				this.isClosing = false
 				this.shouldRender = true
 				// 入场动画只在打开的这一次挂上，animationend 后（或 260ms 兜底）卸掉，
@@ -654,6 +681,22 @@
 				navigateToWithProgress({
 					url: '/bet-records'
 				})
+			},
+			// 历史 / 收藏的条数：只读本地缓存，打开抽屉时刷一次
+			refreshGameCounts() {
+				try {
+					this.gameHistoryCount = getPlayedGames().length
+					this.gameFavoriteCount = getFavoriteGames().length
+				} catch (error) {
+					this.gameHistoryCount = 0
+					this.gameFavoriteCount = 0
+				}
+			},
+			// 我的游戏库：?tab=history|favorite 决定落在哪个页签
+			goGameLibrary(tab) {
+				const key = tab === 'favorite' ? 'favorite' : 'history'
+				this.closeDrawer()
+				navigateToWithProgress({ url: `/game-library?tab=${key}` })
 			},
 			handleSimpleAction(label, url) {
 				if (url) {
@@ -1468,6 +1511,84 @@
 	.drawer-menu-arrow {
 		color: #6E6559;
 		font-size: 14px;
+	}
+
+	/* 「我的游戏」：左右并排两张入口卡（尺寸一律 px，与面板 max-width:310px 对齐）。
+	   配色跟 .drawer-menu-card 同一套中性白，不描金：抽屉里金色只留给余额/充值这类主动作，
+	   这里只是次级入口，带金会和菜单卡抢注意力，也把面板整体提亮。 */
+	.drawer-game-links {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 8px;
+	}
+
+	.drawer-game-link {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		box-sizing: border-box;
+		min-width: 0;
+		padding: 11px 10px 10px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.025);
+		transition: background-color 160ms ease;
+	}
+
+	.drawer-game-link:active {
+		background: rgba(255, 255, 255, 0.06);
+		transform: scale(0.985);
+	}
+
+	.drawer-game-link-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #B9AC97;
+	}
+
+	.drawer-game-link-ico svg {
+		display: block;
+		width: 15px;
+		height: 15px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.drawer-game-link-label {
+		min-width: 0;
+		overflow: hidden;
+		color: #D8CCB8;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* 条数：压在卡片右上角；0 也显示，让用户知道「有入口但还没数据」 */
+	.drawer-game-link-count {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		min-width: 18px;
+		padding: 0 5px;
+		border-radius: 9px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #8C7E6A;
+		font-size: 10px;
+		font-weight: 600;
+		line-height: 18px;
+		text-align: center;
 	}
 
 	/* 加入群组：位于语言/关于工具行上方，与工具行同一条分隔线体系。
