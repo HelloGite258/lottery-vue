@@ -112,10 +112,10 @@
 					<view v-if="!soloMode" class="mode-info-card">
 						<view class="mode-info-head">
 							<text class="mode-info-title">{{ currentPlayTitle }}</text>
-							<!-- 金币图标 + 最高倍率：与快捷投注区同一套样式 -->
-							<view v-if="formatRate(getModeDisplayRate(currentMode))" class="mode-info-rate">
+							<!-- 金币图标 + 当前选择的倍数：与快捷投注区同一套样式 -->
+							<view v-if="formatRate(modeDisplayRate)" class="mode-info-rate">
 								<svg-icon name="coins" :size="26" color="var(--th-gold-deep)" class="mode-info-rate-icon" />
-								<text>{{ formatRate(getModeDisplayRate(currentMode)) }}</text>
+								<text>{{ formatRate(modeDisplayRate) }}</text>
 							</view>
 						</view>
 						<text v-if="currentMode && currentMode.desc" class="mode-info-description">{{ currentMode.desc }}</text>
@@ -1076,7 +1076,7 @@ import { clearInviteRegistrationParams } from '@/utils/invite-referral.js'
 import { markFirstDepositPopupAfterAuth } from '@/utils/first-deposit-popup.js'
 import AuthModal from '@/components/auth-modal/auth-modal.vue'
 import { readLiveFollowPrefill, getLiveFollowModeParam } from '@/utils/live-bet-follow.js'
-import { isKeptBasicPlay, keptBasicPlayOrder, isFlexiblePositionPlay, isSelectablePositionPlay, isDirect5Play, isLock120Play, isPositionScaledPrizePlay, direct5PrizeRateForPositions, mergeMissingSuperPlays, ANY_PICK_COUNTS, ANY_PICK_PERM, playChipRank } from '@/utils/tris-bet-core.js'
+import { isKeptBasicPlay, keptBasicPlayOrder, isFlexiblePositionPlay, isSelectablePositionPlay, isDirect5Play, isPositionScaledPrizePlay, direct5PrizeRateForPositions, mergeMissingSuperPlays, ANY_PICK_COUNTS, ANY_PICK_PERM, playChipRank } from '@/utils/tris-bet-core.js'
 import fallbackBetConfig from './betJson.json'
 import PlayPageHeader from '@/components/play-page-header/play-page-header.vue'
 import FastResultsSheet from '@/components/fast-results-sheet/fast-results-sheet.vue'
@@ -1887,6 +1887,16 @@ export default {
 		sumActiveItem() {
 			return this.getSumActiveItem(this.currentTicket, this.currentMode)
 		},
+		// 胶囊显示「当前选择能达到的倍数」。必须和下单金额同源，所以直接用 currentRates
+		// （= getTicketPrizeRates(currentTicket, currentMode)，basePrize 就是拿它算的）。
+		//
+		// 这里以前调的是 getModeDisplayRate(mode)：只写了 NO_POSITION_DAN / LOCK_120 两个特例，
+		// 其余玩法一律回落到 getModePrizeRates().baseRate → getMaxNestedRate 取嵌套最大值，
+		// 表现为 SUMA / RAPIDO 的胶囊永远停在最大档（x85K），和下方的档位徽标对不上。
+		// 以后哪个玩法的倍数不联动，去 getTicketPrizeRates 里补分档，别在模板里加特例。
+		modeDisplayRate() {
+			return Number(this.currentRates && this.currentRates.baseRate || 0)
+		},
 		sumChildList() {
 			const item = this.sumActiveItem
 			if (!item || !item.children) return []
@@ -2461,14 +2471,6 @@ export default {
 				baseRate: Number(mode.prizeRate || this.getMaxNestedRate(source, 'prizeRate') || this.getMaxNestedRate(mode, 'prizeRate')) || 0,
 				mpRate: Number(mode.mpPrizeRate || this.getMaxNestedRate(source, 'mpPrizeRate') || this.getMaxNestedRate(mode, 'mpPrizeRate')) || 0
 			}
-		},
-		getModeDisplayRate(mode) {
-			if (this.getAdvancedModeType(mode) === 'NO_POSITION_DAN' && this.unposActiveItem) {
-				return Number(this.unposActiveItem.prizeRate || 0)
-			}
-			const rate = this.getModePrizeRates(mode).baseRate
-			if (!isLock120Play(mode)) return rate
-			return direct5PrizeRateForPositions(rate, this.currentTicket && this.currentTicket.positions)
 		},
 		getModeTranslationKey(key, configKey) {
 			const code = String(configKey || key || '').toUpperCase()
@@ -5958,17 +5960,23 @@ export default {
 		mpInfoMoney(value) {
 			return '$' + this.mpInfoNumber(value)
 		},
+		// 赔率上限是精确倍数：后台配 8500 就显示 8500。
+		// 以前 ≥1000 时用 Math.round(amount / 1000) + 'K' 缩写，8500 会被四舍五入成「9K」，
+		// 凭空多报 500（9500 更会显示成 10K）。倍数不像金额那样需要千位缩写，
+		// 所以一律原值输出，别再往这里加 /1000。
+		formatRateNumber(amount) {
+			const number = Number(amount || 0)
+			return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100)
+		},
 		formatRate(value) {
 			const amount = Number(value || 0)
 			if (!amount) return ''
-			if (amount >= 1000) return `Máx. x${Math.round(amount / 1000)}K`
-			return `Máx. x${amount}`
+			return `Máx. x${this.formatRateNumber(amount)}`
 		},
 		formatRateShort(value) {
 			const amount = Number(value || 0)
 			if (!amount) return ''
-			if (amount >= 1000) return `x${Math.round(amount / 1000)}K`
-			return `x${amount}`
+			return `x${this.formatRateNumber(amount)}`
 		}
 	}
 }

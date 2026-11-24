@@ -321,6 +321,13 @@
 			},
 			displayRateText() {
 				if (!this.currentMode) return ''
+				// 定位胆的倍数是按位数分档的（1D~5D）：选中档位后胶囊要显示该档的倍数，
+				// 否则一直取嵌套最大值（5D 的 85000），和下方「4 cifras ×8500」自相矛盾。
+				// 其它玩法没有分档 betItems，走原来的最大值兜底。
+				const isPositionDan = String(this.currentMode.configKey || '').toUpperCase() === 'POSITION_DAN'
+				if (isPositionDan && this.danActiveBetItem) {
+					return this.formatRate(Number(this.danActiveBetItem.prizeRate || 0))
+				}
 				return this.formatRate(this.getMaxNestedRate(this.currentMode, 'prizeRate'))
 			},
 			danMaxN() {
@@ -505,11 +512,13 @@
 				}
 				return map[groupKey] ? this.getTranslatedText(map[groupKey]) : ''
 			},
+			// 和投注页 formatRate 保持一致：倍数原值显示。
+			// 以前 ≥1000 缩写成 Math.round(amount/1000)+'K'，8500 会显示成「9K」多报 500。
 			formatRate(value) {
 				const amount = Number(value || 0)
 				if (!amount) return ''
-				if (amount >= 1000) return `Máx. x${Math.round(amount / 1000)}K`
-				return `Máx. x${amount}`
+				const shown = Number.isInteger(amount) ? amount : Math.round(amount * 100) / 100
+				return `Máx. x${shown}`
 			},
 			formatCifras(count) {
 				const total = Number(count) || 0
