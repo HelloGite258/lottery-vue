@@ -23,6 +23,19 @@ export function isPcIframeShell() {
 	return w > (window.innerHeight || document.documentElement.clientHeight || 0)
 }
 
+/**
+ * 真·电脑浏览器（排除手机 / 平板 / 微信内置浏览器）。
+ * 用于「第三方收银台这种整页应用」的分支：在电脑上嵌进窄 iframe 会按 980px 桌面版渲染再缩放，
+ * 字小到看不清，所以改在新标签整页打开。
+ * 注意不能用 isPcDesktop()：横屏手机会被判成「宽 > 高」，iPadOS 13+ 的 UA 还伪装成 Macintosh。
+ */
+export function isDesktopBrowser() {
+	if (typeof navigator === 'undefined') return false
+	const ua = navigator.userAgent || ''
+	if (/Android|iPhone|iPod|iPad|Mobile|HarmonyOS|MicroMessenger/i.test(ua)) return false
+	return isPcDesktop()
+}
+
 export function buildPcIframeSrc() {
 	try {
 		const url = new URL(window.location.href)

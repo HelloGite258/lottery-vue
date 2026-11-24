@@ -2671,7 +2671,7 @@ export default {
       direct5: '直选5',
       direct4: '直选4',
       direct3: '直选3',
-      front2: '任选2',
+      front2: '直选2',
       anyPick5: '任选5',
       anyPick4: '任选4',
       anyPick3: '任选3',
@@ -2712,7 +2712,7 @@ export default {
     },
     // 投注页玩法快捷块的短标签：对应原先 10 张金色位图上的文字
     chip: {
-      s2: '超级2',
+      s2: '直选2',
       s3: '任选3',
       s4: '任选4',
       s5: '任选5',
@@ -3149,7 +3149,7 @@ export default {
       DIRECTA_5D: '直选5D',
       DIRECTA_4D: '直选4D',
       DIRECTA_3D: '直选3D',
-      PAR_INICIAL: '任选2',
+      PAR_INICIAL: '直选2',
       PAR_FINAL: '任二',
       INICIAL: '前一',
       FINAL: '任一',

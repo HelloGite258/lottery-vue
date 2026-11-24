@@ -7565,7 +7565,7 @@ html .manual-page .mode-chip.active .mode-chip-label {
 	font-weight: 700;
 }
 
-/* ── 玩法文字块（SUPER 2…SUMA）：等宽卡片 ──
+/* ── 玩法文字块（DIRECTA 2…SUMA）：等宽卡片 ──
    ⚠️ 选择器必须带 `html .manual-page`：scoped 会给两边都补 [data-v]，
    光是 `.mode-chip.is-tile`（0,3,0）压不过上面的 `html .manual-page .mode-chip`（0,3,1）。 */
 html .manual-page .mode-chip.is-tile {

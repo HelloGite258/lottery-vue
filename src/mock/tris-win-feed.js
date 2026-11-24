@@ -6,10 +6,10 @@
  * 塞进 MobileHome 的 trisWinFeed 即可，字段对不上就在 map 里转一层。
  *
  * 玩法口径（2026-11 修正）：
- * TRIS 实际只有 10 个玩法块 —— SUPER 2/3/4/5、RAPIDO、DIRECTA 3/4/5、NO FIJA、SUMA，
+ * TRIS 实际只有 10 个玩法块 —— DIRECTA 2/SUPER 3/4/5、RAPIDO、DIRECTA 3/4/5、NO FIJA、SUMA，
  * 就是投注页 type-bet-item-chip 那 10 块（见 mobileBetStep2.chipKeyOf）。
  * 所以这里只列这 10 个 chipKey，展示名走 i18n 的 bet.chip.*，和投注页用的是同一套词条：
- * 西语 SUPER 2 / RAPIDO / NO FIJA / SUMA，中文 超级2 / 定位胆 / 不定位胆 / 和值。
+ * 西语 DIRECTA 2 / RAPIDO / NO FIJA / SUMA，中文 直选2 / 定位胆 / 不定位胆 / 和值。
  * 之前用 bet.betItem.* 里的 LOCK 12、Cualquier orden、Dragón Tigre 等，都是后台配置里存在、
  * 但首页快捷块并不展示的玩法，播报里出现会让人找不到对应入口，已剔除。
  */

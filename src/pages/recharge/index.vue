@@ -169,7 +169,7 @@
 		</view>
 
 		<!-- 支付弹层 -->
-		<view v-if="paymentModalVisible" class="rc-pay-mask">
+		<view v-if="paymentModalVisible" :class="['rc-pay-mask', { 'is-desktop': isDesktopPc }]">
 			<view class="rc-pay">
 				<view class="rc-pay-head">
 					<view class="rc-pay-copy">
@@ -183,6 +183,10 @@
 						</svg>
 					</button>
 				</view>
+
+				<!-- 电脑端也走 iframe，只是把弹层从「贴底整屏」换成「居中大窗」（见 .rc-pay-mask.is-desktop）：
+				     收银台是整页应用，手机宽度的窄框会让它挤成一列。不要改成「去新标签打开」的提示页 ——
+				     用户点了充值就应该在站内看到付款页。 -->
 				<view class="rc-pay-frame">
 					<!-- 纯 Vite 项目没有 uni 条件编译，#ifdef 只是普通注释；本页曾因 #ifndef 分支同时渲染出
 					     全屏 payment-native-tip 盖住 iframe 和底部按钮（看得见点不着），已删除 App 分支 -->
@@ -191,9 +195,13 @@
 						class="rc-pay-iframe"
 						:src="paymentUrl"
 						frameborder="0"
+						allow="payment"
 						allowpaymentrequest
 					></iframe>
 				</view>
+
+				<!-- 「在新窗口打开」保留为兜底：个别收银台带 X-Frame-Options 或 Cloudflare 人机校验，
+				     在 iframe 里会白屏/被拦，这时用户还有出路；正常情况主按钮就是站内支付 -->
 				<view class="rc-pay-actions">
 					<button class="rc-pay-btn secondary" @tap="openPaymentExternal">{{ $t('recharge.openExternal') }}</button>
 					<button class="rc-pay-btn primary" @tap="finishPayment">{{ $t('recharge.paymentDone') }}</button>
@@ -220,6 +228,7 @@
 	import { startRechargeBalanceWatch } from '@/utils/recharge-balance-watcher.js'
 	import { setMoneyRainPaymentBlocked } from '@/utils/money-rain.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
+	import { isDesktopBrowser, isInIframe } from '@/utils/pc-shell.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 
@@ -242,6 +251,8 @@
 				submitting: false,
 				paymentUrl: '',
 				paymentModalVisible: false,
+				// 电脑端收银台不嵌 iframe（见模板注释），改成新标签打开
+				isDesktopPc: false,
 				customerChatUnread: false
 			}
 		},
@@ -385,6 +396,9 @@
 			if (this.offAuthChanged) this.offAuthChanged()
 		},
 		created() {
+			// 电脑外层的「手机框」里，业务本身跑在一个 56vh 宽的 iframe 中，可用宽度还是手机尺寸，
+			// 所以套壳时要按手机版贴底弹层渲染，只有裸浏览器/独立窗口才铺成大窗。
+			this.isDesktopPc = isDesktopBrowser() && !isInIframe()
 			this.bootRecharge()
 		},
 		onLoad() {
@@ -1287,6 +1301,38 @@
 		padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
 		border-top: 1px solid rgba(255, 255, 255, 0.07);
 		background: #1B1B1F;
+	}
+
+	/* 电脑端：把「贴底整屏」换成「居中大窗」。收银台（starpago / global-payment）都是整页应用，
+	   手机宽度的窄框会让它挤成一列；给到 ~1040px 宽、88vh 高，让它按自己的布局渲染。 */
+	.rc-pay-mask.is-desktop {
+		align-items: center;
+		box-sizing: border-box;
+		padding: 24px;
+	}
+
+	.rc-pay-mask.is-desktop .rc-pay {
+		width: min(1040px, calc(100vw - 48px));
+		height: min(880px, calc(100vh - 48px));
+		max-width: 1040px;
+		max-height: calc(100vh - 48px);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 16px;
+		box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+	}
+
+	/* 大窗里两个按钮别各拉半个屏宽：靠右排列，给固定最小宽度 */
+	.rc-pay-mask.is-desktop .rc-pay-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
+		padding: 12px 16px;
+	}
+
+	.rc-pay-mask.is-desktop .rc-pay-btn {
+		flex: none;
+		min-width: 156px;
+		padding: 0 20px;
 	}
 
 	.rc-pay-btn {

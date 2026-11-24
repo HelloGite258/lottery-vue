@@ -2674,7 +2674,7 @@ export default {
       direct5: 'Directa 5',
       direct4: 'Directa 4',
       direct3: 'Directa 3',
-      front2: 'Super 2',
+      front2: 'Directa 2',
       anyPick5: 'SUPER 5',
       anyPick4: 'SUPER 4',
       anyPick3: 'SUPER 3',
@@ -2715,7 +2715,7 @@ export default {
     },
     // 投注页玩法快捷块的短标签：对应原先 10 张金色位图上的文字
     chip: {
-      s2: 'SUPER 2',
+      s2: 'DIRECTA 2',
       s3: 'SUPER 3',
       s4: 'SUPER 4',
       s5: 'SUPER 5',
@@ -3153,7 +3153,7 @@ export default {
       DIRECTA_5D: 'Direct 5D',
       DIRECTA_4D: 'Direct 4D',
       DIRECTA_3D: 'Direct 3D',
-      PAR_INICIAL: 'Super 2',
+      PAR_INICIAL: 'Directa 2',
       PAR_FINAL: 'Back Pair',
       INICIAL: 'Front One',
       FINAL: 'Back One',

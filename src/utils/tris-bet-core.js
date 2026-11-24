@@ -227,7 +227,7 @@ export const ANY_PICK_PERM = {
 }
 
 /**
- * 选号卡玩法图块（Super2…Suma）的展示顺序 —— 唯一真源。
+ * 选号卡玩法图块（Directa 2…Suma）的展示顺序 —— 唯一真源。
  * 顺序调整只改这里，不要再在页面里写 displayOrder / order 之类的局部排序表。
  *
  * key：图块条目 key（basic 玩法 = mode.key，任选系 = perm-N / rapido / no-position-dan / sum）。
