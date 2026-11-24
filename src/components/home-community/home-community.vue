@@ -5,8 +5,10 @@
 	渲染哪几个完全由 gameBaseSet.base 的 *_server 决定，没配的不出现；
 	一个都没配就整块不渲染。
 
-	只有一排图标：不带标题、不带文字标签、不套 panel 底卡 ——
-	图标本身自带品牌色和形状，已经足够认，加壳反而在首页多出一层框。
+	版式：左右并排的等宽按钮（图标 + 渠道名），不再是一排居中聚拢的裸图标。
+	裸图标中间挤两个、两边空一大截，看不出来是可以点的；做成按钮后左侧 WhatsApp、
+	右侧 Telegram，各自占半屏，点击区域也够大。
+	渠道数量由后台决定（1~6）：单个 → 独占整行；双数 → 每行两个；奇数 → 最后一个独占整行。
 -->
 <template>
 	<view v-if="channels.length" class="hcm">
@@ -22,6 +24,7 @@
 					:src="item.icon"
 					mode="aspectFit"
 				></image>
+				<text class="hcm-label">{{ item.label }}</text>
 			</view>
 		</view>
 	</view>
@@ -70,45 +73,72 @@
 
 <style scoped>
 	/*
-		上下几乎不留白：这排图标和上下模块之间的间距由首页容器的 gap 给（实测 15.5px），
-		自己再垫 20rpx 就等于双份，图标行会被撑出近一倍的高度。
+		上下几乎不留白：这排按钮和上下模块之间的间距由首页容器的 gap 与 lobby-divider 给，
+		自己再垫 20rpx 就等于双份，按钮行会被撑出近一倍的高度。
 	*/
 	.hcm {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: stretch;
+		width: 100%;
 		padding: 4rpx 0;
 	}
 
-	/*
-		居中聚拢 + 固定间距的紧凑排法。渠道数量由后台 *_server 决定（可到 6 个），
-		原来 space-between 首尾贴边的排法会把整行摊满屏宽，数量少时中间空一大块，
-		数量多时又显得散；固定间距对任意数量都成立，也不再需要 is-sparse 分档。
-	*/
 	.hcm-list {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 30rpx;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16rpx;
 		width: 100%;
 	}
 
+	/* 只有一个渠道时独占整行；3/5 个时最后那个也别半拉子留个洞 */
+	.hcm-item:only-child,
+	.hcm-item:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	/* 次级入口：中性底色 + 细描边，不用品牌色铺底，也不描金（两枚并排已经够醒目） */
 	.hcm-item {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex: none;
+		gap: 12rpx;
+		box-sizing: border-box;
+		min-width: 0;
+		height: 88rpx;
+		padding: 0 16rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border-radius: 18rpx;
+		background: rgba(255, 255, 255, 0.035);
+		transition: background-color 160ms ease;
 	}
 
-	/* 图标 SVG 自带品牌底色，不再垫白底 */
+	.hcm-item:active {
+		background: rgba(255, 255, 255, 0.075);
+	}
+
+	/* 图标 SVG 自带品牌底色，不垫白底 */
 	.hcm-icon {
-		width: 68rpx;
-		height: 68rpx;
+		flex: none;
+		width: 44rpx;
+		height: 44rpx;
 		border-radius: 50%;
 	}
 
 	/* Instagram 图标本身是圆角方形，不做圆形裁切（同右侧浮标与 invite 页） */
 	.hcm-icon.is-square {
-		border-radius: 16rpx;
+		border-radius: 12rpx;
+	}
+
+	/* X (Twitter) 这类长名字在半个屏宽里会顶到边，省略号收尾 */
+	.hcm-label {
+		min-width: 0;
+		overflow: hidden;
+		color: #D8CCB8;
+		font-size: 24rpx;
+		font-weight: 600;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 </style>
