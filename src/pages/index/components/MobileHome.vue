@@ -118,7 +118,10 @@
 						<home-notice-bar :beat="decorBeat" />
 
 						<!-- 活动横幅：直接展示 static/home/huodong 下的运营图（图上自带标题与文案，
-						     这里不再叠标题/倒计时角标）。横滑一张半：每张 82% 宽，右侧留出下一张的一角。 -->
+						     不叠标题）。横滑一张半：每张 82% 宽，右侧留出下一张的一角。
+						     卡片左上角浮一枚倒计时胶囊——图上的文案写的是活动名，没有开奖时间，
+						     玩家看不出「现在能不能进去抢」，所以把当前场/下一场的剩余时间挂在图上。
+						     只在红包雨这张显示：时间数据来自 queryRedMoneyTime（见 redMoneyBadge）。 -->
 						<view class="lobby-act-card">
 							<view
 								v-for="banner in lobbyActivityBanners"
@@ -127,6 +130,13 @@
 								@tap="openActivityBanner(banner)"
 							>
 								<image class="lobby-act-img" :src="banner.src" mode="aspectFill"></image>
+								<view v-if="banner.id === 'red-money' && redMoneyBadge" class="lobby-act-timer">
+									<view :class="['lobby-act-timer-dot', { 'is-live': redMoneyBadge.live }]"></view>
+									<text class="lobby-act-timer-label">{{
+										redMoneyBadge.live ? $t('redMoneyActivity.runningTag') : $t('home.lobby.rainStartsIn')
+									}}</text>
+									<text class="lobby-act-timer-num">{{ redMoneyBadge.time }}</text>
+								</view>
 							</view>
 						</view>
 
@@ -751,14 +761,17 @@
 	// 首页活动横幅：直接铺 static/home/huodong 下的运营图（888×390，图上已带文案/标题）。
 	// 不额外叠标题和角标，换素材只需替换同名文件；新增一档往数组里加一项即可，顺序即展示顺序。
 	// to 为空表示暂无对应落地页（点击无反应，靠 .is-static 关掉按压反馈）。
+	// id 必须是唯一值：模板里 :key="banner.id"，重复会让两张图互相顶掉（之前有两项都叫 rescate）。
 	const LOBBY_ACTIVITY_BANNERS = [
-		// 首充（PRIMER DEPÓSITO）：转化优先级最高，放第一张
+		// 红包雨（LLUVIA DE EFECTIVO）：图上文案是「现金雨」，落地页是 /activity/red-money
+		{ id: 'red-money', src: '/static/home/huodong/cash_rain_lower_text_hq.webp', to: '/activity/red-money' },
+		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
 		{ id: 'first-deposit', src: '/static/home/huodong/c4fcbe43e56242d88bbf3dcd29751906.avif', to: '/activity/first-deposit' },
 		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },
-		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
 		{ id: 'vip-mensual', src: '/static/home/huodong/823cf991bcae4192bb42c56ec3108ff1.avif', to: '/activity/vip' },
 		{ id: 'betting-wheel', src: '/static/home/huodong/6e26466a03974f1ba83bf9458f66a3a3.avif', to: '/activity/betting-wheel?id=19' },
-		{ id: 'rescate', src: '/static/home/huodong/f09002412f5246718b0838743d635bb8.avif', to: '/activity/loss-relief' }
+		// 亏损救济金（RESCATE）：和上面的红包雨是两档，图与落地页都已对上
+		{ id: 'rescate', src: '/static/home/huodong/f09002412f5246718b0838743d635bb8.avif', to: '/activity/loss-relief' },
 	]
 	import {
 		createInitialLiveBets,
@@ -910,8 +923,9 @@
 				balanceRefreshing: false,
 				topWalletOpen: false,
 				firstDepositActivity: null,
-				redMoneyOpen: false,				redMoneyRemain: null,
-				redMoneyDeadline: 0,
+				// 红包雨倒计时（横幅角标用）：remainSeconds > 0 距下一场、= 0 进行中、null 无场次
+				redMoneyOpen: false,
+				redMoneyRemain: null,
 				// 进行中：本场剩余秒数 + 起止时段（queryRedMoneyTime 的 endRemainSeconds/startTime/endTime）
 				redMoneySessionRemain: null,
 				redMoneySessionDeadline: 0,
@@ -1212,16 +1226,17 @@
 			redMoneyRunning() {
 				return this.redMoneyOpen && this.redMoneyRemain === 0
 			},
-			redMoneyLiveText() {
-				if (!this.redMoneyRunning) return ''
-				const label = this.$t('redMoneyActivity.runningTag')
-				const left = Number(this.redMoneySessionRemain)
-				if (!Number.isFinite(left) || left <= 0) return label
-				return `${label} ${formatHangCountdown(left)}`
-			},
-			redMoneyCountdownText() {
-				if (!this.redMoneyOpen || this.redMoneyRunning || this.redMoneyRemain == null) return ''
-				return formatHangCountdown(this.redMoneyRemain)
+			// 横幅左上角的倒计时胶囊：进行中倒数到本场结束，否则倒数到下一场开始。
+			// 走秒在 tickRedMoneyClock 里（挂在首页主时钟上），这里只做展示。
+			// 拿不到剩余秒数（无场次 / 接口失败）就返回 null —— 不显示胶囊，不留一个空胶囊在那儿。
+			redMoneyBadge() {
+				if (!this.redMoneyOpen) return null
+				const live = this.redMoneyRunning
+				const left = Number(live ? this.redMoneySessionRemain : this.redMoneyRemain)
+				if (!Number.isFinite(left) || left < 0) return null
+				// 进行中但后端没给本场剩余：只标「进行中」，不编一个假时间
+				if (live && left <= 0) return { live: true, time: '' }
+				return { live, time: formatHangCountdown(left) }
 			},
 			homeSocialFloats() {
 				// 每个渠道能被单独关掉，所以用一个 key 列表记，不走 homeSideAdDismissed
@@ -8626,6 +8641,59 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+
+	/* 横幅左上角的倒计时胶囊：半透深底 + 细描边，压在图左上角的留白里，不挡标题文案。
+	   间距刻意用 margin 而不是 flex 的 gap：老内核（微信 X5）flex 不支持 gap，
+	   用了会退化成三个元素贴着，数字和标签黏成一坨。 */
+	.lobby-act-timer {
+		position: absolute;
+		left: 14rpx;
+		top: 14rpx;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		padding: 7rpx 14rpx 7rpx 12rpx;
+		border-radius: 999rpx;
+		background: rgba(4, 14, 8, 0.58);
+		border: 1rpx solid rgba(255, 255, 255, 0.14);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		/* 角标只是信息，点击穿回整张卡，不再多吃一次 tap */
+		pointer-events: none;
+	}
+
+	.lobby-act-timer-dot {
+		flex: none;
+		width: 10rpx;
+		height: 10rpx;
+		margin-right: 8rpx;
+		border-radius: 50%;
+		background: rgba(233, 223, 204, 0.55);
+	}
+
+	/* 进行中：绿点（跟红包雨这张图的绿色系一致）。不用金色——这里不是主 CTA */
+	.lobby-act-timer-dot.is-live {
+		background: #7fd08a;
+		box-shadow: 0 0 10rpx rgba(127, 208, 138, 0.55);
+	}
+
+	.lobby-act-timer-label {
+		margin-right: 8rpx;
+		font-size: 19rpx;
+		line-height: 1;
+		letter-spacing: 0.4rpx;
+		color: rgba(233, 223, 204, 0.62);
+	}
+
+	.lobby-act-timer-num {
+		font-size: 21rpx;
+		line-height: 1;
+		font-weight: 600;
+		color: #e9dfcc;
+		/* 等宽数字：秒数跳变时胶囊宽度不抖 */
+		font-variant-numeric: tabular-nums;
+		font-feature-settings: 'tnum';
 	}
 
 	/* ── 快捷入口：4 张独立深色卡（参考版式），金色图标点缀 ── */

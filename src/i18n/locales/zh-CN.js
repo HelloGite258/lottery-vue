@@ -2023,6 +2023,7 @@ export default {
       playHispazoo: 'CHISPAZO',
       playHispazooSub: '触手可得 · 超高中奖概率',
       playHispazooCta: '开始游戏',
+      rainStartsIn: '距开始',
       recent: '最近在玩',
       popular: '热门游戏',
       trisWinTitle: 'TRIS 中奖播报',

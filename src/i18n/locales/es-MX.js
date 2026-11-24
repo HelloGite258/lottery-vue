@@ -2025,6 +2025,7 @@ export default {
       playHispazoo: 'CHISPAZO',
       playHispazooSub: 'Al instante · Alta probabilidad de ganar',
       playHispazooCta: 'Comenzar juego',
+      rainStartsIn: 'Empieza en',
       recent: 'Jugados recientemente',
       popular: 'Slots populares',
       trisWinTitle: 'Ganadores TRIS',

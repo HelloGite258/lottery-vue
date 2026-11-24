@@ -2026,6 +2026,7 @@ export default {
       playHispazoo: 'CHISPAZO',
       playHispazooSub: 'Instant play · High win odds',
       playHispazooCta: 'Start game',
+      rainStartsIn: 'Starts in',
       recent: 'Recently played',
       popular: 'Popular slots',
       trisWinTitle: 'TRIS Winners',
