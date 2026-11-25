@@ -139,11 +139,12 @@
 					end: period.endTime
 				})
 			},
-			// 本场可抢时长：默认 30 秒，场次剩余不足就按剩余时间缩短
+			// 本场可抢时长：默认 15 秒，场次剩余不足就按剩余时间缩短
+			// 下限放到 6 秒：场次只剩 8 秒时若还硬保 10 秒，结算会拖过场次结束时间
 			rainDuration() {
 				const left = Math.floor(Number(this.remainSeconds) || 0)
-				if (left <= 0) return 30
-				return Math.min(30, Math.max(10, left))
+				if (left <= 0) return 15
+				return Math.max(6, Math.min(15, left))
 			}
 		},
 		watch: {
