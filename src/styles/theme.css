@@ -733,9 +733,12 @@ html[data-theme='light'] .page {
 	background-size: 100% 100% !important;
 }
 
-/* 活动详情（签到/转盘/救济金）：与活动中心同底——深黑 + 顶部香槟光晕，金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭） */
-html[data-theme='light'] .campaign-page > .page-bg,
-html .campaign-page > .page-bg {
+/* 活动详情弹层（签到/转盘）：与活动中心同底——深黑 + 顶部香槟光晕，金色光绸（PC 宽屏上纹理很脏，和磨砂卡片也不搭）
+   ⚠️ 排除 .red-money-page：红包雨是独立全屏路由页（不是弹层），这条统一底会把它的
+   radial-gradient(100% 70% at 50% 25%, #161514 → #0B0B0D) 强铺成一整片无暖色的中灰雾，
+   且 !important 会压掉该页自己写的背景。它的背景由 RedMoneyActiveDetail.vue 自行定义。 */
+html[data-theme='light'] .campaign-page:not(.red-money-page) > .page-bg,
+html .campaign-page:not(.red-money-page) > .page-bg {
 	background-color: #0B0B0D !important;
 	background-image:
 		radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),

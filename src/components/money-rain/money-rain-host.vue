@@ -41,6 +41,7 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import {
 		clearAutoShownThisPeriod,
+		consumeMoneyRainOpenPending,
 		formatCountdown,
 		formatRainMoney,
 		hasAutoShownThisPeriod,
@@ -154,6 +155,10 @@
 				}
 				if (isMoneyRainBlocked(to)) return
 				if (isMoneyRainBlocked(from)) this.scheduleCheck(600)
+				// 从活动详情页点「Entrar ahora」回来：宿主在 Main 上是常驻的，
+				// 不会因为换路由重新 mounted，所以挂载时那次消费赶不上这次点击，
+				// 靠路由落定这一下把 storage 里的意图取出来。
+				if (consumeMoneyRainOpenPending()) this.open()
 			}
 		},
 		mounted() {
@@ -196,6 +201,11 @@
 			if (hasMoneyRainPreviewParam()) {
 				this.open()
 				return
+			}
+			// 从活动详情页点「Entrar ahora」回来：那一页发的事件宿主还没挂载、收不到，
+			// 意图存在 storage 里，这里补开一次（open 自己会查场次，过期就按"已结束"展示）
+			if (consumeMoneyRainOpenPending()) {
+				this.open()
 			}
 			// 从后台切回前台：立刻补查一次（后台期间定时器可能被浏览器冻结/延迟）
 			if (typeof document !== 'undefined') {

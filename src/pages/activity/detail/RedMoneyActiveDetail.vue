@@ -1,5 +1,5 @@
 <template>
-	<view class="campaign-page">
+	<view class="campaign-page red-money-page">
 		<view class="page-bg"></view>
 		<view class="page-header">
 			<button class="back-btn" @tap="goBack">
@@ -16,33 +16,47 @@
 			<view class="page-content">
 				<view v-if="loading" class="state-text"><text>{{ $t('common.loading') }}</text></view>
 				<template v-else>
-					<!-- 进行中：倒数到本场结束；不在场次：用 queryRedMoneyTime 的 remainSeconds 倒数到下一场开始 -->
-					<view v-if="running" class="hero-card">
-						<text class="hero-kicker">{{ $t('redMoneyActivity.sessionRunning') }}</text>
-						<text class="hero-amount">{{ countdown }}</text>
-						<text class="hero-note">
-							{{ $t('redMoneyActivity.heroRange', { start: period.startTime, end: period.endTime }) }}
-						</text>
-					</view>
-					<view v-else-if="nextCountdown" class="hero-card">
-						<text class="hero-kicker">{{ $t('redMoneyActivity.heroNextLabel') }}</text>
-						<text class="hero-amount">{{ nextCountdown }}</text>
+					<!-- 主卡：左侧「状态 + 倒计时 + 场次」/ 右侧礼盒图 + 奖励角标。
+					     之前这里只有一枚 kicker 加一行巨大数字，卡右侧整块是空的，
+					     跟首充、注册礼那几张卡的版式完全不一个路子。
+					     现在照它们的骨架来：文字列只占 58%，礼盒图压在右侧，奖励上限挂在图上。 -->
+					<view v-if="running || nextCountdown" class="hero-card">
+						<view class="hero-orb"></view>
+						<view class="hero-copy">
+							<view class="hero-kicker">
+								<svg-icon name="gift" :size="26" class="hero-kicker-ico" />
+								<text>{{ running ? $t('redMoneyActivity.sessionRunning') : $t('redMoneyActivity.heroNextKicker') }}</text>
+							</view>
+							<text class="hero-clock">{{ running ? countdown : nextCountdown }}</text>
+							<text v-if="heroNoteText" class="hero-note">{{ heroNoteText }}</text>
+						</view>
+						<view class="hero-art-wrap">
+							<image class="hero-art" src="/static/active/activity-gift-chest-transparent.webp" mode="aspectFit"></image>
+							<view v-if="maxRewardText" class="hero-bonus">
+								<text class="hero-bonus-label">{{ $t('redMoneyActivity.heroBonusLabel') }}</text>
+								<text class="hero-bonus-value">{{ maxRewardText }}</text>
+							</view>
+						</view>
 					</view>
 
-					<!-- 场次与倒计时按活动列表的 timeList 本地算，时钟已用 queryRedMoneyTime 的服务器时间校准 -->
+					<!-- 场次：只列「进行中 + 还没开始」的，已结束的收成一行小结。
+					     原来 6 格全铺，一天里大半场都是灰的，整块像死了一样。 -->
 					<view class="section-card">
 						<text class="section-title">{{ $t('redMoneyActivity.sessionsTitle') }}</text>
-						<view class="session-grid">
+						<view v-if="openSessionRows.length" class="session-grid">
 							<view
-								v-for="(row, index) in sessionRows"
-								:key="index"
-								:class="['session-chip', { 'is-running': row.running, 'is-past': row.past }]"
+								v-for="row in openSessionRows"
+								:key="row.startTime"
+								:class="['session-chip', { 'is-running': row.running }]"
 							>
 								<text class="session-range">{{ row.startTime }} - {{ row.endTime }}</text>
 								<text class="session-state">{{ sessionStateText(row) }}</text>
 							</view>
 						</view>
-						<text v-if="!sessionRows.length" class="desc-line">{{ $t('redMoneyActivity.noSession') }}</text>
+						<text v-else class="session-empty">{{ $t('redMoneyActivity.noSession') }}</text>
+						<text v-if="pastSessionCount" class="session-past">
+							{{ $t('redMoneyActivity.sessionsPastCount', { count: pastSessionCount }) }}
+						</text>
 					</view>
 
 					<view class="section-card">
@@ -67,9 +81,25 @@
 						</view>
 						<text class="rule-final">{{ $t('redMoneyActivity.finalRule') }}</text>
 					</view>
+
+					<!-- CTA 是 fixed 的，页尾补一段空白，别让最后一行规则压在按钮下面 -->
+					<view v-if="running" class="bottom-pad"></view>
 				</template>
 			</view>
 		</scroll-view>
+
+		<!-- 主按钮只在场次进行中出现：不在场次时没有可点的动作，
+		     与其放一个禁用的灰按钮，不如不放 -->
+		<view v-if="running && countdown" class="fixed-cta">
+			<view class="fixed-cta-copy">
+				<text class="fixed-cta-label">{{ $t('redMoneyActivity.ctaLabel') }}</text>
+				<text class="fixed-cta-value">{{ countdown }}</text>
+			</view>
+			<view class="fixed-btn" @tap="enterRain">
+				<text>{{ $t('redMoneyActivity.enterNow') }}</text>
+				<uni-icons type="right" size="15" color="#ffffff"></uni-icons>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -80,12 +110,13 @@
 		RED_MONEY_ACTIVITY_ID,
 		formatCountdown,
 		parseRedMoneyConfig,
+		requestOpenMoneyRainAfterReturn,
 		resolveRedMoneyCountdown,
 		resolveRedMoneySchedule,
 		resolveRedMoneySessions
 	} from '@/utils/money-rain.js'
 	import { getActivityDetailContext } from '@/utils/activity-detail-context.js'
-import { queryRedMoneyTime } from '@/api/red-money.js'
+	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
 	export default {
@@ -140,6 +171,34 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 			// 场次卡：直接把每天的时间段全列出来（进行中的那条高亮）
 			sessionRows() {
 				return resolveRedMoneySessions(this.config.timeList, this.nowTick)
+			},
+			// 只留「进行中 + 还没开始」的场次；已结束的从网格里撤掉，避免一整屏灰格
+			openSessionRows() {
+				return this.sessionRows.filter((row) => !row.past)
+			},
+			pastSessionCount() {
+				return this.sessionRows.filter((row) => row.past).length
+			},
+			// 主卡倒计时下面那行小字：进行中报本场时段，否则报下一场几点开始
+			heroNoteText() {
+				if (this.running) {
+					const start = String(this.period.startTime || '')
+					const end = String(this.period.endTime || '')
+					// 后端只给了 endRemainSeconds、没给时段时不硬拼「Sesión  - 」
+					if (!start || !end) return ''
+					return this.$t('redMoneyActivity.heroRange', { start, end })
+				}
+				const next = this.sessionRows.find((row) => !row.past && !row.running)
+				if (next) {
+					return this.$t('redMoneyActivity.heroNextDesc', { time: next.startTime })
+				}
+				return this.$t('redMoneyActivity.heroNextLabel')
+			},
+			// 主卡右侧奖励角标：后台配了 maxReward 才显示（没配就不摆一个 $0）
+			maxRewardText() {
+				const max = Number(this.config.maxReward)
+				if (!Number.isFinite(max) || max <= 0) return ''
+				return this.money(max)
 			},
 			wagerExplain() {
 				const odd = Number(this.config.betAmountLimit)
@@ -281,6 +340,14 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 				// 活动详情返回统一落首页
 				reLaunchWithProgress({ url: '/home' })
 			},
+			// 主按钮「Entrar ahora」：红包雨弹层由首页壳里的 MoneyRainHost 负责，
+			// 这一页自己不开弹窗。直接 emit 会丢——那一刻宿主还没挂载；
+			// 所以先把「回来就开」的意图记下，回首页后宿主挂载时自己消费。
+			enterRain() {
+				requestOpenMoneyRainAfterReturn()
+				startDualPageSlide('back')
+				reLaunchWithProgress({ url: '/home' })
+			},
 			money(value) {
 				const num = Number(value)
 				const safe = Number.isFinite(num) ? num : 0
@@ -296,14 +363,149 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 <style scoped>
 @import './campaign-detail.css';
 
-/* 进行中主卡：倒计时更大更聚焦，数字等宽避免每秒抖动 */
-.hero-card > .hero-amount {
-	font-size: 84rpx;
-	font-variant-numeric: tabular-nums;
+/* ── 背景：这一页要自己一套，不能吃全站统一底 ──
+   theme.css 末尾有一条「全站页面底色统一 = 首页」的兜底：
+     html .page-bg.page-bg { … radial-gradient(100% 70% at 50% 25%, #161514 → #0B0B0D) !important }
+   它把上半屏整片铺成 rgb(22,21,20) 的暖灰、往下转黑，没有方向光也没有质感，
+   在 390 宽的手机上就是一团糊住的灰雾——红包雨页最显眼就是因为它是全屏独立页。
+   同类规则还有 html .campaign-page > .page-bg（已被 :not(.red-money-page) 排除）。
+   本页的覆盖必须同时满足：特异性高于 (0,2,1)、带 !important、并且用类名双写，
+   否则会被那两条按源顺序压回去。
+
+   新版只做三件事，把「平涂」拆成有方向的层次：
+   1. 顶部一束香槟金主光，衰减快，不往卡片区漫；
+   2. 纵向明度梯走暖黑（hue≈30），不做中性灰；
+   3. ::after 叠 2.8% 的胶片颗粒——纯色渐变在手机上一定有色彩断层，
+      颗粒是消除断层、把「糊」变成「哑光」的关键，也是首页在用的同一招。
+   第二处散光（曾经在左下加余温）已去掉：卡片几乎占满屏宽，背景只在缝里露一条，
+   多一盏灯只会让那条缝变脏，留「一盏主光 + 一条纵向梯」就够。 */
+html .red-money-page > .page-bg.page-bg {
+	background-color: #07070A !important;
+	background-image:
+		radial-gradient(80% 30% at 50% -8%, rgba(240, 190, 108, 0.2) 0%, rgba(214, 152, 74, 0.075) 34%, rgba(150, 96, 44, 0.022) 56%, rgba(0, 0, 0, 0) 72%),
+		linear-gradient(180deg, #14100C 0%, #0C0A08 28%, #08080A 64%, #070709 100%) !important;
+	background-repeat: no-repeat !important;
+	background-position: center center !important;
+	background-size: 100% 100% !important;
 }
 
-.hero-card > .hero-amount::after {
-	margin-top: 18rpx;
+html .red-money-page > .page-bg.page-bg::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+	opacity: 0.028;
+	background-repeat: repeat;
+	/* 与首页 --lobby-noise-page 同一份 feTurbulence 噪点 */
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 页头：全站是 rgba(10,10,11,.82) 一块平涂，压在暖光顶上会出现一条「发蓝的灰」横带。
+   改成顶部暖黑实、向下渐透，跟背景接上。 */
+.page-header {
+	background: linear-gradient(180deg, rgba(20, 16, 12, 0.94) 0%, rgba(11, 9, 7, 0.5) 100%);
+	box-shadow: 0 1rpx 0 rgba(226, 190, 122, 0.07);
+}
+
+/* 区块卡：共享样式给的是 #151519 → #101013（偏蓝紫的冷黑），压在暖黑背景上
+   色相打架，缝里那条冷灰就成了「脏」的来源。这里拉到同一暖侧，并比背景亮半档，
+   让卡片重新有边界——共享值改不动（签到/转盘弹层还在用），只在本页覆盖。 */
+.section-card {
+	border-color: rgba(255, 255, 255, 0.055);
+	background: linear-gradient(180deg, #16130F 0%, #100D0B 100%);
+	box-shadow: inset 0 1rpx 0 rgba(255, 236, 208, 0.05);
+}
+
+/* ── 主卡：左侧「胶囊 + 倒计时 + 场次」/ 右侧礼盒图 + 奖励角标 ──
+   骨架对齐首充、注册礼那两张卡：文字列只占 58%，图压在右侧，
+   卡面不再是一行数字孤零零地挂在左边。 */
+.hero-copy {
+	position: relative;
+	z-index: 2;
+	width: 58%;
+}
+
+/* 右上角一团暖光：卡面右侧原来完全空的，加光晕后图有「被打亮」的落点 */
+.hero-orb {
+	position: absolute;
+	top: -70rpx;
+	right: -50rpx;
+	width: 300rpx;
+	height: 300rpx;
+	border-radius: 50%;
+	pointer-events: none;
+	background: radial-gradient(circle, rgba(240, 194, 108, 0.22) 0%, rgba(240, 194, 108, 0.05) 46%, transparent 70%);
+}
+
+/* 倒计时：主视觉数字，香槟金 + 极淡暖光（同 campaign-detail 的 hero-amount 口径，
+   只是从 62rpx 抬到 68rpx 并强制等宽，避免每秒跳秒时整行抖） */
+.hero-clock {
+	display: block;
+	margin-top: 14rpx;
+	color: #F3D095;
+	font-size: 68rpx;
+	font-weight: 800;
+	line-height: 1.06;
+	letter-spacing: 1rpx;
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 0 26rpx rgba(240, 196, 110, 0.16);
+}
+
+.hero-kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 8rpx;
+}
+
+.hero-kicker-ico {
+	flex: none;
+}
+
+.hero-art-wrap {
+	position: absolute;
+	z-index: 1;
+	top: 16rpx;
+	right: 4rpx;
+	width: 246rpx;
+	height: 226rpx;
+}
+
+.hero-art {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 246rpx;
+	height: 196rpx;
+	/* 给礼盒打一圈暖光，让它「浮」在卡面上而不是贴上去 */
+	filter: drop-shadow(0 6rpx 18rpx rgba(232, 168, 74, 0.4)) drop-shadow(0 0 34rpx rgba(240, 186, 96, 0.2));
+}
+
+/* 奖励上限角标：图中的盒子已经占满，角标落在图下面，不压图 */
+.hero-bonus {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 6rpx;
+}
+
+.hero-bonus-label {
+	color: rgba(var(--th-tx-rgb), 0.5);
+	font-size: 21rpx;
+	letter-spacing: 0.5rpx;
+}
+
+.hero-bonus-value {
+	color: #F2D293;
+	font-size: 30rpx;
+	font-weight: 800;
+	letter-spacing: 0.5rpx;
 }
 
 .hero-note {
@@ -314,7 +516,7 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	letter-spacing: 0.5rpx;
 }
 
-/* 每日场次：2 列状态小卡，每张卡 = 时间段 + 状态小字；进行中金底提亮，已过变暗 */
+/* 每日场次：2 列状态小卡，每张卡 = 时间段 + 状态小字；进行中金底提亮 */
 .session-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -332,6 +534,11 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	background: rgba(var(--th-tx-rgb), 0.045);
 }
 
+/* 一天里只剩一场没开始时，别让它缩在半边留着右侧空白 */
+.session-chip:only-child {
+	grid-column: 1 / -1;
+}
+
 .session-range {
 	color: rgba(var(--th-tx-rgb), 0.85);
 	font-size: 27rpx;
@@ -347,19 +554,6 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 	letter-spacing: 0.5rpx;
 }
 
-.session-chip.is-past {
-	background: rgba(var(--th-tx-rgb), 0.02);
-}
-
-.session-chip.is-past .session-range {
-	color: rgba(var(--th-tx-rgb), 0.32);
-	font-weight: 600;
-}
-
-.session-chip.is-past .session-state {
-	color: rgba(var(--th-tx-rgb), 0.3);
-}
-
 .session-chip.is-running {
 	border-color: rgba(212, 180, 117, 0.32);
 	background: rgba(212, 180, 117, 0.08);
@@ -371,6 +565,91 @@ import { queryRedMoneyTime } from '@/api/red-money.js'
 
 .session-chip.is-running .session-state {
 	color: rgba(212, 180, 117, 0.85);
+}
+
+/* 无场次：不再借用规则列表的「•」条目，单独一行居中灰字 */
+.session-empty {
+	display: block;
+	padding: 8rpx 0 4rpx;
+	color: rgba(var(--th-tx-rgb), 0.42);
+	font-size: 24rpx;
+	text-align: center;
+}
+
+/* 已结束场次小结：一行灰字，放在网格下面 */
+.session-past {
+	display: block;
+	margin-top: 16rpx;
+	color: rgba(var(--th-tx-rgb), 0.32);
+	font-size: 21rpx;
+	text-align: center;
+}
+
+/* ── 底部固定条（进行中才出现）── */
+.bottom-pad {
+	height: 168rpx;
+}
+
+.fixed-cta {
+	position: fixed;
+	z-index: 8;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	gap: 16rpx;
+	padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+	border-top: 1rpx solid rgba(226, 190, 122, 0.16);
+	background:
+		radial-gradient(90% 120% at 50% 130%, rgba(226, 190, 122, 0.12) 0%, transparent 66%),
+		rgba(10, 10, 11, 0.94);
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
+}
+
+.fixed-cta-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.fixed-cta-label,
+.fixed-cta-value {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fixed-cta-label {
+	color: rgba(var(--th-tx-rgb), 0.58);
+	font-size: 22rpx;
+}
+
+.fixed-cta-value {
+	margin-top: 6rpx;
+	color: #F2D19A;
+	font-size: 28rpx;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.fixed-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8rpx;
+	min-width: 236rpx;
+	padding: 22rpx 16rpx;
+	border: 1rpx solid rgba(255, 236, 196, 0.4);
+	border-radius: 12rpx;
+	color: #1F1706;
+	background: linear-gradient(180deg, #F3DAA8 0%, #D9B87A 52%, #C9A463 100%);
+	font-size: 26rpx;
+	font-weight: 800;
+	box-shadow:
+		inset 0 1rpx 0 rgba(255, 250, 236, 0.6),
+		0 8rpx 22rpx -6rpx rgba(233, 190, 118, 0.5);
 }
 
 /* ── 怎么抢：时序步骤条（编号徽章 + 文案），与其它详情页规则编号统一 ── */

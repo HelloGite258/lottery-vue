@@ -363,11 +363,38 @@ export function clearAutoShownThisPeriod(period) {
 
 // 活动卡点击 → 通知全局红包雨宿主打开（活动页不自己维护弹窗状态）
 const OPEN_EVENT = 'moneyRain:open-request'
+// 「回到首页就开一场」的跨页意图。宿主挂在首页壳（Main）上，
+// 在活动详情页发事件时它还没挂载，事件会直接丢掉，所以先用 storage 存一下。
+const OPEN_PENDING_KEY = 'moneyRainOpenPending'
 
 export function requestOpenMoneyRain() {
 	try {
 		uni.$emit(OPEN_EVENT)
 	} catch (error) {}
+}
+
+/**
+ * 详情页点「Entrar ahora」：记下意图，回首页后由 MoneyRainHost 挂载时消费。
+ * 只在宿主不在当前页面（活动详情等独立路由）时用。
+ */
+export function requestOpenMoneyRainAfterReturn() {
+	try {
+		uni.setStorageSync(OPEN_PENDING_KEY, 1)
+	} catch (error) {}
+}
+
+/**
+ * 宿主挂载时调用：有 pending 意图就消费掉并返回 true。
+ * 读不到 / 读失败都返回 false，不阻塞正常流程。
+ */
+export function consumeMoneyRainOpenPending() {
+	try {
+		if (!uni.getStorageSync(OPEN_PENDING_KEY)) return false
+		uni.removeStorageSync(OPEN_PENDING_KEY)
+		return true
+	} catch (error) {
+		return false
+	}
 }
 
 export function onMoneyRainOpenRequest(handler) {
