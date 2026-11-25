@@ -702,8 +702,9 @@
 
 	/* ── 主视觉 ──
 	   整幅场景图当背景，内容按「标题/横幅在上 → 宝箱（在图里）→ 按钮在下」布局。
-	   图上宝箱在竖向 31%~59%，横幅底边约 372rpx，若图从 0 开始铺，宝箱顶 342rpx 就会被横幅压住，
-	   所以图整体下移 72rpx（宝箱顶 → 414rpx），横幅与宝箱之间留出 40rpx 空气。 */
+	   图上宝箱在竖向 31%~59%（342~650rpx），若图从 0 开始铺，标题和横幅会把宝箱压住；
+	   所以图整体下移 120rpx（宝箱 462~770rpx），横幅底 406rpx 与宝箱之间留 56rpx 空气，
+	   同时让开浮层页头的高度，标题不会再钻到页头底下。 */
 	.hero {
 		position: relative;
 		display: flex;
@@ -712,11 +713,12 @@
 		box-sizing: border-box;
 		/* 撑满整宽：.page-content 有 22rpx 内边距，这里用负边距把背景铺到屏幕两边 */
 		margin: 0 -22rpx;
-		/* 高度 = 宝箱底(722) + 按钮上间隙(24) + 按钮(124) + 底留白(48)：
+		/* 高度 = 宝箱底(770) + 按钮上间隙(16) + 按钮(124) + 底留白(56)：
 		   取到宝箱下沿刚好收住，按钮才贴着宝箱，不会隔着一大片草坪。
-		   高度要跟着安全区走，否则刘海屏上文字整体下移、而背景图钉在顶部，标题会压到宝箱。 */
-		height: calc(918rpx + env(safe-area-inset-top));
-		padding: calc(env(safe-area-inset-top) + 92rpx) 22rpx 56rpx;
+		   高度要跟着安全区走，否则刘海屏上文字整体下移、而背景图钉在顶部，标题会压到宝箱。
+		   注意 padding-top 必须 ≥ 页头高度（112rpx）+ 空隙，否则标题会被浮层页头的渐变压住。 */
+		height: calc(966rpx + env(safe-area-inset-top));
+		padding: calc(env(safe-area-inset-top) + 140rpx) 22rpx 56rpx;
 		overflow: hidden;
 		background: #04100E;
 	}
@@ -731,8 +733,10 @@
 		pointer-events: none;
 		background-image: url('/static/active/invite-chest/bg_home.avif');
 		background-repeat: no-repeat;
-		/* 下移 72rpx 让宝箱离开横幅；左右铺满，多出的高度由 .hero 的 overflow 裁掉 */
-		background-position: center 72rpx;
+		/* 图整体下移 120rpx：宝箱顶 342→462rpx，既让开上方横幅，
+		   也给浮层页头（112rpx）留出走道，标题不会再被页头渐变压住。
+		   左右铺满，多出的高度由 .hero 的 overflow 裁掉 */
+		background-position: center 120rpx;
 		/* 100% auto：宽度铺满、按原比例出高度（1104rpx），比 hero 高出的部分自然被裁 */
 		background-size: 100% auto;
 	}
