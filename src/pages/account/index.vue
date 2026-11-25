@@ -329,7 +329,8 @@
 					{ key: 'profile', svg: ROW_ICONS.profile, label: this.$t('drawer.items.profile'), url: '/profile', auth: true },
 					{ key: 'security', svg: ROW_ICONS.security, label: this.$t('drawer.items.security'), url: '/security', auth: true },
 					{ key: 'payments', svg: ROW_ICONS.payments, label: this.$t('drawer.items.paymentMethods'), action: 'payments', auth: true },
-					{ key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions' },
+					// 「Promociones」入口按要求先注释掉（onRowTap 里的 promotions 分支保留，恢复时把这行解开即可）
+					// { key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions' },
 					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('customerService.title'), meta: '24/7', url: '/customer-service' },
 					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language' }
 				]

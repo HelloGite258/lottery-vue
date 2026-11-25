@@ -765,6 +765,9 @@
 	const LOBBY_ACTIVITY_BANNERS = [
 		// 红包雨（LLUVIA DE EFECTIVO）：图上文案是「现金雨」，落地页是 /activity/red-money
 		{ id: 'red-money', src: '/static/home/huodong/cash_rain_lower_text_hq.webp', to: '/activity/red-money' },
+		// 邀请宝箱（INVITA Y GANA）：深绿底翡翠宝箱，落地页是重做后的 /activity/invite-chest。
+		// 排在红包雨之后：红包雨带实时倒计时、时效性最强占第一位，这张从入场动画就能看到半张。
+		{ id: 'invite-chest', src: '/static/home/huodong/invite_treasure_chest_hq.webp', to: '/activity/invite-chest' },
 		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
 		{ id: 'first-deposit', src: '/static/home/huodong/c4fcbe43e56242d88bbf3dcd29751906.avif', to: '/activity/first-deposit' },
 		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },

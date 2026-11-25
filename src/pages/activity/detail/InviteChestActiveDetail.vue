@@ -6,177 +6,173 @@
 			<button class="back-btn" @tap="goBack">
 				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
 			</button>
-			<view class="header-copy">
-				<text class="header-title">{{ displayTitle }}</text>
-				<text class="header-subtitle">{{ $t('inviteChestActivity.subtitle') }}</text>
-			</view>
-			<!-- 头部活动切换暂时下线：v-if 保留组件便于恢复，不渲染也不会触发请求 -->
-			<activity-switcher v-if="false" class="header-switcher" :current-id="INVITE_CHEST_ACTIVITY_ID"  />
+			<text class="header-title">{{ displayTitle }}</text>
+			<button class="help-btn" @tap="scrollToRules">?</button>
 		</view>
 
-		<scroll-view scroll-y class="content-scroll">
+		<scroll-view scroll-y class="content-scroll" :scroll-into-view="scrollTarget" scroll-with-animation>
 			<view class="page-content">
-				<view class="next-card">
-					<view class="next-glow"></view>
-					<view class="next-badge">
-						<view class="next-badge-star">
-							<svg-icon name="star-badge" :size="26" class="next-badge-star-svg" />
-						</view>
-						<text class="next-badge-text">{{ $t('inviteChestActivity.next') }}</text>
+				<!-- ── 主视觉：整幅场景图 bg_home.avif 当背景，标题/横幅在上，按钮在宝箱下方的草地上 ── -->
+				<view class="hero">
+					<view class="hero-scene"></view>
+					<view class="hero-shade"></view>
+
+					<view class="hero-title">
+						<text class="hero-title-top">{{ $t('inviteChestActivity.heroTop') }}</text>
+						<text class="hero-title-bottom">{{ $t('inviteChestActivity.heroBottom') }}</text>
 					</view>
-					<image class="next-hero-gift" src="/static/active/inviteBoxMainGift.webp" mode="aspectFit"></image>
-					<view class="next-main">
-						<view class="next-copy">
-							<text class="next-desc">{{ nextText }}</text>
-							<text class="next-money">{{ money(nextReward) }}</text>
-						</view>
+
+					<view class="hero-ribbon">
+						<text class="ribbon-line">{{ ribbonText }}</text>
 					</view>
-					<view class="next-stats">
-						<view class="stat-box">
-							<view class="stat-head">
-								<svg-icon name="people" :size="30" color="var(--th-accent-2)" class="stat-icon-svg" />
-								<text class="stat-label">{{ $t('inviteChestActivity.validSub') }}</text>
-							</view>
-							<text class="stat-value">{{ effectiveInviteCount }}{{ $t('inviteChestActivity.people') }}</text>
-						</view>
-						<view class="stat-box">
-							<view class="stat-head">
-								<svg-icon name="gift" :size="30" color="var(--th-accent-2)" class="stat-icon-svg" />
-								<text class="stat-label">{{ $t('inviteChestActivity.claimedCount') }}</text>
-							</view>
-							<text class="stat-value">{{ claimedCount }}</text>
-						</view>
+
+					<!-- 宝箱本身就在背景图里，这里只负责把按钮顶到图下方的草地上 -->
+					<view class="hero-gap"></view>
+
+					<!-- 主按钮：可领取 → 青柠实心「Abrir」；否则用参考图的暗纹禁用态 -->
+					<view :class="['open-btn', { 'is-idle': !canClaimNow }]" @tap="onOpenTap">
+						<template v-if="canClaimNow">
+							<image class="open-btn-key" src="/static/active/invite-chest/icon-keys.webp" mode="aspectFit"></image>
+							<text class="open-btn-text">{{ $t('inviteChestActivity.openChest') }}</text>
+							<text class="open-btn-amount">{{ money(nextReward) }}</text>
+						</template>
+						<template v-else>
+							<text class="open-btn-text is-dim">{{ idleButtonText }}</text>
+						</template>
 					</view>
 				</view>
 
-				<view class="invite-code-card">
-					<view class="link-block invite-field">
-						<view class="invite-link-row">
-							<!-- 链接大图标（圆形底） -->
-							<view class="invite-link-badge">
-								<svg-icon name="link" :size="44" class="invite-link-badge-svg" />
-							</view>
-							<view class="invite-link-copywrap">
-								<text class="copy-label">{{ content.inviteLink }}</text>
-								<text class="link-value">{{ inviteLinkText }}</text>
-							</view>
-							<button class="copy-btn" @tap="copyInviteLink">
-								<uni-icons custom-prefix="iconfont" type="icon-copy" size="14" color="rgba(232, 232, 235, 0.8)"></uni-icons>
-								<text class="copy-btn-text">{{ content.copyLink }}</text>
-							</button>
+				<!-- ── 我的物品：两行入口（邀请取钥匙 / 我的链接） ── -->
+				<view class="panel items-panel">
+					<view class="panel-head">
+						<text class="panel-title">{{ $t('inviteChestActivity.itemsTitle') }}</text>
+						<text class="panel-link" @tap="scrollToMilestones">{{ $t('inviteChestActivity.milestoneTitle') }} ›</text>
+					</view>
+
+					<view class="item-row" @tap="openQrModal">
+						<view class="item-icon">
+							<image class="item-icon-img" src="/static/active/invite-chest/icon-keys.webp" mode="aspectFit"></image>
 						</view>
+						<view class="item-copy">
+							<text class="item-title">{{ $t('inviteChestActivity.getKeys') }}</text>
+							<text class="item-desc">{{ $t('inviteChestActivity.getKeysDesc') }}</text>
+						</view>
+						<view class="item-badge">{{ effectiveInviteCount }}</view>
+						<view class="item-arrow"></view>
+					</view>
+
+					<view class="item-row" @tap="copyInviteLink">
+						<view class="item-icon">
+							<image class="item-icon-img" src="/static/active/invite-chest/icon-shards.webp" mode="aspectFit"></image>
+						</view>
+						<view class="item-copy">
+							<text class="item-title">{{ $t('inviteChestActivity.linkRowTitle') }}</text>
+							<text class="item-desc item-desc-link">{{ inviteLinkText }}</text>
+						</view>
+						<view class="item-copy-btn">{{ $t('inviteChestActivity.copyShort') }}</view>
 					</view>
 
 					<text v-if="!userId" class="login-tip">{{ content.loginTip }}</text>
 
-					<view class="divider"></view>
-
-					<view class="share-channels">
-						<view
-							v-for="ch in shareChannels"
-							:key="ch.key"
-							class="share-channel"
-							@tap="shareTo(ch.key)"
-						>
-							<view :class="['share-channel-icon', { 'is-square': ch.key === 'instagram' }]">
-								<image class="share-channel-img" :src="ch.icon" mode="aspectFit"></image>
+					<view class="share-block">
+						<text class="share-block-title">{{ $t('inviteChestActivity.shareTitle') }}</text>
+						<view class="share-channels">
+							<view
+								v-for="ch in shareChannels"
+								:key="ch.key"
+								class="share-channel"
+								@tap="shareTo(ch.key)"
+							>
+								<view class="share-channel-icon">
+									<image class="share-channel-img" :src="ch.icon" mode="aspectFit"></image>
+								</view>
+								<text class="share-channel-label">{{ ch.label }}</text>
 							</view>
-							<text class="share-channel-label">{{ ch.label }}</text>
 						</view>
 					</view>
 				</view>
 
-				<view class="timeline-section">
-					<!-- 标题行右侧装饰插图 -->
-					<image class="timeline-head-art" src="/static/active/inviteBoxGift.webp" mode="aspectFit"></image>
-					<view class="section-head">
-						<view class="section-accent"></view>
-						<text class="section-title">{{ $t('inviteChestActivity.milestoneTitle') }}</text>
+				<!-- ── 奖励阶梯：进度 + 横扫宝箱卡（参考图的卡牌收集区） ── -->
+				<view id="milestone-anchor" class="panel milestone-panel">
+					<view class="ms-head">
+						<view class="ms-head-left">
+							<text class="ms-title">{{ milestoneHeadTitle }}</text>
+							<text class="ms-amount">{{ money(nextReward) }}</text>
+						</view>
+						<view :class="['ms-claim', { 'is-idle': !canClaimNow }]" @tap="onClaimNext">
+							{{ claimingId ? $t('common.loading') : $t('inviteChestActivity.readyOpen') }}
+						</view>
 					</view>
 
-					<view v-if="visibleMilestones.length" class="timeline-list">
-						<view
-							v-for="(item, index) in visibleMilestones"
-							:key="item.inviteNum + '-' + index"
-							:class="['timeline-item', item.status, { claiming: claimingId === item.id }]"
-							@tap="claimMilestone(item)"
-						>
-							<view class="timeline-line"></view>
-							<view class="timeline-node">
-								<uni-icons
-									v-if="item.status === 'done'"
-									type="checkmarkempty"
-									size="15"
-									color="var(--th-white)"
-								></uni-icons>
-								<view v-else-if="item.status === 'current'" class="current-ring"></view>
-								<uni-icons
-									v-else
-									type="locked"
-									size="13"
-									color="rgba(var(--th-tx-rgb), 0.36)"
-								></uni-icons>
-							</view>
-							<view class="timeline-card">
-								<view class="timeline-left">
-									<text class="timeline-title">
-										{{ $t('inviteChestActivity.inviteN', { count: item.inviteNum }) }}
-										<text v-if="item.status === 'current'" class="current-inline"> · {{ money(item.rewardMoney) }}</text>
-									</text>
+					<view class="ms-progress-row">
+						<view class="ms-progress">
+							<view class="ms-progress-fill" :style="{ width: progressPercent + '%' }"></view>
+						</view>
+						<text class="ms-progress-text">{{ receivedText }}</text>
+					</view>
+
+					<view v-if="milestoneCards.length" class="ms-strip-wrap">
+					<scroll-view scroll-x class="ms-strip">
+						<view class="ms-track">
+							<view
+								v-for="(item, index) in milestoneCards"
+								:key="item.id || index"
+								:class="['ms-card', 'is-' + item.status]"
+								@tap="claimMilestone(item)"
+							>
+								<view class="ms-card-art">
+									<image class="ms-card-chest" src="/static/active/invite-chest/chest-small.webp" mode="aspectFit"></image>
+									<view v-if="item.status === 'locked'" class="ms-card-lock">
+										<image class="ms-card-lock-img" src="/static/active/invite-chest/icon-lock.webp" mode="aspectFit"></image>
+									</view>
+									<view v-if="item.status === 'done'" class="ms-card-check">✓</view>
 								</view>
-								<text :class="['timeline-reward', item.status]">
-									{{ timelineRightText(item) }}
-								</text>
+								<text class="ms-card-need">{{ $t('inviteChestActivity.inviteN', { count: item.inviteNum }) }}</text>
+								<text class="ms-card-amount">{{ money(item.rewardMoney) }}</text>
+								<text class="ms-card-state">{{ item.stateText }}</text>
 							</view>
 						</view>
+					</scroll-view>
 					</view>
 					<view v-else class="milestone-empty">
-						<uni-icons type="info" size="22" color="rgba(var(--th-gold-rgb), 0.72)"></uni-icons>
-						<text>{{ $t('inviteChestActivity.emptyRewards') }}</text>
-					</view>
-
-					<view v-if="milestones.length > visibleCount" class="expand-btn" @tap="expanded = !expanded">
-						<text>{{ expanded ? $t('inviteChestActivity.collapse') : $t('inviteChestActivity.expand', { count: milestones.length }) }}</text>
-						<uni-icons :type="expanded ? 'up' : 'down'" size="14" color="rgba(var(--th-tx-rgb), 0.56)"></uni-icons>
+						<uni-icons type="info" size="22" color="rgba(200, 242, 77, 0.7)"></uni-icons>
+						<text class="milestone-empty-text">{{ $t('inviteChestActivity.emptyRewards') }}</text>
 					</view>
 				</view>
 
-				<view class="condition-card">
-					<view class="condition-title-row">
-						<!-- 金色六边形对勾徽章（内联 SVG 生成） -->
-						<view class="condition-badge">
-							<svg-icon name="hex-check" :size="40" class="condition-badge-svg" />
-						</view>
-						<text class="condition-title">{{ $t('inviteChestActivity.validTitle') }}</text>
+				<!-- ── 有效条件 ── -->
+				<view class="panel cond-panel">
+					<view class="panel-head">
+						<view class="panel-mark"></view>
+						<text class="panel-title">{{ $t('inviteChestActivity.validTitle') }}</text>
 					</view>
-					<view class="condition-grid">
-						<view class="condition-box">
-							<view class="condition-icon">
-								<svg-icon name="coins" :size="40" class="condition-icon-svg" />
+					<view class="cond-grid">
+						<view class="cond-box">
+							<view class="cond-icon">
+								<svg-icon name="coins" :size="38" class="cond-icon-svg" />
 							</view>
-							<view class="condition-copy">
-								<text class="condition-label">{{ depositConditionLabel }}</text>
-								<text class="condition-value">&gt;= {{ money(depositNeed) }}</text>
-							</view>
+							<text class="cond-label">{{ depositConditionLabel }}</text>
+							<text class="cond-value">≥ {{ money(depositNeed) }}</text>
 						</view>
-						<view class="condition-box">
-							<view class="condition-icon">
-								<svg-icon name="card-check" :size="40" class="condition-icon-svg" />
+						<view class="cond-box">
+							<view class="cond-icon">
+								<svg-icon name="card-check" :size="38" class="cond-icon-svg" />
 							</view>
-							<view class="condition-copy">
-								<text class="condition-label">{{ $t('inviteChestActivity.betNeed') }}</text>
-								<text class="condition-value">&gt;= {{ money(betNeed) }}</text>
-							</view>
+							<text class="cond-label">{{ $t('inviteChestActivity.betNeed') }}</text>
+							<text class="cond-value">≥ {{ money(betNeed) }}</text>
 						</view>
 					</view>
 				</view>
 
-				<view class="rules-card">
-					<view class="section-head compact">
-						<view class="section-accent"></view>
-						<text class="section-title">{{ $t('inviteChestActivity.rulesTitle') }}</text>
+				<!-- ── 规则 ── -->
+				<view id="rules-anchor" class="panel rules-panel">
+					<view class="panel-head" @tap="rulesOpen = !rulesOpen">
+						<view class="panel-mark"></view>
+						<text class="panel-title">{{ $t('inviteChestActivity.rulesTitle') }}</text>
+						<text class="panel-toggle">{{ rulesOpen ? $t('inviteChestActivity.collapse') : $t('inviteChestActivity.expandRulesShort') }}</text>
+						<view :class="['panel-chevron', { 'is-open': rulesOpen }]"></view>
 					</view>
-					<view class="rules-list">
+					<view v-if="rulesOpen" class="rules-list">
 						<view v-for="(section, index) in rulesList" :key="index" class="rule-section">
 							<text class="rule-section-title">{{ section.title }}</text>
 							<view v-if="section.body || (section.points && section.points.length)" class="rule-section-body">
@@ -194,6 +190,16 @@
 			</view>
 		</scroll-view>
 
+		<!-- 底部固定 CTA：参考图那颗青柠胶囊，两侧箭头是「继续邀请」的暗示 -->
+		<view class="fixed-cta">
+			<view class="cta-chevron"></view>
+			<view class="cta-pill" @tap="openQrModal">
+				<image class="cta-pill-icon" src="/static/active/invite-chest/icon-keys.webp" mode="aspectFit"></image>
+				<text class="cta-pill-text">{{ $t('inviteChestActivity.inviteCta') }}</text>
+			</view>
+			<view class="cta-chevron is-right"></view>
+		</view>
+
 		<invite-poster-modal
 			:visible="qrModalVisible"
 			:invite-link="inviteLink"
@@ -204,7 +210,6 @@
 </template>
 
 <script>
-	import ActivitySwitcher from '@/components/activity-switcher/activity-switcher.vue'
 	import { getInviteConfig, getInviteReward } from '@/api/invite.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
@@ -217,7 +222,7 @@
 
 	export default {
 		name: 'InviteChestActiveDetail',
-		components: { ActivitySwitcher, InvitePosterModal },
+		components: { InvitePosterModal },
 		data() {
 			return {
 				INVITE_CHEST_ACTIVITY_ID,
@@ -230,8 +235,8 @@
 				claimedCount: 0,
 				claimingId: null,
 				qrModalVisible: false,
-				expanded: false,
-				visibleCount: 5,
+				rulesOpen: false,
+				scrollTarget: '',
 				userInfo: null,
 				pageUrl: ''
 			}
@@ -243,8 +248,16 @@
 			displayTitle() {
 				return this.activityTitle || this.$t('inviteChestActivity.title')
 			},
+			// 可领取的那一档（open === 1）：主按钮和「Reclamar」都指向它
+			claimableMilestone() {
+				return this.milestones.find((item) => item.open === 1) || null
+			},
+			canClaimNow() {
+				return Boolean(this.claimableMilestone)
+			},
+			// 当前正在爬的那一档：已解锁但没领的优先，其次第一个未解锁的
 			nextMilestone() {
-				return this.milestones.find((item) => item.open === 1)
+				return this.claimableMilestone
 					|| this.milestones.find((item) => item.open === 0)
 					|| this.milestones[this.milestones.length - 1]
 					|| null
@@ -252,19 +265,49 @@
 			nextReward() {
 				return this.nextMilestone ? this.nextMilestone.rewardMoney : 0
 			},
-			nextText() {
-				if (!this.nextMilestone) return this.$t('inviteChestActivity.allUnlocked')
-				const remain = Math.max(0, this.nextMilestone.inviteNum - this.effectiveInviteCount)
-				return this.$t('inviteChestActivity.nextDesc', { count: remain })
+			// 阶梯顶端的标题：能领就写「已解锁」，否则写「下一档」
+			milestoneHeadTitle() {
+				if (this.canClaimNow) return this.$t('inviteChestActivity.unlockedReward')
+				if (this.allClaimed) return this.$t('inviteChestActivity.allUnlocked')
+				return this.$t('inviteChestActivity.nextPrize')
 			},
-			visibleMilestones() {
-				const source = this.expanded ? this.milestones : this.milestones.slice(0, this.visibleCount)
-				return source.map((item) => {
-					const remain = Math.max(0, item.inviteNum - this.effectiveInviteCount)
+			allClaimed() {
+				return this.milestones.length > 0 && this.claimedCount >= this.milestones.length
+			},
+			// 丝带上那句「最高可拿」：取所有档位里的最大金额
+			ribbonText() {
+				const max = this.milestones.reduce((acc, item) => Math.max(acc, Number(item.rewardMoney) || 0), 0)
+				if (!max) return this.$t('inviteChestActivity.ribbonPlain')
+				return this.$t('inviteChestActivity.ribbon', { amount: this.money(max) })
+			},
+			idleButtonText() {
+				if (this.allClaimed) return this.$t('inviteChestActivity.openAllDone')
+				return this.$t('inviteChestActivity.openChest')
+			},
+			// 进度条：距下一档还差多少（已达成的那档按 100%）
+			progressPercent() {
+				const next = this.nextMilestone
+				if (!next || !next.inviteNum) return 0
+				if (this.effectiveInviteCount >= next.inviteNum) return 100
+				return Math.max(2, Math.min(100, Math.round((this.effectiveInviteCount / next.inviteNum) * 100)))
+			},
+			receivedText() {
+				return this.$t('inviteChestActivity.received', {
+					done: this.claimedCount,
+					total: this.milestones.length
+				})
+			},
+			milestoneCards() {
+				return this.milestones.map((item) => {
 					let status = 'locked'
 					if (item.open === 2) status = 'done'
-					else if (this.nextMilestone && item.inviteNum === this.nextMilestone.inviteNum) status = 'current'
-					return { ...item, remain, status }
+					else if (item.open === 1) status = 'claim'
+					const remain = Math.max(0, item.inviteNum - this.effectiveInviteCount)
+					const lockKey = remain === 1 ? 'inviteChestActivity.lockedTagOne' : 'inviteChestActivity.lockedTag'
+					let stateText = this.$t(lockKey, { count: remain })
+					if (status === 'done') stateText = this.$t('inviteChestActivity.claimedTag')
+					if (status === 'claim') stateText = this.$t('inviteChestActivity.unlocked')
+					return { ...item, status, remain, stateText }
 				})
 			},
 			rulesList() {
@@ -379,20 +422,40 @@
 					maximumFractionDigits: 2
 				})
 			},
-			timelineRightText(item) {
-				if (!item) return ''
-				if (this.claimingId === item.id) return this.$t('common.loading')
-				if (item.status === 'done') {
-					return this.$t('inviteChestActivity.claimedAmount', { amount: this.money(item.rewardMoney) })
+			// 主按钮：能领就领，不能领就滚到阶梯说明差多少（比放一个死按钮有用）
+			onOpenTap() {
+				if (this.canClaimNow) {
+					this.claimMilestone(this.claimableMilestone)
+					return
 				}
-				if (item.status === 'current') {
-					if (item.open === 1) return this.$t('inviteChestActivity.readyOpen')
-					return this.$t('inviteChestActivity.remainPeople', { count: item.remain })
-				}
-				return this.money(item.rewardMoney)
+				this.scrollToMilestones()
+			},
+			onClaimNext() {
+				if (!this.canClaimNow || this.claimingId) return
+				this.claimMilestone(this.claimableMilestone)
+			},
+			scrollToMilestones() {
+				this.jumpTo('milestone-anchor')
+			},
+			scrollToRules() {
+				// 折叠状态下滚过去只会看到一行标题，先把内容摊开
+				this.rulesOpen = true
+				this.$nextTick(() => {
+					this.jumpTo('rules-anchor')
+				})
+			},
+			jumpTo(anchor) {
+				// scroll-into-view 只在值变化时触发，先清空再设
+				this.scrollTarget = ''
+				this.$nextTick(() => {
+					this.scrollTarget = anchor
+					setTimeout(() => {
+						this.scrollTarget = ''
+					}, 600)
+				})
 			},
 			claimMilestone(item) {
-				if (!item || item.open !== 1 || item.status !== 'current' || this.claimingId) return
+				if (!item || item.open !== 1 || this.claimingId) return
 				this.claimingId = item.id
 				getInviteReward(item.id)
 					.then(() => {
@@ -498,45 +561,72 @@
 
 <style>
 	page {
-		background: var(--th-bg);
+		background: #04100E;
 	}
 </style>
 
 <style scoped>
+	/* ══════════════════════════════════════════════════════════════════
+	   邀请宝箱 · 参考 eluck 的「Caja Misteriosa de Estrellas」重做
+	   配色不走金黑，沿用项目里刚定下的青碧一脉：
+	     底 #04100E / 面板 #0E2B26→#081815 / 强调 青柠 #C8F14E / 金额 金 #F6C445
+	   参考图真正值得学的是信息节奏：
+	     全屏主视觉（3D 标题 + 丝带 + 宝箱 + 大按钮）→ 两行入口 → 卡牌阶梯 → 底部胶囊 CTA
+	   ══════════════════════════════════════════════════════════════════ */
 	.invite-chest-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: #09090B;
-		color: var(--th-tx-strong);
+		background: #04100E;
+		color: #E9F5F0;
 		overflow: hidden;
-		/* 局部令牌：与首页一致（近黑底 + 灰白字，金色只做点缀） */
-		--th-bg: #0A0A0B;
-		--th-bg-top: #131316;
-		--th-bg-rgb: 10, 10, 11;
-		--th-panel-rgb: 21, 21, 24;
-		--th-tx-rgb: 232, 232, 235;
-		--th-tx: #E8E8EB;
-		--th-tx-strong: #F2F2F4;
-		--th-gold-rgb: 212, 180, 117;
-		--th-gold: #D4B475;
-		--th-accent-rgb: 212, 180, 117;
-		--th-accent: #D4B475;
+		--th-bg: #04100E;
+		--th-bg-rgb: 4, 16, 14;
+		--th-panel-rgb: 14, 43, 38;
+		--th-tx-rgb: 233, 245, 240;
+		--th-tx: #E9F5F0;
+		--th-tx-strong: #F4FFF9;
+		--th-gold-rgb: 246, 196, 69;
+		--th-gold: #F6C445;
+		--th-accent-rgb: 200, 241, 78;
+		--th-accent: #C8F14E;
+		--th-accent-2: #C8F14E;
+		--ic-bg: #04100E;
+		--ic-panel-top: #0E2B26;
+		--ic-panel-bottom: #081815;
+		--ic-lime: #C8F14E;
+		--ic-lime-deep: #A9E22F;
+		--ic-gold: #F6C445;
+		--ic-text: #E9F5F0;
+		--ic-sub: #94AFA6;
+	}
+
+	/* 背景必须压过 theme.css 末尾那条全站兜底：
+	   html .page-bg.page-bg { …!important } 特异性 (0,2,1)，
+	   这里用 html .invite-chest-page > .page-bg.page-bg（(0,3,1) + 双写类名）才压得住。 */
+	html .invite-chest-page > .page-bg.page-bg {
+		background-color: #04100E !important;
+		background-image:
+			radial-gradient(78% 30% at 50% -6%, rgba(120, 226, 160, 0.16) 0%, rgba(52, 150, 120, 0.05) 40%, rgba(0, 0, 0, 0) 72%),
+			radial-gradient(60% 26% at 96% 30%, rgba(200, 241, 78, 0.07) 0%, rgba(0, 0, 0, 0) 76%),
+			radial-gradient(90% 30% at 4% 78%, rgba(30, 110, 92, 0.16) 0%, rgba(0, 0, 0, 0) 74%),
+			linear-gradient(180deg, #0A211C 0%, #061613 30%, #04100E 68%, #030B0A 100%) !important;
+		background-repeat: no-repeat !important;
+		background-position: center center !important;
+		background-size: 100% 100% !important;
 	}
 
 	.page-bg {
 		position: fixed;
-		inset: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
 		z-index: 0;
-		background:
-			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
-			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
-			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
-			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
-			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
 		pointer-events: none;
 	}
 
-	.page-header {
+	/* ── 页头：透明压在主视觉上，参考图就是「返回/关闭浮在图上」 ── */
+	html .invite-chest-page .page-header.page-header {
 		position: fixed;
 		top: 0;
 		left: 0;
@@ -544,63 +634,55 @@
 		z-index: 30;
 		display: flex;
 		align-items: center;
-		gap: 20rpx;
 		box-sizing: border-box;
-		height: calc(118rpx + env(safe-area-inset-top));
-		padding: calc(22rpx + env(safe-area-inset-top)) 28rpx 18rpx;
-		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
+		height: calc(112rpx + env(safe-area-inset-top));
+		padding: calc(20rpx + env(safe-area-inset-top)) 24rpx 16rpx;
+		border-width: 0 !important;
+		background-color: transparent !important;
+		background-image: linear-gradient(180deg, rgba(4, 16, 14, 0.72) 0%, rgba(4, 16, 14, 0) 100%) !important;
+		box-shadow: none !important;
 	}
 
-	.back-btn {
+	.back-btn,
+	.help-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex-shrink: 0;
-		width: 72rpx;
-		height: 72rpx;
+		flex: none;
+		width: 64rpx;
+		height: 64rpx;
 		margin: 0;
 		padding: 0;
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
+		border: 1rpx solid rgba(200, 241, 78, 0.22);
 		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.08);
+		background: rgba(120, 200, 150, 0.12);
 	}
 
-	.back-btn::after {
+	.back-btn::after,
+	.help-btn::after {
 		display: none;
 	}
 
-	.header-copy {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 4rpx;
-		min-width: 0;
-	}
-
-	.header-title {
-		display: block;
-		color: #E8E8EB;
+	.help-btn {
+		color: #C8F14E;
 		font-size: 30rpx;
-		font-weight: 600;
-		line-height: 1.15;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		font-weight: 800;
+		line-height: 1;
 	}
 
-	.header-subtitle {
-		display: block;
-		overflow: hidden;
-		color: rgba(232, 232, 235, 0.55);
-		font-size: 22rpx;
-		font-weight: 400;
+	html .invite-chest-page .page-header .header-title {
+		flex: 1;
+		margin: 0 16rpx;
+		color: rgba(233, 245, 240, 0.92) !important;
+		font-size: 27rpx !important;
+		font-weight: 700 !important;
+		letter-spacing: 0.6rpx !important;
 		line-height: 1.2;
-		text-overflow: ellipsis;
+		text-align: center;
+		text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.6) !important;
+		overflow: hidden;
 		white-space: nowrap;
-	}
-
-	.header-switcher {
-		flex-shrink: 0;
+		text-overflow: ellipsis;
 	}
 
 	.content-scroll {
@@ -615,360 +697,400 @@
 		width: 100%;
 		max-width: 860rpx;
 		margin: 0 auto;
-		padding: calc(env(safe-area-inset-top) + 132rpx) 24rpx 0;
+		padding: 0 22rpx;
 	}
 
-	.next-card,
-	.invite-code-card,
-	.timeline-section,
-	.condition-card,
-	.rules-card {
+	/* ── 主视觉 ──
+	   整幅场景图当背景，内容按「标题/横幅在上 → 宝箱（在图里）→ 按钮在下」布局。
+	   图上宝箱在竖向 31%~59%，横幅底边约 372rpx，若图从 0 开始铺，宝箱顶 342rpx 就会被横幅压住，
+	   所以图整体下移 72rpx（宝箱顶 → 414rpx），横幅与宝箱之间留出 40rpx 空气。 */
+	.hero {
 		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
-	}
-
-	/* 主卡：暖棕金面（与首充/签到详情统一），其余卡片保持中性灰形成主次 */
-	.next-card {
+		/* 撑满整宽：.page-content 有 22rpx 内边距，这里用负边距把背景铺到屏幕两边 */
+		margin: 0 -22rpx;
+		/* 高度 = 宝箱底(722) + 按钮上间隙(24) + 按钮(124) + 底留白(48)：
+		   取到宝箱下沿刚好收住，按钮才贴着宝箱，不会隔着一大片草坪。
+		   高度要跟着安全区走，否则刘海屏上文字整体下移、而背景图钉在顶部，标题会压到宝箱。 */
+		height: calc(918rpx + env(safe-area-inset-top));
+		padding: calc(env(safe-area-inset-top) + 92rpx) 22rpx 56rpx;
 		overflow: hidden;
-		min-height: 278rpx;
-		padding: 104rpx 28rpx 30rpx;
-		border-color: rgba(226, 190, 122, 0.22);
-		background:
-			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.16) 0%, transparent 62%),
-			linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
-		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
-			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
+		background: #04100E;
 	}
 
-	.next-card::before {
+	.hero-scene {
+		position: absolute;
+		top: env(safe-area-inset-top);
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 0;
+		pointer-events: none;
+		background-image: url('/static/active/invite-chest/bg_home.avif');
+		background-repeat: no-repeat;
+		/* 下移 72rpx 让宝箱离开横幅；左右铺满，多出的高度由 .hero 的 overflow 裁掉 */
+		background-position: center 72rpx;
+		/* 100% auto：宽度铺满、按原比例出高度（1104rpx），比 hero 高出的部分自然被裁 */
+		background-size: 100% auto;
+	}
+
+	/* 顶部压暗：标题正好压在光束起点和飘浮卡牌上，不垫一层会花。
+	   只在最上面 420rpx 渐变到透明，别把画面整体压灰。 */
+	.hero-shade {
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		z-index: 1;
+		height: 420rpx;
+		pointer-events: none;
+		background: linear-gradient(
+			180deg,
+			rgba(4, 16, 14, 0.92) 0%,
+			rgba(4, 16, 14, 0.72) 38%,
+			rgba(4, 16, 14, 0) 100%
+		);
+	}
+
+	/* 底部收口：草地是整图最亮的一块，直接切到下面面板会留下一条硬边。
+	   只压最下面 118rpx——按钮现在离宝箱只有 16rpx，渐变太高会把按钮整块拖进暗部。 */
+	.hero::after {
 		content: '';
 		position: absolute;
-		z-index: 3;
-		top: 0;
-		left: 12%;
-		right: 12%;
-		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		height: 118rpx;
+		pointer-events: none;
+		background: linear-gradient(180deg, rgba(4, 16, 14, 0) 0%, rgba(4, 16, 14, 0.62) 58%, #04100E 100%);
 	}
 
-	.next-glow {
-		display: none;
+	/* 把按钮顶到图上宝箱下方的草地位置（宝箱在图的竖向 31%~59%） */
+	.hero-gap {
+		flex: 1;
 	}
 
-	.next-hero-gift {
-		position: absolute;
-		right: -8rpx;
-		top: 24rpx;
-		width: 256rpx;
-		height: 256rpx;
-		opacity: 0.96;
-	}
-
-	/* 悬浮金色胶囊徽章：白圆底五角星 + 白字 */
-	.next-badge {
-		position: absolute;
-		left: 28rpx;
-		top: 24rpx;
-		display: flex;
-		align-items: center;
-		gap: 8rpx;
-		padding: 8rpx 18rpx 8rpx 10rpx;
-		border-radius: 999rpx;
-		background: rgba(212, 180, 117, 0.18);
-	}
-
-	.next-badge-star {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 34rpx;
-		height: 34rpx;
-		border-radius: 50%;
-		background: var(--th-white);
-	}
-
-	.next-badge-star-svg {
-		display: block;
-		width: 26rpx;
-		height: 26rpx;
-	}
-
-	.next-badge-text {
-		color: var(--th-white);
-		font-size: 21rpx;
-		font-weight: 950;
-	}
-
-	.next-main {
+	.hero-title {
 		position: relative;
-		display: flex;
-		align-items: center;
-		min-height: 104rpx;
-		max-width: 68%;
-		margin-top: 6rpx;
-	}
-
-	.next-copy {
+		z-index: 2;
 		display: flex;
 		flex-direction: column;
-		gap: 2rpx;
-		min-width: 0;
-	}
-
-	.next-desc {
-		color: rgba(232, 232, 235, 0.86);
-		font-size: 26rpx;
-		font-weight: 600;
-		line-height: 1.3;
-	}
-
-	.next-money {
-		color: #D4B475;
-		font-size: 58rpx;
-		font-weight: 700;
-		line-height: 1.08;
-	}
-
-	.next-stats {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 18rpx;
-		margin-top: 28rpx;
-	}
-
-	/* next 卡内的统计格：加深底色，保证标签/数值可读 */
-	.stat-box {
-		padding: 24rpx 22rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.05);
-		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
-	}
-
-	.stat-head {
-		display: flex;
 		align-items: center;
-		gap: 10rpx;
 	}
 
-	.stat-icon-svg {
+	/* 3D 标题：靠描边 + 逐级 text-shadow 堆出厚度（参考图的标题是一张渲染好的 logo 图） */
+	.hero-title-top {
 		display: block;
-		flex-shrink: 0;
-		width: 30rpx;
-		height: 30rpx;
-		color: var(--th-accent-2);
+		color: #DFFF6E;
+		font-size: 78rpx;
+		font-weight: 900;
+		line-height: 1.02;
+		letter-spacing: 2rpx;
+		-webkit-text-stroke: 2rpx #1D3A08;
+		text-shadow:
+			0 4rpx 0 #3E6A0F,
+			0 8rpx 0 #27460A,
+			0 12rpx 22rpx rgba(0, 0, 0, 0.7),
+			0 0 40rpx rgba(190, 255, 90, 0.35);
 	}
 
-	/* 里程碑卡标题行右侧的装饰插图（卡片已 position:relative，绝对定位到右上角） */
-	.timeline-head-art {
-		position: absolute;
-		right: -22rpx;
-		top: -20rpx;
-		width: 180rpx;
-		height: 142rpx;
-		pointer-events: none;
-	}
-
-	/* 条件格：左圆形图标 + 右标签/数值，金色调细边框 */
-	.condition-box {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		padding: 20rpx 18rpx;
-		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
-	}
-
-	.condition-badge {
-		display: flex;
-		flex-shrink: 0;
-	}
-
-	.condition-badge-svg {
+	.hero-title-bottom {
 		display: block;
-		width: 40rpx;
-		height: 40rpx;
+		margin-top: 2rpx;
+		color: #F5FFF2;
+		font-size: 62rpx;
+		font-weight: 900;
+		line-height: 1.04;
+		letter-spacing: 1rpx;
+		-webkit-text-stroke: 2rpx #2C4A12;
+		text-shadow:
+			0 4rpx 0 #6E8F33,
+			0 8rpx 0 #3C5220,
+			0 12rpx 20rpx rgba(0, 0, 0, 0.66),
+			0 0 30rpx rgba(160, 240, 120, 0.22);
 	}
 
-	.condition-icon {
+	/* 丝带：直接复用参考站的 ribbon.png（青柠折角丝带），文字压在中间 */
+	.hero-ribbon {
+		position: relative;
+		z-index: 2;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		flex-shrink: 0;
+		box-sizing: border-box;
+		width: 660rpx;
+		min-height: 112rpx;
+		margin-top: 8rpx;
+		padding: 6rpx 84rpx;
+		background-image: url('/static/active/invite-chest/ribbon.webp');
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+	}
+
+	.ribbon-line {
+		color: #1C2A05;
+		font-size: 22rpx;
+		font-weight: 800;
+		line-height: 1.25;
+		letter-spacing: 0.2rpx;
+		text-align: center;
+	}
+
+	/* 主按钮：可领取态是青柠实心 + 深墨字；禁用态换成参考图的暗纹按钮贴图 */
+	.open-btn {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 556rpx;
+		height: 124rpx;
+		margin-top: 2rpx;
+		border-radius: 20rpx;
+		border: 1rpx solid rgba(226, 255, 190, 0.5);
+		background: linear-gradient(180deg, #DCFF6E 0%, #B8EC3C 52%, #93C61F 100%);
+		box-shadow:
+			inset 0 2rpx 0 rgba(255, 255, 255, 0.55),
+			0 12rpx 26rpx -8rpx rgba(150, 230, 60, 0.5);
+	}
+
+	.open-btn:active {
+		transform: translateY(1rpx);
+	}
+
+	/* 禁用态：贴图自带暗灰 + 白描边 + 点阵，正好是参考图那颗「Abrir x1」 */
+	.open-btn.is-idle {
+		border-color: transparent;
+		background-color: transparent;
+		background-image: url('/static/active/invite-chest/btn-open-idle.webp');
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+		box-shadow: none;
+		/* 贴图本身带一圈较亮的白描边，直接铺在近黑底上会像一块反光的塑料板；
+		   压一档亮度让它退回「半熄灭」的灰，才符合「暂时打不开」的含义 */
+		filter: brightness(0.84);
+	}
+
+	.open-btn-key {
+		width: 40rpx;
+		height: 40rpx;
+		margin-right: 14rpx;
+	}
+
+	.open-btn-text {
+		color: #16240A;
+		font-size: 38rpx;
+		font-weight: 900;
+		letter-spacing: 1rpx;
+	}
+
+	.open-btn-text.is-dim {
+		color: rgba(228, 236, 232, 0.62);
+		font-size: 30rpx;
+		font-weight: 700;
+		letter-spacing: 0.4rpx;
+	}
+
+	.open-btn-amount {
+		margin-left: 14rpx;
+		color: #3B2A00;
+		font-size: 32rpx;
+		font-weight: 900;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* ── 面板通用：黑色外圈 + 深青面，是参考图最明显的材质特征 ── */
+	.panel {
+		position: relative;
+		box-sizing: border-box;
+		margin-bottom: 24rpx;
+		padding: 22rpx 20rpx;
+		border-radius: 26rpx;
+		border: 1rpx solid rgba(120, 240, 200, 0.1);
+		background: linear-gradient(180deg, var(--ic-panel-top) 0%, var(--ic-panel-bottom) 100%);
+		box-shadow:
+			0 0 0 6rpx #03100D,
+			0 18rpx 34rpx -22rpx rgba(0, 0, 0, 0.95),
+			inset 0 1rpx 0 rgba(190, 255, 225, 0.07);
+	}
+
+	.panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 6rpx 6rpx;
+	}
+
+	.panel-mark {
+		width: 6rpx;
+		height: 26rpx;
+		margin-right: 12rpx;
+		border-radius: 4rpx;
+		background: linear-gradient(180deg, #D9FF67 0%, #9BD42A 100%);
+		box-shadow: 0 0 12rpx rgba(200, 241, 78, 0.5);
+	}
+
+	.panel-title {
+		flex: 1;
+		color: var(--ic-lime);
+		font-size: 31rpx;
+		font-weight: 900;
+		letter-spacing: 0.4rpx;
+		line-height: 1.2;
+		text-shadow: 0 0 18rpx rgba(200, 241, 78, 0.28);
+	}
+
+	.panel-link {
+		flex: none;
+		color: rgba(200, 241, 78, 0.78);
+		font-size: 22rpx;
+		font-weight: 600;
+	}
+
+	/* ── 我的物品 ── */
+	.item-row {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		margin-top: 14rpx;
+		padding: 18rpx;
+		border-radius: 18rpx;
+		border: 1rpx solid rgba(150, 255, 220, 0.08);
+		background: linear-gradient(180deg, #13352F 0%, #0B221E 100%);
+	}
+
+	.item-row:active {
+		background: linear-gradient(180deg, #17403A 0%, #0D2823 100%);
+	}
+
+	.item-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
 		width: 68rpx;
 		height: 68rpx;
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.06);
-		color: rgba(212, 180, 117, 0.85);
+		margin-right: 18rpx;
+		border-radius: 16rpx;
+		border: 1rpx solid rgba(200, 241, 78, 0.16);
+		background: linear-gradient(180deg, #2E5730 0%, #1B3A22 100%);
 	}
 
-	.condition-icon-svg {
-		display: block;
+	.item-icon-img {
 		width: 40rpx;
 		height: 40rpx;
 	}
 
-	.condition-copy {
-		display: flex;
-		flex-direction: column;
+	.item-copy {
+		flex: 1;
 		min-width: 0;
 	}
 
-	.stat-label,
-	.condition-label {
-		color: rgba(232, 232, 235, 0.55);
+	.item-title {
+		display: block;
+		color: #F4FFF9;
+		font-size: 27rpx;
+		font-weight: 800;
+		line-height: 1.25;
+	}
+
+	.item-desc {
+		display: block;
+		margin-top: 4rpx;
+		color: var(--ic-sub);
 		font-size: 21rpx;
 		font-weight: 400;
-	}
-
-	.stat-value,
-	.condition-value {
-		display: block;
-		margin-top: 8rpx;
-		color: var(--th-tx-strong);
-		font-size: 30rpx;
-		font-weight: 600;
-	}
-
-	/* 统计数值：香槟金数字，不加发光 */
-	.stat-value {
-		color: #E5CFA4;
-	}
-
-	.invite-code-card {
-		margin-top: 22rpx;
-		padding: 26rpx 24rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.06);
-		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
-	}
-
-	.code-block,
-	.link-block {
-		display: flex;
-		flex-direction: column;
-		gap: 10rpx;
-		min-width: 0;
-	}
-
-	.invite-field-row {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		min-width: 0;
-	}
-
-	.copy-label {
-		color: var(--th-tx-strong);
-		font-size: 21rpx;
-		font-weight: 900;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-
-	.link-value {
-		display: block;
-		flex: 1;
-		min-width: 0;
-		color: var(--th-tx-strong);
-		font-size: 22rpx;
-		font-weight: 700;
 		line-height: 1.35;
-		word-break: break-all;
 	}
 
-	.invite-link-row {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
+	.item-desc-link {
+		color: rgba(150, 220, 200, 0.82);
+		font-family: 'SF Mono', Menlo, Consolas, monospace;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
-	.invite-link-badge {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 84rpx;
-		height: 84rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-accent-rgb), 0.12);
-		color: var(--th-accent-2);
+	.item-badge {
+		flex: none;
+		min-width: 56rpx;
+		margin-left: 12rpx;
+		padding: 10rpx 14rpx;
+		border-radius: 12rpx;
+		border: 1rpx solid rgba(200, 241, 78, 0.28);
+		background: rgba(200, 241, 78, 0.12);
+		color: var(--ic-lime);
+		font-size: 28rpx;
+		font-weight: 900;
+		line-height: 1;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
 	}
 
-	.invite-link-badge-svg {
-		display: block;
-		width: 44rpx;
-		height: 44rpx;
+	.item-copy-btn {
+		flex: none;
+		margin-left: 12rpx;
+		padding: 14rpx 22rpx;
+		border-radius: 12rpx;
+		border: 1rpx solid rgba(200, 241, 78, 0.34);
+		background: linear-gradient(180deg, rgba(200, 241, 78, 0.2) 0%, rgba(150, 200, 40, 0.1) 100%);
+		color: #DFFF7E;
+		font-size: 21rpx;
+		font-weight: 800;
+		line-height: 1;
 	}
 
-	.invite-link-copywrap {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 4rpx;
-		min-width: 0;
-	}
-
-	.copy-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		flex-shrink: 0;
-		height: 58rpx;
-		margin: 0;
-		padding: 0 26rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.12);
-		border-radius: 999rpx;
-		background: rgba(255, 255, 255, 0.05);
-		line-height: normal;
-	}
-
-	.copy-btn::after {
-		display: none;
-	}
-
-	.copy-btn-text {
-		color: rgba(232, 232, 235, 0.86);
-		font-size: 22rpx;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-	}
-
-	.divider {
-		height: 1rpx;
-		margin: 22rpx 0;
-		background: rgba(var(--th-ink-rgb), 0.06);
+	/* 右侧箭头用两条边框拼，不用图片 */
+	.item-arrow {
+		flex: none;
+		width: 12rpx;
+		height: 12rpx;
+		margin-left: 16rpx;
+		border-top: 3rpx solid rgba(200, 241, 78, 0.7);
+		border-right: 3rpx solid rgba(200, 241, 78, 0.7);
+		transform: rotate(45deg);
 	}
 
 	.login-tip {
 		display: block;
-		margin-top: 16rpx;
-		color: rgba(var(--th-gold-rgb), 0.8);
+		padding: 14rpx 6rpx 0;
+		color: rgba(246, 196, 69, 0.86);
 		font-size: 21rpx;
-		font-weight: 700;
-		line-height: 1.4;
+	}
+
+	.share-block {
+		margin-top: 20rpx;
+		padding-top: 18rpx;
+		border-top: 1rpx solid rgba(150, 255, 220, 0.08);
+	}
+
+	.share-block-title {
+		display: block;
+		padding: 0 6rpx 14rpx;
+		color: rgba(233, 245, 240, 0.52);
+		font-size: 21rpx;
+		font-weight: 600;
+		letter-spacing: 0.4rpx;
 	}
 
 	.share-channels {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 10rpx;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
 	}
 
 	.share-channel {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 10rpx;
-		min-width: 0;
-	}
-
-	.share-channel:active {
-		opacity: 0.75;
+		flex: 1;
 	}
 
 	.share-channel-icon {
@@ -977,317 +1099,465 @@
 		justify-content: center;
 		width: 76rpx;
 		height: 76rpx;
-		border-radius: 50%;
-		overflow: hidden;
-	}
-
-	.share-channel-icon.is-square {
-		border-radius: 18rpx;
+		border-radius: 22rpx;
+		border: 1rpx solid rgba(150, 255, 220, 0.1);
+		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.share-channel-img {
-		width: 100%;
-		height: 100%;
+		width: 44rpx;
+		height: 44rpx;
 	}
 
 	.share-channel-label {
-		max-width: 100%;
-		overflow: hidden;
-		color: rgba(232, 232, 235, 0.6);
-		font-size: 20rpx;
-		font-weight: 400;
+		display: block;
+		margin-top: 8rpx;
+		color: rgba(233, 245, 240, 0.5);
+		font-size: 18rpx;
 		line-height: 1.2;
-		text-overflow: ellipsis;
+	}
+
+	/* ── 奖励阶梯 ── */
+	.ms-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 2rpx 4rpx 0;
+	}
+
+	.ms-head-left {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.ms-title {
+		display: block;
+		color: #F4FFF9;
+		font-size: 30rpx;
+		font-weight: 900;
+		line-height: 1.2;
+	}
+
+	.ms-amount {
+		display: block;
+		margin-top: 4rpx;
+		color: var(--ic-gold);
+		font-size: 42rpx;
+		font-weight: 900;
+		line-height: 1.1;
+		letter-spacing: 0.5rpx;
+		font-variant-numeric: tabular-nums;
+		text-shadow: 0 0 22rpx rgba(246, 196, 69, 0.3);
+	}
+
+	.ms-claim {
+		flex: none;
+		margin-left: 16rpx;
+		padding: 18rpx 30rpx;
+		border-radius: 999rpx;
+		border: 1rpx solid rgba(226, 255, 190, 0.55);
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
+		font-size: 24rpx;
+		font-weight: 900;
+		line-height: 1;
+		box-shadow: 0 8rpx 20rpx -8rpx rgba(150, 230, 60, 0.62);
+	}
+
+	.ms-claim.is-idle {
+		border-color: rgba(160, 190, 180, 0.16);
+		background: rgba(255, 255, 255, 0.06);
+		color: rgba(233, 245, 240, 0.34);
+		box-shadow: none;
+	}
+
+	.ms-progress-row {
+		display: flex;
+		align-items: center;
+		margin-top: 16rpx;
+		padding: 0 4rpx;
+	}
+
+	.ms-progress {
+		flex: 1;
+		height: 12rpx;
+		border-radius: 999rpx;
+		background: rgba(0, 0, 0, 0.5);
+		box-shadow: inset 0 1rpx 2rpx rgba(0, 0, 0, 0.7);
+		overflow: hidden;
+	}
+
+	.ms-progress-fill {
+		height: 100%;
+		border-radius: 999rpx;
+		background: linear-gradient(90deg, #7BC22A 0%, #D9FF6A 100%);
+		box-shadow: 0 0 8rpx rgba(200, 241, 78, 0.35);
+		transition: width 0.5s ease;
+	}
+
+	.ms-progress-text {
+		flex: none;
+		margin-left: 16rpx;
+		color: var(--ic-lime);
+		font-size: 21rpx;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ms-strip-wrap {
+		position: relative;
+		margin-top: 18rpx;
+	}
+
+	/* 右端渐隐：横滑内容在面板边被硬切时，会像「渲染被裁掉」，
+	   盖一层同色渐变既遮住切口，也提示后面还有档位 */
+	.ms-strip-wrap::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: -20rpx;
+		bottom: 0;
+		width: 74rpx;
+		pointer-events: none;
+		background: linear-gradient(90deg, rgba(8, 24, 21, 0) 0%, rgba(8, 24, 21, 0.5) 44%, rgba(8, 24, 21, 0.9) 100%);
+	}
+
+	.ms-strip {
+		width: 100%;
 		white-space: nowrap;
 	}
 
-	.timeline-section,
-	.condition-card,
-	.rules-card {
-		margin-top: 22rpx;
-		padding: 24rpx;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
-	}
-
-	.section-head {
+	.ms-track {
 		display: flex;
-		align-items: center;
-		gap: 12rpx;
-		margin-bottom: 20rpx;
+		padding-bottom: 4rpx;
 	}
 
-	.section-head.compact {
-		margin-bottom: 14rpx;
-	}
-
-	.section-accent {
-		width: 6rpx;
-		height: 28rpx;
-		border-radius: 999rpx;
-		background: var(--th-gold);
-	}
-
-	.section-title {
-		flex: 1;
-		color: var(--th-tx-strong);
-		font-size: 27rpx;
-		font-weight: 950;
-	}
-
-	.timeline-list {
+	.ms-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0;
+		align-items: center;
+		flex: none;
+		box-sizing: border-box;
+		width: 186rpx;
+		margin-right: 14rpx;
+		padding: 18rpx 10rpx 16rpx;
+		border-radius: 20rpx;
+		border: 1rpx solid rgba(150, 255, 220, 0.09);
+		background: linear-gradient(180deg, #12322C 0%, #0A1E1A 100%);
+	}
+
+	.ms-card:last-child {
+		margin-right: 0;
+	}
+
+	.ms-card-art {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100rpx;
+		height: 100rpx;
+	}
+
+	.ms-card-chest {
+		width: 92rpx;
+		height: 92rpx;
+	}
+
+	.ms-card-lock {
+		position: absolute;
+		right: -6rpx;
+		bottom: -4rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40rpx;
+		height: 40rpx;
+		border-radius: 50%;
+		background: rgba(6, 24, 20, 0.92);
+		border: 1rpx solid rgba(150, 255, 220, 0.14);
+	}
+
+	.ms-card-lock-img {
+		width: 26rpx;
+		height: 26rpx;
+	}
+
+	.ms-card-check {
+		position: absolute;
+		right: -4rpx;
+		bottom: -2rpx;
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
+		font-size: 22rpx;
+		font-weight: 900;
+		line-height: 34rpx;
+		text-align: center;
+	}
+
+	.ms-card-need {
+		display: block;
+		margin-top: 12rpx;
+		color: rgba(233, 245, 240, 0.6);
+		font-size: 20rpx;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	.ms-card-amount {
+		display: block;
+		margin-top: 6rpx;
+		color: var(--ic-gold);
+		font-size: 32rpx;
+		font-weight: 900;
+		line-height: 1.15;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ms-card-state {
+		display: block;
+		margin-top: 12rpx;
+		padding: 7rpx 14rpx;
+		border-radius: 999rpx;
+		color: rgba(233, 245, 240, 0.5);
+		font-size: 18rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	/* 可领取：全场唯一被青柠点亮的一格 */
+	.ms-card.is-claim {
+		border-color: rgba(200, 241, 78, 0.5);
+		background: linear-gradient(180deg, #24451A 0%, #12280F 100%);
+		box-shadow: 0 0 22rpx rgba(180, 255, 80, 0.2);
+	}
+
+	.ms-card.is-claim .ms-card-state {
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
+	}
+
+	.ms-card.is-claim .ms-card-need {
+		color: rgba(226, 255, 190, 0.78);
+	}
+
+	.ms-card.is-done {
+		opacity: 0.46;
+	}
+
+	.ms-card.is-done .ms-card-amount {
+		color: rgba(246, 196, 69, 0.8);
 	}
 
 	.milestone-empty {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 12rpx;
-		min-height: 156rpx;
-		border: 1rpx dashed rgba(var(--th-gold-rgb), 0.26);
-		border-radius: 16rpx;
-		background: rgba(var(--th-dk-020c0a-rgb), 0.24);
-		color: rgba(var(--th-tx-rgb), 0.6);
-		font-size: 24rpx;
-		font-weight: 800;
+		padding: 40rpx 0 30rpx;
 	}
 
-	.timeline-item {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 18rpx;
-		min-height: 76rpx;
-	}
-
-	.timeline-line {
-		position: absolute;
-		left: 19rpx;
-		top: 50%;
-		bottom: -38rpx;
-		width: 2rpx;
-		background: rgba(var(--th-steel-rgb), 0.18);
-	}
-
-	.timeline-item:last-child .timeline-line {
-		display: none;
-	}
-
-	.timeline-node {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 38rpx;
-		height: 38rpx;
-		border-radius: 50%;
-		border: 4rpx solid rgba(var(--th-steel-rgb), 0.28);
-		background: rgba(var(--th-dk-020c0a-rgb), 0.92);
-	}
-
-	.timeline-item.done .timeline-node {
-		border-color: var(--th-accent);
-		background: var(--th-accent);
-	}
-
-	.timeline-item.current .timeline-node {
-		border-color: rgba(212, 180, 117, 0.85);
-		background: #141416;
-	}
-
-	.current-ring {
-		width: 12rpx;
-		height: 12rpx;
-		border-radius: 50%;
-		background: var(--th-gold);
-	}
-
-	.timeline-card {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12rpx;
-		min-width: 0;
-		min-height: 62rpx;
-		padding: 7rpx 0;
-	}
-
-	.timeline-item.current .timeline-card {
-		min-height: 54rpx;
-		padding: 10rpx 18rpx;
-		border: 2rpx solid rgba(var(--th-gold-rgb), 0.78);
-		border-radius: 16rpx;
-		background: rgba(var(--th-gold-rgb), 0.06);
-	}
-
-	.timeline-item.current:not(.claiming) .timeline-card:active {
-		transform: scale(0.992);
-	}
-
-	.timeline-item.claiming {
-		opacity: 0.72;
-		pointer-events: none;
-	}
-
-	.timeline-left {
-		display: flex;
-		flex-direction: column;
-		gap: 5rpx;
-	}
-
-	.timeline-title {
-		color: rgba(var(--th-tx-rgb), 0.86);
-		font-size: 24rpx;
-		font-weight: 900;
-	}
-
-	.timeline-item.done .timeline-title {
-		color: rgba(var(--th-tx-rgb), 0.58);
-	}
-
-	.timeline-item.current .timeline-title {
-		color: var(--th-tx-strong);
-		font-size: 23rpx;
-	}
-
-	.current-inline {
-		color: var(--th-tx-strong);
-	}
-
-	.timeline-reward {
-		flex-shrink: 0;
-		color: rgba(232, 232, 235, 0.7);
+	.milestone-empty-text {
+		margin-left: 12rpx;
+		color: rgba(233, 245, 240, 0.45);
 		font-size: 22rpx;
+	}
+
+	/* ── 有效条件 ── */
+	.cond-grid {
+		display: flex;
+		margin-top: 12rpx;
+	}
+
+	.cond-box {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		flex: 1;
+		box-sizing: border-box;
+		padding: 20rpx 18rpx;
+		border-radius: 18rpx;
+		border: 1rpx solid rgba(150, 255, 220, 0.08);
+		background: linear-gradient(180deg, #11302B 0%, #0A1E1A 100%);
+	}
+
+	.cond-box:first-child {
+		margin-right: 14rpx;
+	}
+
+	.cond-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 60rpx;
+		height: 60rpx;
+		margin-bottom: 12rpx;
+		border-radius: 16rpx;
+		background: rgba(200, 241, 78, 0.1);
+	}
+
+	.cond-label {
+		color: rgba(233, 245, 240, 0.56);
+		font-size: 21rpx;
+		line-height: 1.3;
+	}
+
+	.cond-value {
+		margin-top: 4rpx;
+		color: #EAF6F1;
+		font-size: 27rpx;
+		font-weight: 800;
+		line-height: 1.2;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* ── 规则 ── */
+	.panel-toggle {
+		flex: none;
+		margin-right: 12rpx;
+		color: rgba(233, 245, 240, 0.42);
+		font-size: 21rpx;
 		font-weight: 600;
 	}
 
-	.timeline-reward.current {
-		color: rgba(212, 180, 117, 0.9);
-		font-size: 21rpx;
+	.panel-chevron {
+		flex: none;
+		width: 12rpx;
+		height: 12rpx;
+		margin-top: -4rpx;
+		border-right: 3rpx solid rgba(233, 245, 240, 0.42);
+		border-bottom: 3rpx solid rgba(233, 245, 240, 0.42);
+		transform: rotate(45deg);
+		transition: transform 0.2s ease;
 	}
 
-	.timeline-item.current .timeline-reward.current {
-		padding: 7rpx 14rpx;
-		border-radius: 999rpx;
-		background: rgba(255, 255, 255, 0.05);
-		color: rgba(212, 180, 117, 0.9);
-	}
-
-	.timeline-item.current.claiming .timeline-reward.current {
-		color: rgba(212, 180, 117, 0.9);
-		background: rgba(212, 180, 117, 0.1);
-	}
-
-	.timeline-reward.done {
-		color: rgba(var(--th-tx-rgb), 0.42);
-	}
-
-	.timeline-reward.locked {
-		color: rgba(232, 232, 235, 0.5);
-	}
-
-	.expand-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8rpx;
-		margin-top: 10rpx;
-		color: rgba(var(--th-tx-rgb), 0.62);
-		font-size: 22rpx;
-		font-weight: 900;
-	}
-
-	.condition-title-row {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		margin-bottom: 18rpx;
-	}
-
-	.condition-title {
-		color: var(--th-tx-strong);
-		font-size: 27rpx;
-		font-weight: 950;
-	}
-
-	.condition-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16rpx;
-	}
-
-	.condition-value {
-		color: #E5CFA4;
+	.panel-chevron.is-open {
+		margin-top: 4rpx;
+		transform: rotate(-135deg);
 	}
 
 	.rules-list {
-		display: flex;
-		flex-direction: column;
-		gap: 14rpx;
+		margin-top: 8rpx;
 	}
 
 	.rule-section {
-		display: flex;
-		flex-direction: column;
-		gap: 12rpx;
-		padding: 18rpx 20rpx;
-		box-sizing: border-box;
-		border-radius: 12rpx;
-		background: rgba(255, 255, 255, 0.03);
+		padding: 14rpx 0;
+		border-bottom: 1rpx solid rgba(150, 255, 220, 0.06);
+	}
+
+	.rule-section:last-child {
+		border-bottom: 0;
+		padding-bottom: 0;
 	}
 
 	.rule-section-title {
-		padding-left: 14rpx;
-		border-left: 4rpx solid rgba(212, 180, 117, 0.6);
-		color: rgba(232, 232, 235, 0.92);
-		font-size: 26rpx;
-		font-weight: 600;
-		line-height: 1.4;
+		display: block;
+		color: rgba(233, 245, 240, 0.88);
+		font-size: 23rpx;
+		font-weight: 700;
+		line-height: 1.45;
 	}
 
 	.rule-section-body {
-		display: flex;
-		flex-direction: column;
-		gap: 10rpx;
-		padding-left: 19rpx;
+		margin-top: 6rpx;
 	}
 
 	.rule-body {
-		color: rgba(var(--th-tx-rgb), 0.72);
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.6;
+		display: block;
+		color: var(--ic-sub);
+		font-size: 21rpx;
+		line-height: 1.55;
 	}
 
 	.rule-row {
 		display: flex;
 		align-items: flex-start;
-		gap: 12rpx;
+		margin-top: 6rpx;
 	}
 
 	.rule-dot {
-		width: 8rpx;
-		height: 8rpx;
-		margin-top: 14rpx;
+		flex: none;
+		width: 7rpx;
+		height: 7rpx;
+		margin: 12rpx 12rpx 0 4rpx;
 		border-radius: 50%;
-		background: rgba(var(--th-gold-rgb), 0.88);
+		background: rgba(200, 241, 78, 0.6);
 	}
 
 	.rule-text {
 		flex: 1;
-		color: rgba(var(--th-tx-rgb), 0.78);
-		font-size: 22rpx;
-		font-weight: 600;
-		line-height: 1.6;
+		color: var(--ic-sub);
+		font-size: 21rpx;
+		line-height: 1.55;
 	}
 
 	.bottom-pad {
-		height: calc(72rpx + env(safe-area-inset-bottom));
+		height: calc(146rpx + env(safe-area-inset-bottom));
 	}
 
+	/* ── 底部固定 CTA ── */
+	.fixed-cta {
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 40;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		padding: 16rpx 22rpx calc(16rpx + env(safe-area-inset-bottom));
+		background: linear-gradient(180deg, rgba(3, 12, 10, 0) 0%, rgba(3, 12, 10, 0.86) 44%, #03100D 100%);
+	}
+
+	.cta-chevron {
+		flex: none;
+		width: 16rpx;
+		height: 16rpx;
+		margin-right: 10rpx;
+		border-left: 4rpx solid rgba(200, 241, 78, 0.6);
+		border-top: 4rpx solid rgba(200, 241, 78, 0.6);
+		transform: rotate(-45deg);
+	}
+
+	.cta-chevron.is-right {
+		margin-right: 0;
+		margin-left: 10rpx;
+		transform: rotate(135deg);
+	}
+
+	.cta-pill {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 1;
+		box-sizing: border-box;
+		height: 96rpx;
+		border-radius: 999rpx;
+		border: 1rpx solid rgba(240, 255, 200, 0.7);
+		background: linear-gradient(180deg, #E2FF76 0%, #B8EC3C 54%, #8FC91C 100%);
+		box-shadow:
+			inset 0 2rpx 0 rgba(255, 255, 255, 0.6),
+			0 10rpx 30rpx -8rpx rgba(160, 235, 60, 0.55);
+	}
+
+	.cta-pill:active {
+		transform: translateY(1rpx);
+	}
+
+	.cta-pill-icon {
+		width: 38rpx;
+		height: 38rpx;
+		margin-right: 12rpx;
+	}
+
+	.cta-pill-text {
+		color: #16240A;
+		font-size: 26rpx;
+		font-weight: 900;
+		letter-spacing: 0.3rpx;
+	}
 </style>
