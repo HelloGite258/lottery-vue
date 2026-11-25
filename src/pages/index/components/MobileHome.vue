@@ -768,7 +768,6 @@
 		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
 		{ id: 'first-deposit', src: '/static/home/huodong/c4fcbe43e56242d88bbf3dcd29751906.avif', to: '/activity/first-deposit' },
 		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },
-		{ id: 'vip-mensual', src: '/static/home/huodong/823cf991bcae4192bb42c56ec3108ff1.avif', to: '/activity/vip' },
 		{ id: 'betting-wheel', src: '/static/home/huodong/6e26466a03974f1ba83bf9458f66a3a3.avif', to: '/activity/betting-wheel?id=19' },
 		// 亏损救济金（RESCATE）：和上面的红包雨是两档，图与落地页都已对上
 		{ id: 'rescate', src: '/static/home/huodong/f09002412f5246718b0838743d635bb8.avif', to: '/activity/loss-relief' },
