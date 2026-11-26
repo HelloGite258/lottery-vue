@@ -149,6 +149,17 @@
 					<text class="drawer-menu-arrow">&gt;</text>
 				</view>
 				-->
+				<!-- 在线聊天室：大厅 + 群主群（当前纯界面，未接接口） -->
+				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/chat')">
+					<view class="drawer-menu-icon">
+						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+						</svg>
+					</view>
+					<text class="drawer-menu-label">{{ $t('chat.entry') }}</text>
+					<view class="drawer-live-dot"></view>
+					<text class="drawer-menu-arrow">&gt;</text>
+				</view>
 				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
 					<view class="drawer-menu-icon">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -1294,6 +1305,16 @@
 		color: rgba(246, 217, 138, 0.5);
 		font-size: 34rpx;
 		line-height: 1;
+	}
+
+	/* 「在线聊天」入口右侧的绿点：说明大厅里有人在线，不抢金色 */
+	.drawer-live-dot {
+		flex-shrink: 0;
+		width: 12rpx;
+		height: 12rpx;
+		border-radius: 50%;
+		background: #3ddc84;
+		box-shadow: 0 0 0 4rpx rgba(61, 220, 132, 0.16);
 	}
 
 	.drawer-panel {

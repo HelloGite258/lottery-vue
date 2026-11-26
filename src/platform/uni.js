@@ -462,7 +462,57 @@ function toast(options = {}) {
 	if (options && typeof options.complete === 'function') options.complete({})
 }
 
+/**
+ * H5 图片选择：用隐藏的 <input type="file"> 模拟 uni.chooseImage。
+ * 返回 tempFilePaths/blob URL 与原始 File（tempFiles[i].file），
+ * 调用方上传时应优先传 File，只有小程序端才传 path。
+ */
+function chooseImage(options = {}) {
+	if (typeof document === 'undefined' || !document.createElement) {
+		if (typeof options.fail === 'function') options.fail(new Error('chooseImage unavailable'))
+		if (typeof options.complete === 'function') options.complete({})
+		return
+	}
+	const input = document.createElement('input')
+	input.type = 'file'
+	input.accept = 'image/*'
+	input.multiple = Number(options.count || 1) > 1
+	input.style.position = 'fixed'
+	input.style.left = '-9999px'
+	input.style.top = '0'
+	input.style.opacity = '0'
+	document.body.appendChild(input)
+	let settled = false
+	const finish = (ok, result, error) => {
+		if (settled) return
+		settled = true
+		if (input.parentNode) input.parentNode.removeChild(input)
+		if (ok && typeof options.success === 'function') options.success(result)
+		if (!ok && typeof options.fail === 'function') options.fail(error || new Error('chooseImage:cancel'))
+		if (typeof options.complete === 'function') options.complete(result || {})
+	}
+	input.onchange = () => {
+		const files = Array.prototype.slice.call(input.files || [])
+		if (!files.length) {
+			finish(false, null, new Error('chooseImage:cancel'))
+			return
+		}
+		const tempFilePaths = files.map((file) => URL.createObjectURL(file))
+		const tempFiles = files.map((file, index) => ({
+			path: tempFilePaths[index],
+			size: file.size,
+			name: file.name,
+			type: file.type,
+			file: file
+		}))
+		finish(true, { tempFilePaths, tempFiles })
+	}
+	input.oncancel = () => finish(false, null, new Error('chooseImage:cancel'))
+	input.click()
+}
+
 const uni = {
+	chooseImage,
 	getStorageSync: readStorage,
 	setStorageSync: writeStorage,
 	removeStorageSync: removeStorage,

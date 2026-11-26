@@ -154,13 +154,15 @@ if (!isShell) {
     import('@/utils/draw-notice-poller.js'),
     import('@/utils/draw-notice-host.js'),
     import('@/utils/balance-refresher.js'),
-    import('@/utils/ws-client.js')
+    import('@/utils/ws-client.js'),
+    import('@/utils/chat-notification.js')
   ]).then(([
     { startWinNoticePoller, stopWinNoticePoller, refreshWinNoticePoller },
     { startDrawNoticePoller, stopDrawNoticePoller, refreshDrawNoticePoller },
     { mountDrawNoticeHost },
     { startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow },
-    { wsClient }
+    { wsClient },
+    { startChatNotificationWatcher }
   ]) => {
     mountDrawNoticeHost()
     // 延后到首屏之后，避免和主包抢带宽
@@ -171,6 +173,8 @@ if (!isShell) {
     }, 800)
 
     wsClient.start()
+    // 聊天消息全局提醒：登录后常驻订阅大厅+已加群，首页红点由它驱动
+    startChatNotificationWatcher()
     wsClient.onStatus((st) => {
       if (st.status === 'reconnected') {
         refreshDrawNoticePoller()

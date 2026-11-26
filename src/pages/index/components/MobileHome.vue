@@ -39,6 +39,12 @@
 						</svg>
 						<view v-if="unreadMessageCount > 0" class="lobby-bell-dot"></view>
 					</view>
+					<view class="lobby-bell" :aria-label="$t('chat.title')" @tap="goChat">
+						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+						</svg>
+						<view v-if="chatReminderEnabled && chatUnreadTotal > 0" class="lobby-bell-badge">{{ chatUnreadTotal > 99 ? '99+' : chatUnreadTotal }}</view>
+					</view>
 					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
 						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -724,6 +730,7 @@
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
+	import { getUnreadTotal, bindUnread, bindReminder, setActiveChatSession, setReminderEnabled as setChatReminderEnabled } from '@/utils/chat-notification.js'
 	import { findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { queryChispazoCountdown } from '@/api/chispazo.js'
@@ -979,6 +986,8 @@
 				liveStreamUrl: '',
 				unreadMessageCount: 0,
 				customerChatUnread: false,
+				chatUnreadTotal: 0,
+				chatReminderEnabled: true,
 				registerBonusAmount: 0,
 				showRegisterWheel: false
 			}
@@ -1501,6 +1510,14 @@
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
+			this.chatUnreadTotal = getUnreadTotal()
+			setActiveChatSession('')
+			this.offChatUnread = bindUnread((map) => {
+				let total = 0
+				Object.keys(map || {}).forEach((k) => { total += Number(map[k] || 0) })
+				this.chatUnreadTotal = total
+			})
+			this.offChatReminder = bindReminder((enabled) => { this.chatReminderEnabled = enabled })
 			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			// 首页只留一个 1s 主时钟：TRIS/CHISPAZO 倒计时、红包场次、热门在线人数、
 			// 下注时长、装饰节拍全部由它按整秒分频驱动，不再各起一个 setInterval
@@ -1524,6 +1541,9 @@
 		activated() {
 			this._homeActive = true
 			this.pageVisible = true
+			// 回到首页：聊天页可能还在 keep-alive 里没卸载，这里主动解除「正在看会话」标记，
+			// 否则新消息会被当成"当前正在看"从而不计未读、首页角标永远不出现
+			setActiveChatSession('')
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
 			// keep-alive 切走时 stopHomeClock 已清掉，切回必须重新拉起，否则倒计时不走秒
@@ -1563,6 +1583,8 @@
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
 			if (this.offCustomerUnread) this.offCustomerUnread()
+			if (this.offChatUnread) this.offChatUnread()
+			if (this.offChatReminder) this.offChatReminder()
 		},
 		beforeUnmount() {
 			this.unbindLobbyBrandSpy()
@@ -1582,6 +1604,8 @@
 			this.stopGameBetConfigSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			if (this.offCustomerUnread) this.offCustomerUnread()
+			if (this.offChatUnread) this.offChatUnread()
+			if (this.offChatReminder) this.offChatReminder()
 		},
 		methods: {
 			/* ── 后台/锁屏性能保护 ──
@@ -2229,6 +2253,14 @@
 			},
 			goMessages() {
 				navigateToWithProgress('/messages')
+			},
+			goChat() {
+				navigateToWithProgress('/chat')
+			},
+			toggleChatReminder() {
+				const next = !this.chatReminderEnabled
+				setChatReminderEnabled(next)
+				uni.showToast({ title: next ? this.$t('chat.reminderOn') : this.$t('chat.reminderOff'), icon: 'none' })
 			},
 			onLobbyHeroChange(event) {
 				const current = event && event.detail ? event.detail.current : 0
@@ -8015,6 +8047,25 @@
 		border-radius: 50%;
 		background: #E05A47;
 		box-shadow: 0 0 0 1.5px #141416;
+	}
+
+	/* 聊天未读数字角标 */
+	.lobby-header-right .lobby-bell-badge {
+		position: absolute;
+		top: -5px;
+		right: -6px;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		box-sizing: border-box;
+		border-radius: 8px;
+		background: #E0453A;
+		box-shadow: 0 0 0 1.5px #141416;
+		color: #FFF;
+		font-size: 10px;
+		font-weight: 700;
+		line-height: 16px;
+		text-align: center;
 	}
 
 	.lobby-auth-btn {

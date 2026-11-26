@@ -1,0 +1,1894 @@
+<template>
+	<view class="chat-page">
+		<view class="ct-bg"></view>
+
+		<!-- 页头：用 ct-* 命名空间，避开 theme.css 里 html .page-header 会套的金框（带 !important，scoped 压不过） -->
+		<view class="ct-header">
+			<button class="ct-icon-btn" aria-label="back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#E5B84B"></uni-icons>
+			</button>
+			<view class="ct-head-copy">
+				<text class="ct-title">{{ $t('chat.title') }}</text>
+				<view class="ct-status">
+					<text class="ct-status-dot"></text>
+					<text class="ct-status-text">{{ $t('chat.online', { count: onlineCount }) }}</text>
+				</view>
+			</view>
+			<button
+				class="ct-icon-btn"
+				:class="{ 'is-muted': !chatReminderEnabled }"
+				:aria-label="$t('chat.chatReminder')"
+				@tap="toggleChatReminder"
+			>
+				<uni-icons type="notification" size="17" :color="chatReminderEnabled ? '#E5B84B' : '#8C8275'"></uni-icons>
+			</button>
+		</view>
+
+		<!-- 分段：大厅 / 群组 -->
+		<view class="ct-tabs">
+			<view :class="['ct-tab', { 'is-on': tab === 'lobby' }]" @tap="switchTab('lobby')">
+				<text class="ct-tab-text">{{ $t('chat.tabLobby') }}</text>
+				<text v-if="chatReminderEnabled && lobbyUnread" class="ct-tab-badge is-unread">{{ formatUnread(lobbyUnread) }}</text>
+			</view>
+			<view :class="['ct-tab', { 'is-on': tab === 'groups' }]" @tap="switchTab('groups')">
+				<text class="ct-tab-text">{{ $t('chat.tabGroups') }}</text>
+				<text v-if="chatReminderEnabled && groupUnread" class="ct-tab-badge is-unread">{{ formatUnread(groupUnread) }}</text>
+				<text v-else-if="joinedCount" class="ct-tab-badge">{{ joinedCount }}</text>
+			</view>
+		</view>
+
+		<!-- ── 群组列表：没进群时展示 ── -->
+		<scroll-view v-if="showGroupsList" scroll-y class="ct-scroll" :show-scrollbar="false">
+			<view class="ct-groups">
+				<view class="ct-groups-hero">
+					<view class="ct-groups-ico">
+						<uni-icons type="staff" size="19" color="#241A05"></uni-icons>
+					</view>
+					<view class="ct-groups-hero-copy">
+						<text class="ct-groups-title">{{ $t('chat.groupsTitle') }}</text>
+						<text class="ct-groups-desc">{{ $t('chat.groupsDesc') }}</text>
+					</view>
+				</view>
+
+				<view class="ct-group-search">
+					<input
+						v-model="searchKeyword"
+						class="ct-group-search-input"
+						type="text"
+						:placeholder="$t('chat.searchGroupPlaceholder')"
+						confirm-type="search"
+						@confirm="searchGroups"
+					/>
+					<view class="ct-group-search-btn" @tap="searchGroups">
+						<text class="ct-group-search-btn-text">{{ searchLoading ? $t('chat.searching') : $t('chat.searchGroup') }}</text>
+					</view>
+				</view>
+				<text v-if="searchMode" class="ct-search-hint" @tap="clearSearch">{{ $t('chat.cancelSearch') }}</text>
+				<text v-if="searchMode && !searchLoading && sortedGroups.length === 0" class="ct-groups-empty">{{ $t('chat.noGroup') }}</text>
+
+				<view
+					v-for="group in sortedGroups"
+					:key="group.id"
+					class="ct-group-card"
+					@tap="onGroupCardTap(group)"
+				>
+					<view class="ct-group-top">
+						<view class="ct-ava is-lg" :style="avatarStyle(group.owner)">
+							<text class="ct-ava-text">{{ initial(group.owner) }}</text>
+							<view v-if="group.online" class="ct-online-dot"></view>
+						</view>
+						<view class="ct-group-copy">
+							<view class="ct-group-name-row">
+								<text class="ct-group-name">{{ group.name }}</text>
+								<text v-if="group.joined" class="ct-group-joined">✓</text>
+								<text v-if="chatReminderEnabled && unreadOf(group.id)" class="ct-group-unread">{{ formatUnread(unreadOf(group.id)) }}</text>
+							</view>
+							<view class="ct-group-meta">
+								<text class="ct-group-host">{{ group.owner }}</text>
+								<text class="ct-group-sep">·</text>
+								<text class="ct-group-members">{{ $t('chat.members', { n: group.members }) }}</text>
+							</view>
+						</view>
+						<view :class="['ct-join', { 'is-joined': group.joined }]" @tap.stop="joinGroup(group)">
+							<text class="ct-join-text">{{ group.joined ? $t('chat.enter') : $t('chat.join') }}</text>
+						</view>
+					</view>
+					<text class="ct-group-desc">{{ group.desc }}</text>
+				</view>
+
+				<text class="ct-groups-foot">{{ $t('chat.groupsFoot') }}</text>
+				<view class="ct-pad"></view>
+			</view>
+		</scroll-view>
+
+		<!-- ── 消息流：大厅 or 已进入的群 ── -->
+		<template v-else>
+			<view v-if="activeGroup" class="ct-room-bar">
+				<view class="ct-room-back" @tap="backToGroups">
+					<uni-icons type="left" size="14" color="#E5B84B"></uni-icons>
+					<text class="ct-room-back-text">{{ $t('chat.tabGroups') }}</text>
+				</view>
+				<text class="ct-room-name">{{ activeGroup.name }}</text>
+				<text class="ct-room-meta">{{ $t('chat.members', { n: activeGroup.members }) }}</text>
+			</view>
+
+			<scroll-view
+				scroll-y
+				class="ct-scroll"
+				:scroll-into-view="scrollInto"
+				scroll-with-animation
+				:show-scrollbar="false"
+			>
+				<view class="ct-thread">
+					<view v-if="tab === 'lobby'" class="ct-notice">
+						<uni-icons type="info" size="13" color="#E5B84B"></uni-icons>
+						<text class="ct-notice-text">{{ $t('chat.notice') }}</text>
+					</view>
+
+					<view v-for="msg in activeMessages" :key="msg.id" class="ct-msg-row">
+						<view v-if="msg.kind === 'time'" class="ct-time-pill">
+							<text class="ct-time-text">{{ msg.text }}</text>
+						</view>
+
+						<view v-else-if="msg.kind === 'system'" class="ct-sys">
+							<uni-icons type="sound" size="12" color="#E5B84B"></uni-icons>
+							<text class="ct-sys-text">{{ msg.text }}</text>
+						</view>
+
+						<view v-else :class="['ct-msg', { 'is-self': msg.self }]">
+							<view :class="['ct-ava', { 'is-host': msg.role === 'host' && !msg.self }]" :style="avatarStyle(msg.self ? myName : msg.name)">
+								<text class="ct-ava-text">{{ initial(msg.self ? myName : msg.name) }}</text>
+							</view>
+							<view class="ct-msg-main">
+								<view v-if="!msg.self" class="ct-msg-top">
+									<text class="ct-msg-name">{{ msg.name }}</text>
+									<text v-if="msg.role === 'host'" class="ct-role is-host">{{ $t('chat.hostTag') }}</text>
+									<text v-else-if="msg.role === 'admin'" class="ct-role">{{ $t('chat.adminTag') }}</text>
+									<text v-if="msg.vip" class="ct-role is-vip">VIP {{ msg.vip }}</text>
+								</view>
+								<view v-if="msg.kind === 'redpack'" class="ct-redpack" @tap="grabRedpack(msg)">
+									<view class="ct-redpack-ico">🧧</view>
+									<view class="ct-redpack-body">
+										<text class="ct-redpack-greet">{{ msg.redpack.greeting || $t('chat.redpackDefaultGreet') }}</text>
+										<text class="ct-redpack-tip">{{ $t('chat.tapToGrab') }}</text>
+									</view>
+								</view>
+								<view v-else-if="msg.kind === 'redpackGrab'" class="ct-redpack-grab">
+									<uni-icons type="gift" size="14" color="#E5B84B"></uni-icons>
+									<text class="ct-redpack-grab-text">{{ $t('chat.someoneGrabbed', { name: msg.grab.playerId, amount: msg.grab.amount }) }}</text>
+								</view>
+								<view v-else-if="msg.kind === 'win'" class="ct-win-msg">
+									<text class="ct-win-ico">🎉</text>
+									<text class="ct-win-text">{{ $t('chat.winBroadcast', { name: msg.win.playerId, amount: msg.win.winAmount, game: msg.win.matchesName || msg.win.produkCode, period: msg.win.periodNo }) }}</text>
+								</view>
+								<view v-else-if="msg.kind === 'bet'" class="ct-bet-card" @tap="followBet(msg.bet)">
+									<view class="ct-bet-head">
+										<text class="ct-bet-ico">📋</text>
+										<text class="ct-bet-title">{{ $t('chat.betShareTitle') }}</text>
+									</view>
+									<text class="ct-bet-summary">{{ msg.bet.summary }}</text>
+									<view class="ct-bet-foot">
+										<text v-if="msg.bet.periodNo" class="ct-bet-period">#{{ msg.bet.periodNo }}</text>
+										<text class="ct-bet-follow">{{ $t('chat.followBet') }} →</text>
+									</view>
+								</view>
+								<view v-else :class="['ct-bubble', { 'is-self': msg.self, 'is-host': msg.role === 'host' && !msg.self, 'is-image': msg.kind === 'image' }]">
+									<image
+										v-if="msg.kind === 'image' && msg.imageUrl"
+										class="ct-bubble-img"
+										:src="msg.imageUrl"
+										mode="widthFix"
+										@tap="previewImage(msg.imageUrl)"
+									></image>
+									<text v-else class="ct-bubble-text">{{ msg.text }}</text>
+								</view>
+								<text class="ct-msg-time">{{ msg.time }}</text>
+							</view>
+						</view>
+					</view>
+
+					<view v-if="!activeMessages.length" class="ct-empty">
+						<view class="ct-empty-ico">
+							<uni-icons type="chatbubble" size="22" color="#E5B84B"></uni-icons>
+						</view>
+						<text class="ct-empty-title">{{ $t('chat.empty') }}</text>
+						<text class="ct-empty-desc">{{ $t('chat.emptyDesc') }}</text>
+					</view>
+
+					<view id="ct-bottom" class="ct-pad"></view>
+				</view>
+			</scroll-view>
+		</template>
+
+		<!-- ── 输入区 ── -->
+		<view v-if="showComposer" class="ct-composer">
+			<scroll-view scroll-x class="ct-quick" :show-scrollbar="false">
+				<view class="ct-quick-row">
+					<view v-for="(item, i) in quickPhrases" :key="i" class="ct-quick-chip" @tap="useQuick(item)">
+						<text class="ct-quick-text">{{ item }}</text>
+					</view>
+				</view>
+			</scroll-view>
+
+			<view v-if="emojiOpen" class="ct-emoji">
+				<text v-for="(emo, i) in emojis" :key="i" class="ct-emoji-item" @tap="useEmoji(emo)">{{ emo }}</text>
+			</view>
+
+			<view class="ct-input-row">
+				<view :class="['ct-emoji-btn', { 'is-on': emojiOpen }]" @tap="toggleEmoji">
+					<uni-icons type="chatbubble" size="18" :color="emojiOpen ? '#241A05' : '#C8B08A'"></uni-icons>
+				</view>
+				<view class="ct-emoji-btn" @tap="chooseImage">
+					<uni-icons type="image" size="18" color="#C8B08A"></uni-icons>
+				</view>
+				<view class="ct-emoji-btn" @tap="shareBetOrder">
+					<uni-icons type="paperclip" size="18" color="#C8B08A"></uni-icons>
+				</view>
+				<input
+					v-model="draft"
+					class="ct-input"
+					type="text"
+					:placeholder="$t('chat.placeholder')"
+					placeholder-class="ct-input-ph"
+					confirm-type="send"
+					:cursor-spacing="24"
+					@confirm="send"
+				/>
+				<view :class="['ct-send', { 'is-on': canSend }]" @tap="send">
+					<uni-icons type="paperplane" size="16" :color="canSend ? '#241A05' : '#9C9282'"></uni-icons>
+				</view>
+			</view>
+			<view class="ct-safe"></view>
+		</view>
+	</view>
+</template>
+
+<script>
+import { navigateBackWithProgress } from '@/utils/route-progress.js'
+import { wsClient } from '@/utils/ws-client.js'
+import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+import { uploadChatImage } from '@/api/chat-upload.js'
+import { queryBetList, queryBetDetailList } from '@/api/bet.js'
+import { buildLiveFollowTrisEntry } from '@/utils/live-bet-follow.js'
+import {
+	bindUnread,
+	clearUnread as clearUnreadGlobal,
+	setActiveChatSession,
+	refreshChatGroups,
+	bindReminder,
+	isReminderEnabled,
+	setReminderEnabled,
+	markLobbyRead
+} from '@/utils/chat-notification.js'
+
+// 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
+const AVATAR_GRADIENTS = [
+	'linear-gradient(135deg, #F0C868, #C9922C)',
+	'linear-gradient(135deg, #6FC3A8, #2C7A62)',
+	'linear-gradient(135deg, #7FA8E8, #3C5E9E)',
+	'linear-gradient(135deg, #E8907F, #B04C3C)',
+	'linear-gradient(135deg, #B48EE0, #6B4A9C)',
+	'linear-gradient(135deg, #E2A25C, #A05F26)'
+]
+
+// WebSocket 目的地（与 game-websocket WsConstant 一致）
+const DEST = {
+	CHAT_SEND: '/app/chat/send',
+	CHAT_ACTION: '/app/chat/action',
+	HALL_TOPIC: '/topic/chat/hall/',
+	GROUP_TOPIC: '/topic/chat/group/',
+	CHAT_ACK: '/user/queue/chat/ack'
+}
+
+export default {
+	name: 'ChatPage',
+	data() {
+		return {
+			tab: 'lobby',
+			activeGroupId: '',
+			draft: '',
+			emojiOpen: false,
+			scrollInto: '',
+			onlineCount: 0,
+			myName: 'Tú',
+			emojis: ['🍀', '🔥', '💰', '🎉', '😄', '👏', '🙏', '😱', '👍', '💎', '🚀', '🎰'],
+			groups: [],
+			joinedGroupMap: {},
+			unread: {},
+			threads: { lobby: [] },
+			searchKeyword: '',
+			searchMode: false,
+			searchLoading: false,
+			pending: {},
+			reqSeq: 0,
+			offSubs: [],
+			groupSubs: {},
+			loadedGroups: {},
+			onlineTimer: null,
+			offUnread: null,
+			chatReminderEnabled: true,
+			offChatReminder: null,
+			mySiteId: 0,
+			offHall: null
+		}
+	},
+	computed: {
+		activeGroup() {
+			if (!this.activeGroupId) return null
+			return this.groups.find((item) => String(item.id) === String(this.activeGroupId)) || null
+		},
+		showGroupsList() {
+			return this.tab === 'groups' && !this.activeGroupId
+		},
+		// 大厅消息玩家只读（仅管理员可发），输入区只在进入群聊时显示
+		showComposer() {
+			return !!this.activeGroupId
+		},
+		threadKey() {
+			if (this.tab === 'lobby') return 'lobby'
+			return this.activeGroupId ? String(this.activeGroupId) : ''
+		},
+		activeMessages() {
+			if (!this.threadKey) return []
+			return this.threads[this.threadKey] || []
+		},
+		joinedCount() {
+			return this.groups.filter((item) => item.joined).length
+		},
+		lobbyUnread() {
+			return Number(this.unread.lobby || 0)
+		},
+		groupUnread() {
+			let n = 0
+			Object.keys(this.unread).forEach((k) => {
+				if (k !== 'lobby') n += Number(this.unread[k] || 0)
+			})
+			return n
+		},
+		sortedGroups() {
+			return this.groups.slice().sort((a, b) => Number(b.joined) - Number(a.joined))
+		},
+		canSend() {
+			return !!this.draft.trim()
+		},
+		quickPhrases() {
+			return [this.$t('chat.quick1'), this.$t('chat.quick2'), this.$t('chat.quick3')]
+		}
+	},
+	mounted() {
+		this.myName = this.resolveMyName()
+		wsClient.ensure()
+		// 未读改为读全局状态（首页红点与聊天页角标同源）
+		this.offUnread = bindUnread((map) => { this.unread = map || {} })
+		this.chatReminderEnabled = isReminderEnabled()
+		this.offChatReminder = bindReminder((enabled) => { this.chatReminderEnabled = enabled })
+		setActiveChatSession(this.threadKey)
+		this.initWs()
+		this.loadMySiteId()
+		this.loadMyGroups()
+		this.loadOnlineCount()
+		this.onlineTimer = setInterval(() => this.loadOnlineCount(), 15000)
+	},
+	beforeUnmount() {
+		if (this.onlineTimer) clearInterval(this.onlineTimer)
+		if (this.offUnread) this.offUnread()
+		if (this.offChatReminder) this.offChatReminder()
+		if (this.offHall) this.offHall()
+		setActiveChatSession('')
+		this.offSubs.forEach((fn) => fn && fn())
+		Object.keys(this.groupSubs).forEach((k) => this.groupSubs[k] && this.groupSubs[k]())
+		Object.keys(this.pending).forEach((k) => clearTimeout(this.pending[k].timer))
+	},
+	methods: {
+		// ── 基础 ──
+		resolveMyName() {
+			const info = getAuthSession().userInfo || {}
+			return info.nickname || info.nickName || info.accountId || info.account || 'Tú'
+		},
+		myPlayerId() {
+			const info = getAuthSession().userInfo || {}
+			return String(info.playerId || info.id || '')
+		},
+		ensureLogin() {
+			if (!isLoggedIn(getAuthSession())) {
+				uni.showToast({ title: this.$t('chat.loginRequired'), icon: 'none' })
+				return false
+			}
+			return true
+		},
+		goBack() {
+			navigateBackWithProgress({ fallbackUrl: '/home' })
+		},
+
+		// ── WebSocket ──
+		initWs() {
+			this.offSubs.push(wsClient.subscribe(DEST.CHAT_ACK, (msg) => this.onAck(msg)))
+		},
+		// 大厅按站点隔离：先取本站 siteId，再订阅对应大厅 + 拉历史
+		loadMySiteId() {
+			this.request('mySiteId', {}, 5000).then((sid) => {
+				const n = Number(sid)
+				this.mySiteId = !isNaN(n) && n > 0 ? n : 0
+				if (this.offHall) this.offHall()
+				this.offHall = wsClient.subscribe(DEST.HALL_TOPIC + this.mySiteId, (msg) => this.onChatMessage(msg))
+				this.loadHallHistory()
+			}).catch(() => {
+				// 取不到站点时仍订阅默认大厅 0
+				this.mySiteId = 0
+				this.offHall = wsClient.subscribe(DEST.HALL_TOPIC + '0', (msg) => this.onChatMessage(msg))
+				this.loadHallHistory()
+			})
+		},
+		subscribeGroup(groupId) {
+			const key = String(groupId)
+			if (this.groupSubs[key]) return
+			this.groupSubs[key] = wsClient.subscribe(DEST.GROUP_TOPIC + key, (msg) => this.onChatMessage(msg))
+		},
+		unsubscribeGroup(groupId) {
+			const key = String(groupId)
+			if (this.groupSubs[key]) {
+				this.groupSubs[key]()
+				delete this.groupSubs[key]
+			}
+		},
+		onChatMessage(msg) {
+			if (msg && msg.type && msg.type !== 'CHAT_MESSAGE') return
+			const d = msg.data || {}
+			const chatType = Number(d.chatType || 0)
+			const key = chatType === 1 ? 'lobby' : String(d.groupId)
+			const mid = d.id || `${Date.now()}-${Math.random()}`
+			const thread = this.ensureThread(key)
+			if (thread.some((x) => String(x.id) === String(mid))) return
+			thread.push(this.toMessage(d, mid))
+			this.trimThread(key)
+			// 未读由 App 级常驻监听统一累计（首页也要用），此处只负责展示与滚动
+			if (key === this.threadKey) this.scrollToBottom()
+		},
+		unreadOf(groupId) {
+			return Number(this.unread[String(groupId)] || 0)
+		},
+		formatUnread(n) {
+			return n > 99 ? '99+' : String(n)
+		},
+		clearUnread(key) {
+			clearUnreadGlobal(key)
+		},
+		toggleChatReminder() {
+			const next = !this.chatReminderEnabled
+			setReminderEnabled(next)
+			this.chatReminderEnabled = next
+			uni.showToast({ title: next ? this.$t('chat.reminderOn') : this.$t('chat.reminderOff'), icon: 'none' })
+		},
+		onAck(msg) {
+			if (msg && msg.type && msg.type !== 'CHAT_ACK') return
+			const d = msg.data || {}
+			const rid = d.requestId
+			if (!rid || !this.pending[rid]) return
+			const p = this.pending[rid]
+			clearTimeout(p.timer)
+			delete this.pending[rid]
+			if (d.success) p.resolve(d.result)
+			else p.reject(new Error(d.message || this.$t('chat.requestFailed')))
+		},
+		request(action, params, timeoutMs) {
+			return new Promise((resolve, reject) => {
+				if (!wsClient.isConnected()) {
+					reject(new Error(this.$t('chat.wsOffline')))
+					return
+				}
+				const rid = `r${++this.reqSeq}-${Date.now()}`
+				const timer = setTimeout(() => {
+					delete this.pending[rid]
+					reject(new Error(this.$t('chat.requestTimeout')))
+				}, timeoutMs || 8000)
+				this.pending[rid] = { resolve, reject, timer }
+				const ok = wsClient.send(DEST.CHAT_ACTION, { action, params: params || {}, requestId: rid })
+				if (!ok) {
+					clearTimeout(timer)
+					delete this.pending[rid]
+					reject(new Error(this.$t('chat.wsOffline')))
+				}
+			})
+		},
+
+		// ── 数据加载 ──
+		loadOnlineCount() {
+			this.request('onlineCount', {}, 5000).then((count) => {
+				const n = Number(count)
+				if (!isNaN(n) && n >= 0) this.onlineCount = n
+			}).catch(() => {})
+		},
+		loadHallHistory() {
+			this.request('hallHistory', { limit: 200 }).then((list) => {
+				const thread = this.ensureThread('lobby')
+				thread.splice(0, thread.length)
+				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
+				this.scrollToBottom()
+				// 正在看大厅才算读过：把全局未读水位推到最新一条
+				if (this.tab === 'lobby' && !this.activeGroupId) {
+					const newest = (list && list[0]) || null
+					markLobbyRead(newest && (newest.sendTime || newest.time))
+				}
+			}).catch(() => {})
+		},
+		loadMyGroups() {
+			this.request('myGroups', {}).then((list) => {
+				const joinedMap = {}
+				;(list || []).forEach((g) => { joinedMap[String(g.id)] = true })
+				this.joinedGroupMap = joinedMap
+				this.groups = (list || []).map((g) => this.mapGroup(g, true))
+				this.groups.forEach((g) => this.subscribeGroup(g.id))
+			}).catch(() => {})
+		},
+		loadGroupHistory(groupId) {
+			const key = String(groupId)
+			if (this.loadedGroups[key]) return
+			this.request('history', { groupId, limit: 200 }).then((list) => {
+				const thread = this.ensureThread(key)
+				thread.splice(0, thread.length)
+				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
+				this.loadedGroups[key] = true
+				this.scrollToBottom()
+			}).catch(() => {})
+		},
+		searchGroups() {
+			const kw = (this.searchKeyword || '').trim()
+			if (!kw) {
+				this.searchMode = false
+				this.loadMyGroups()
+				return
+			}
+			if (this.searchLoading) return
+			this.searchLoading = true
+			this.request('searchGroups', { keyword: kw, limit: 50 }).then((list) => {
+				this.searchLoading = false
+				this.groups = (list || []).map((g) => {
+					const mapped = this.mapGroup(g, false)
+					if (this.joinedGroupMap[String(mapped.id)]) mapped.joined = true
+					return mapped
+				})
+				this.searchMode = true
+				if (!this.groups.length) {
+					uni.showToast({ title: this.$t('chat.noGroup'), icon: 'none' })
+				}
+			}).catch((e) => {
+				this.searchLoading = false
+				uni.showToast({ title: (e && e.message) || this.$t('chat.requestFailed'), icon: 'none' })
+			})
+		},
+		clearSearch() {
+			this.searchKeyword = ''
+			this.searchMode = false
+			this.loadMyGroups()
+		},
+
+		// ── 映射 ──
+		mapGroup(g, joined) {
+			return {
+				id: g.id,
+				name: g.groupName || g.name || '',
+				owner: g.ownerAccount || g.ownerName || (g.ownerPlayerId != null ? String(g.ownerPlayerId) : '—'),
+				members: g.memberNum != null ? g.memberNum : 0,
+				desc: g.notice || g.desc || '',
+				joined: joined != null ? joined : !!g.joined,
+				online: true
+			}
+		},
+		toMessage(d, forceId) {
+			const senderId = String(d.senderId || '')
+			const myId = this.myPlayerId()
+			const isAdmin = Number(d.senderType) === 2
+			const isSystem = Number(d.senderType) === 3
+			// content 可能是纯文本（历史/文本消息），也可能是富对象 {kind,url,...}
+			let content = d.content
+			let rich = null
+			if (content && typeof content === 'object') {
+				rich = content
+				content = ''
+			} else if (typeof content === 'string') {
+				// 兼容服务端把富对象序列化成 JSON 字符串的情况
+				try {
+					const parsed = JSON.parse(content)
+					if (parsed && parsed.kind) {
+						rich = parsed
+						content = ''
+					}
+				} catch (e) {}
+			}
+			const richKind = rich ? String(rich.kind || '') : ''
+			const kind = ['image', 'redpack', 'redpackGrab', 'win', 'bet'].indexOf(richKind) >= 0 ? richKind : 'msg'
+			return {
+				id: forceId || d.id || `${Date.now()}-${Math.random()}`,
+				kind,
+				self: !!senderId && senderId === myId,
+				// 系统播报显示"系统"；管理员显示角色名；玩家显示ID
+				name: isSystem ? (d.senderName || this.$t('chat.systemTag')) : (isAdmin ? this.$t('chat.adminTag') : (senderId || d.senderName || '?')),
+				role: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
+				text: typeof content === 'string' ? content : '',
+				imageUrl: kind === 'image' ? (rich.url || rich.imageUrl || '') : '',
+				redpack: kind === 'redpack' ? rich : null,
+				grab: kind === 'redpackGrab' ? rich : null,
+				win: kind === 'win' ? rich : null,
+				bet: kind === 'bet' ? rich : null,
+				rich: rich,
+				time: this.timeFrom(d.sendTime || d.time)
+			}
+		},
+		ensureThread(key) {
+			if (!this.threads[key]) this.threads[key] = []
+			return this.threads[key]
+		},
+		trimThread(key) {
+			const list = this.threads[key] || []
+			if (list.length > 200) list.splice(0, list.length - 200)
+		},
+
+		// ── 交互 ──
+		switchTab(next) {
+			if (this.tab === next) {
+				if (next === 'groups' && this.activeGroupId) this.backToGroups()
+				return
+			}
+			this.tab = next
+			if (next === 'groups') {
+				this.activeGroupId = ''
+				setActiveChatSession('')
+				if (this.groups.length === 0) this.loadMyGroups()
+			} else {
+				setActiveChatSession('lobby')
+				this.clearUnread('lobby')
+				this.loadHallHistory()
+			}
+			this.emojiOpen = false
+			this.scrollToBottom()
+		},
+		onGroupCardTap(group) {
+			if (group.joined) this.enterGroup(group)
+		},
+		joinGroup(group) {
+			if (group.joined || this.joinedGroupMap[String(group.id)]) {
+				group.joined = true
+				this.enterGroup(group)
+				return
+			}
+			if (!this.ensureLogin()) return
+			this.request('joinGroup', { groupId: group.id }).then(() => {
+				this.markGroupJoined(group, true)
+				uni.showToast({ title: this.$t('chat.joinedToast'), icon: 'none' })
+				this.enterGroup(group)
+			}).catch((e) => {
+				const msg = (e && e.message) || ''
+				if (/已在群中|already.*group|joined.*group/i.test(msg)) {
+					// 后端/旧版本认为已在群里：直接按已加入处理并进入
+					this.markGroupJoined(group, false)
+					this.enterGroup(group)
+					return
+				}
+				uni.showToast({ title: msg || this.$t('chat.joinFailed'), icon: 'none' })
+			})
+		},
+		markGroupJoined(group, addMember) {
+			group.joined = true
+			this.joinedGroupMap[String(group.id)] = true
+			if (addMember && !Number(group.members)) group.members = 1
+			else if (addMember) group.members += 1
+			refreshChatGroups()
+			this.subscribeGroup(group.id)
+			this.ensureThread(String(group.id)).push({
+				id: `sys-${Date.now()}`,
+				kind: 'system',
+				text: this.$t('chat.joinedSystem', { name: group.owner })
+			})
+		},
+		enterGroup(group) {
+			this.activeGroupId = group.id
+			setActiveChatSession(String(group.id))
+			this.clearUnread(String(group.id))
+			this.emojiOpen = false
+			this.subscribeGroup(group.id)
+			this.loadGroupHistory(group.id)
+			this.scrollToBottom()
+		},
+		backToGroups() {
+			this.activeGroupId = ''
+			setActiveChatSession('')
+		},
+		toggleEmoji() {
+			this.emojiOpen = !this.emojiOpen
+		},
+		useEmoji(emo) {
+			this.draft = `${this.draft}${emo}`
+		},
+		useQuick(text) {
+			this.draft = this.draft ? `${this.draft} ${text}` : text
+		},
+		send() {
+			const text = this.draft.trim()
+			// 大厅只读：仅群聊可发
+			if (!text || !this.activeGroupId) return
+			if (!this.ensureLogin()) return
+			const groupId = this.activeGroupId
+			const ok = wsClient.send(DEST.CHAT_SEND, { chatType: 2, groupId, content: text })
+			if (!ok) {
+				uni.showToast({ title: this.$t('chat.wsOffline'), icon: 'none' })
+				return
+			}
+			this.draft = ''
+			this.emojiOpen = false
+			// 消息经服务端广播回显，不在此处本地插入，避免重复
+		},
+		// ── 图片 ──
+		chooseImage() {
+			if (!this.activeGroupId) {
+				uni.showToast({ title: this.$t('chat.groupOnlyTip'), icon: 'none' })
+				return
+			}
+			if (!this.ensureLogin()) return
+			const choose = (count) => new Promise((resolve, reject) => {
+				uni.chooseImage({
+					count,
+					sizeType: ['compressed'],
+					sourceType: ['album', 'camera'],
+					success: resolve,
+					fail: reject
+				})
+			})
+			choose(1).then((res) => {
+				const first = res && res.tempFiles && res.tempFiles[0]
+				const paths = (res && res.tempFilePaths) || []
+				const path = first ? (first.path || paths[0]) : paths[0]
+				if (!path) return
+				const blobUrl = String(path).indexOf('blob:') === 0 ? path : ''
+				// H5 适配层返回原始 File，上传要用 File；小程序端只有临时路径，保持原行为
+				const uploadSource = first && first.file ? first.file : path
+				uni.showLoading({ title: this.$t('chat.uploading') })
+				return uploadChatImage(uploadSource).then((data) => {
+					uni.hideLoading()
+					if (blobUrl && URL && URL.revokeObjectURL) URL.revokeObjectURL(blobUrl)
+					this.sendRich({ kind: 'image', url: data.url })
+				}).catch((e) => {
+					uni.hideLoading()
+					if (blobUrl && URL && URL.revokeObjectURL) URL.revokeObjectURL(blobUrl)
+					throw e
+				})
+			}).catch((e) => {
+				uni.hideLoading()
+				if (e && e.message && e.message !== 'chooseImage:cancel') {
+					uni.showToast({ title: e.message, icon: 'none' })
+				}
+			})
+		},
+		sendRich(rich) {
+			if (!this.activeGroupId || !wsClient.isConnected()) {
+				uni.showToast({ title: this.$t('chat.wsOffline'), icon: 'none' })
+				return
+			}
+			wsClient.send(DEST.CHAT_SEND, { chatType: 2, groupId: this.activeGroupId, content: rich })
+			this.emojiOpen = false
+		},
+		previewImage(url) {
+			if (!url) return
+			const urls = this.activeMessages.filter((m) => m.kind === 'image' && m.imageUrl).map((m) => m.imageUrl)
+			uni.previewImage({ current: url, urls: urls.length ? urls : [url] })
+		},
+		// ── 红包 ──
+		grabRedpack(msg) {
+			if (!msg || !msg.redpack) return
+			if (!this.ensureLogin()) return
+			const redpackId = msg.redpack.redpackId
+			if (!redpackId) return
+			uni.showLoading({ title: this.$t('chat.grabbing') })
+			this.request('grabRedpack', { redpackId }, 10000).then((res) => {
+				uni.hideLoading()
+				if (res && res.amount != null) {
+					uni.showModal({
+						title: this.$t('chat.grabSuccess'),
+						content: this.$t('chat.grabAmount', { amount: res.amount }),
+						showCancel: false
+					})
+				}
+			}).catch((e) => {
+				uni.hideLoading()
+				uni.showToast({ title: (e && e.message) || this.$t('chat.grabFailed'), icon: 'none' })
+			})
+		},
+		// ── 注单分享 / 跟投 ──
+		shareBetOrder() {
+			if (!this.activeGroupId) {
+				uni.showToast({ title: this.$t('chat.groupOnlyTip'), icon: 'none' })
+				return
+			}
+			if (!this.ensureLogin()) return
+			uni.showLoading({ title: this.$t('chat.loadingBets') })
+			queryBetList({ pageNo: 1, pageSize: 10 }).then((res) => {
+				uni.hideLoading()
+				const list = this.extractBetRecords(res)
+				if (!list.length) {
+					uni.showToast({ title: this.$t('chat.noBetToShare'), icon: 'none' })
+					return
+				}
+				const items = list.map((o, i) => `${i + 1}. ${o.orderNo || o.batchNo || o.id} · ${o.periodNo || ''} · ${o.totalAmount || ''}`)
+				uni.showActionSheet({
+					itemList: items.slice(0, 6),
+					success: (r) => this.pickBetToShare(list[r.tapIndex])
+				})
+			}).catch(() => {
+				uni.hideLoading()
+				uni.showToast({ title: this.$t('chat.requestFailed'), icon: 'none' })
+			})
+		},
+		extractBetRecords(res) {
+			if (!res) return []
+			if (Array.isArray(res)) return res
+			if (Array.isArray(res.records)) return res.records
+			if (res.result) return this.extractBetRecords(res.result)
+			return []
+		},
+		pickBetToShare(order) {
+			if (!order) return
+			uni.showLoading({ title: this.$t('chat.loadingBets') })
+			queryBetDetailList({ mainId: order.id, pageNo: 1, pageSize: 1 }).then((res) => {
+				uni.hideLoading()
+				const details = this.extractBetRecords(res)
+				const detail = details[0]
+				if (!detail) {
+					uni.showToast({ title: this.$t('chat.noBetToShare'), icon: 'none' })
+					return
+				}
+				let submitItem = null
+				try {
+					submitItem = typeof detail.betNumberJson === 'string'
+						? JSON.parse(detail.betNumberJson) : detail.betNumberJson
+				} catch (e) {}
+				if (!submitItem || !submitItem.playCode) {
+					uni.showToast({ title: this.$t('chat.betShareUnsupported'), icon: 'none' })
+					return
+				}
+				// 补齐金额字段（betNumberJson 里可能没有），供跟投预填
+				if (submitItem.unitAmount == null) submitItem.unitAmount = detail.unitAmount || 1
+				if (submitItem.mpAmount == null) submitItem.mpAmount = detail.mpAmount || 0
+				const playName = submitItem.playCode
+				const summary = this.describeBet(submitItem)
+				this.sendRich({
+					kind: 'bet',
+					orderNo: order.orderNo || '',
+					periodNo: order.periodNo || '',
+					produkCode: order.produkCode || '',
+					playCode: submitItem.playCode,
+					playName,
+					summary,
+					totalAmount: order.totalAmount || detail.totalAmount || '',
+					submitItem
+				})
+			}).catch(() => {
+				uni.hideLoading()
+				uni.showToast({ title: this.$t('chat.requestFailed'), icon: 'none' })
+			})
+		},
+		describeBet(item) {
+			if (!item) return ''
+			const nums = Array.isArray(item.numbers) ? item.numbers.filter((n) => n != null).join('') : ''
+			const base = `${item.playCode || ''} ${nums}`.trim()
+			if (item.packsQuantities && typeof item.packsQuantities === 'object') {
+				const packs = Object.keys(item.packsQuantities).filter((k) => item.packsQuantities[k]).length
+				return `${base} · ${packs} 玩法`
+			}
+			return base
+		},
+		followBet(bet) {
+			if (!bet || !bet.submitItem) {
+				uni.showToast({ title: this.$t('chat.betShareUnsupported'), icon: 'none' })
+				return
+			}
+			if (!this.ensureLogin()) return
+			try {
+				uni.setStorageSync('LIVE_BET_FOLLOW_PREFILL', {
+					createdAt: Date.now(),
+					source: 'chatFollow',
+					bet: { submitItem: bet.submitItem }
+				})
+				const params = buildLiveFollowTrisEntry(bet.submitItem, bet.periodNo)
+				const query = Object.keys(params).map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join('&')
+				uni.navigateTo({ url: `/tris?${query}` })
+			} catch (e) {
+				uni.showToast({ title: this.$t('chat.followFailed'), icon: 'none' })
+			}
+		},
+		scrollToBottom() {
+			this.scrollInto = ''
+			this.$nextTick(() => {
+				this.scrollInto = 'ct-bottom'
+			})
+		},
+		timeFrom(ms) {
+			if (!ms) return ''
+			const d = new Date(Number(ms))
+			if (isNaN(d.getTime())) return ''
+			const pad = (n) => String(n).padStart(2, '0')
+			return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+		},
+		initial(name) {
+			if (!name) return '?'
+			const parts = String(name).trim().split(/\s+/).slice(0, 2)
+			return parts.map((part) => part.charAt(0).toUpperCase()).join('')
+		},
+		avatarStyle(name) {
+			const text = String(name || '?')
+			let hash = 0
+			for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) % 997
+			return { backgroundImage: AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length] }
+		}
+	}
+}
+</script>
+
+<style scoped>
+	/* ── 页面骨架：整页 flex 纵向，中间 scroll-view 吃掉剩余高度，输入区永远贴底。
+	   注意高度用 --real-vh（项目里统一处理 H5 地址栏/键盘变化），不要写死 100vh。 ── */
+	.chat-page {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		width: 100%;
+		height: var(--real-vh, 100vh);
+		overflow: hidden;
+		background: #07080b;
+	}
+
+	.ct-bg {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 0;
+		pointer-events: none;
+		background:
+			radial-gradient(120% 40% at 50% -6%, rgba(229, 184, 75, 0.16) 0%, rgba(229, 184, 75, 0.05) 38%, rgba(7, 8, 11, 0) 72%),
+			linear-gradient(180deg, #0b0d12 0%, #07080b 42%, #050608 100%);
+	}
+
+	/* ── 页头 ── */
+	.ct-header {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		flex: none;
+		box-sizing: border-box;
+		padding: calc(env(safe-area-inset-top) + 22rpx) 24rpx 16rpx;
+	}
+
+	.ct-icon-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 64rpx;
+		height: 64rpx;
+		margin: 0;
+		padding: 0;
+		border: 1rpx solid rgba(229, 184, 75, 0.24);
+		border-radius: 50%;
+		background: rgba(229, 184, 75, 0.1);
+	}
+
+	.ct-icon-btn::after {
+		display: none;
+	}
+
+	/* 关闭新消息提醒后置灰，仍可点回来 */
+	.ct-icon-btn.is-muted {
+		opacity: 0.55;
+	}
+
+	.ct-head-copy {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		align-items: center;
+	}
+
+	.ct-title {
+		color: #F6EFDF;
+		font-size: 34rpx;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 0.5rpx;
+	}
+
+	.ct-status {
+		display: flex;
+		align-items: center;
+		margin-top: 4rpx;
+	}
+
+	.ct-status-dot {
+		width: 10rpx;
+		height: 10rpx;
+		margin-right: 8rpx;
+		border-radius: 50%;
+		background: #3ddc84;
+		box-shadow: 0 0 10rpx rgba(61, 220, 132, 0.8);
+	}
+
+	.ct-status-text {
+		color: #8E8578;
+		font-size: 21rpx;
+		line-height: 1.2;
+	}
+
+	/* ── 分段控件 ── */
+	.ct-tabs {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		flex: none;
+		box-sizing: border-box;
+		margin: 8rpx 24rpx 0;
+		padding: 6rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.045);
+	}
+
+	.ct-tab {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: 1;
+		height: 68rpx;
+		border-radius: 15rpx;
+	}
+
+	.ct-tab.is-on {
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		box-shadow: 0 6rpx 16rpx rgba(217, 162, 60, 0.28);
+	}
+
+	.ct-tab-text {
+		color: #9A9184;
+		font-size: 25rpx;
+		font-weight: 600;
+		line-height: 1;
+	}
+
+	.ct-tab.is-on .ct-tab-text {
+		color: #241A05;
+		font-weight: 800;
+	}
+
+	.ct-tab-badge {
+		min-width: 30rpx;
+		margin-left: 8rpx;
+		padding: 0 8rpx;
+		border-radius: 15rpx;
+		color: #E5B84B;
+		font-size: 19rpx;
+		font-weight: 800;
+		line-height: 30rpx;
+		text-align: center;
+		background: rgba(229, 184, 75, 0.16);
+	}
+
+	.ct-tab.is-on .ct-tab-badge {
+		color: #241A05;
+		background: rgba(36, 26, 5, 0.18);
+	}
+
+	/* 未读红点：无论是否选中都用高对比红色，避免被选中态的深色背景吃掉 */
+	.ct-tab-badge.is-unread,
+	.ct-tab.is-on .ct-tab-badge.is-unread {
+		color: #FFF;
+		background: #E0453A;
+		box-shadow: 0 0 0 2rpx rgba(224, 69, 58, 0.2);
+	}
+
+	/* ── 滚动区 ── */
+	.ct-scroll {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.ct-thread {
+		box-sizing: border-box;
+		padding: 20rpx 24rpx 0;
+	}
+
+	.ct-pad {
+		height: 40rpx;
+	}
+
+	/* 大厅顶部的公告条 */
+	.ct-notice {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		margin-bottom: 20rpx;
+		padding: 18rpx 20rpx;
+		border: 1rpx solid rgba(229, 184, 75, 0.18);
+		border-radius: 16rpx;
+		background: rgba(229, 184, 75, 0.08);
+	}
+
+	.ct-notice .uni-icons {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		line-height: 1;
+	}
+
+	.ct-notice-text {
+		flex: 1;
+		margin-left: 12rpx;
+		color: #C4B392;
+		font-size: 22rpx;
+		line-height: 1.45;
+	}
+
+	/* 时间分隔 / 系统消息 */
+	.ct-time-pill {
+		align-self: center;
+		margin: 8rpx auto 22rpx;
+		padding: 6rpx 18rpx;
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.ct-time-text {
+		color: #7E776C;
+		font-size: 20rpx;
+		line-height: 1.2;
+	}
+
+	.ct-sys {
+		display: flex;
+		align-items: center;
+		align-self: center;
+		box-sizing: border-box;
+		max-width: 86%;
+		margin: 0 auto 24rpx;
+		padding: 10rpx 20rpx;
+		border-radius: 16rpx;
+		background: rgba(229, 184, 75, 0.1);
+	}
+
+	.ct-sys-text {
+		margin-left: 10rpx;
+		color: #BFAE8C;
+		font-size: 21rpx;
+		line-height: 1.45;
+		text-align: center;
+	}
+
+	/* 消息行 */
+	.ct-msg-row {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.ct-msg {
+		display: flex;
+		align-items: flex-start;
+		margin-bottom: 26rpx;
+	}
+
+	.ct-msg.is-self {
+		flex-direction: row-reverse;
+	}
+
+	.ct-ava {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 68rpx;
+		height: 68rpx;
+		border-radius: 50%;
+		background-color: #1b1d24;
+		box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.1);
+	}
+
+	.ct-ava.is-host {
+		box-shadow: 0 0 0 2rpx rgba(229, 184, 75, 0.85);
+	}
+
+	.ct-ava.is-lg {
+		width: 92rpx;
+		height: 92rpx;
+	}
+
+	.ct-ava-text {
+		color: rgba(20, 16, 8, 0.92);
+		font-size: 24rpx;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: 0.5rpx;
+	}
+
+	.ct-ava.is-lg .ct-ava-text {
+		font-size: 30rpx;
+	}
+
+	.ct-online-dot {
+		position: absolute;
+		right: -2rpx;
+		bottom: 2rpx;
+		width: 20rpx;
+		height: 20rpx;
+		border: 3rpx solid #0a0c10;
+		border-radius: 50%;
+		background: #3ddc84;
+	}
+
+	.ct-msg-main {
+		display: flex;
+		flex-direction: column;
+		/* flex-start 而不是默认 stretch：气泡按内容宽度收缩，
+		   否则每条消息都会被撑成整行宽，短句也占满一行 */
+		align-items: flex-start;
+		flex: 1;
+		min-width: 0;
+		margin: 0 16rpx;
+	}
+
+	.ct-msg.is-self .ct-msg-main {
+		align-items: flex-end;
+	}
+
+	.ct-msg-top {
+		display: flex;
+		align-items: center;
+		margin-bottom: 8rpx;
+	}
+
+	.ct-msg-name {
+		max-width: 240rpx;
+		overflow: hidden;
+		color: #AFA595;
+		font-size: 22rpx;
+		line-height: 1.2;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.ct-role {
+		margin-left: 8rpx;
+		padding: 0 8rpx;
+		border-radius: 6rpx;
+		color: #9FB4C8;
+		font-size: 17rpx;
+		font-weight: 700;
+		line-height: 26rpx;
+		background: rgba(127, 168, 232, 0.16);
+	}
+
+	.ct-role.is-host {
+		color: #241A05;
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+	}
+
+	.ct-role.is-vip {
+		color: #F0C868;
+		background: rgba(229, 184, 75, 0.14);
+	}
+
+	.ct-bubble {
+		max-width: 100%;
+		padding: 16rpx 22rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border-radius: 6rpx 20rpx 20rpx 20rpx;
+		background: rgba(255, 255, 255, 0.062);
+	}
+
+	.ct-bubble.is-host {
+		border-color: rgba(229, 184, 75, 0.3);
+		background: rgba(229, 184, 75, 0.1);
+	}
+
+	.ct-bubble.is-self {
+		border-color: rgba(240, 205, 120, 0.4);
+		border-radius: 20rpx 6rpx 20rpx 20rpx;
+		background: linear-gradient(180deg, #F2CB70, #DCA43E);
+	}
+
+	.ct-bubble-text {
+		color: #EDE6DA;
+		font-size: 26rpx;
+		line-height: 1.48;
+		word-break: break-word;
+	}
+
+	/* 图片消息：气泡收紧留白，图片自适应宽度、限制最大尺寸 */
+	.ct-bubble.is-image {
+		padding: 6rpx;
+	}
+
+	.ct-bubble-img {
+		display: block;
+		width: 320rpx;
+		max-width: 100%;
+		border-radius: 4rpx 16rpx 16rpx 16rpx;
+		background: rgba(0, 0, 0, 0.25);
+	}
+
+	/* 红包卡片 */
+	.ct-redpack {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		width: 380rpx;
+		max-width: 100%;
+		padding: 20rpx 22rpx;
+		border-radius: 12rpx;
+		background: linear-gradient(135deg, #E85C4A, #C9302C);
+		box-shadow: 0 6rpx 20rpx rgba(200, 40, 30, 0.25);
+	}
+	.ct-redpack-ico {
+		font-size: 52rpx;
+		line-height: 1;
+	}
+	.ct-redpack-body {
+		display: flex;
+		flex-direction: column;
+		gap: 8rpx;
+		min-width: 0;
+	}
+	.ct-redpack-greet {
+		color: #FFF4E0;
+		font-size: 26rpx;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+	.ct-redpack-tip {
+		color: rgba(255, 244, 224, 0.85);
+		font-size: 20rpx;
+	}
+	.ct-redpack-grab {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		padding: 10rpx 16rpx;
+		border-radius: 20rpx;
+		background: rgba(229, 184, 75, 0.12);
+	}
+	.ct-redpack-grab-text {
+		color: #E5B84B;
+		font-size: 22rpx;
+	}
+
+	/* 中奖播报 */
+	.ct-win-msg {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		padding: 12rpx 18rpx;
+		border: 1rpx solid rgba(229, 184, 75, 0.35);
+		border-radius: 12rpx;
+		background: linear-gradient(90deg, rgba(229, 184, 75, 0.18), rgba(229, 184, 75, 0.05));
+	}
+	.ct-win-ico {
+		font-size: 30rpx;
+	}
+	.ct-win-text {
+		color: #F0D68A;
+		font-size: 24rpx;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	/* 注单分享卡片 */
+	.ct-bet-card {
+		width: 380rpx;
+		max-width: 100%;
+		padding: 18rpx 20rpx;
+		border: 1rpx solid rgba(240, 205, 120, 0.35);
+		border-radius: 12rpx;
+		background: linear-gradient(160deg, rgba(240, 205, 120, 0.16), rgba(7, 8, 11, 0.4));
+	}
+	.ct-bet-head {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+	}
+	.ct-bet-ico {
+		font-size: 26rpx;
+	}
+	.ct-bet-title {
+		color: #F0CD78;
+		font-size: 24rpx;
+		font-weight: 700;
+	}
+	.ct-bet-summary {
+		display: block;
+		margin: 12rpx 0;
+		color: #EDE6DA;
+		font-size: 24rpx;
+		line-height: 1.4;
+		word-break: break-all;
+	}
+	.ct-bet-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.ct-bet-period {
+		color: #9C9282;
+		font-size: 20rpx;
+	}
+	.ct-bet-follow {
+		color: #241A05;
+		background: #E5B84B;
+		padding: 6rpx 16rpx;
+		border-radius: 20rpx;
+		font-size: 20rpx;
+		font-weight: 700;
+	}
+
+	.ct-bubble.is-self .ct-bubble-text {
+		color: #221906;
+		font-weight: 500;
+	}
+
+	.ct-msg-time {
+		margin-top: 6rpx;
+		color: #625C53;
+		font-size: 18rpx;
+		line-height: 1.2;
+	}
+
+	/* 空态 */
+	.ct-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 90rpx 0 40rpx;
+	}
+
+	.ct-empty-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 88rpx;
+		height: 88rpx;
+		margin-bottom: 18rpx;
+		border: 1rpx solid rgba(229, 184, 75, 0.22);
+		border-radius: 50%;
+		background: rgba(229, 184, 75, 0.08);
+	}
+
+	.ct-empty-title {
+		color: #C9BEA9;
+		font-size: 26rpx;
+		font-weight: 600;
+	}
+
+	.ct-empty-desc {
+		margin-top: 8rpx;
+		color: #7C7468;
+		font-size: 22rpx;
+	}
+
+	/* ── 群列表 ── */
+	.ct-groups {
+		box-sizing: border-box;
+		padding: 20rpx 24rpx 0;
+	}
+
+	.ct-groups-hero {
+		display: flex;
+		align-items: center;
+		margin-bottom: 22rpx;
+		padding: 22rpx 22rpx;
+		border: 1rpx solid rgba(229, 184, 75, 0.16);
+		border-radius: 20rpx;
+		background: linear-gradient(135deg, rgba(229, 184, 75, 0.13), rgba(229, 184, 75, 0.03));
+	}
+
+	.ct-groups-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 76rpx;
+		height: 76rpx;
+		border-radius: 22rpx;
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+	}
+
+	.ct-groups-hero-copy {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		margin-left: 18rpx;
+	}
+
+	.ct-groups-title {
+		color: #F0E4CB;
+		font-size: 27rpx;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	.ct-groups-desc {
+		margin-top: 6rpx;
+		color: #9A8F7E;
+		font-size: 21rpx;
+		line-height: 1.45;
+	}
+
+	.ct-group-search {
+		display: flex;
+		align-items: center;
+		gap: 12rpx;
+		margin: 8rpx 0 20rpx;
+		padding: 8rpx 12rpx;
+		background: rgba(255, 255, 255, 0.045);
+		border: 1rpx solid rgba(229, 184, 75, 0.16);
+		border-radius: 30rpx;
+	}
+
+	.ct-group-search-input {
+		flex: 1;
+		box-sizing: border-box;
+		min-width: 0;
+		height: 56rpx;
+		padding: 0 8rpx;
+		border: none;
+		outline: none;
+		color: #F0E4CB;
+		font-size: 23rpx;
+		line-height: 56rpx;
+		background: transparent;
+	}
+
+	.ct-group-search-input ::v-deep .uni-input-wrapper,
+	.ct-group-search-input ::v-deep .uni-input-input {
+		border: none;
+		outline: none;
+		background: transparent;
+	}
+
+	.ct-group-search-btn {
+		flex: 0 0 auto;
+		padding: 10rpx 24rpx;
+		background: linear-gradient(135deg, #F5CE72, #D9A23C);
+		border-radius: 30rpx;
+	}
+
+	.ct-group-search-btn-text {
+		color: #241A05;
+		font-size: 21rpx;
+		font-weight: 700;
+	}
+
+	.ct-search-hint {
+		display: block;
+		margin: -8rpx 0 16rpx;
+		color: #E5B84B;
+		font-size: 20rpx;
+		text-align: right;
+	}
+
+	.ct-groups-empty {
+		display: block;
+		margin: 24rpx 0 12rpx;
+		color: #9C9282;
+		font-size: 24rpx;
+		text-align: center;
+	}
+
+	.ct-group-card {
+		margin-bottom: 18rpx;
+		padding: 22rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border-radius: 20rpx;
+		background: rgba(255, 255, 255, 0.045);
+	}
+
+	.ct-group-top {
+		display: flex;
+		align-items: center;
+	}
+
+	.ct-group-copy {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
+		margin: 0 16rpx;
+	}
+
+	.ct-group-name-row {
+		display: flex;
+		align-items: center;
+	}
+
+	.ct-group-name {
+		max-width: 300rpx;
+		overflow: hidden;
+		color: #F1E7D5;
+		font-size: 27rpx;
+		font-weight: 700;
+		line-height: 1.25;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.ct-group-joined {
+		margin-left: 8rpx;
+		color: #3ddc84;
+		font-size: 22rpx;
+		font-weight: 800;
+	}
+
+	.ct-group-unread {
+		min-width: 30rpx;
+		margin-left: 10rpx;
+		padding: 0 8rpx;
+		border-radius: 15rpx;
+		color: #FFF;
+		font-size: 18rpx;
+		font-weight: 800;
+		line-height: 30rpx;
+		text-align: center;
+		background: #E0453A;
+	}
+
+	.ct-group-meta {
+		display: flex;
+		align-items: center;
+		margin-top: 8rpx;
+	}
+
+	.ct-group-host {
+		color: #B4A480;
+		font-size: 21rpx;
+	}
+
+	.ct-group-sep {
+		margin: 0 6rpx;
+		color: #5C564C;
+		font-size: 21rpx;
+	}
+
+	.ct-group-members {
+		color: #7E776C;
+		font-size: 21rpx;
+	}
+
+	.ct-join {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		min-width: 132rpx;
+		height: 60rpx;
+		padding: 0 20rpx;
+		border-radius: 30rpx;
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		box-shadow: 0 6rpx 14rpx rgba(217, 162, 60, 0.24);
+	}
+
+	.ct-join.is-joined {
+		border: 1rpx solid rgba(229, 184, 75, 0.34);
+		background: rgba(229, 184, 75, 0.12);
+		box-shadow: none;
+	}
+
+	.ct-join-text {
+		color: #241A05;
+		font-size: 23rpx;
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.ct-join.is-joined .ct-join-text {
+		color: #E5B84B;
+	}
+
+	.ct-group-desc {
+		margin-top: 14rpx;
+		color: #8B8377;
+		font-size: 22rpx;
+		line-height: 1.5;
+	}
+
+	.ct-groups-foot {
+		display: block;
+		padding: 6rpx 4rpx 0;
+		color: #625C53;
+		font-size: 20rpx;
+		line-height: 1.5;
+		text-align: center;
+	}
+
+	/* 进群后的房间条 */
+	.ct-room-bar {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		flex: none;
+		box-sizing: border-box;
+		margin: 16rpx 24rpx 0;
+		padding: 12rpx 18rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.045);
+	}
+
+	.ct-room-back {
+		display: flex;
+		align-items: center;
+		flex: none;
+		padding-right: 12rpx;
+	}
+
+	.ct-room-back-text {
+		margin-left: 2rpx;
+		color: #E5B84B;
+		font-size: 21rpx;
+	}
+
+	.ct-room-name {
+		flex: 1;
+		overflow: hidden;
+		color: #EFE5D2;
+		font-size: 24rpx;
+		font-weight: 600;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.ct-room-meta {
+		flex: none;
+		margin-left: 10rpx;
+		color: #7E776C;
+		font-size: 20rpx;
+	}
+
+	/* ── 输入区 ── */
+	.ct-composer {
+		position: relative;
+		z-index: 4;
+		flex: none;
+		box-sizing: border-box;
+		padding: 12rpx 20rpx 0;
+		border-top: 1rpx solid rgba(255, 255, 255, 0.06);
+		background: rgba(10, 12, 17, 0.94);
+		backdrop-filter: blur(14rpx);
+	}
+
+	.ct-quick {
+		width: 100%;
+		white-space: nowrap;
+	}
+
+	.ct-quick-row {
+		display: inline-flex;
+		align-items: center;
+		padding-bottom: 10rpx;
+	}
+
+	.ct-quick-chip {
+		margin-right: 12rpx;
+		padding: 8rpx 18rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 26rpx;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.ct-quick-text {
+		color: #A79C8B;
+		font-size: 21rpx;
+		line-height: 1.2;
+	}
+
+	.ct-emoji {
+		display: flex;
+		flex-wrap: wrap;
+		box-sizing: border-box;
+		margin-bottom: 10rpx;
+		padding: 14rpx 10rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.06);
+		border-radius: 16rpx;
+		background: rgba(255, 255, 255, 0.035);
+	}
+
+	.ct-emoji-item {
+		width: 12.5%;
+		padding: 8rpx 0;
+		font-size: 38rpx;
+		line-height: 1.2;
+		text-align: center;
+	}
+
+	.ct-input-row {
+		display: flex;
+		align-items: center;
+	}
+
+	.ct-emoji-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 72rpx;
+		height: 72rpx;
+		margin-right: 12rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.ct-emoji-btn.is-on {
+		border-color: transparent;
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+	}
+
+	.ct-input {
+		flex: 1;
+		box-sizing: border-box;
+		height: 76rpx;
+		min-width: 0;
+		padding: 0 24rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		outline: none;
+		border-radius: 38rpx;
+		color: #EDE6DA;
+		font-size: 26rpx;
+		line-height: 76rpx;
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.ct-input ::v-deep .uni-input-wrapper,
+	.ct-input ::v-deep .uni-input-input {
+		border: none;
+		outline: none;
+		background: transparent;
+	}
+
+	.ct-input-ph {
+		color: #6C665C;
+		font-size: 25rpx;
+	}
+
+	.ct-send {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 76rpx;
+		height: 76rpx;
+		margin-left: 12rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.ct-send.is-on {
+		border-color: transparent;
+		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		box-shadow: 0 6rpx 16rpx rgba(217, 162, 60, 0.3);
+	}
+
+	.ct-safe {
+		height: calc(env(safe-area-inset-bottom) + 14rpx);
+	}
+
+	/* 宽屏（PC 壳）收一下：聊天流铺满 1900px 会很散，气泡也拉得离谱。
+	   只做居中定宽，两侧留给页面底色，不额外加边框。 */
+	@media (min-width: 900px) {
+		.chat-page {
+			max-width: 560px;
+			margin: 0 auto;
+			box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+		}
+	}
+</style>

@@ -90,20 +90,33 @@
 				<view class="menu-section">
 					<text class="section-title">{{ $t('drawer.sections.more') }}</text>
 					<view class="menu-card">
-						<!-- 语言 -->
-						<view class="menu-row is-last" @tap="langModalVisible = true">
-							<view class="row-icon is-blue">
-								<uni-icons custom-prefix="iconfont" type="icon-yuyanqiehuan" size="18" color="currentColor"></uni-icons>
-							</view>
-							<view class="row-copy">
-								<text class="row-title">{{ $t('drawer.items.language') }}</text>
-							</view>
-							<view class="row-meta-wrap">
-								<image class="row-meta-flag" :src="getLocaleFlag(currentLocale)" mode="aspectFit"></image>
-								<text class="row-meta">{{ currentLocaleLabel }}</text>
-							</view>
-							<view class="row-arrow"></view>
+					<!-- 聊天消息提醒开关 -->
+					<view class="menu-row" @tap="toggleChatReminder">
+						<view class="row-icon is-gold">
+							<uni-icons type="chatbubble" size="18" color="currentColor"></uni-icons>
 						</view>
+						<view class="row-copy">
+							<text class="row-title">{{ $t('chat.chatReminder') }}</text>
+							<text class="row-desc">{{ $t('chat.chatReminderDesc') }}</text>
+						</view>
+						<view :class="['toggle-switch', { 'is-on': chatReminderEnabled }]">
+							<view class="toggle-knob"></view>
+						</view>
+					</view>
+					<!-- 语言 -->
+					<view class="menu-row is-last" @tap="langModalVisible = true">
+						<view class="row-icon is-blue">
+							<uni-icons custom-prefix="iconfont" type="icon-yuyanqiehuan" size="18" color="currentColor"></uni-icons>
+						</view>
+						<view class="row-copy">
+							<text class="row-title">{{ $t('drawer.items.language') }}</text>
+						</view>
+						<view class="row-meta-wrap">
+							<image class="row-meta-flag" :src="getLocaleFlag(currentLocale)" mode="aspectFit"></image>
+							<text class="row-meta">{{ currentLocaleLabel }}</text>
+						</view>
+						<view class="row-arrow"></view>
+					</view>
 					</view>
 				</view>
 
@@ -123,6 +136,7 @@
 <script>
 	import { getLocaleFlag } from '@/utils/locale-flag.js'
 	import LanguageModal from '@/components/language-modal/language-modal.vue'
+	import { bindReminder, setReminderEnabled } from '@/utils/chat-notification.js'
 
 	export default {
 		name: 'SettingsPage',
@@ -132,7 +146,9 @@
 		data() {
 			return {
 				currentLocale: '',
-				langModalVisible: false
+				langModalVisible: false,
+				chatReminderEnabled: true,
+				offChatReminder: null
 			}
 		},
 		computed: {
@@ -180,6 +196,10 @@
 		},
 		created() {
 			this.syncLocale()
+			this.offChatReminder = bindReminder((enabled) => { this.chatReminderEnabled = enabled })
+		},
+		beforeUnmount() {
+			if (this.offChatReminder) this.offChatReminder()
 		},
 		onLoad() {
 			this.syncLocale()
@@ -196,6 +216,11 @@
 			getLocaleFlag,
 			syncLocale() {
 				this.currentLocale = this.$getLocale()
+			},
+			toggleChatReminder() {
+				const next = !this.chatReminderEnabled
+				setReminderEnabled(next)
+				uni.showToast({ title: next ? this.$t('chat.reminderOn') : this.$t('chat.reminderOff'), icon: 'none' })
 			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
@@ -471,6 +496,36 @@
 		font-size: 21rpx;
 		font-weight: 700;
 		line-height: 1.32;
+	}
+
+	/* 聊天提醒开关 */
+	.toggle-switch {
+		flex-shrink: 0;
+		box-sizing: border-box;
+		width: 76rpx;
+		height: 42rpx;
+		margin-left: auto;
+		padding: 4rpx;
+		border-radius: 21rpx;
+		background: rgba(255, 255, 255, 0.12);
+		transition: background 0.2s ease;
+	}
+
+	.toggle-switch.is-on {
+		background: #d9a23c;
+	}
+
+	.toggle-knob {
+		width: 34rpx;
+		height: 34rpx;
+		border-radius: 50%;
+		background: #f6efdf;
+		box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.25);
+		transition: transform 0.2s ease;
+	}
+
+	.toggle-switch.is-on .toggle-knob {
+		transform: translateX(34rpx);
 	}
 
 	.row-meta {

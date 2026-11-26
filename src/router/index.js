@@ -27,6 +27,8 @@ const stackChildren = [
   { path: 'recharge', name: 'Recharge', component: page('recharge/index'), meta: { hideTabbar: true } },
   { path: 'withdraw', name: 'Withdraw', component: page('withdraw/index'), meta: { hideTabbar: true } },
   { path: 'messages', name: 'Messages', component: page('messages/index'), meta: { hideTabbar: true } },
+  // 在线聊天室（大厅 + 群主群，当前为纯界面，未接接口）
+  { path: 'chat', name: 'Chat', component: page('chat/index'), meta: { hideTabbar: true } },
   { path: 'settings', name: 'Settings', component: page('settings/index'), meta: { hideTabbar: true } },
   { path: 'profile', name: 'Profile', component: page('profile/index'), meta: { hideTabbar: true } },
   { path: 'vip', name: 'Vip', component: page('vip/index'), meta: { hideTabbar: true } },

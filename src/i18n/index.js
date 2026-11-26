@@ -8,8 +8,10 @@ export const DEFAULT_LOCALE = 'es-MX'
 export const LOCALE_STORAGE_KEY = 'app_locale'
 
 // 暂不对外提供的语言：只从选择列表里摘掉，语言包与加载器全部保留。
-// 需要恢复中文时，把 'zh-CN' 从下面数组里删掉即可（选择列表自动带回来），其余代码不用动。
-const HIDDEN_LOCALES = ['zh-CN']
+// 中文只在本地开发时可见（npm run dev），打包出来的线上产物一律不提供。
+// 调试线上包时要临时看中文，把 HIDDEN_LOCALES 手动置空即可，其余代码不用动。
+const IS_PROD = process.env.NODE_ENV === 'production'
+const HIDDEN_LOCALES = IS_PROD ? ['zh-CN'] : []
 
 function isHiddenLocale(locale) {
   return HIDDEN_LOCALES.indexOf(locale) > -1
