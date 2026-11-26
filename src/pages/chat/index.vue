@@ -14,25 +14,19 @@
 					<text class="ct-status-text">{{ $t('chat.online', { count: onlineCount }) }}</text>
 				</view>
 			</view>
-			<button
-				class="ct-icon-btn"
-				:class="{ 'is-muted': !chatReminderEnabled }"
-				:aria-label="$t('chat.chatReminder')"
-				@tap="toggleChatReminder"
-			>
-				<uni-icons type="notification" size="17" :color="chatReminderEnabled ? '#E5B84B' : '#8C8275'"></uni-icons>
-			</button>
+			<!-- 右侧同宽占位：标题保持视觉居中（原消息提醒铃铛已移除） -->
+			<view class="ct-icon-ph"></view>
 		</view>
 
 		<!-- 分段：大厅 / 群组 -->
 		<view class="ct-tabs">
 			<view :class="['ct-tab', { 'is-on': tab === 'lobby' }]" @tap="switchTab('lobby')">
 				<text class="ct-tab-text">{{ $t('chat.tabLobby') }}</text>
-				<text v-if="chatReminderEnabled && lobbyUnread" class="ct-tab-badge is-unread">{{ formatUnread(lobbyUnread) }}</text>
+				<text v-if="lobbyUnread" class="ct-tab-badge is-unread">{{ formatUnread(lobbyUnread) }}</text>
 			</view>
 			<view :class="['ct-tab', { 'is-on': tab === 'groups' }]" @tap="switchTab('groups')">
 				<text class="ct-tab-text">{{ $t('chat.tabGroups') }}</text>
-				<text v-if="chatReminderEnabled && groupUnread" class="ct-tab-badge is-unread">{{ formatUnread(groupUnread) }}</text>
+				<text v-if="groupUnread" class="ct-tab-badge is-unread">{{ formatUnread(groupUnread) }}</text>
 				<text v-else-if="joinedCount" class="ct-tab-badge">{{ joinedCount }}</text>
 			</view>
 		</view>
@@ -73,18 +67,18 @@
 					@tap="onGroupCardTap(group)"
 				>
 					<view class="ct-group-top">
-						<view class="ct-ava is-lg" :style="avatarStyle(group.owner)">
-							<text class="ct-ava-text">{{ initial(group.owner) }}</text>
+						<view class="ct-ava is-lg" :style="avatarStyle(group.name)">
+							<text class="ct-ava-text">{{ initial(group.name) }}</text>
 							<view v-if="group.online" class="ct-online-dot"></view>
 						</view>
 						<view class="ct-group-copy">
 							<view class="ct-group-name-row">
 								<text class="ct-group-name">{{ group.name }}</text>
 								<text v-if="group.joined" class="ct-group-joined">✓</text>
-								<text v-if="chatReminderEnabled && unreadOf(group.id)" class="ct-group-unread">{{ formatUnread(unreadOf(group.id)) }}</text>
+								<text v-if="unreadOf(group.id)" class="ct-group-unread">{{ formatUnread(unreadOf(group.id)) }}</text>
 							</view>
 							<view class="ct-group-meta">
-								<text class="ct-group-host">{{ group.owner }}</text>
+								<text class="ct-group-host">{{ $t('chat.officialGroup') }}</text>
 								<text class="ct-group-sep">·</text>
 								<text class="ct-group-members">{{ $t('chat.members', { n: group.members }) }}</text>
 							</view>
@@ -112,6 +106,12 @@
 				<text class="ct-room-meta">{{ $t('chat.members', { n: activeGroup.members }) }}</text>
 			</view>
 
+			<!-- 大厅公告：固定在滚动区外面，不随消息滚走 -->
+			<view v-if="tab === 'lobby'" class="ct-notice is-fixed">
+				<uni-icons type="info" size="13" color="#E5B84B"></uni-icons>
+				<text class="ct-notice-text">{{ $t('chat.notice') }}</text>
+			</view>
+
 			<scroll-view
 				scroll-y
 				class="ct-scroll"
@@ -120,11 +120,6 @@
 				:show-scrollbar="false"
 			>
 				<view class="ct-thread">
-					<view v-if="tab === 'lobby'" class="ct-notice">
-						<uni-icons type="info" size="13" color="#E5B84B"></uni-icons>
-						<text class="ct-notice-text">{{ $t('chat.notice') }}</text>
-					</view>
-
 					<view v-for="msg in activeMessages" :key="msg.id" class="ct-msg-row">
 						<view v-if="msg.kind === 'time'" class="ct-time-pill">
 							<text class="ct-time-text">{{ msg.text }}</text>
@@ -136,22 +131,25 @@
 						</view>
 
 						<view v-else :class="['ct-msg', { 'is-self': msg.self }]">
-							<view :class="['ct-ava', { 'is-host': msg.role === 'host' && !msg.self }]" :style="avatarStyle(msg.self ? myName : msg.name)">
+							<view :class="['ct-ava', { 'is-admin': msg.role === 'admin' && !msg.self }]" :style="avatarStyle(msg.self ? myName : msg.name)">
 								<text class="ct-ava-text">{{ initial(msg.self ? myName : msg.name) }}</text>
 							</view>
 							<view class="ct-msg-main">
 								<view v-if="!msg.self" class="ct-msg-top">
 									<text class="ct-msg-name">{{ msg.name }}</text>
-									<text v-if="msg.role === 'host'" class="ct-role is-host">{{ $t('chat.hostTag') }}</text>
-									<text v-else-if="msg.role === 'admin'" class="ct-role">{{ $t('chat.adminTag') }}</text>
+									<text v-if="msg.role === 'admin'" class="ct-role is-admin">{{ $t('chat.adminTag') }}</text>
 									<text v-if="msg.vip" class="ct-role is-vip">VIP {{ msg.vip }}</text>
 								</view>
 								<view v-if="msg.kind === 'redpack'" class="ct-redpack" @tap="grabRedpack(msg)">
-									<view class="ct-redpack-ico">🧧</view>
-									<view class="ct-redpack-body">
+									<view class="ct-redpack-main">
+										<view class="ct-redpack-ico">
+											<view class="ct-redpack-seal">
+												<text class="ct-redpack-fu">{{ $t('chat.redpackSeal') }}</text>
+											</view>
+										</view>
 										<text class="ct-redpack-greet">{{ msg.redpack.greeting || $t('chat.redpackDefaultGreet') }}</text>
-										<text class="ct-redpack-tip">{{ $t('chat.tapToGrab') }}</text>
 									</view>
+									<text class="ct-redpack-tip">{{ $t('chat.tapToGrab') }}</text>
 								</view>
 								<view v-else-if="msg.kind === 'redpackGrab'" class="ct-redpack-grab">
 									<uni-icons type="gift" size="14" color="#E5B84B"></uni-icons>
@@ -172,7 +170,7 @@
 										<text class="ct-bet-follow">{{ $t('chat.followBet') }} →</text>
 									</view>
 								</view>
-								<view v-else :class="['ct-bubble', { 'is-self': msg.self, 'is-host': msg.role === 'host' && !msg.self, 'is-image': msg.kind === 'image' }]">
+								<view v-else :class="['ct-bubble', { 'is-self': msg.self, 'is-admin': msg.role === 'admin' && !msg.self, 'is-image': msg.kind === 'image' }]">
 									<image
 										v-if="msg.kind === 'image' && msg.imageUrl"
 										class="ct-bubble-img"
@@ -240,13 +238,43 @@
 			</view>
 			<view class="ct-safe"></view>
 		</view>
+
+		<!-- ── 红包打开浮层（仿微信红包） ── -->
+		<view v-if="redpackView.open" class="ct-rp-mask" @tap="closeRedpack" @touchmove.stop.prevent>
+			<view class="ct-rp-panel" @tap.stop>
+				<view class="ct-rp-head">
+					<view class="ct-rp-ava" :style="avatarStyle(redpackView.sender)">
+						<text class="ct-rp-ava-text">{{ initial(redpackView.sender) }}</text>
+					</view>
+					<text class="ct-rp-from">{{ $t('chat.redpackFrom', { name: redpackView.sender }) }}</text>
+				</view>
+
+				<text class="ct-rp-greet">{{ redpackView.greeting }}</text>
+
+				<view class="ct-rp-state">
+					<text v-if="redpackView.loading" class="ct-rp-tip">{{ $t('chat.grabbing') }}</text>
+					<template v-else-if="redpackView.state === 'success'">
+						<view class="ct-rp-amount-row">
+							<text class="ct-rp-cur">{{ currencySymbol }}</text>
+							<text class="ct-rp-amount">{{ redpackView.amount }}</text>
+						</view>
+						<text class="ct-rp-tip is-foot">{{ redpackView.already ? $t('chat.redpackGrabbed') : $t('chat.redpackSaved') }}</text>
+					</template>
+					<text v-else class="ct-rp-empty">{{ redpackView.message }}</text>
+				</view>
+			</view>
+
+			<view class="ct-rp-close" @tap.stop="closeRedpack">
+				<uni-icons type="closeempty" size="20" color="#F7D9A8"></uni-icons>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script>
 import { navigateBackWithProgress } from '@/utils/route-progress.js'
 import { wsClient } from '@/utils/ws-client.js'
-import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
+import { getAuthSession, isLoggedIn, CURRENCY_SYMBOL } from '@/utils/auth-storage.js'
 import { uploadChatImage } from '@/api/chat-upload.js'
 import { queryBetList, queryBetDetailList } from '@/api/bet.js'
 import { buildLiveFollowTrisEntry } from '@/utils/live-bet-follow.js'
@@ -255,10 +283,7 @@ import {
 	clearUnread as clearUnreadGlobal,
 	setActiveChatSession,
 	refreshChatGroups,
-	bindReminder,
-	isReminderEnabled,
-	setReminderEnabled,
-	markLobbyRead
+	markChatReadFromList
 } from '@/utils/chat-notification.js'
 
 // 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
@@ -286,6 +311,8 @@ export default {
 		return {
 			tab: 'lobby',
 			activeGroupId: '',
+			// 上次停留的群：切到大厅再切回来时直接恢复，不必重新在列表里点一次
+			lastGroupId: '',
 			draft: '',
 			emojiOpen: false,
 			scrollInto: '',
@@ -306,10 +333,20 @@ export default {
 			loadedGroups: {},
 			onlineTimer: null,
 			offUnread: null,
-			chatReminderEnabled: true,
-			offChatReminder: null,
 			mySiteId: 0,
-			offHall: null
+			offHall: null,
+			// 红包打开浮层（仿微信）：loading → success / empty / expired / error
+			redpackView: {
+				open: false,
+				loading: false,
+				state: '',
+				amount: '',
+				already: false,
+				greeting: '',
+				sender: '',
+				redpackId: null,
+				message: ''
+			}
 		}
 	},
 	computed: {
@@ -353,6 +390,9 @@ export default {
 		},
 		quickPhrases() {
 			return [this.$t('chat.quick1'), this.$t('chat.quick2'), this.$t('chat.quick3')]
+		},
+		currencySymbol() {
+			return CURRENCY_SYMBOL
 		}
 	},
 	mounted() {
@@ -360,19 +400,35 @@ export default {
 		wsClient.ensure()
 		// 未读改为读全局状态（首页红点与聊天页角标同源）
 		this.offUnread = bindUnread((map) => { this.unread = map || {} })
-		this.chatReminderEnabled = isReminderEnabled()
-		this.offChatReminder = bindReminder((enabled) => { this.chatReminderEnabled = enabled })
 		setActiveChatSession(this.threadKey)
+		// 进入聊天页默认停在大厅：先清掉大厅未读，否则从首页进来会残留红点，
+		// 要点一下群组再点回大厅（触发 switchTab）才消失
+		this.clearUnread(this.threadKey)
 		this.initWs()
 		this.loadMySiteId()
 		this.loadMyGroups()
 		this.loadOnlineCount()
 		this.onlineTimer = setInterval(() => this.loadOnlineCount(), 15000)
 	},
+	onShow() {
+		// 回到聊天页：恢复「正在看当前会话」，同会话消息不再计未读
+		if (isLoggedIn(getAuthSession())) {
+			setActiveChatSession(this.threadKey)
+			this.clearUnread(this.threadKey)
+		}
+	},
+	onHide() {
+		// 关键：离开聊天页（回首页/切后台/跳别的页）必须立刻解除标记。
+		// 之前只在 beforeUnmount 里清，而页面被缓存不卸载时标记会一直留着，
+		// 之后 2 分钟内到达的消息都被当成"玩家正在看"而不计未读，首页角标永远不出现。
+		setActiveChatSession('')
+	},
+	onUnload() {
+		setActiveChatSession('')
+	},
 	beforeUnmount() {
 		if (this.onlineTimer) clearInterval(this.onlineTimer)
 		if (this.offUnread) this.offUnread()
-		if (this.offChatReminder) this.offChatReminder()
 		if (this.offHall) this.offHall()
 		setActiveChatSession('')
 		this.offSubs.forEach((fn) => fn && fn())
@@ -453,12 +509,6 @@ export default {
 		clearUnread(key) {
 			clearUnreadGlobal(key)
 		},
-		toggleChatReminder() {
-			const next = !this.chatReminderEnabled
-			setReminderEnabled(next)
-			this.chatReminderEnabled = next
-			uni.showToast({ title: next ? this.$t('chat.reminderOn') : this.$t('chat.reminderOff'), icon: 'none' })
-		},
 		onAck(msg) {
 			if (msg && msg.type && msg.type !== 'CHAT_ACK') return
 			const d = msg.data || {}
@@ -504,15 +554,15 @@ export default {
 				thread.splice(0, thread.length)
 				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
 				this.scrollToBottom()
-				// 正在看大厅才算读过：把全局未读水位推到最新一条
+				// 正在看大厅才算读过：按列表里最大的消息 id 推水位（不依赖排序与字段名）
 				if (this.tab === 'lobby' && !this.activeGroupId) {
-					const newest = (list && list[0]) || null
-					markLobbyRead(newest && (newest.sendTime || newest.time))
+					markChatReadFromList('lobby', list)
+					this.clearUnread('lobby')
 				}
 			}).catch(() => {})
 		},
 		loadMyGroups() {
-			this.request('myGroups', {}).then((list) => {
+			return this.request('myGroups', {}).then((list) => {
 				const joinedMap = {}
 				;(list || []).forEach((g) => { joinedMap[String(g.id)] = true })
 				this.joinedGroupMap = joinedMap
@@ -529,6 +579,9 @@ export default {
 				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
 				this.loadedGroups[key] = true
 				this.scrollToBottom()
+				// 正在看这个群：按列表里最大的消息 id 推水位
+				markChatReadFromList(key, list)
+				this.clearUnread(key)
 			}).catch(() => {})
 		},
 		searchGroups() {
@@ -567,7 +620,6 @@ export default {
 			return {
 				id: g.id,
 				name: g.groupName || g.name || '',
-				owner: g.ownerAccount || g.ownerName || (g.ownerPlayerId != null ? String(g.ownerPlayerId) : '—'),
 				members: g.memberNum != null ? g.memberNum : 0,
 				desc: g.notice || g.desc || '',
 				joined: joined != null ? joined : !!g.joined,
@@ -631,10 +683,27 @@ export default {
 			}
 			this.tab = next
 			if (next === 'groups') {
-				this.activeGroupId = ''
-				setActiveChatSession('')
-				if (this.groups.length === 0) this.loadMyGroups()
+				// 之前在某个群里（切换去大厅时只是临时退出）→ 直接回到那个群，
+				// 不再把玩家丢回群列表要求重新点一次
+				const back = this.groups.find((g) => String(g.id) === String(this.lastGroupId))
+				if (back) {
+					this.enterGroup(back)
+				} else {
+					this.activeGroupId = ''
+					setActiveChatSession('')
+					if (this.groups.length === 0) {
+						// 列表还没回来（刚登录/断网重连）：加载完再看要不要恢复上次的群
+						this.loadMyGroups().then(() => {
+							if (this.tab !== 'groups' || this.activeGroupId) return
+							const again = this.groups.find((g) => String(g.id) === String(this.lastGroupId))
+							if (again) this.enterGroup(again)
+						})
+					}
+				}
 			} else {
+				// 从群聊切回大厅：必须清掉 activeGroupId，
+				// 否则群标题条和底部输入区会跟着残留在大厅里
+				this.activeGroupId = ''
 				setActiveChatSession('lobby')
 				this.clearUnread('lobby')
 				this.loadHallHistory()
@@ -677,11 +746,12 @@ export default {
 			this.ensureThread(String(group.id)).push({
 				id: `sys-${Date.now()}`,
 				kind: 'system',
-				text: this.$t('chat.joinedSystem', { name: group.owner })
+				text: this.$t('chat.joinedSystem', { name: group.name })
 			})
 		},
 		enterGroup(group) {
 			this.activeGroupId = group.id
+			this.lastGroupId = group.id
 			setActiveChatSession(String(group.id))
 			this.clearUnread(String(group.id))
 			this.emojiOpen = false
@@ -691,6 +761,8 @@ export default {
 		},
 		backToGroups() {
 			this.activeGroupId = ''
+			// 玩家主动退回列表：不再自动恢复，下次切到群组停在列表
+			this.lastGroupId = ''
 			setActiveChatSession('')
 		},
 		toggleEmoji() {
@@ -772,25 +844,64 @@ export default {
 			uni.previewImage({ current: url, urls: urls.length ? urls : [url] })
 		},
 		// ── 红包 ──
+		/**
+		 * 打开红包（仿微信）：先弹出红色浮层，再请求领取结果。
+		 * 成功显示金额，抢光显示"手慢了"，过期/其他错误显示对应文案。
+		 */
 		grabRedpack(msg) {
 			if (!msg || !msg.redpack) return
 			if (!this.ensureLogin()) return
-			const redpackId = msg.redpack.redpackId
-			if (!redpackId) return
-			uni.showLoading({ title: this.$t('chat.grabbing') })
+			const rp = msg.redpack
+			const redpackId = rp.redpackId
+			// msg.name 对管理员/系统是本地化后的角色名（管理员/Admin），优先用它，
+			// 避免多语言界面里冒出后端硬编码的中文发送人
+			const sender = msg.name || rp.senderName || this.$t('chat.redpackSender')
+			this.redpackView = {
+				open: true,
+				loading: true,
+				state: '',
+				amount: '',
+				already: false,
+				greeting: rp.greeting || this.$t('chat.redpackDefaultGreet'),
+				sender,
+				redpackId,
+				message: ''
+			}
+			if (!redpackId) {
+				this.redpackView.loading = false
+				this.redpackView.message = this.$t('chat.grabFailed')
+				return
+			}
 			this.request('grabRedpack', { redpackId }, 10000).then((res) => {
-				uni.hideLoading()
-				if (res && res.amount != null) {
-					uni.showModal({
-						title: this.$t('chat.grabSuccess'),
-						content: this.$t('chat.grabAmount', { amount: res.amount }),
-						showCancel: false
-					})
-				}
+				const v = this.redpackView
+				v.loading = false
+				v.state = 'success'
+				v.amount = this.formatMoney(res && res.amount)
+				// justGrabbed=false 说明之前已经领过（后端幂等返回原金额）
+				v.already = !!(res && res.justGrabbed === false)
 			}).catch((e) => {
-				uni.hideLoading()
-				uni.showToast({ title: (e && e.message) || this.$t('chat.grabFailed'), icon: 'none' })
+				const v = this.redpackView
+				v.loading = false
+				const raw = (e && e.message) || ''
+				if (/过期|expire/i.test(raw)) {
+					v.state = 'expired'
+					v.message = this.$t('chat.redpackExpired')
+				} else if (/抢完|派完|已结束|gone|agotado|exhaust/i.test(raw)) {
+					v.state = 'empty'
+					v.message = this.$t('chat.redpackEmpty')
+				} else {
+					// 其余错误（断线、超时、红包不存在等）统一用本地化文案，避免多语言界面里冒中文
+					v.state = 'error'
+					v.message = this.$t('chat.grabFailed')
+				}
 			})
+		},
+		closeRedpack() {
+			this.redpackView.open = false
+		},
+		formatMoney(v) {
+			const n = Number(v)
+			return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 		},
 		// ── 注单分享 / 跟投 ──
 		shareBetOrder() {
@@ -978,9 +1089,11 @@ export default {
 		display: none;
 	}
 
-	/* 关闭新消息提醒后置灰，仍可点回来 */
-	.ct-icon-btn.is-muted {
-		opacity: 0.55;
+	/* 与左侧返回按钮等宽的占位，保证中间标题居中 */
+	.ct-icon-ph {
+		flex: none;
+		width: 64rpx;
+		height: 64rpx;
 	}
 
 	.ct-head-copy {
@@ -1114,6 +1227,14 @@ export default {
 		background: rgba(229, 184, 75, 0.08);
 	}
 
+	/* 固定公告：在滚动区之外，只占一条高度，不随消息滚动 */
+	.ct-notice.is-fixed {
+		position: relative;
+		z-index: 2;
+		flex: none;
+		margin: 18rpx 24rpx 16rpx;
+	}
+
 	.ct-notice .uni-icons {
 		display: flex;
 		align-items: center;
@@ -1194,7 +1315,7 @@ export default {
 		box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.1);
 	}
 
-	.ct-ava.is-host {
+	.ct-ava.is-admin {
 		box-shadow: 0 0 0 2rpx rgba(229, 184, 75, 0.85);
 	}
 
@@ -1268,7 +1389,7 @@ export default {
 		background: rgba(127, 168, 232, 0.16);
 	}
 
-	.ct-role.is-host {
+	.ct-role.is-admin {
 		color: #241A05;
 		background: linear-gradient(180deg, #F5CE72, #D9A23C);
 	}
@@ -1286,7 +1407,7 @@ export default {
 		background: rgba(255, 255, 255, 0.062);
 	}
 
-	.ct-bubble.is-host {
+	.ct-bubble.is-admin {
 		border-color: rgba(229, 184, 75, 0.3);
 		background: rgba(229, 184, 75, 0.1);
 	}
@@ -1317,37 +1438,65 @@ export default {
 		background: rgba(0, 0, 0, 0.25);
 	}
 
-	/* 红包卡片 */
+	/* 红包卡片：对齐微信红包气泡——橙色底、左红包、右祝福语、底部一行小字 */
 	.ct-redpack {
 		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		width: 380rpx;
+		flex-direction: column;
+		gap: 12rpx;
+		width: 420rpx;
 		max-width: 100%;
-		padding: 20rpx 22rpx;
-		border-radius: 12rpx;
-		background: linear-gradient(135deg, #E85C4A, #C9302C);
-		box-shadow: 0 6rpx 20rpx rgba(200, 40, 30, 0.25);
+		padding: 20rpx 22rpx 18rpx;
+		border-radius: 10rpx;
+		background: linear-gradient(180deg, #F2A63C 0%, #EC982C 100%);
+		box-shadow: 0 4rpx 12rpx rgba(150, 70, 10, 0.2);
 	}
+	.ct-redpack-main {
+		display: flex;
+		align-items: center;
+		gap: 18rpx;
+	}
+	/* 红包：红色信封 + 顶部金色圆章 */
 	.ct-redpack-ico {
-		font-size: 52rpx;
+		flex: none;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 66rpx;
+		height: 84rpx;
+		padding-top: 16rpx;
+		border-radius: 8rpx;
+		background: linear-gradient(180deg, #F55C45 0%, #EE4630 100%);
+		box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.28);
+	}
+	.ct-redpack-seal {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 30rpx;
+		height: 30rpx;
+		border-radius: 50%;
+		background: #F7C948;
+		box-shadow: 0 0 0 2rpx rgba(255, 255, 255, 0.25);
+	}
+	.ct-redpack-fu {
+		color: #B3261E;
+		font-size: 22rpx;
+		font-weight: 800;
 		line-height: 1;
 	}
-	.ct-redpack-body {
-		display: flex;
-		flex-direction: column;
-		gap: 8rpx;
-		min-width: 0;
-	}
 	.ct-redpack-greet {
-		color: #FFF4E0;
-		font-size: 26rpx;
-		font-weight: 700;
+		flex: 1;
+		min-width: 0;
+		color: #FFFFFF;
+		font-size: 27rpx;
+		font-weight: 600;
 		line-height: 1.35;
 	}
 	.ct-redpack-tip {
-		color: rgba(255, 244, 224, 0.85);
+		color: rgba(255, 255, 255, 0.82);
 		font-size: 20rpx;
+		line-height: 1.2;
 	}
 	.ct-redpack-grab {
 		display: flex;
@@ -1880,6 +2029,138 @@ export default {
 
 	.ct-safe {
 		height: calc(env(safe-area-inset-bottom) + 14rpx);
+	}
+
+	/* ── 红包打开浮层（仿微信） ── */
+	.ct-rp-mask {
+		position: fixed;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 9998;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		padding: 48rpx;
+		background: rgba(0, 0, 0, 0.74);
+	}
+
+	.ct-rp-panel {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		width: 470rpx;
+		max-width: 100%;
+		min-height: 740rpx;
+		padding: 44rpx 34rpx 44rpx;
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, #EE5B44 0%, #D8412F 100%);
+		box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.45);
+	}
+
+	.ct-rp-head {
+		display: flex;
+		align-items: center;
+	}
+
+	.ct-rp-ava {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 56rpx;
+		height: 56rpx;
+		border-radius: 50%;
+	}
+
+	.ct-rp-ava-text {
+		color: #241A05;
+		font-size: 24rpx;
+		font-weight: 700;
+	}
+
+	.ct-rp-from {
+		flex: 1;
+		min-width: 0;
+		margin-left: 14rpx;
+		color: rgba(255, 242, 228, 0.88);
+		font-size: 22rpx;
+		line-height: 1.4;
+	}
+
+	.ct-rp-greet {
+		margin-top: 26rpx;
+		color: #FFF6E9;
+		font-size: 34rpx;
+		font-weight: 600;
+		line-height: 1.4;
+		text-align: center;
+	}
+
+	.ct-rp-state {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 176rpx;
+		padding: 24rpx 0;
+	}
+
+	.ct-rp-amount-row {
+		display: flex;
+		align-items: baseline;
+		color: #FFF6E9;
+	}
+
+	.ct-rp-cur {
+		margin-right: 4rpx;
+		font-size: 32rpx;
+		opacity: 0.9;
+	}
+
+	.ct-rp-amount {
+		font-size: 78rpx;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.ct-rp-tip {
+		margin-top: 14rpx;
+		color: rgba(255, 242, 228, 0.82);
+		font-size: 22rpx;
+	}
+
+	/* 领取结果的状态字（已存入余额/你已领取）：放到面板底部往上一点，通栏居中 */
+	.ct-rp-tip.is-foot {
+		position: absolute;
+		right: 0;
+		bottom: 84rpx;
+		left: 0;
+		margin-top: 0;
+		text-align: center;
+	}
+
+	.ct-rp-empty {
+		color: #FFF0DC;
+		font-size: 30rpx;
+		line-height: 1.5;
+		text-align: center;
+	}
+
+	.ct-rp-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 72rpx;
+		height: 72rpx;
+		margin-top: 48rpx;
+		border: 2rpx solid rgba(247, 217, 168, 0.55);
+		border-radius: 50%;
 	}
 
 	/* 宽屏（PC 壳）收一下：聊天流铺满 1900px 会很散，气泡也拉得离谱。
