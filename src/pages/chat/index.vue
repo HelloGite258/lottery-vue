@@ -766,8 +766,8 @@ export default {
 				id: forceId || d.id || `${Date.now()}-${Math.random()}`,
 				kind,
 				self: !!senderId && senderId === myId,
-				// 系统播报显示"系统"；管理员显示角色名；玩家显示ID
-				name: isSystem ? (d.senderName || this.$t('chat.systemTag')) : (isAdmin ? this.$t('chat.adminTag') : (senderId || d.senderName || '?')),
+				// 系统播报、管理员一律用前端多语标签，绝不透传服务端文案（服务端可能带中文）
+				name: isSystem ? this.$t('chat.systemTag') : (isAdmin ? this.$t('chat.adminTag') : (senderId || d.senderName || '?')),
 				role: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
 				text: typeof content === 'string' ? content : '',
 				imageUrl: kind === 'image' ? (rich.url || rich.imageUrl || '') : '',
