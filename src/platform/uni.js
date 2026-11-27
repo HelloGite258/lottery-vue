@@ -477,7 +477,7 @@ function showActionSheet(options = {}) {
 	if (actionSheetClose) actionSheetClose()
 
 	const itemColor = options.itemColor || '#F2EAD8'
-	const cancelText = options.cancelText || '取消'
+	const cancelText = options.cancelText || 'Cancel'
 
 	const mask = document.createElement('div')
 	mask.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483646;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55);'

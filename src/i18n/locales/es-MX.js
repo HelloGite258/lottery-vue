@@ -14,6 +14,7 @@ export default {
     all: 'Todo',
     empty: 'Vacio',
     retry: 'Reintentar',
+    requestFailed: 'Operación fallida',
     copySuccess: 'Copiado',
     session: 'Sorteo',
     copyright: 'Copyright 2015-2026 F78. Todos los derechos reservados. v1.0.0'

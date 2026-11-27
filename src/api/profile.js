@@ -1,4 +1,5 @@
 import { request } from './request.js'
+import { t } from '@/i18n/index.js'
 
 /**
  * 保存玩家个人信息绑定（手机号、邮箱、社交账号）
@@ -82,7 +83,7 @@ export function addTakeCard(data) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '添加银行卡失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return res
@@ -98,7 +99,7 @@ export function getTakeCardList() {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '获取银行卡列表失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return Array.isArray(res && res.data) ? res.data : []
@@ -113,7 +114,7 @@ export function getBankActiveList() {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '获取银行列表失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return Array.isArray(res && res.data) ? res.data : []
@@ -128,7 +129,7 @@ export function getWithdrawConfig() {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '获取提现配置失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return (res && res.data) ? res.data : res
@@ -153,7 +154,7 @@ export function submitWithdrawOrder(data) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '提现申请失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return (res && res.data) ? res.data : res
@@ -168,7 +169,7 @@ export function queryProcessingWithdrawOrder() {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '获取提现订单失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return res && res.data ? res.data : null
@@ -187,7 +188,7 @@ export function takeGameAddHistory({ pageNo = 1, pageSize = 10 } = {}) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '获取打码任务失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		const data = res && res.data ? res.data : res
@@ -210,7 +211,7 @@ export function setTakeCardDefault(id) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '设置默认银行卡失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return res

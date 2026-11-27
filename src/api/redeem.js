@@ -1,4 +1,5 @@
 import { request } from './request.js'
+import { t } from '@/i18n/index.js'
 
 /**
  * 提交兑换码
@@ -13,7 +14,7 @@ export function submitRedeemCode(code) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '兑换失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		return (res && res.data) ? res.data : res
@@ -33,7 +34,7 @@ export function getRedeemHistory({ pageNo = 1, pageSize = 10 } = {}) {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
 				code: res.code,
-				message: res.message || '兑换记录加载失败'
+				message: res.message || t('common.requestFailed')
 			})
 		}
 		const data = res && res.data ? res.data : res

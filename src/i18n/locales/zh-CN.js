@@ -14,6 +14,7 @@ export default {
     all: '全部',
     empty: '暂无',
     retry: '重试',
+    requestFailed: '操作失败',
     copySuccess: '复制成功',
     session: '场次',
     copyright: '版权所有 2015-2026 F78。保留所有权利。v1.0.0'
