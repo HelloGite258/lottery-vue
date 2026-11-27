@@ -440,6 +440,98 @@ function showModal(options = {}) {
 	if (typeof options.complete === 'function') options.complete()
 }
 
+/**
+ * H5 的 showActionSheet：shim 早期漏了这个 API，聊天页「分享注单」调用时
+ * 直接 TypeError 被 .catch 兜住，用户只看到「操作失败」。
+ * 这里按项目深色主题自绘一个底部选择层，行为对齐 uni 小程序端：
+ * 点项 → success({ tapIndex })；点取消/遮罩/ESC → fail（与小程序一致，便于调用方忽略取消）。
+ */
+let actionSheetClose = null
+
+function showActionSheet(options = {}) {
+	const finish = (ok, index) => {
+		if (actionSheetClose) actionSheetClose()
+		const errMsg = ok ? 'showActionSheet:ok' : 'showActionSheet:fail cancel'
+		if (ok) {
+			if (typeof options.success === 'function') options.success({ tapIndex: index, errMsg })
+		} else if (typeof options.fail === 'function') {
+			options.fail({ errMsg })
+		}
+		if (typeof options.complete === 'function') options.complete({ tapIndex: index, errMsg })
+	}
+
+	if (typeof document === 'undefined') {
+		finish(false)
+		return
+	}
+
+	const list = (Array.isArray(options.itemList) ? options.itemList : [])
+		.filter((item) => item !== null && item !== undefined)
+		.map((item) => String(item))
+	if (!list.length) {
+		finish(false)
+		return
+	}
+
+	// 同一时刻只保留一个选择层，避免连点叠加
+	if (actionSheetClose) actionSheetClose()
+
+	const itemColor = options.itemColor || '#F2EAD8'
+	const cancelText = options.cancelText || '取消'
+
+	const mask = document.createElement('div')
+	mask.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483646;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55);'
+
+	const panel = document.createElement('div')
+	panel.style.cssText = 'padding:0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);'
+
+	const sheet = document.createElement('div')
+	sheet.style.cssText = 'overflow:hidden;border-radius:16px;background-color:#17171A;background-image:radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #17171A 100%);box-shadow:0 12px 32px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.08);'
+
+	const listBox = document.createElement('div')
+	listBox.style.cssText = 'max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;'
+
+	list.forEach((text, index) => {
+		const row = document.createElement('div')
+		row.textContent = text
+		row.style.cssText = `padding:15px 18px;text-align:center;font-size:15px;line-height:1.35;color:${itemColor};word-break:break-all;cursor:pointer;${index ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}`
+		row.addEventListener('click', (event) => {
+			event.stopPropagation()
+			finish(true, index)
+		})
+		listBox.appendChild(row)
+	})
+
+	const cancel = document.createElement('button')
+	cancel.type = 'button'
+	cancel.textContent = cancelText
+	cancel.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:15px 18px;border:0;border-radius:16px;background-color:#202024;color:#F2EAD8;font-size:15px;line-height:1.35;cursor:pointer;-webkit-appearance:none;'
+	cancel.addEventListener('click', (event) => {
+		event.stopPropagation()
+		finish(false)
+	})
+
+	const onKeydown = (event) => {
+		if (event.key === 'Escape') finish(false)
+	}
+
+	sheet.appendChild(listBox)
+	panel.appendChild(sheet)
+	panel.appendChild(cancel)
+	mask.appendChild(panel)
+	mask.addEventListener('click', (event) => {
+		if (event.target === mask) finish(false)
+	})
+	document.addEventListener('keydown', onKeydown)
+	document.body.appendChild(mask)
+
+	actionSheetClose = () => {
+		actionSheetClose = null
+		document.removeEventListener('keydown', onKeydown)
+		if (mask.parentNode) mask.parentNode.removeChild(mask)
+	}
+}
+
 function toast(options = {}) {
 	const title = typeof options === 'string' ? options : (options.title || options.message || '')
 	const duration = (options && options.duration) || 1600
@@ -539,6 +631,7 @@ const uni = {
 	showToast: toast,
 	hideToast() {},
 	showModal,
+	showActionSheet,
 	showLoading,
 	hideLoading,
 	setClipboardData,

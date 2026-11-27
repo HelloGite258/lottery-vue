@@ -189,7 +189,9 @@
 				</view>
 			</scroll-view>
 
-			<!-- 加入群组：渠道与首页社群入口/PC 页脚同源（social-channels.js），后台没配渠道时整块不渲染 -->
+			<!-- 加入群组：渠道与首页社群入口/PC 页脚同源（social-channels.js），后台没配渠道时整块不渲染。
+			     2026-11-27 按需求先从抽屉下线（社群入口不再出现在这里）。样式、computed、openSocialChannel
+			     一律保留，要恢复只把下面这段的注释去掉即可。
 			<view v-if="socialChannels.length" class="drawer-social">
 				<view class="drawer-social-head">
 					<svg-icon name="handshake" :size="16" color="#D4AF37" />
@@ -206,6 +208,7 @@
 					</view>
 				</view>
 			</view>
+			-->
 
 			<view class="drawer-tool-row">
 				<view class="drawer-tool-item is-language" @tap="openLanguageModal">

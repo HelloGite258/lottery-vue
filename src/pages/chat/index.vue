@@ -48,9 +48,11 @@
 					<input
 						v-model="searchKeyword"
 						class="ct-group-search-input"
-						type="text"
+						type="tel"
+						maxlength="9"
 						:placeholder="$t('chat.searchGroupPlaceholder')"
 						confirm-type="search"
+						@input="onGroupNoInput"
 						@confirm="searchGroups"
 					/>
 					<view class="ct-group-search-btn" @tap="searchGroups">
@@ -81,6 +83,10 @@
 								<text class="ct-group-host">{{ $t('chat.officialGroup') }}</text>
 								<text class="ct-group-sep">·</text>
 								<text class="ct-group-members">{{ $t('chat.members', { n: group.members }) }}</text>
+								<template v-if="group.no">
+									<text class="ct-group-sep">·</text>
+									<text class="ct-group-members">#{{ group.no }}</text>
+								</template>
 							</view>
 						</view>
 						<view :class="['ct-join', { 'is-joined': group.joined }]" @tap.stop="joinGroup(group)">
@@ -103,7 +109,7 @@
 					<text class="ct-room-back-text">{{ $t('chat.tabGroups') }}</text>
 				</view>
 				<text class="ct-room-name">{{ activeGroup.name }}</text>
-				<text class="ct-room-meta">{{ $t('chat.members', { n: activeGroup.members }) }}</text>
+				<text class="ct-room-meta">{{ activeGroup.no ? '#' + activeGroup.no + ' · ' : '' }}{{ $t('chat.members', { n: activeGroup.members }) }}</text>
 			</view>
 
 			<!-- 大厅公告：固定在滚动区外面，不随消息滚走 -->
@@ -157,16 +163,16 @@
 								</view>
 								<view v-else-if="msg.kind === 'win'" class="ct-win-msg">
 									<text class="ct-win-ico">🎉</text>
-									<text class="ct-win-text">{{ $t('chat.winBroadcast', { name: msg.win.playerId, amount: msg.win.winAmount, game: msg.win.matchesName || msg.win.produkCode, period: msg.win.periodNo }) }}</text>
+									<text class="ct-win-text">{{ $t('chat.winBroadcast', { name: msg.win.user || msg.win.playerId, amount: winAmountText(msg.win.winAmount), game: msg.win.matchesName || msg.win.produkCode, period: msg.win.periodNo }) }}</text>
 								</view>
-								<view v-else-if="msg.kind === 'bet'" class="ct-bet-card" @tap="followBet(msg.bet)">
+								<view v-else-if="msg.kind === 'bet'" class="ct-bet-card" @tap="openFollow(msg.bet)">
 									<view class="ct-bet-head">
 										<text class="ct-bet-ico">📋</text>
 										<text class="ct-bet-title">{{ $t('chat.betShareTitle') }}</text>
 									</view>
-									<text class="ct-bet-summary">{{ msg.bet.summary }}</text>
+									<text class="ct-bet-summary">{{ betSummary(msg.bet) }}</text>
 									<view class="ct-bet-foot">
-										<text v-if="msg.bet.periodNo" class="ct-bet-period">#{{ msg.bet.periodNo }}</text>
+										<text class="ct-bet-period">{{ betMetaText(msg.bet) }}</text>
 										<text class="ct-bet-follow">{{ $t('chat.followBet') }} →</text>
 									</view>
 								</view>
@@ -268,6 +274,58 @@
 				<uni-icons type="closeempty" size="20" color="#F7D9A8"></uni-icons>
 			</view>
 		</view>
+
+		<!-- ── 跟投弹层：在聊天页内直接确认下注，不再跳转到投注页 ── -->
+		<view v-if="followView.open" class="ct-fo-mask" @tap="closeFollow" @touchmove.stop.prevent>
+			<view class="ct-fo-panel" @tap.stop>
+				<view class="ct-fo-head">
+					<text class="ct-fo-title">{{ $t('chat.betFollowTitle') }}</text>
+					<view class="ct-fo-x" @tap="closeFollow">
+						<uni-icons type="closeempty" size="18" color="#9C9282"></uni-icons>
+					</view>
+				</view>
+
+				<view class="ct-fo-mode">
+					<view class="ct-fo-mode-head">
+						<text class="ct-fo-mode-name">{{ followView.playName }}</text>
+						<text class="ct-fo-qty">{{ $t('chat.betFollowQty', { n: followView.quantity }) }}</text>
+					</view>
+					<text v-if="followView.numbersText" class="ct-fo-nums">{{ followView.numbersText }}</text>
+				</view>
+
+				<view class="ct-fo-row">
+					<text class="ct-fo-label">{{ $t('chat.betFollowPeriod') }}</text>
+					<text :class="['ct-fo-value', { 'is-warn': !followView.periodNo }]">
+						{{ followView.periodNo ? '#' + followView.periodNo : $t('chat.betFollowNoPeriod') }}
+					</text>
+				</view>
+
+				<view class="ct-fo-amount-row">
+					<view class="ct-fo-amount-head">
+						<text class="ct-fo-label">{{ $t('chat.betFollowUnit') }}</text>
+					</view>
+					<view class="ct-fo-stepper">
+						<view class="ct-fo-step" @tap="stepFollowAmount(-1)">−</view>
+						<input
+							class="ct-fo-input"
+							type="tel"
+							:value="followView.amountStr"
+							@input="onFollowAmountInput"
+						/>
+						<view class="ct-fo-step" @tap="stepFollowAmount(1)">+</view>
+					</view>
+				</view>
+
+				<view class="ct-fo-total">
+					<text class="ct-fo-label">{{ $t('chat.betFollowTotal') }}</text>
+					<text class="ct-fo-total-val">{{ currencySymbol }}{{ followTotalText }}</text>
+				</view>
+
+				<view :class="['ct-fo-submit', { 'is-off': !followView.periodNo || followView.submitting }]" @tap="confirmFollow">
+					{{ followView.submitting ? $t('chat.betFollowSubmitting') : $t('chat.betFollowConfirm') }}
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -276,8 +334,16 @@ import { navigateBackWithProgress } from '@/utils/route-progress.js'
 import { wsClient } from '@/utils/ws-client.js'
 import { getAuthSession, isLoggedIn, CURRENCY_SYMBOL } from '@/utils/auth-storage.js'
 import { uploadChatImage } from '@/api/chat-upload.js'
-import { queryBetList, queryBetDetailList } from '@/api/bet.js'
-import { buildLiveFollowTrisEntry } from '@/utils/live-bet-follow.js'
+import { grabChatRedpack } from '@/api/chat-redpack.js'
+import { queryBetList, queryBetDetailList, playerLotteryBet } from '@/api/bet.js'
+import { queryOpenDrawSchedule } from '@/api/draw-schedule.js'
+import {
+	hasDrawScheduleCache,
+	getDrawScheduleCache,
+	setDrawScheduleCache,
+	isDrawScheduleCacheStale
+} from '@/store/draw-schedule-cache.js'
+import { refreshGlobalUserInfo } from '@/store/global-state.js'
 import {
 	bindUnread,
 	clearUnread as clearUnreadGlobal,
@@ -285,6 +351,23 @@ import {
 	refreshChatGroups,
 	markChatReadFromList
 } from '@/utils/chat-notification.js'
+
+/**
+ * 图片上传错误码 → 语言包 key。
+ * 服务端多语站点只回机器码（IMAGE_TOO_LARGE 等），不返回任何自然语言，
+ * 弹给玩家的提示必须由这里按当前语言翻译，否则西语/英语站点会冒出中文。
+ */
+const UPLOAD_ERROR_I18N = {
+	IMAGE_TOO_LARGE: 'chat.uploadTooLarge',
+	IMAGE_EMPTY: 'chat.uploadEmpty',
+	IMAGE_TYPE_UNSUPPORTED: 'chat.uploadInvalidType',
+	IMAGE_INVALID: 'chat.uploadInvalidType',
+	IMAGE_LOGIN_REQUIRED: 'chat.uploadLoginRequired',
+	IMAGE_READ_FAILED: 'chat.uploadFailed',
+	IMAGE_PROCESS_FAILED: 'chat.uploadFailed',
+	IMAGE_SAVE_FAILED: 'chat.uploadFailed',
+	IMAGE_UPLOAD_FAILED: 'chat.uploadFailed'
+}
 
 // 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
 const AVATAR_GRADIENTS = [
@@ -346,6 +429,17 @@ export default {
 				sender: '',
 				redpackId: null,
 				message: ''
+			},
+			// 跟投弹层：留在聊天页内确认下注，不再跳投注页
+			followView: {
+				open: false,
+				bet: null,
+				playName: '',
+				numbersText: '',
+				quantity: 1,
+				periodNo: '',
+				amountStr: '',
+				submitting: false
 			}
 		}
 	},
@@ -393,6 +487,13 @@ export default {
 		},
 		currencySymbol() {
 			return CURRENCY_SYMBOL
+		},
+		// 跟投合计 = 单注金额 × 注数（注数来自原注单结构，一份 packs 可能含多注）
+		followTotalText() {
+			const unit = Number(this.followView.amountStr)
+			const qty = Number(this.followView.quantity) || 1
+			if (!Number.isFinite(unit) || unit <= 0) return '0.00'
+			return (unit * qty).toFixed(2)
 		}
 	},
 	mounted() {
@@ -584,11 +685,22 @@ export default {
 				this.clearUnread(key)
 			}).catch(() => {})
 		},
+		// 群编号只允许数字、最多 9 位：顺手挡掉 e / - / . 这些小键盘能敲出来的字符
+		onGroupNoInput(e) {
+			const raw = e && e.detail ? e.detail.value : this.searchKeyword
+			const clean = String(raw == null ? '' : raw).replace(/\D/g, '').slice(0, 9)
+			if (clean !== raw) this.searchKeyword = clean
+		},
 		searchGroups() {
 			const kw = (this.searchKeyword || '').trim()
 			if (!kw) {
 				this.searchMode = false
 				this.loadMyGroups()
+				return
+			}
+			// 只按 9 位群编号搜：群名可能重名，用编号才能唯一定位到某个群
+			if (!/^\d{9}$/.test(kw)) {
+				uni.showToast({ title: this.$t('chat.groupNoOnly'), icon: 'none' })
 				return
 			}
 			if (this.searchLoading) return
@@ -619,6 +731,7 @@ export default {
 		mapGroup(g, joined) {
 			return {
 				id: g.id,
+				no: g.groupNo || g.group_no || '',
 				name: g.groupName || g.name || '',
 				members: g.memberNum != null ? g.memberNum : 0,
 				desc: g.notice || g.desc || '',
@@ -825,9 +938,11 @@ export default {
 				})
 			}).catch((e) => {
 				uni.hideLoading()
-				if (e && e.message && e.message !== 'chooseImage:cancel') {
-					uni.showToast({ title: e.message, icon: 'none' })
-				}
+				const message = e && e.message
+				// 用户取消选图不提示；其余错误按 code 查语言包，绝不直接弹服务端字符串
+				if (!message || message === 'chooseImage:cancel') return
+				const i18nKey = UPLOAD_ERROR_I18N[e.code] || 'chat.uploadFailed'
+				uni.showToast({ title: this.$t(i18nKey), icon: 'none' })
 			})
 		},
 		sendRich(rich) {
@@ -872,7 +987,8 @@ export default {
 				this.redpackView.message = this.$t('chat.grabFailed')
 				return
 			}
-			this.request('grabRedpack', { redpackId }, 10000).then((res) => {
+			// 抢红包走 game-business 的 HTTP 接口（表同库、钱包也在那边），不再经 WS 转 game-b-b
+			grabChatRedpack(redpackId).then((res) => {
 				const v = this.redpackView
 				v.loading = false
 				v.state = 'success'
@@ -903,6 +1019,10 @@ export default {
 			const n = Number(v)
 			return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 		},
+		// 大厅中奖播报的金额：后端来的是 BigDecimal（可能带 4 位小数），带币种、保留 2 位
+		winAmountText(v) {
+			return CURRENCY_SYMBOL + this.formatMoney(v)
+		},
 		// ── 注单分享 / 跟投 ──
 		shareBetOrder() {
 			if (!this.activeGroupId) {
@@ -921,11 +1041,13 @@ export default {
 				const items = list.map((o, i) => `${i + 1}. ${o.orderNo || o.batchNo || o.id} · ${o.periodNo || ''} · ${o.totalAmount || ''}`)
 				uni.showActionSheet({
 					itemList: items.slice(0, 6),
+					cancelText: this.$t('common.cancel'),
 					success: (r) => this.pickBetToShare(list[r.tapIndex])
 				})
-			}).catch(() => {
+			}).catch((e) => {
 				uni.hideLoading()
-				uni.showToast({ title: this.$t('chat.requestFailed'), icon: 'none' })
+				// 不要把真实原因吞掉：接口失败和动态处理出错都会走到这里，直接显示 message 才定位得到
+				uni.showToast({ title: (e && e.message) || this.$t('chat.requestFailed'), icon: 'none' })
 			})
 		},
 		extractBetRecords(res) {
@@ -958,7 +1080,7 @@ export default {
 				// 补齐金额字段（betNumberJson 里可能没有），供跟投预填
 				if (submitItem.unitAmount == null) submitItem.unitAmount = detail.unitAmount || 1
 				if (submitItem.mpAmount == null) submitItem.mpAmount = detail.mpAmount || 0
-				const playName = submitItem.playCode
+				const playName = this.playLabel(submitItem.playCode)
 				const summary = this.describeBet(submitItem)
 				this.sendRich({
 					kind: 'bet',
@@ -968,42 +1090,280 @@ export default {
 					playCode: submitItem.playCode,
 					playName,
 					summary,
-					totalAmount: order.totalAmount || detail.totalAmount || '',
+					// 注数/金额都用本条明细的值：一张单可能拆成多个玩法，主单金额是累加值
+					betCount: Number(detail.betCount) || 0,
+					totalAmount: detail.totalAmount || order.totalAmount || '',
 					submitItem
 				})
-			}).catch(() => {
+			}).catch((e) => {
 				uni.hideLoading()
-				uni.showToast({ title: this.$t('chat.requestFailed'), icon: 'none' })
+				uni.showToast({ title: (e && e.message) || this.$t('chat.requestFailed'), icon: 'none' })
 			})
 		},
-		describeBet(item) {
+		// 玩法编码 → 显示名。
+		// 排列系(LOCK24/LOCK120/GRAN6)在投注页显示的是「任选4/5/3」，不能在这里叫「4位排列」，
+		// 否则同一个玩法两处不同名 —— 映射与 bet/mobileBetStep2.vue 的 currentPlayTitle 保持一致。
+		playLabel(playCode) {
+			const raw = String(playCode || '')
+			if (!raw) return ''
+			const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '')
+			const byConfig = {
+				LOCK120: 'bet.modes.anyPick5',
+				LOCK24: 'bet.modes.anyPick4',
+				GRAN6: 'bet.modes.anyPick3',
+				POSITIONDAN: 'bet.modes.positionDan',
+				NOPOSITIONDAN: 'bet.modes.noPositionDan',
+				SUM: 'bet.modes.sum',
+				FRONT2: 'bet.modes.front2',
+				PARINICIAL: 'bet.modes.front2'
+			}[code]
+			if (byConfig) return this.$t(byConfig)
+			const key = `bet.betItem.${raw}`
+			const label = this.$t(key)
+			return label && label !== key ? label : raw
+		},
+		betNumbersText(item) {
 			if (!item) return ''
-			const nums = Array.isArray(item.numbers) ? item.numbers.filter((n) => n != null).join('') : ''
-			const base = `${item.playCode || ''} ${nums}`.trim()
+			const join = (arr) => arr
+				.filter((n) => n !== null && n !== undefined)
+				.map((n) => String(n))
+				.join(' ')
+			if (Array.isArray(item.numbers) && item.numbers.length) return join(item.numbers)
+			// 定位胆：每个定位的选号分开写，如 "012 / 0123"
+			if (Array.isArray(item.danRows) && item.danRows.length) {
+				return item.danRows
+					.map((row) => (row && Array.isArray(row.digits) ? row.digits.join('') : ''))
+					.filter(Boolean)
+					.join(' / ')
+			}
+			// 不定位胆：选中的号码
+			if (Array.isArray(item.unposDigits) && item.unposDigits.length) return join(item.unposDigits)
+			// 和值 / 跨度：selectedKeys 形如 SUM_4、SPAN_3，只显示数值部分
+			if (Array.isArray(item.selectedKeys) && item.selectedKeys.length) {
+				return item.selectedKeys
+					.map((key) => String(key).replace(/^(SUM|SPAN)_/, ''))
+					.join(' ')
+			}
+			return ''
+		},
+		buildBetText(item) {
+			if (!item) return ''
+			const parts = [this.playLabel(item.playCode)]
+			const nums = this.betNumbersText(item)
+			if (nums) parts.push(nums)
 			if (item.packsQuantities && typeof item.packsQuantities === 'object') {
 				const packs = Object.keys(item.packsQuantities).filter((k) => item.packsQuantities[k]).length
-				return `${base} · ${packs} 玩法`
+				if (packs) parts.push(this.$t('chat.betSharePacks', { n: packs }))
 			}
-			return base
+			return parts.filter(Boolean).join(' · ')
 		},
-		followBet(bet) {
+		// 卡片正文重渲染时才算：历史消息里的旧 summary（PAR_INICIAL 05）也能显示成可读文案，并跟随语言切换
+		// 定位胆/不定位胆/和值的档位（1D/2D/5D）：同一批号码，档位不同注数完全不同
+		playTierSuffix(item) {
+			const code = String((item && item.playCode) || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+			if (code === 'NOPOSITIONDAN') return ` ${Number(item.unposN) || 1}D`
+			if (code === 'POSITIONDAN') return ` ${(item.danRows || []).length}D`
+			if (code === 'SUM' && item.sumItemKey) return ` ${item.sumItemKey}`
+			return ''
+		},
+		betSummary(bet) {
+			if (!bet) return ''
+			const item = bet.submitItem || {}
+			const text = this.buildBetText(item)
+			return text || bet.summary || ''
+		},
+		betQuantity(bet) {
+			return this.followQuantity(bet && bet.submitItem, bet && bet.betCount)
+		},
+		// 卡片底部：期号 · 注数 · 原单金额（注数决定跟投合计，必须对玩家可见）
+		betMetaText(bet) {
+			if (!bet) return ''
+			const parts = []
+			if (bet.periodNo) parts.push(`#${bet.periodNo}`)
+			const qty = this.betQuantity(bet)
+			if (qty > 0) parts.push(this.$t('chat.betFollowQty', { n: qty }))
+			const amount = Number(bet.totalAmount)
+			if (Number.isFinite(amount) && amount > 0) parts.push(`${CURRENCY_SYMBOL}${amount.toFixed(2)}`)
+			return parts.join(' · ')
+		},
+		describeBet(item) {
+			return this.buildBetText(item)
+		},
+		// 一份 submitItem 对应几注。
+		// 新消息直接用后端记录的 betCount；老消息没有 betCount，按投注页 getTicketQuantity 的规则兜底
+		// （不同玩法注数规则完全不同，不能一律按 1 注算）。
+		followQuantity(item, betCount) {
+			const saved = Number(betCount)
+			if (Number.isFinite(saved) && saved > 0) return saved
+			if (!item) return 1
+			const code = String(item.playCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+			// 组合包：各子玩法份数之和
+			if (item.packsQuantities && typeof item.packsQuantities === 'object') {
+				const total = Object.keys(item.packsQuantities)
+					.reduce((sum, key) => sum + (Number(item.packsQuantities[key]) || 0), 0)
+				if (total > 0) return total
+			}
+			// 排列系（LOCK_24 / GRAN_6 …）：号码的多重集全排列
+			if (code.indexOf('LOCK') === 0 || code.indexOf('GRAN') === 0) {
+				return this.permutationCount(item.numbers)
+			}
+			// 定位胆：各定位选号数连乘（3 个 × 4 个 = 12 注）
+			if (code === 'POSITION_DAN') {
+				return (item.danRows || []).reduce(
+					(n, row) => n * (Array.isArray(row && row.digits) ? row.digits.length : 1), 1)
+			}
+			// 不定位胆：从 n 个号里取 k 个的组合数 C(n,k)，k = unposN（1D/3D/5D 档位）
+			if (code === 'NO_POSITION_DAN') {
+				return this.combinationCount(
+					Array.isArray(item.unposDigits) ? item.unposDigits.length : 0,
+					Number(item.unposN) || 1) || 1
+			}
+			// 胆拖：先定胆码，再从拖码里补齐剩余位数
+			if (code === 'DAN_TUO') {
+				const dan = Array.isArray(item.danDigits) ? item.danDigits : []
+				const allTuo = Array.isArray(item.tuoDigits) ? item.tuoDigits : []
+				const tuo = allTuo.filter((d) => dan.indexOf(d) === -1)
+				const digitCount = Array.isArray(item.positions) ? item.positions.length : 0
+				const need = digitCount - dan.length
+				if (!digitCount || need < 1 || tuo.length < need) return 1
+				const counts = {}
+				dan.forEach((d) => { counts[d] = (counts[d] || 0) + 1 })
+				const denom = Object.keys(counts).reduce((r, k) => r * this.factorial(counts[k]), 1)
+				return Math.round(this.combinationCount(tuo.length, need) * this.factorial(digitCount) / denom)
+			}
+			// 复式：每个定位都能从号码组任选（可重复）
+			if (code === 'COMPOUND') {
+				const pool = Array.isArray(item.numbers) ? item.numbers.length : 0
+				const pick = Array.isArray(item.positions) && item.positions.length ? item.positions.length : 1
+				return pool ? Math.pow(pool, pick) : 1
+			}
+			// 和值 / 大小单双 / 龙虎 / 形态：选中项数
+			if (Array.isArray(item.selectedKeys) && item.selectedKeys.length) return item.selectedKeys.length
+			return 1
+		},
+		factorial(n) {
+			let r = 1
+			for (let i = 2; i <= n; i += 1) r *= i
+			return r
+		},
+		// 多重集全排列数：4 个不同号 → 24，一对号 → 12，两对 → 6，三个相同 → 4
+		permutationCount(numbers) {
+			const nums = (numbers || []).filter((n) => n !== null && n !== undefined).map(String)
+			if (!nums.length) return 1
+			const freq = {}
+			nums.forEach((x) => { freq[x] = (freq[x] || 0) + 1 })
+			const denom = Object.keys(freq).reduce((r, k) => r * this.factorial(freq[k]), 1)
+			return Math.round(this.factorial(nums.length) / denom)
+		},
+		combinationCount(total, pick) {
+			if (!Number.isFinite(total) || !Number.isFinite(pick) || pick < 0 || pick > total) return 0
+			let r = 1
+			for (let i = 0; i < pick; i += 1) r = (r * (total - i)) / (i + 1)
+			return Math.round(r)
+		},
+		// 跟投：留在聊天页内确认下注，不再跳投注页
+		openFollow(bet) {
 			if (!bet || !bet.submitItem) {
 				uni.showToast({ title: this.$t('chat.betShareUnsupported'), icon: 'none' })
 				return
 			}
 			if (!this.ensureLogin()) return
-			try {
-				uni.setStorageSync('LIVE_BET_FOLLOW_PREFILL', {
-					createdAt: Date.now(),
-					source: 'chatFollow',
-					bet: { submitItem: bet.submitItem }
-				})
-				const params = buildLiveFollowTrisEntry(bet.submitItem, bet.periodNo)
-				const query = Object.keys(params).map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join('&')
-				uni.navigateTo({ url: `/tris?${query}` })
-			} catch (e) {
-				uni.showToast({ title: this.$t('chat.followFailed'), icon: 'none' })
+			const item = bet.submitItem
+			const unit = Number(item.unitAmount)
+			this.followView = {
+				open: true,
+				bet,
+				playName: this.playLabel(item.playCode || bet.playCode) + this.playTierSuffix(item),
+				numbersText: this.betNumbersText(item),
+				quantity: this.followQuantity(item, bet.betCount),
+				periodNo: '',
+				amountStr: (Number.isFinite(unit) && unit > 0 ? unit : 1).toFixed(2),
+				submitting: false
 			}
+			this.loadFollowPeriod()
+		},
+		closeFollow() {
+			if (this.followView.submitting) return
+			this.followView.open = false
+		},
+		// 只能投当前还没封盘的期次：取最近一期 lastDrawTime>0 的赛程
+		loadFollowPeriod() {
+			const apply = (list) => {
+				if (!Array.isArray(list) || !this.followView.open) return
+				const open = list
+					.filter((item) => Number(item && item.lastDrawTime) > 0)
+					.slice()
+					.sort((a, b) => Number(a.lastDrawTime) - Number(b.lastDrawTime))
+				if (open.length) this.followView.periodNo = String(open[0].periodNo)
+			}
+			if (hasDrawScheduleCache() && !isDrawScheduleCacheStale()) {
+				apply(getDrawScheduleCache())
+				return
+			}
+			queryOpenDrawSchedule()
+				.then((list) => {
+					setDrawScheduleCache(list)
+					apply(list)
+				})
+				.catch(() => apply(getDrawScheduleCache()))
+		},
+		onFollowAmountInput(e) {
+			const raw = String((e && e.detail && e.detail.value) || '').replace(/[^\d.]/g, '')
+			this.followView.amountStr = raw
+		},
+		stepFollowAmount(delta) {
+			const current = Number(this.followView.amountStr) || 0
+			this.followView.amountStr = Math.max(0, current + delta).toFixed(2)
+		},
+		confirmFollow() {
+			const view = this.followView
+			if (!view.open || view.submitting) return
+			const item = view.bet && view.bet.submitItem
+			if (!item) return
+			if (!view.periodNo) {
+				uni.showToast({ title: this.$t('chat.betFollowNoPeriod'), icon: 'none' })
+				return
+			}
+			const unitAmount = Number(view.amountStr)
+			if (!Number.isFinite(unitAmount) || unitAmount < 0.01) {
+				uni.showToast({ title: this.$t('chat.betFollowAmountInvalid'), icon: 'none' })
+				return
+			}
+			view.submitting = true
+			playerLotteryBet({
+				gameCode: 'TRIS',
+				periodNos: [String(view.periodNo)],
+				source: 'H5',
+				items: [{
+					playCode: item.playCode,
+					modeKey: item.modeKey || '',
+					numbers: Array.isArray(item.numbers) ? item.numbers.map((n) => Number(n)) : [],
+					positions: Array.isArray(item.positions) ? item.positions.map((n) => Number(n)) : [],
+					selectedKeys: Array.isArray(item.selectedKeys) ? item.selectedKeys : [],
+					sumItemKey: item.sumItemKey || '',
+					dragonPositions: item.dragonPositions || [],
+					tigerPositions: item.tigerPositions || [],
+					danRows: item.danRows || [],
+					unposN: item.unposN || null,
+					unposDigits: item.unposDigits || [],
+					danDigits: item.danDigits || [],
+					tuoDigits: item.tuoDigits || [],
+					mergeMode: !!item.mergeMode,
+					packsQuantities: item.packsQuantities || {},
+					basePrizeRef: item.basePrizeRef || '',
+					unitAmount,
+					mpAmount: Number(item.mpAmount || 0),
+					quantity: Number(view.quantity) || 1
+				}]
+			}).then(() => {
+				view.submitting = false
+				view.open = false
+				uni.showToast({ title: this.$t('chat.betFollowSuccess'), icon: 'none' })
+				refreshGlobalUserInfo({ force: true }).catch(() => {})
+			}).catch((e) => {
+				view.submitting = false
+				uni.showToast({ title: (e && e.message) || this.$t('chat.followFailed'), icon: 'none' })
+			})
 		},
 		scrollToBottom() {
 			this.scrollInto = ''
@@ -1567,16 +1927,205 @@ export default {
 		justify-content: space-between;
 	}
 	.ct-bet-period {
+		flex: 1;
+		margin-right: 12rpx;
 		color: #9C9282;
 		font-size: 20rpx;
+		line-height: 1.4;
 	}
 	.ct-bet-follow {
+		flex-shrink: 0;
 		color: #241A05;
 		background: #E5B84B;
 		padding: 6rpx 16rpx;
 		border-radius: 20rpx;
 		font-size: 20rpx;
 		font-weight: 700;
+	}
+
+	/* 跟投弹层 */
+	.ct-fo-mask {
+		position: fixed;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 9998;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		padding: 48rpx;
+		background: rgba(0, 0, 0, 0.74);
+	}
+
+	.ct-fo-panel {
+		box-sizing: border-box;
+		width: 600rpx;
+		max-width: 100%;
+		padding: 30rpx 30rpx 34rpx;
+		border: 1rpx solid rgba(240, 205, 120, 0.28);
+		border-radius: 20rpx;
+		background: linear-gradient(180deg, #1C1C20 0%, #131315 100%);
+		box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
+	}
+
+	.ct-fo-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.ct-fo-title {
+		color: #F0CD78;
+		font-size: 30rpx;
+		font-weight: 700;
+	}
+
+	.ct-fo-x {
+		display: flex;
+		align-items: center;
+		padding: 6rpx;
+	}
+
+	.ct-fo-mode {
+		display: flex;
+		flex-direction: column;
+		gap: 12rpx;
+		margin-top: 24rpx;
+		padding: 22rpx 24rpx;
+		border: 1rpx solid rgba(240, 205, 120, 0.2);
+		border-radius: 14rpx;
+		background: rgba(240, 205, 120, 0.08);
+	}
+
+	.ct-fo-mode-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.ct-fo-mode-name {
+		color: #F0CD78;
+		font-size: 26rpx;
+		font-weight: 700;
+	}
+
+	.ct-fo-nums {
+		color: #EDE6DA;
+		font-size: 34rpx;
+		font-weight: 800;
+		letter-spacing: 6rpx;
+		line-height: 1.4;
+		word-break: break-all;
+	}
+
+	.ct-fo-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 26rpx;
+	}
+
+	.ct-fo-label {
+		color: #9C9282;
+		font-size: 24rpx;
+	}
+
+	.ct-fo-value {
+		color: #EDE6DA;
+		font-size: 26rpx;
+		font-weight: 600;
+	}
+
+	.ct-fo-value.is-warn {
+		color: #E8907F;
+		font-size: 24rpx;
+		font-weight: 400;
+	}
+
+	.ct-fo-amount-row {
+		margin-top: 26rpx;
+	}
+
+	.ct-fo-amount-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.ct-fo-qty {
+		color: #9C9282;
+		font-size: 22rpx;
+	}
+
+	.ct-fo-stepper {
+		display: flex;
+		align-items: center;
+		margin-top: 14rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border-radius: 14rpx;
+		background: rgba(255, 255, 255, 0.04);
+		overflow: hidden;
+	}
+
+	.ct-fo-step {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 88rpx;
+		height: 84rpx;
+		color: #F0CD78;
+		font-size: 36rpx;
+		font-weight: 700;
+	}
+
+	.ct-fo-input {
+		flex: 1;
+		min-width: 0;
+		height: 84rpx;
+		border: 0;
+		outline: none;
+		text-align: center;
+		color: #FFFFFF;
+		font-size: 32rpx;
+		font-weight: 700;
+		background: transparent;
+		appearance: textfield;
+	}
+
+	.ct-fo-total {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 24rpx;
+		padding-top: 24rpx;
+		border-top: 1rpx solid rgba(255, 255, 255, 0.08);
+	}
+
+	.ct-fo-total-val {
+		color: #F0CD78;
+		font-size: 34rpx;
+		font-weight: 800;
+	}
+
+	.ct-fo-submit {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-top: 30rpx;
+		height: 88rpx;
+		border-radius: 44rpx;
+		color: #241A05;
+		font-size: 30rpx;
+		font-weight: 800;
+		background: linear-gradient(180deg, #F5D585, #E0A93F);
+	}
+
+	.ct-fo-submit.is-off {
+		opacity: 0.45;
 	}
 
 	.ct-bubble.is-self .ct-bubble-text {
@@ -1701,6 +2250,20 @@ export default {
 		border: none;
 		outline: none;
 		background: transparent;
+	}
+
+	/* 兜底：万一某些浏览器/老内核把数字输入框渲染成带上下微调箭头的样式，
+	   这里一并抹掉（群编号是整串输入，用不到加减 1 的步进键） */
+	.ct-group-search-input ::v-deep .uni-input-input {
+		-moz-appearance: textfield;
+		appearance: textfield;
+	}
+
+	.ct-group-search-input ::v-deep .uni-input-input::-webkit-outer-spin-button,
+	.ct-group-search-input ::v-deep .uni-input-input::-webkit-inner-spin-button {
+		margin: 0;
+		-webkit-appearance: none;
+		appearance: none;
 	}
 
 	.ct-group-search-btn {
@@ -2170,6 +2733,120 @@ export default {
 			max-width: 560px;
 			margin: 0 auto;
 			box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+		}
+
+		/* 宽屏下 rpx 会被放大到 1.28 倍，红包浮层又会变回方方正正一大块，
+		   这里整块按 px 重定尺寸，比例和手机端保持一致 */
+		.ct-rp-panel {
+			width: 340px;
+			min-height: 490px;
+			padding: 24px 20px;
+		}
+
+		.ct-rp-ava {
+			width: 32px;
+			height: 32px;
+		}
+
+		.ct-rp-ava-text {
+			font-size: 14px;
+		}
+
+		.ct-rp-from {
+			margin-left: 8px;
+			font-size: 13px;
+		}
+
+		.ct-rp-greet {
+			margin-top: 16px;
+			font-size: 19px;
+		}
+
+		.ct-rp-state {
+			min-height: 110px;
+			padding: 14px 0;
+		}
+
+		.ct-rp-cur {
+			font-size: 18px;
+		}
+
+		.ct-rp-amount {
+			font-size: 46px;
+		}
+
+		.ct-rp-tip {
+			margin-top: 8px;
+			font-size: 13px;
+		}
+
+		.ct-rp-tip.is-foot {
+			bottom: 46px;
+		}
+
+		.ct-rp-empty {
+			font-size: 17px;
+		}
+
+		.ct-rp-close {
+			width: 40px;
+			height: 40px;
+			margin-top: 26px;
+		}
+
+		/* 跟投面板同理：宽屏按 px 定尺寸，避免 rpx 放大后过大 */
+		.ct-fo-panel {
+			width: 380px;
+			padding: 18px 18px 20px;
+		}
+
+		.ct-fo-mode {
+			margin-top: 14px;
+			padding: 12px 14px;
+		}
+
+		.ct-fo-mode-name {
+			font-size: 15px;
+		}
+
+		.ct-fo-nums {
+			font-size: 20px;
+			letter-spacing: 4px;
+		}
+
+		.ct-fo-row,
+		.ct-fo-amount-row {
+			margin-top: 15px;
+		}
+
+		.ct-fo-stepper {
+			margin-top: 8px;
+		}
+
+		.ct-fo-step {
+			width: 50px;
+			height: 48px;
+			font-size: 21px;
+		}
+
+		.ct-fo-input {
+			height: 48px;
+			font-size: 18px;
+		}
+
+		.ct-fo-total {
+			margin-top: 14px;
+			padding-top: 14px;
+		}
+
+		.ct-fo-total-val {
+			font-size: 20px;
+		}
+
+		.ct-fo-submit {
+			height: 50px;
+			margin-top: 18px;
+			font-size: 17px;
 		}
 	}
 </style>

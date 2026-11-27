@@ -29,6 +29,21 @@ function resolveUploadFile(source) {
 		})
 }
 
+/** 无文案的错误码：服务端多语站点只回机器码，具体提示由页面按 code 查语言包 */
+const DEFAULT_UPLOAD_ERROR = 'IMAGE_UPLOAD_FAILED'
+
+/**
+ * 构造带 code 的上传错误。
+ * 服务端把错误码放在 message 里返回（如 IMAGE_TOO_LARGE），这里原样带出去，
+ * 页面用 code 映射到 i18n，绝不把服务端字符串直接弹给玩家。
+ */
+function uploadError(code) {
+	const value = code || DEFAULT_UPLOAD_ERROR
+	const err = new Error(value)
+	err.code = value
+	return err
+}
+
 export function uploadChatImage(source) {
 	return resolveUploadFile(source).then((file) => new Promise((resolve, reject) => {
 		try {
@@ -57,14 +72,14 @@ export function uploadChatImage(source) {
 				body: form,
 				credentials: 'omit'
 			}).then((resp) => resp.json()).then((result) => {
-				if (!result) return reject(new Error('上传失败'))
-				if (result.success === false) return reject(new Error(result.message || '上传失败'))
+				if (!result) return reject(uploadError())
+				if (result.success === false) return reject(uploadError(result.message))
 				const data = result.data != null ? result.data : result.result
 				if (data && data.url) resolve(data)
-				else reject(new Error(result.message || '上传失败'))
-			}).catch((e) => reject(e))
+				else reject(uploadError(result.message))
+			}).catch((e) => reject(e && e.code ? e : uploadError()))
 		} catch (e) {
-			reject(e)
+			reject(e && e.code ? e : uploadError())
 		}
 	}))
 }

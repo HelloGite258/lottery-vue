@@ -153,6 +153,10 @@
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
+	// 详情页展示的「每场最高金额」：不再跟后台 params.maxReward 走，固定 100。
+	// 后台配 10 时页面也显示 $100，改这个常量即可；场次与提现倍数仍读后台配置。
+	const DEFAULT_MAX_REWARD = 100
+
 	export default {
 		components: { ActivitySwitcher },
 		data() {
@@ -221,13 +225,9 @@
 			remainingSessionCount() {
 				return this.sessionRows.filter((row) => !row.past).length
 			},
-			// hero 副标题：配了上限就报「每场最高 $X」，没配退回活动副标题，不编数字
+			// hero 副标题：报「每场最高 $100」，金额取本地常量，不再依赖后台是否配了上限
 			heroSubline() {
-				const max = Number(this.config.maxReward)
-				if (Number.isFinite(max) && max > 0) {
-					return this.$t('redMoneyActivity.heroSubline', { amount: this.money(max) })
-				}
-				return this.$t('redMoneyActivity.subtitle')
+				return this.$t('redMoneyActivity.heroSubline', { amount: this.money(DEFAULT_MAX_REWARD) })
 			},
 			// 首屏大按钮：只有真在场次里才可点。
 			// 不在场次时按钮不隐藏也不置灰成半透明——参考图那枚按钮是页面的行动锚点，
@@ -261,19 +261,11 @@
 				const next = this.sessionRows.find((row) => row.next)
 				return next ? next.startTime + ' – ' + next.endTime : ''
 			},
-			// 奖励两条：每场区间 / 提现所需投注倍数。数值全部来自后台配置，
-			// 没配的那行不渲染——摆一个 $0 比不摆更糟。
+			// 奖励两条：每场金额固定默认值 + 提现所需投注倍数（倍数读后台配置）。
+			// 金额不再取 params.minReward / maxReward，后台配多少都不影响这里显示。
 			prizeRows() {
 				const rows = []
-				const min = Number(this.config.minReward)
-				const max = Number(this.config.maxReward)
-				const hasMin = Number.isFinite(min) && min > 0
-				const hasMax = Number.isFinite(max) && max > 0
-				if (hasMin || hasMax) {
-					// 只报上限：maxReward 是「单场最高可抢」，minReward 只是兜底下限，
-					// 摆成区间会被读成「每轮固定发 $1 到 $50」，与「最高可抢」的语义打架。
-					rows.push({ key: 'round', gold: false, label: this.$t('redMoneyActivity.prizeRound'), value: this.money(hasMax ? max : min) })
-				}
+				rows.push({ key: 'round', gold: false, label: this.$t('redMoneyActivity.prizeRound'), value: this.money(DEFAULT_MAX_REWARD) })
 				const odd = Number(this.config.betAmountLimit)
 				if (Number.isFinite(odd) && odd > 0) {
 					const oddText = odd % 1 === 0 ? String(odd) : String(Math.round(odd * 100) / 100)

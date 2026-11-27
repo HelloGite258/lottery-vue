@@ -752,7 +752,7 @@
 	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
-	import { buildTrisWinFeed } from '@/mock/tris-win-feed.js'
+	import { queryTrisWinners } from '@/api/winner.js'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
 		{ key: 'fc', title: 'FC', src: '/static/pipai/fc.avif' },
@@ -958,8 +958,8 @@
 				homeSideAdRestoreTimer: null,
 				// 回到顶部按钮：滚过首屏才显示
 				homeBackTopVisible: false,
-				// TRIS 中奖播报（热门游戏与品牌分区之间的滚动条）
-				trisWinFeed: buildTrisWinFeed(12),
+				// TRIS 中奖播报（热门游戏与品牌分区之间的滚动条），数据来自 /lotteryWinner/recent
+				trisWinFeed: [],
 				firstDepositPopupVisible: false,
 				firstDepositPopupDismissed: false,
 				// 签到活动弹层（点活动横幅就地滑出，不跳页）
@@ -1521,6 +1521,7 @@
 			// 下注时长、装饰节拍全部由它按整秒分频驱动，不再各起一个 setInterval
 			this.startHomeClock()
 			this.loadPopularGames()
+			this.loadTrisWinners()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
@@ -1555,6 +1556,7 @@
 			}
 			this.loadRedMoneyTime()
 			this.loadPopularGames()
+			this.loadTrisWinners()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
@@ -2318,6 +2320,33 @@
 					return
 				}
 				if (key === 'more') this.openDrawer()
+			},
+			// TRIS 中奖播报：真实中奖明细（后端已按 10 个玩法块过滤、手机号已脱敏）
+			loadTrisWinners() {
+				return queryTrisWinners(12).then((data) => {
+					const list = Array.isArray(data) ? data : []
+					this.trisWinFeed = list
+						.map((row, index) => ({
+							id: row.id || `tris-win-${index}`,
+							avatar: `/static/userAvatar/avatar${Number(row.avatarIndex) || 1}.webp`,
+							user: row.user || '',
+							chipKey: row.chipKey || '',
+							period: row.periodNo ? `#${row.periodNo}` : '',
+							amountText: this.formatTrisWinAmount(row.winAmount)
+						}))
+						.filter((row) => row.user && row.chipKey)
+				}).catch(() => {
+					// 拿不到就整块不显示，不拿演示数据冒充真实中奖
+					this.trisWinFeed = []
+				})
+			},
+			formatTrisWinAmount(value) {
+				const amount = Number(value)
+				if (!Number.isFinite(amount)) return '$0.00'
+				return '$' + amount.toLocaleString('en-US', {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2
+				})
 			},
 			loadPopularGames() {
 				// pg2 一次返回全部热门游戏，翻页只切本地列表，不再打接口
