@@ -146,16 +146,20 @@
 									<text v-if="msg.role === 'admin'" class="ct-role is-admin">{{ $t('chat.adminTag') }}</text>
 									<text v-if="msg.vip" class="ct-role is-vip">VIP {{ msg.vip }}</text>
 								</view>
-								<view v-if="msg.kind === 'redpack'" class="ct-redpack" @tap="grabRedpack(msg)">
+								<view v-if="msg.kind === 'redpack'" class="ct-redpack" :class="{ 'is-locked': !isMyRedpack(msg.redpack) || !!redpackGoneState(msg.redpack) }" @tap="grabRedpack(msg)">
 									<view class="ct-redpack-main">
 										<view class="ct-redpack-ico">
 											<view class="ct-redpack-seal">
 												<text class="ct-redpack-fu">{{ $t('chat.redpackSeal') }}</text>
 											</view>
 										</view>
-										<text class="ct-redpack-greet">{{ msg.redpack.greeting || $t('chat.redpackDefaultGreet') }}</text>
+										<view class="ct-redpack-text">
+											<text class="ct-redpack-greet">{{ msg.redpack.greeting || $t('chat.redpackDefaultGreet') }}</text>
+											<!-- 专属红包：直接写清发给谁，别人看到也知道跟自己无关 -->
+											<text v-if="msg.redpack.onlyTarget === 1" class="ct-redpack-only">{{ redpackTargetLabel(msg.redpack) }}</text>
+										</view>
 									</view>
-									<text class="ct-redpack-tip">{{ $t('chat.tapToGrab') }}</text>
+									<text class="ct-redpack-tip">{{ redpackTip(msg.redpack) }}</text>
 								</view>
 								<view v-else-if="msg.kind === 'redpackGrab'" class="ct-redpack-grab">
 									<uni-icons type="gift" size="14" color="#E5B84B"></uni-icons>
@@ -184,7 +188,9 @@
 										mode="widthFix"
 										@tap="previewImage(msg.imageUrl)"
 									></image>
-									<text v-else class="ct-bubble-text">{{ msg.text }}</text>
+									<!-- 图片带一句话：和微信一致，文字显示在图片下方（同一条消息） -->
+									<text v-if="msg.kind === 'image' && msg.imageCaption" class="ct-bubble-caption">{{ msg.imageCaption }}</text>
+									<text v-if="msg.kind !== 'image'" class="ct-bubble-text">{{ msg.text }}</text>
 								</view>
 								<text class="ct-msg-time">{{ msg.time }}</text>
 							</view>
@@ -218,11 +224,25 @@
 				<text v-for="(emo, i) in emojis" :key="i" class="ct-emoji-item" @tap="useEmoji(emo)">{{ emo }}</text>
 			</view>
 
+			<!-- 已选图片：先预览再发送（对齐微信——图片和文字合成一条消息） -->
+			<view v-if="pendingImage" class="ct-pending">
+				<view class="ct-pending-thumb">
+					<image class="ct-pending-img" :src="pendingImage.local" mode="aspectFill"></image>
+					<view v-if="pendingImage.uploading" class="ct-pending-mask">
+						<text class="ct-pending-mask-text">{{ $t('chat.uploading') }}</text>
+					</view>
+					<view class="ct-pending-remove" @tap.stop="removePendingImage">
+						<text class="ct-pending-remove-icon">✕</text>
+					</view>
+				</view>
+				<text class="ct-pending-tip">{{ pendingImage.uploading ? $t('chat.uploading') : $t('chat.imageReadyTip') }}</text>
+			</view>
+
 			<view class="ct-input-row">
 				<view :class="['ct-emoji-btn', { 'is-on': emojiOpen }]" @tap="toggleEmoji">
 					<uni-icons type="chatbubble" size="18" :color="emojiOpen ? '#241A05' : '#C8B08A'"></uni-icons>
 				</view>
-				<view class="ct-emoji-btn" @tap="chooseImage">
+				<view v-if="canSendImage" class="ct-emoji-btn" @tap="chooseImage">
 					<uni-icons type="image" size="18" color="#C8B08A"></uni-icons>
 				</view>
 				<view class="ct-emoji-btn" @tap="shareBetOrder">
@@ -232,7 +252,7 @@
 					v-model="draft"
 					class="ct-input"
 					type="text"
-					:placeholder="$t('chat.placeholder')"
+					:placeholder="pendingImage ? $t('chat.imageCaptionPlaceholder') : $t('chat.placeholder')"
 					placeholder-class="ct-input-ph"
 					confirm-type="send"
 					:cursor-spacing="24"
@@ -334,6 +354,7 @@ import { navigateBackWithProgress } from '@/utils/route-progress.js'
 import { wsClient } from '@/utils/ws-client.js'
 import { getAuthSession, isLoggedIn, CURRENCY_SYMBOL } from '@/utils/auth-storage.js'
 import { uploadChatImage } from '@/api/chat-upload.js'
+import { resolveServerAsset } from '@/utils/server-asset.js'
 import { grabChatRedpack } from '@/api/chat-redpack.js'
 import { queryBetList, queryBetDetailList, playerLotteryBet } from '@/api/bet.js'
 import { queryOpenDrawSchedule } from '@/api/draw-schedule.js'
@@ -344,6 +365,12 @@ import {
 	isDrawScheduleCacheStale
 } from '@/store/draw-schedule-cache.js'
 import { refreshGlobalUserInfo } from '@/store/global-state.js'
+import {
+	readThreadCache,
+	writeThreadCache,
+	removeCachedMessage,
+	latestScore
+} from '@/utils/chat-message-cache.js'
 import {
 	bindUnread,
 	clearUnread as clearUnreadGlobal,
@@ -369,6 +396,13 @@ const UPLOAD_ERROR_I18N = {
 	IMAGE_UPLOAD_FAILED: 'chat.uploadFailed'
 }
 
+/**
+ * 聊天图片上限，必须和服务端 ChatUploadController.MAX_BYTES（500KB）保持一致。
+ * 这里先量一遍本地文件：手机原图动辄 2~8MB，传上去也一定被拒，
+ * 还白白耗玩家流量、等半天才弹提示。
+ */
+const CHAT_IMAGE_MAX_BYTES = 500 * 1024
+
 // 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
 const AVATAR_GRADIENTS = [
 	'linear-gradient(135deg, #F0C868, #C9922C)',
@@ -388,6 +422,31 @@ const DEST = {
 	CHAT_ACK: '/user/queue/chat/ack'
 }
 
+/**
+ * 发言被拒的错误码 → 语言包 key。
+ * 服务端只回机器码（CHAT_RATE_TOO_FAST 等），文案全部由前端按当前语言渲染，
+ * 避免西语站点被中文/英文兜底文案污染。
+ */
+const SEND_ERROR_I18N = {
+	CHAT_CONTENT_EMPTY: 'chat.errContentEmpty',
+	CHAT_PARAM_INVALID: 'chat.errParamInvalid',
+	CHAT_GROUP_NOT_FOUND: 'chat.errGroupNotFound',
+	CHAT_NOT_IN_GROUP: 'chat.errNotInGroup',
+	CHAT_GROUP_ADMIN_ONLY: 'chat.errAdminOnly',
+	CHAT_MUTED: 'chat.errMuted',
+	CHAT_GUARD_FAILED: 'chat.errGuardFailed',
+	CHAT_RATE_TOO_FAST: 'chat.errRateTooFast',
+	CHAT_RATE_TOO_MANY: 'chat.errRateTooMany',
+	CHAT_RATE_DUPLICATE: 'chat.errRateDuplicate',
+	CHAT_GROUP_JOIN_FAILED: 'chat.errJoinFailed',
+	CHAT_UNSUPPORTED: 'chat.errFailed',
+	CHAT_SEND_FAILED: 'chat.errFailed'
+}
+
+function sendErrorKey(code) {
+	return SEND_ERROR_I18N[String(code || '')] || 'chat.errFailed'
+}
+
 export default {
 	name: 'ChatPage',
 	data() {
@@ -397,6 +456,14 @@ export default {
 			// 上次停留的群：切到大厅再切回来时直接恢复，不必重新在列表里点一次
 			lastGroupId: '',
 			draft: '',
+			// 上次成功发出消息的时间：与服务端 1 秒间隔对齐，连点直接忽略（不弹「发言太快」）
+			lastSendAt: 0,
+			// 在途文本：被服务端拒绝（禁言/太快）时回填输入框，成功则 3 秒后自然过期
+			pendingText: '',
+			pendingTimer: null,
+			// 待发送图片：{ local: 本地预览地址, url: 上传后的 /temp/... , uploading, token }
+			// 先预览、下方输入文字，点发送时合成一条「图片+文字」消息（和微信一致）
+			pendingImage: null,
 			emojiOpen: false,
 			scrollInto: '',
 			onlineCount: 0,
@@ -414,6 +481,8 @@ export default {
 			offSubs: [],
 			groupSubs: {},
 			loadedGroups: {},
+			// 本地缓存落盘防抖定时器：按会话 key 存，消息密集时不每条都写 storage
+			cacheTimers: {},
 			onlineTimer: null,
 			offUnread: null,
 			mySiteId: 0,
@@ -430,6 +499,9 @@ export default {
 				redpackId: null,
 				message: ''
 			},
+			// 本机已经点过、确定抢完/过期的红包（redpackId → 'empty'|'expired'）。
+			// 单独放一份而不是写回消息体：历史增量会整段替换列表，写回消息体会被冲掉。
+			gonePacks: {},
 			// 跟投弹层：留在聊天页内确认下注，不再跳投注页
 			followView: {
 				open: false,
@@ -451,9 +523,17 @@ export default {
 		showGroupsList() {
 			return this.tab === 'groups' && !this.activeGroupId
 		},
-		// 大厅消息玩家只读（仅管理员可发），输入区只在进入群聊时显示
+		// 大厅已开放玩家发言（2026-11 起），搜索群列表时不显示输入区
 		showComposer() {
+			if (this.tab === 'lobby') return !this.searchMode
 			return !!this.activeGroupId
+		},
+		/**
+		 * 图片发送权限：大厅和群聊都放开（2026-11 玩家反馈"为什么不能发图片+文字"）。
+		 * 违规图靠后台删消息 + 禁言兜底；只要是能发言的会话就能发图。
+		 */
+		canSendImage() {
+			return !!this.composerTarget()
 		},
 		threadKey() {
 			if (this.tab === 'lobby') return 'lobby'
@@ -480,7 +560,7 @@ export default {
 			return this.groups.slice().sort((a, b) => Number(b.joined) - Number(a.joined))
 		},
 		canSend() {
-			return !!this.draft.trim()
+			return !!this.draft.trim() || !!(this.pendingImage && !this.pendingImage.uploading)
 		},
 		quickPhrases() {
 			return [this.$t('chat.quick1'), this.$t('chat.quick2'), this.$t('chat.quick3')]
@@ -523,6 +603,9 @@ export default {
 		// 之前只在 beforeUnmount 里清，而页面被缓存不卸载时标记会一直留着，
 		// 之后 2 分钟内到达的消息都被当成"玩家正在看"而不计未读，首页角标永远不出现。
 		setActiveChatSession('')
+		// 离开时把当前会话落盘，下次进来先渲染缓存再增量拉取
+		this.saveThreadCache('lobby')
+		if (this.activeGroupId) this.saveThreadCache(String(this.activeGroupId))
 	},
 	onUnload() {
 		setActiveChatSession('')
@@ -535,6 +618,9 @@ export default {
 		this.offSubs.forEach((fn) => fn && fn())
 		Object.keys(this.groupSubs).forEach((k) => this.groupSubs[k] && this.groupSubs[k]())
 		Object.keys(this.pending).forEach((k) => clearTimeout(this.pending[k].timer))
+		Object.keys(this.cacheTimers).forEach((k) => clearTimeout(this.cacheTimers[k]))
+		if (this.pendingTimer) clearTimeout(this.pendingTimer)
+		this.releasePendingLocal()
 	},
 	methods: {
 		// ── 基础 ──
@@ -589,7 +675,13 @@ export default {
 			}
 		},
 		onChatMessage(msg) {
-			if (msg && msg.type && msg.type !== 'CHAT_MESSAGE') return
+			if (!msg || !msg.type) return
+			// 后台删消息：把已经在屏幕上的那条移除，并同步清掉本地缓存
+			if (msg.type === 'CHAT_DELETE') {
+				this.onMessageDeleted(msg.data || {})
+				return
+			}
+			if (msg.type !== 'CHAT_MESSAGE') return
 			const d = msg.data || {}
 			const chatType = Number(d.chatType || 0)
 			const key = chatType === 1 ? 'lobby' : String(d.groupId)
@@ -600,6 +692,33 @@ export default {
 			this.trimThread(key)
 			// 未读由 App 级常驻监听统一累计（首页也要用），此处只负责展示与滚动
 			if (key === this.threadKey) this.scrollToBottom()
+			this.scheduleCacheSave(key)
+		},
+		onMessageDeleted(d) {
+			const id = String(d.id || '')
+			if (!id) return
+			const key = Number(d.chatType) === 1 ? 'lobby' : String(d.groupId || '')
+			const list = this.threads[key]
+			if (list && list.length) {
+				const idx = list.findIndex((m) => String(m.id) === id)
+				if (idx >= 0) list.splice(idx, 1)
+			}
+			removeCachedMessage(key, id)
+		},
+		/** 缓存落盘防抖：消息密集时不必每条都写 storage */
+		scheduleCacheSave(key) {
+			if (!key) return
+			if (this.cacheTimers[key]) clearTimeout(this.cacheTimers[key])
+			this.cacheTimers[key] = setTimeout(() => {
+				delete this.cacheTimers[key]
+				this.saveThreadCache(key)
+			}, 3000)
+		},
+		saveThreadCache(key) {
+			const list = this.threads[key]
+			if (!list || !list.length) return
+			// 只存服务端原始对象：名称/时间由页面按当前语言重新渲染
+			writeThreadCache(key, list.map((m) => m.raw).filter(Boolean))
 		},
 		unreadOf(groupId) {
 			return Number(this.unread[String(groupId)] || 0)
@@ -611,15 +730,24 @@ export default {
 			clearUnreadGlobal(key)
 		},
 		onAck(msg) {
-			if (msg && msg.type && msg.type !== 'CHAT_ACK') return
-			const d = msg.data || {}
-			const rid = d.requestId
+			if (!msg || !msg.type) return
+			const data = msg.data || {}
+			// 发言被拒：服务端只回错误码，这里按当前语言弹提示
+			if (msg.type === 'CHAT_ERROR') {
+				// 被禁言/发太快时把刚才那句放回输入框，别让玩家白打一遍
+				if (this.pendingText && !this.draft) this.draft = this.pendingText
+				this.pendingText = ''
+				uni.showToast({ title: this.$t(sendErrorKey(data.message)), icon: 'none' })
+				return
+			}
+			if (msg.type !== 'CHAT_ACK') return
+			const rid = data.requestId
 			if (!rid || !this.pending[rid]) return
 			const p = this.pending[rid]
 			clearTimeout(p.timer)
 			delete this.pending[rid]
-			if (d.success) p.resolve(d.result)
-			else p.reject(new Error(d.message || this.$t('chat.requestFailed')))
+			if (data.success) p.resolve(data.result)
+			else p.reject(new Error(data.message || this.$t('chat.requestFailed')))
 		},
 		request(action, params, timeoutMs) {
 			return new Promise((resolve, reject) => {
@@ -650,17 +778,48 @@ export default {
 			}).catch(() => {})
 		},
 		loadHallHistory() {
-			this.request('hallHistory', { limit: 200 }).then((list) => {
-				const thread = this.ensureThread('lobby')
-				thread.splice(0, thread.length)
-				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
-				this.scrollToBottom()
+			const key = 'lobby'
+			// 1) 先铺本地缓存：0 请求、秒开，看得见历史
+			this.renderCachedThread(key)
+			const since = latestScore(readThreadCache(key))
+			const params = { limit: 200 }
+			// 2) 有缓存就只拉增量（sinceScore 之后的），正常只有 0~几条
+			if (since > 0) params.sinceScore = since
+			this.request('hallHistory', params).then((list) => {
+				this.applyHistory(key, list, !since)
 				// 正在看大厅才算读过：按列表里最大的消息 id 推水位（不依赖排序与字段名）
 				if (this.tab === 'lobby' && !this.activeGroupId) {
-					markChatReadFromList('lobby', list)
+					if (list && list.length) markChatReadFromList('lobby', list)
 					this.clearUnread('lobby')
 				}
 			}).catch(() => {})
+		},
+		/** 用本地缓存铺满屏幕（不请求服务端），没有缓存返回 false */
+		renderCachedThread(key) {
+			const cached = readThreadCache(key)
+			if (!cached || !cached.length) return false
+			const thread = this.ensureThread(key)
+			thread.splice(0, thread.length)
+			cached.forEach((d) => thread.push(this.toMessage(d, d.id)))
+			this.scrollToBottom()
+			return true
+		},
+		/**
+		 * 合并服务端历史：replace=true 整段替换（首次无缓存），否则按 id 增量追加去重。
+		 * 服务端一律"最新在前"，这里翻成旧→新再 push，保证气泡顺序正确。
+		 */
+		applyHistory(key, list, replace) {
+			if (!list || !list.length) return
+			const thread = this.ensureThread(key)
+			if (replace) thread.splice(0, thread.length)
+			list.slice().reverse().forEach((d) => {
+				const mid = d.id || `${Date.now()}-${Math.random()}`
+				if (thread.some((x) => String(x.id) === String(mid))) return
+				thread.push(this.toMessage(d, mid))
+			})
+			this.trimThread(key)
+			this.scrollToBottom()
+			this.saveThreadCache(key)
 		},
 		loadMyGroups() {
 			return this.request('myGroups', {}).then((list) => {
@@ -674,14 +833,15 @@ export default {
 		loadGroupHistory(groupId) {
 			const key = String(groupId)
 			if (this.loadedGroups[key]) return
-			this.request('history', { groupId, limit: 200 }).then((list) => {
-				const thread = this.ensureThread(key)
-				thread.splice(0, thread.length)
-				;(list || []).slice().reverse().forEach((d) => thread.push(this.toMessage(d)))
-				this.loadedGroups[key] = true
-				this.scrollToBottom()
+			this.loadedGroups[key] = true
+			this.renderCachedThread(key)
+			const since = latestScore(readThreadCache(key))
+			const params = { groupId, limit: 200 }
+			if (since > 0) params.sinceScore = since
+			this.request('history', params).then((list) => {
+				this.applyHistory(key, list, !since)
 				// 正在看这个群：按列表里最大的消息 id 推水位
-				markChatReadFromList(key, list)
+				if (list && list.length) markChatReadFromList(key, list)
 				this.clearUnread(key)
 			}).catch(() => {})
 		},
@@ -761,7 +921,11 @@ export default {
 				} catch (e) {}
 			}
 			const richKind = rich ? String(rich.kind || '') : ''
-			const kind = ['image', 'redpack', 'redpackGrab', 'win', 'bet'].indexOf(richKind) >= 0 ? richKind : 'msg'
+			let kind = ['image', 'redpack', 'redpackGrab', 'win', 'bet'].indexOf(richKind) >= 0 ? richKind : 'msg'
+			// 服务端只存 /temp/... 相对路径，渲染前补上 API 前缀，否则图片一定 404
+			const imageUrl = kind === 'image' ? resolveServerAsset(rich.url || rich.imageUrl || '') : ''
+			// 地址缺失的图片消息（被清理的老图）退化成文字，避免渲染出一个空气泡
+			if (kind === 'image' && !imageUrl) kind = 'msg'
 			return {
 				id: forceId || d.id || `${Date.now()}-${Math.random()}`,
 				kind,
@@ -769,13 +933,17 @@ export default {
 				// 系统播报、管理员一律用前端多语标签，绝不透传服务端文案（服务端可能带中文）
 				name: isSystem ? this.$t('chat.systemTag') : (isAdmin ? this.$t('chat.adminTag') : (senderId || d.senderName || '?')),
 				role: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
-				text: typeof content === 'string' ? content : '',
-				imageUrl: kind === 'image' ? (rich.url || rich.imageUrl || '') : '',
+				text: typeof content === 'string' ? content : (kind === 'msg' && rich ? (rich.text || '') : ''),
+				imageUrl,
+				// 图片附带的文字（后台"图片+文字"一条消息发出）
+				imageCaption: kind === 'image' ? (rich.text || '') : '',
 				redpack: kind === 'redpack' ? rich : null,
 				grab: kind === 'redpackGrab' ? rich : null,
 				win: kind === 'win' ? rich : null,
 				bet: kind === 'bet' ? rich : null,
 				rich: rich,
+				// 原始服务端消息，落本地缓存时原样存回去（名称/时间在渲染期重新算）
+				raw: d,
 				time: this.timeFrom(d.sendTime || d.time)
 			}
 		},
@@ -822,6 +990,8 @@ export default {
 				this.loadHallHistory()
 			}
 			this.emojiOpen = false
+			// 切会话就把待发图片丢掉：否则大厅选的图会被发到群、或发到另一个群
+			this.clearPendingImage()
 			this.scrollToBottom()
 		},
 		onGroupCardTap(group) {
@@ -868,6 +1038,8 @@ export default {
 			setActiveChatSession(String(group.id))
 			this.clearUnread(String(group.id))
 			this.emojiOpen = false
+			// 换群时丢弃上一个会话里选好的图，避免误发到别的群
+			this.clearPendingImage()
 			this.subscribeGroup(group.id)
 			this.loadGroupHistory(group.id)
 			this.scrollToBottom()
@@ -889,55 +1061,91 @@ export default {
 		},
 		send() {
 			const text = this.draft.trim()
-			// 大厅只读：仅群聊可发
-			if (!text || !this.activeGroupId) return
+			const image = this.pendingImage
+			if (!text && !image) return
 			if (!this.ensureLogin()) return
-			const groupId = this.activeGroupId
-			const ok = wsClient.send(DEST.CHAT_SEND, { chatType: 2, groupId, content: text })
+			const target = this.composerTarget()
+			if (!target) return
+
+			// 图片模式：图片和文字合成一条消息发出（文字可为空）
+			if (image) {
+				if (image.uploading || !image.url) {
+					uni.showToast({ title: this.$t('chat.uploading'), icon: 'none' })
+					return
+				}
+				if (Date.now() - this.lastSendAt < 1000) return
+				const rich = { kind: 'image', url: image.url }
+				if (text) rich.text = text
+				if (!this.sendRich(rich)) return
+				this.clearPendingImage()
+				this.draft = ''
+				return
+			}
+
+			// 服务端限制 1 秒 1 条，这里同步挡一下连点：直接忽略，不给玩家弹「发言太快」
+			if (Date.now() - this.lastSendAt < 1000) return
+			const ok = wsClient.send(DEST.CHAT_SEND, { chatType: target.chatType, groupId: target.groupId, content: text })
 			if (!ok) {
 				uni.showToast({ title: this.$t('chat.wsOffline'), icon: 'none' })
 				return
 			}
+			this.lastSendAt = Date.now()
+			// 记在途文本：服务端拒绝时回填（正常发出去 3 秒后自然失效）
+			this.pendingText = text
+			if (this.pendingTimer) clearTimeout(this.pendingTimer)
+			this.pendingTimer = setTimeout(() => {
+				this.pendingTimer = null
+				this.pendingText = ''
+			}, 3000)
 			this.draft = ''
 			this.emojiOpen = false
 			// 消息经服务端广播回显，不在此处本地插入，避免重复
 		},
+		/** 当前会话的发送目标：大厅 chatType=1/groupId=0；群 chatType=2 */
+		composerTarget() {
+			if (this.tab === 'lobby') return { chatType: 1, groupId: 0 }
+			if (!this.activeGroupId) return null
+			return { chatType: 2, groupId: this.activeGroupId }
+		},
 		// ── 图片 ──
+		/**
+		 * 选图：不直接发出去，先放进输入区预览（这一点和微信一致）。
+		 * 选中就开始后台上传（玩家可以在上传期间先打字），点发送时才把
+		 * {kind:'image', url, text} 作为一条消息发出去，所以"图片+文字"是同一条。
+		 */
 		chooseImage() {
-			if (!this.activeGroupId) {
-				uni.showToast({ title: this.$t('chat.groupOnlyTip'), icon: 'none' })
+			if (!this.canSendImage || !this.composerTarget()) {
+				uni.showToast({ title: this.$t('chat.loginRequired'), icon: 'none' })
 				return
 			}
 			if (!this.ensureLogin()) return
-			const choose = (count) => new Promise((resolve, reject) => {
+			const choose = () => new Promise((resolve, reject) => {
 				uni.chooseImage({
-					count,
+					count: 1,
 					sizeType: ['compressed'],
 					sourceType: ['album', 'camera'],
 					success: resolve,
 					fail: reject
 				})
 			})
-			choose(1).then((res) => {
+			choose().then((res) => {
 				const first = res && res.tempFiles && res.tempFiles[0]
 				const paths = (res && res.tempFilePaths) || []
 				const path = first ? (first.path || paths[0]) : paths[0]
 				if (!path) return
-				const blobUrl = String(path).indexOf('blob:') === 0 ? path : ''
+				// 先量大小：超上限当场告诉玩家，别传上去再被拒（H5 的 blob: 预览地址顺手释放）
+				const size = first ? Number(first.size || (first.file && first.file.size) || 0) : 0
+				if (size > CHAT_IMAGE_MAX_BYTES) {
+					if (String(path).indexOf('blob:') === 0 && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+						URL.revokeObjectURL(path)
+					}
+					uni.showToast({ title: this.$t('chat.uploadTooLarge'), icon: 'none' })
+					return
+				}
 				// H5 适配层返回原始 File，上传要用 File；小程序端只有临时路径，保持原行为
 				const uploadSource = first && first.file ? first.file : path
-				uni.showLoading({ title: this.$t('chat.uploading') })
-				return uploadChatImage(uploadSource).then((data) => {
-					uni.hideLoading()
-					if (blobUrl && URL && URL.revokeObjectURL) URL.revokeObjectURL(blobUrl)
-					this.sendRich({ kind: 'image', url: data.url })
-				}).catch((e) => {
-					uni.hideLoading()
-					if (blobUrl && URL && URL.revokeObjectURL) URL.revokeObjectURL(blobUrl)
-					throw e
-				})
+				this.setPendingImage(path, uploadSource)
 			}).catch((e) => {
-				uni.hideLoading()
 				const message = e && e.message
 				// 用户取消选图不提示；其余错误按 code 查语言包，绝不直接弹服务端字符串
 				if (!message || message === 'chooseImage:cancel') return
@@ -945,13 +1153,52 @@ export default {
 				uni.showToast({ title: this.$t(i18nKey), icon: 'none' })
 			})
 		},
-		sendRich(rich) {
-			if (!this.activeGroupId || !wsClient.isConnected()) {
-				uni.showToast({ title: this.$t('chat.wsOffline'), icon: 'none' })
-				return
+		setPendingImage(localPath, uploadSource) {
+			const token = (this.pendingImage ? this.pendingImage.token : 0) + 1
+			this.releasePendingLocal()
+			this.pendingImage = { local: localPath, url: '', uploading: true, token }
+			uploadChatImage(uploadSource).then((data) => {
+				// 上传期间玩家可能已经删掉/换了一张，旧结果直接丢弃
+				if (!this.pendingImage || this.pendingImage.token !== token) return
+				this.pendingImage.uploading = false
+				this.pendingImage.url = data && data.url ? data.url : ''
+				if (!this.pendingImage.url) this.removePendingImage()
+			}).catch((e) => {
+				if (!this.pendingImage || this.pendingImage.token !== token) return
+				this.removePendingImage()
+				const i18nKey = UPLOAD_ERROR_I18N[e && e.code] || 'chat.uploadFailed'
+				uni.showToast({ title: this.$t(i18nKey), icon: 'none' })
+			})
+		},
+		removePendingImage() {
+			this.clearPendingImage()
+		},
+		clearPendingImage() {
+			this.releasePendingLocal()
+			this.pendingImage = null
+		},
+		/** H5 的 blob: 预览地址要显式释放，否则每选一次图就漏一份内存 */
+		releasePendingLocal() {
+			const local = this.pendingImage && this.pendingImage.local
+			if (local && String(local).indexOf('blob:') === 0 && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+				URL.revokeObjectURL(local)
 			}
-			wsClient.send(DEST.CHAT_SEND, { chatType: 2, groupId: this.activeGroupId, content: rich })
+		},
+		sendRich(rich) {
+			if (!wsClient.isConnected()) {
+				uni.showToast({ title: this.$t('chat.wsOffline'), icon: 'none' })
+				return false
+			}
+			const target = this.composerTarget()
+			if (!target) {
+				uni.showToast({ title: this.$t('chat.loginRequired'), icon: 'none' })
+				return false
+			}
+			wsClient.send(DEST.CHAT_SEND, { chatType: target.chatType, groupId: target.groupId, content: rich })
+			// 富消息服务端不占最小间隔，但这条也算"刚说过话"，同步一下本地节流窗口
+			this.lastSendAt = Date.now()
 			this.emojiOpen = false
+			return true
 		},
 		previewImage(url) {
 			if (!url) return
@@ -960,6 +1207,61 @@ export default {
 		},
 		// ── 红包 ──
 		/**
+		 * 专属红包的定向名单（服务端只下发 playerId 数组）。
+		 * 老消息没有这个字段：按"公开包"处理，交给抢包接口兜底拒绝，不要凭空锁住。
+		 */
+		redpackTargets(rp) {
+			if (!rp || Number(rp.onlyTarget) !== 1) return []
+			const list = rp.targetPlayers || rp.targetPlayerIds || []
+			return Array.isArray(list) ? list.map((x) => String(x)) : []
+		},
+		/** 这个专属红包是不是发给我的：公开包 / 无名单一律放行 */
+		isMyRedpack(rp) {
+			const list = this.redpackTargets(rp)
+			if (!list.length) return true
+			const me = this.myPlayerId()
+			return !!me && list.indexOf(me) >= 0
+		},
+		/** 角标文案：专属给 12345 / 专属给 12345 等 3 人 */
+		redpackTargetLabel(rp) {
+			const list = this.redpackTargets(rp)
+			if (!list.length) return this.$t('chat.redpackOnly')
+			if (list.length === 1) return this.$t('chat.redpackOnlyTo', { name: list[0] })
+			return this.$t('chat.redpackOnlyToMulti', { name: list[0], count: list.length })
+		},
+		/** 本机记录过终态（抢完/过期）就返回那个状态，否则空串 */
+		redpackGoneState(rp) {
+			const id = rp && rp.redpackId
+			if (!id) return ''
+			return this.gonePacks[String(id)] || ''
+		},
+		/** 底部提示：不能点的卡片就不要再写"点击抢红包"，否则点一下必然弹失败 */
+		redpackTip(rp) {
+			// 自己点过、已经确定抢完/过期：卡片就地改成终态，不用再点一次才知道
+			const gone = this.redpackGoneState(rp)
+			if (gone === 'expired') return this.$t('chat.redpackExpired')
+			if (gone) return this.$t('chat.redpackFinished')
+			if (Number(rp && rp.onlyTarget) === 1 && !this.isMyRedpack(rp)) return this.$t('chat.redpackOnly')
+			return this.$t('chat.tapToGrab')
+		},
+		/** 抢完/过期后就地记住，避免同一张卡反复点、反复弹提示 */
+		markRedpackGone(rp, state) {
+			const id = rp && rp.redpackId
+			if (!id) return
+			// 整体替换而不是直接加 key：老版 Vue 对新增属性不做响应
+			this.gonePacks = Object.assign({}, this.gonePacks, { [String(id)]: state || 'empty' })
+		},
+		/**
+		 * 取服务端原始错误串。
+		 * 请求层会把业务 message 按错误码换成本地化文案（999 → "系统繁忙"），
+		 * 机器码只留在 result/response 里，所以必须优先读那两处，否则永远判不出 REDPACK_ONLY_TARGET。
+		 */
+		rawErrorMessage(e) {
+			if (!e) return ''
+			const body = e.result || (e.response && e.response.data) || null
+			return String((body && body.message) || e.message || '')
+		},
+		/**
 		 * 打开红包（仿微信）：先弹出红色浮层，再请求领取结果。
 		 * 成功显示金额，抢光显示"手慢了"，过期/其他错误显示对应文案。
 		 */
@@ -967,6 +1269,21 @@ export default {
 			if (!msg || !msg.redpack) return
 			if (!this.ensureLogin()) return
 			const rp = msg.redpack
+			// 专属红包但不是发给我：不开浮层、不发请求，只说明一句
+			if (!this.isMyRedpack(rp)) {
+				const first = this.redpackTargets(rp)[0] || ''
+				uni.showToast({ title: this.$t('chat.redpackNotYours', { name: first }), icon: 'none' })
+				return
+			}
+			// 已经点过并且确定抢完/过期：这张卡不再发请求
+			const gone = this.redpackGoneState(rp)
+			if (gone) {
+				uni.showToast({
+					title: this.$t(gone === 'expired' ? 'chat.redpackExpired' : 'chat.redpackFinished'),
+					icon: 'none'
+				})
+				return
+			}
 			const redpackId = rp.redpackId
 			// msg.name 对管理员/系统是本地化后的角色名（管理员/Admin），优先用它，
 			// 避免多语言界面里冒出后端硬编码的中文发送人
@@ -998,15 +1315,29 @@ export default {
 			}).catch((e) => {
 				const v = this.redpackView
 				v.loading = false
-				const raw = (e && e.message) || ''
-				if (/过期|expire/i.test(raw)) {
+				// 必须读原始串：请求层已经把业务 message 换成本地化文案了
+				const raw = this.rawErrorMessage(e)
+				const code = String(raw || '').toUpperCase()
+				// 服务端回机器码优先判断；后面的英文长句正则只是兼容旧版 game-business
+				if (code.indexOf('REDPACK_ONLY_TARGET') >= 0 || /exclusive/i.test(raw)) {
+					// 专属红包：名单外的玩家点开只提示，不给"手慢了"这种误导文案
+					v.state = 'error'
+					v.message = this.$t('chat.redpackOnlyTarget')
+				} else if (code.indexOf('REDPACK_EXPIRED') >= 0 || /过期|expire/i.test(raw)) {
 					v.state = 'expired'
 					v.message = this.$t('chat.redpackExpired')
-				} else if (/抢完|派完|已结束|gone|agotado|exhaust/i.test(raw)) {
+					this.markRedpackGone(rp, 'expired')
+				} else if (code.indexOf('REDPACK_EMPTY') >= 0 || /抢完|派完|已结束|claimed|ended|exhaust|gone|agotado/i.test(raw)) {
+					// 抢完了 / 已被撤下：这是"手慢了"，不是系统故障，绝不能说成失败
 					v.state = 'empty'
 					v.message = this.$t('chat.redpackEmpty')
+					this.markRedpackGone(rp, 'empty')
+				} else if (code.indexOf('REDPACK_ALREADY') >= 0 || /already/i.test(raw)) {
+					// 并发下唯一键兜底：其实这个人已经领过，只是幂等查询没赶上
+					v.state = 'empty'
+					v.message = this.$t('chat.redpackGrabbed')
 				} else {
-					// 其余错误（断线、超时、红包不存在等）统一用本地化文案，避免多语言界面里冒中文
+					// 其余错误（断线、超时等）统一用本地化文案，避免多语言界面里冒中文
 					v.state = 'error'
 					v.message = this.$t('chat.grabFailed')
 				}
@@ -1024,9 +1355,10 @@ export default {
 			return CURRENCY_SYMBOL + this.formatMoney(v)
 		},
 		// ── 注单分享 / 跟投 ──
+		// 大厅也支持晒单（开放大厅发言的初衷之一就是别太冷清）；
+		// 跟投走页内弹层确认下注，与群/大厅无关，所以两种会话都能用。
 		shareBetOrder() {
-			if (!this.activeGroupId) {
-				uni.showToast({ title: this.$t('chat.groupOnlyTip'), icon: 'none' })
+			if (!this.composerTarget()) {
 				return
 			}
 			if (!this.ensureLogin()) return
@@ -1798,6 +2130,21 @@ export default {
 		background: rgba(0, 0, 0, 0.25);
 	}
 
+	/* 图片下方的说明文字：跟气泡文字同字号，图片和文字组成一条消息 */
+	.ct-bubble-caption {
+		display: block;
+		margin-top: 8rpx;
+		padding: 0 4rpx;
+		color: #EDE6DA;
+		font-size: 26rpx;
+		line-height: 1.48;
+		word-break: break-word;
+	}
+
+	.ct-bubble.is-self .ct-bubble-caption {
+		color: #221906;
+	}
+
 	/* 红包卡片：对齐微信红包气泡——橙色底、左红包、右祝福语、底部一行小字 */
 	.ct-redpack {
 		display: flex;
@@ -1845,6 +2192,13 @@ export default {
 		font-weight: 800;
 		line-height: 1;
 	}
+	.ct-redpack-text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6rpx;
+	}
 	.ct-redpack-greet {
 		flex: 1;
 		min-width: 0;
@@ -1853,10 +2207,30 @@ export default {
 		font-weight: 600;
 		line-height: 1.35;
 	}
+	/* 专属红包角标：和信封同色系的小胶囊，不抢祝福语的视觉焦点 */
+	.ct-redpack-only {
+		align-self: flex-start;
+		max-width: 100%;
+		padding: 2rpx 12rpx;
+		border-radius: 20rpx;
+		background: rgba(150, 32, 18, 0.32);
+		color: #FFF0D6;
+		font-size: 19rpx;
+		line-height: 1.5;
+	}
 	.ct-redpack-tip {
 		color: rgba(255, 255, 255, 0.82);
 		font-size: 20rpx;
 		line-height: 1.2;
+	}
+	/* 不是发给我的专属红包：压暗并去掉"可点"的手感，但仍然看得见（大厅里别人也知道发生了什么事） */
+	.ct-redpack.is-locked {
+		opacity: 0.55;
+		box-shadow: none;
+		border: 1rpx solid rgba(255, 255, 255, 0.12);
+	}
+	.ct-redpack.is-locked .ct-redpack-greet {
+		color: rgba(255, 255, 255, 0.85);
 	}
 	.ct-redpack-grab {
 		display: flex;
@@ -2502,6 +2876,79 @@ export default {
 		line-height: 1.2;
 	}
 
+	/* 已选图片预览条：缩略图 + 右上角删除，文案提示可在下方补文字 */
+	.ct-pending {
+		display: flex;
+		align-items: center;
+		gap: 16rpx;
+		margin-bottom: 12rpx;
+		padding: 10rpx 12rpx;
+		border: 1rpx solid rgba(229, 184, 75, 0.22);
+		border-radius: 16rpx;
+		background: rgba(229, 184, 75, 0.08);
+	}
+
+	.ct-pending-thumb {
+		position: relative;
+		flex: none;
+		width: 96rpx;
+		height: 96rpx;
+		border-radius: 12rpx;
+		overflow: hidden;
+		background: rgba(0, 0, 0, 0.35);
+	}
+
+	.ct-pending-img {
+		display: block;
+		width: 96rpx;
+		height: 96rpx;
+	}
+
+	.ct-pending-mask {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(0, 0, 0, 0.55);
+	}
+
+	.ct-pending-mask-text {
+		color: #F4E9D2;
+		font-size: 17rpx;
+		line-height: 1.2;
+		text-align: center;
+	}
+
+	.ct-pending-remove {
+		position: absolute;
+		top: 0;
+		right: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 34rpx;
+		height: 34rpx;
+		border-bottom-left-radius: 12rpx;
+		background: rgba(0, 0, 0, 0.62);
+	}
+
+	.ct-pending-remove-icon {
+		color: #FFFFFF;
+		font-size: 20rpx;
+		line-height: 1;
+	}
+
+	.ct-pending-tip {
+		flex: 1;
+		color: #C8B08A;
+		font-size: 21rpx;
+		line-height: 1.4;
+	}
+
 	.ct-emoji {
 		display: flex;
 		flex-wrap: wrap;
@@ -2510,8 +2957,7 @@ export default {
 		padding: 14rpx 10rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.06);
 		border-radius: 16rpx;
-		background: rgba(255, 255, 255, 0.035);
-	}
+		background: rgba(255, 255, 255, 0.035);	}
 
 	.ct-emoji-item {
 		width: 12.5%;

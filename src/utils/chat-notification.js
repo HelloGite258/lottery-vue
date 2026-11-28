@@ -23,8 +23,14 @@ const GROUP_RETRY_MAX = 8
 /**
  * 未读对账间隔。推送只是"快路径"，真正决定数字的是拿服务端历史跟本地已读水位比对，
  * 这样即使订阅没建起来 / 断线 / 站点不一致，数字也不会永远是 0。
+ *
+ * 为什么从 20s 放到 45s 并加随机抖动：一次对账是 1(大厅) + N(每个已加群) 个请求，
+ * 全站在线玩家如果按固定间隔一起发，服务器每隔 20 秒会被齐射一次；
+ * 抖动把请求摊平，同时 45s 对「红点纠正」这种非实时需求完全够用（实时靠 WS 推送）。
  */
-const UNREAD_SYNC_MS = 20000
+const UNREAD_SYNC_MS = 45000
+/** 抖动上限：每轮在 [45s, 60s) 之间取一个随机值，避免固定节拍同步 */
+const UNREAD_SYNC_JITTER_MS = 15000
 
 const UNREAD_CHANGED = 'chat:unread-changed'
 /**
@@ -542,15 +548,32 @@ async function syncUnreadOnce() {
 	}
 }
 
+/**
+ * 排下一轮对账（递归 setTimeout 而非 setInterval：每轮间隔带随机抖动）。
+ * 页面在后台时这一轮直接跳过（不发请求），但仍会把下一轮排上，
+ * 回到前台后最迟一个间隔内就会重新对齐。
+ */
+function scheduleUnreadSync() {
+	if (!watcherStarted) return
+	if (syncTimer) clearTimeout(syncTimer)
+	const wait = UNREAD_SYNC_MS + Math.floor(Math.random() * UNREAD_SYNC_JITTER_MS)
+	syncTimer = setTimeout(() => {
+		syncTimer = null
+		if (!watcherStarted) return
+		if (isLoggedIn() && !(typeof document !== 'undefined' && document.hidden)) {
+			Promise.resolve(syncUnreadOnce()).catch(() => {})
+		}
+		scheduleUnreadSync()
+	}, wait)
+}
+
 function startUnreadSync() {
 	if (syncTimer) return
-	syncTimer = setInterval(() => {
-		if (isLoggedIn() && !(typeof document !== 'undefined' && document.hidden)) syncUnreadOnce()
-	}, UNREAD_SYNC_MS)
+	scheduleUnreadSync()
 }
 
 function stopUnreadSync() {
-	if (syncTimer) { clearInterval(syncTimer); syncTimer = null }
+	if (syncTimer) { clearTimeout(syncTimer); syncTimer = null }
 }
 
 function subscribeGroup(id) {

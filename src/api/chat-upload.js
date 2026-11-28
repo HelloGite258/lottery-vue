@@ -71,12 +71,25 @@ export function uploadChatImage(source) {
 				headers,
 				body: form,
 				credentials: 'omit'
-			}).then((resp) => resp.json()).then((result) => {
-				if (!result) return reject(uploadError())
-				if (result.success === false) return reject(uploadError(result.message))
-				const data = result.data != null ? result.data : result.result
-				if (data && data.url) resolve(data)
-				else reject(uploadError(result.message))
+			}).then((resp) => {
+				// 体积超限时经常不是后端在回话：nginx 413、容器 500 + HTML 错误页都会出现。
+				// 这些情况按"图片太大"报，否则玩家只会看到一句没有信息量的"上传失败"。
+				if (resp.status === 413) {
+					return Promise.reject(uploadError('IMAGE_TOO_LARGE'))
+				}
+				return resp.text().then((text) => {
+					let result = null
+					try {
+						result = text ? JSON.parse(text) : null
+					} catch (parseError) {
+						result = null
+					}
+					if (result == null) return Promise.reject(uploadError())
+					if (result.success === false) return Promise.reject(uploadError(result.message))
+					const data = result.data != null ? result.data : result.result
+					if (data && data.url) return resolve(data)
+					return Promise.reject(uploadError(result.message))
+				})
 			}).catch((e) => reject(e && e.code ? e : uploadError()))
 		} catch (e) {
 			reject(e && e.code ? e : uploadError())
