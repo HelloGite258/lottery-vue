@@ -138,6 +138,18 @@
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 
+	/**
+	 * 订单状态约定：0=审核中，1=已通过，2=已拒绝。
+	 * 除 2 以外的所有值（0、空值、NaN、以及服务端将来新增的状态）一律按「审核中」显示。
+	 * 宁可让玩家多等一会儿，也不能把还在走流程的单子误报成「已拒绝」——
+	 * 之前用「非 0 非 1 即拒绝」的兜底写法，任何新状态都会变成红字拒绝，属于误导。
+	 */
+	const ORDER_STATUS = {
+		REVIEWING: 0,
+		SUCCESS: 1,
+		REJECTED: 2
+	}
+
 	export default {
 		name: 'OrderHistoryPage',
 		data() {
@@ -195,7 +207,7 @@
 					const isDeposit = this.isDeposit(item)
 					const money = this.formatMoney(item.money)
 					const status = Number(item.status)
-					const trueMoneyVisible = !isDeposit && status === 1 && item.true_money != null && String(item.true_money) !== String(item.money)
+					const trueMoneyVisible = !isDeposit && status === ORDER_STATUS.SUCCESS && item.true_money != null && String(item.true_money) !== String(item.money)
 					const dateText = this.formatDate(item.create_time)
 					const previous = index > 0 ? this.list[index - 1] : null
 					const previousDateText = previous ? this.formatDate(previous.create_time) : ''
@@ -213,7 +225,7 @@
 						actualAmountText: trueMoneyVisible
 							? `${this.$t('orderHistory.actualAmount')} ${this.formatMoney(item.true_money)}`
 							: '',
-						isRejected: status !== 0 && status !== 1,
+						isRejected: status === ORDER_STATUS.REJECTED,
 						amountStatusClass: this.amountStatusClass(status),
 						statusText: this.statusText(item.status),
 						statusClass: this.statusClass(item.status)
@@ -342,21 +354,21 @@
 			},
 			statusText(status) {
 				const normalized = Number(status)
-				if (normalized === 0) return this.$t('orderHistory.statusReviewing')
-				if (normalized === 1) return this.$t('orderHistory.statusSuccess')
-				return this.$t('orderHistory.statusFailed')
+				if (normalized === ORDER_STATUS.SUCCESS) return this.$t('orderHistory.statusSuccess')
+				if (normalized === ORDER_STATUS.REJECTED) return this.$t('orderHistory.statusFailed')
+				return this.$t('orderHistory.statusReviewing')
 			},
 			statusClass(status) {
 				const normalized = Number(status)
-				if (normalized === 0) return 'is-reviewing'
-				if (normalized === 1) return 'is-success'
-				return 'is-failed'
+				if (normalized === ORDER_STATUS.SUCCESS) return 'is-success'
+				if (normalized === ORDER_STATUS.REJECTED) return 'is-failed'
+				return 'is-reviewing'
 			},
 			amountStatusClass(status) {
 				const normalized = Number(status)
-				if (normalized === 0) return 'is-reviewing-amount'
-				if (normalized === 1) return 'is-success-amount'
-				return 'is-rejected'
+				if (normalized === ORDER_STATUS.SUCCESS) return 'is-success-amount'
+				if (normalized === ORDER_STATUS.REJECTED) return 'is-rejected'
+				return 'is-reviewing-amount'
 			},
 			goBack() {
 				if (getCurrentPages().length > 1) {

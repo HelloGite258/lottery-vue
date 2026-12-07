@@ -17,7 +17,11 @@ const WARMUP_ROUTES = [
 	'/recharge',
 	'/withdraw',
 	'/bet-records',
-	'/customer-service'
+	'/customer-service',
+	// 28 选 5 投注页不在底部导航里，但首页游戏卡片是主要入口、点击量很高：
+	// 不预热的话第一次点开要现场拉 chunk（CDN 冷节点回源约 1 秒），表现就是「点下去卡一下」。
+	// 数据本身由 Main.vue 的 prefetchChispazoSessions 预取。
+	'/hispazoo'
 ]
 
 // 同时最多拉两个，其余排队，避免和首屏图片抢连接

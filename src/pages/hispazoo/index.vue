@@ -226,40 +226,6 @@
 		return Number.isFinite(ts) ? ts : 0
 	}
 
-	// 设备本地日期 yyyy-MM-dd：服务器时间没到之前，先用它挡住「昨天及更早」的场次
-	function formatLocalDate(date) {
-		const year = date.getFullYear()
-		const month = String(date.getMonth() + 1).padStart(2, '0')
-		const day = String(date.getDate()).padStart(2, '0')
-		return `${year}-${month}-${day}`
-	}
-
-	/**
-	 * 场次截止（开奖）时间戳，单位 ms；拿不到返回 0（未知，不参与过滤，避免误删）
-	 *
-	 * 只用「服务器墙上时间」这一套坐标：
-	 *   - drawTime / sessionDate 都是不带时区的字符串，按设备本地时区解析
-	 *   - 页面再用 /chispazo/countdown 的 nowTime（同样不带时区）求偏移校准，
-	 *     两个字符串用同一个解析器，时区偏移相减后抵消，剩余时长是准的
-	 * 因此即使手机时区不是服务器所在时区，截止判断也不会偏。
-	 * 带时区标记（Z / +08:00）的时间串刻意不用：会和上面这套坐标系混在一起。
-	 */
-	function resolveSessionDeadline(item, dateText) {
-		const rawDatetime = String(item.drawDatetime || '').trim()
-		const hasZone = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(rawDatetime)
-		if (rawDatetime && !hasZone) {
-			const ts = parseLocalTimestamp(rawDatetime)
-			if (ts) return ts
-		}
-		const date = dateText || (item.sessionDate ? String(item.sessionDate).slice(0, 10) : '')
-		const time = String(item.drawTime || '').trim()
-		if (date && time) {
-			const ts = parseLocalTimestamp(`${date} ${time}`)
-			if (ts) return ts
-		}
-		return 0
-	}
-
 	// 兼容层 <input> 是原生元素：uni 的 event.detail.value 不存在，
 	// 优先 detail（真机 uni 环境有），否则读 target.value（H5 原生 InputEvent）
 	function readNativeInputValue(event) {
@@ -352,10 +318,8 @@
 			}
 		},
 		created() {
-			// null = 还没拿到服务器时间；为 null 时不按绝对时间过滤，避免设备时区不同导致误删
+			// null = 还没拿到服务器时间；只用来校准设备时钟，不参与「今天」的日期判断
 			this._serverOffsetMs = null
-			this._serverTodayText = ''
-			this._deviceTodayText = formatLocalDate(new Date())
 			this._unsubGlobalState = subscribeGlobalState((state) => {
 				this.userInfo = state.userInfo || null
 			})
@@ -444,7 +408,7 @@
 			loadChispazo() {
 				const cached = getChispazoSessionCache()
 				const hasCache = hasChispazoSessionCache()
-				// 缓存先上屏：里面若混着已截止的场次，applySessions 会按绝对截止时间剔掉
+				// 缓存先上屏：里面若混着已截止的场次，applySessions 会按剩余秒数剔掉
 				if (hasCache && cached && cached.length) this.applySessions(cached)
 
 				const needSessions = !hasCache || !cached || !cached.length || isChispazoSessionCacheStale()
@@ -499,8 +463,10 @@
 				}
 			},
 			/**
-			 * 场次列表：把截止时间换算成绝对时间戳，已截止的直接剔出列表
-			 * （后端「开放场次」接口有延迟，不能只信 open 标记）
+			 * 场次列表：把后端给的剩余秒数换算成截止时间戳，已截止的直接剔出列表
+			 * 同 TRIS：只认「还剩多少秒」这个相对量，不拿日期和设备「今天」比，
+			 * 设备时区/系统时钟跟服务器不一致也不会误删。
+			 * remainSeconds 缺失（旧后端/旧缓存）时视为未知，先显示，下单由后端校验。
 			 */
 			applySessions(sessionRows) {
 				const rows = normalizeChispazoSessionList(sessionRows)
@@ -510,15 +476,17 @@
 					.map((item) => {
 						const dateText = item.sessionDate ? String(item.sessionDate).slice(0, 10) : ''
 						const batchNo = String(item.batchNo)
-						const deadlineMs = resolveSessionDeadline(item, dateText)
+						const remainSeconds = Number(item.remainSeconds)
+						const hasRemain = item.remainSeconds != null && Number.isFinite(remainSeconds)
+						const deadlineMs = hasRemain ? now + Math.max(remainSeconds, 0) * 1000 : 0
 						return {
 							batchNo,
 							sessionDate: dateText,
 							sessionNo: Number(item.sessionNo) || 0,
 							sessionCode: item.sessionCode || '',
 							deadlineMs,
-							// 截止时间已知且已过 → 不可投
-							open: !this.isSessionExpired(dateText, deadlineMs, now),
+							// 剩余秒数已知且已耗尽 → 不可投；未知 → 保留
+							open: !hasRemain || remainSeconds > 0,
 							key: batchNo,
 							dateLabel: dateText.length >= 10 ? dateText.slice(5) : dateText,
 							nameLabel: item.sessionName || '',
@@ -537,28 +505,23 @@
 				return Date.now() + (this._serverOffsetMs || 0)
 			},
 			/**
-			 * 场次是否已截止
-			 * - 日期早于服务器「今天」→ 一定截止（纯字符串比较，不受设备时区影响）
-			 * - 已用服务器时间校准过，且截止时刻已过 → 截止
-			 * - 未校准（countdown 拉失败）→ 不按时刻判断，宁可显示也不误删
+			 * 场次是否已截止：只判「截止时间戳是否已过」，跟 TRIS 同一套：只看还剩多少秒。
+			 * deadlineMs 由后端 remainSeconds 换算而来，是相对量，
+			 * 不再拿 sessionDate 和设备「今天」做字符串比较 —— 那样设备时区比服务器早一天时，
+			 * 会把当天的场次整批删掉（12-03 的场被北京时间的 12-04 判成昨天）。
+			 * deadlineMs 为 0 表示剩余秒数未知（旧后端/旧缓存），先显示，下单由后端校验。
 			 */
-			isSessionExpired(dateText, deadlineMs, now) {
-				const todayText = this._serverTodayText || this._deviceTodayText || ''
-				if (todayText && dateText && dateText < todayText) return true
-				if (this._serverOffsetMs == null) return false
+			isSessionExpired(deadlineMs, now) {
 				return !!deadlineMs && deadlineMs <= now
 			},
 			syncServerClock(countdown) {
 				if (!countdown) return
 				const nowText = String(countdown.nowTime || '').trim()
-				// 只有「不带时区」的服务器时间才能和场次的 drawTime 同一坐标系；
-				// 带 Z / +08:00 的串会让两套时间轴错位，这种情况下只取日期、不做时刻校准
+				// 只用来校准设备时钟偏差，让本地倒计时跟服务器对齐；不参与任何「今天」的判断
 				const hasZone = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(nowText)
-				if (!hasZone) {
-					const ts = parseLocalTimestamp(nowText)
-					if (ts) this._serverOffsetMs = ts - Date.now()
-				}
-				if (nowText.length >= 10) this._serverTodayText = nowText.slice(0, 10)
+				if (hasZone) return
+				const ts = parseLocalTimestamp(nowText)
+				if (ts) this._serverOffsetMs = ts - Date.now()
 			},
 			startSessionTicker() {
 				this.stopSessionTicker()
@@ -574,7 +537,7 @@
 				if (!this.sessions.length) return
 				const now = this.nowMs()
 				const alive = this.sessions.filter(
-					(item) => !this.isSessionExpired(item.sessionDate, item.deadlineMs, now)
+					(item) => !this.isSessionExpired(item.deadlineMs, now)
 				)
 				if (alive.length === this.sessions.length) return
 

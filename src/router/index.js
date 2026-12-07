@@ -39,7 +39,6 @@ const stackChildren = [
   // 我的游戏库：历史记录 / 收藏（本地缓存），?tab=history|favorite
   { path: 'game-library', name: 'GameLibrary', component: page('game-library/index'), meta: { hideTabbar: true } },
   { path: 'racing', name: 'Racing', component: page('racing/index'), meta: { hideTabbar: true } },
-  { path: 'bet', name: 'Bet', component: page('bet/index'), meta: { hideTabbar: true } },
   { path: 'bet/step2', name: 'BetStep2', component: page('bet/mobileBetStep2'), meta: { hideTabbar: true } },
   { path: 'bet-records', name: 'BetRecords', component: page('bet-records/index'), meta: { hideTabbar: true } },
   { path: 'balance-records', name: 'BalanceRecords', component: page('balance-records/index'), meta: { hideTabbar: true } },

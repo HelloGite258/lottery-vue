@@ -136,6 +136,12 @@ export function getWithdrawConfig() {
 	})
 }
 
+/**
+ * 提交提现订单。
+ * silent: 网络失败 / 非 2xx 时 request 层不要再自己弹 toast ——
+ * 提示统一由提现页 catch 决定放哪儿（密码框下方红字 或 页内 toast），
+ * 否则同一次失败会弹两条一模一样的话。
+ */
 export function submitWithdrawOrder(data) {
 	const requestData = {
 		take_money: data.take_money,
@@ -149,7 +155,8 @@ export function submitWithdrawOrder(data) {
 		url: '/user/takeOrder',
 		method: 'POST',
 		data: requestData,
-		loading: true
+		loading: true,
+		silent: true
 	}).then((res) => {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({

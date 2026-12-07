@@ -403,6 +403,14 @@ const UPLOAD_ERROR_I18N = {
  */
 const CHAT_IMAGE_MAX_BYTES = 500 * 1024
 
+/**
+ * 图片发送总开关（2026-11-30 按要求先关闭）。
+ * 关掉后大厅（Sala general）和群聊的输入区都不再出现图片按钮，
+ * 选图 → 上传 → 待发预览整条链路都进不去；别人发来的历史图片消息仍照常渲染和预览。
+ * 要恢复只需把这里改回 true，其余逻辑一行都不用动。
+ */
+const CHAT_IMAGE_ENABLED = false
+
 // 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
 const AVATAR_GRADIENTS = [
 	'linear-gradient(135deg, #F0C868, #C9922C)',
@@ -529,11 +537,11 @@ export default {
 			return !!this.activeGroupId
 		},
 		/**
-		 * 图片发送权限：大厅和群聊都放开（2026-11 玩家反馈"为什么不能发图片+文字"）。
-		 * 违规图靠后台删消息 + 禁言兜底；只要是能发言的会话就能发图。
+		 * 图片发送权限：总开关 CHAT_IMAGE_ENABLED 关闭时一律不给入口（大厅 + 群聊）。
+		 * 开关打开时，大厅和群聊都放开；违规图靠后台删消息 + 禁言兜底。
 		 */
 		canSendImage() {
-			return !!this.composerTarget()
+			return CHAT_IMAGE_ENABLED && !!this.composerTarget()
 		},
 		threadKey() {
 			if (this.tab === 'lobby') return 'lobby'

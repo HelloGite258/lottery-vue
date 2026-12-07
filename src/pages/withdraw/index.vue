@@ -768,7 +768,9 @@
 					}
 					this.processingOrderVisible = true
 				} catch (error) {
-					const message = (error && error.message) || this.$t('orderHistory.statusFailed')
+					// 兜底用「提现提交失败」而不是订单状态的「已拒绝」：
+					// 这一步还没生成订单，说「被拒绝」会让玩家以为审核没过。
+					const message = (error && error.message) || this.$t('orderHistory.wallet.withdrawFail')
 					if (this.payPwdVisible) {
 						this.payPwdError = message
 					} else {
