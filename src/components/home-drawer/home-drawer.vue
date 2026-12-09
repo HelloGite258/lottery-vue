@@ -94,6 +94,16 @@
 			<!-- 游戏分类三宫格：原「明细」里的收藏/最近并进来，不再单占一个分组。
 			     形态按参考抽屉做成「图标居中的长条」：文字删了（三格内容就写在 aria-label 里），
 			     收藏/历史的条数只在 >0 时冒角标，0 的时候保持干净的一排图标 -->
+			<!-- 三个图标共用一条钢蓝渐变：色标直接取抽屉字标 .drawer-brand-text 的那条
+			     （#BBE6EE → #87AFCB → #5380A1），所以图标和 OROV 字标是同一块金属 -->
+			<svg class="drawer-game-grad" width="0" height="0" aria-hidden="true" focusable="false">
+				<linearGradient id="drawerGameGrad" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0%" stop-color="#BBE6EE"></stop>
+					<stop offset="45%" stop-color="#87AFCB"></stop>
+					<stop offset="100%" stop-color="#5380A1"></stop>
+				</linearGradient>
+			</svg>
+
 			<view class="drawer-games">
 				<view
 					class="drawer-game-tile"
@@ -101,7 +111,7 @@
 					@tap="handleSimpleAction('', '/slot-games')"
 				>
 					<svg class="drawer-game-ico" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248Z"></path>
+						<path fill="url(#drawerGameGrad)" d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248Z"></path>
 					</svg>
 				</view>
 				<view
@@ -110,7 +120,7 @@
 					@tap="goGameLibrary('favorite')"
 				>
 					<svg class="drawer-game-ico is-line" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"></path>
+						<path stroke="url(#drawerGameGrad)" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"></path>
 					</svg>
 					<text v-if="gameFavoriteCount > 0" class="drawer-game-tile-badge">{{ gameFavoriteCount }}</text>
 				</view>
@@ -120,7 +130,7 @@
 					@tap="goGameLibrary('history')"
 				>
 					<svg class="drawer-game-ico" viewBox="0 0 24 24" aria-hidden="true">
-						<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm-.95 3.05a.85.85 0 0 0-.85.85v4.15c0 .31.17.6.44.75l3.5 1.79a.85.85 0 0 0 .76-1.52l-3.05-1.56V7.1a.85.85 0 0 0-.85-.85Z"></path>
+						<path fill="url(#drawerGameGrad)" fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm-.95 3.05a.85.85 0 0 0-.85.85v4.15c0 .31.17.6.44.75l3.5 1.79a.85.85 0 0 0 .76-1.52l-3.05-1.56V7.1a.85.85 0 0 0-.85-.85Z"></path>
 					</svg>
 					<text v-if="gameHistoryCount > 0" class="drawer-game-tile-badge">{{ gameHistoryCount }}</text>
 				</view>
@@ -163,10 +173,10 @@
 				<text class="drawer-section-title">{{ $t('drawer.sections.promotions') }}</text>
 				<view class="drawer-promo-list">
 					<view class="drawer-promo" @tap="handleSimpleAction('', '/activity/red-money')">
-						<image class="drawer-promo-img" src="/static/home/huodong/cash_rain_lower_text_hq.webp" mode="widthFix"></image>
+						<image class="drawer-promo-img" src="/static/home/huodong/jimeng-7.jpg" mode="widthFix"></image>
 					</view>
 					<view class="drawer-promo" @tap="handleSimpleAction('', '/activity/invite-chest')">
-						<image class="drawer-promo-img" src="/static/home/huodong/invite_treasure_chest_hq.webp" mode="widthFix"></image>
+						<image class="drawer-promo-img" src="/static/home/huodong/jimeng-6.jpg" mode="widthFix"></image>
 					</view>
 				</view>
 			</view>
@@ -1611,32 +1621,45 @@
 		min-width: 0;
 		height: 40px;
 		border-radius: 11px;
-		background: rgba(241, 220, 178, 0.075);
+		/* 底色 / 图标色全部走主题变量，不再写死色值：
+		   之前那对 #2B2416 / #EFD8B4 是从参考截图（暖棕底的另一个站）采过来的，
+		   跟本站的冰蓝主题不是同一色系；而且写死之后浅色主题切换也不会跟着变。
+		   现在用 --th-gold-rgb 通道叠层，色相与面板、VIP 徽章、按钮渐变完全同源。 */
+		background: rgba(var(--th-gold-rgb), 0.09);
 		transition: background-color 160ms ease, transform 160ms ease;
 	}
 
 	.drawer-game-tile:active {
-		background: rgba(241, 220, 178, 0.13);
+		background: rgba(var(--th-gold-rgb), 0.17);
 		transform: scale(0.98);
 	}
 
+	/* 渐变定义本身：宽高为 0 且脱离文档流，不参与网格与 gap 计算 */
+	.drawer-game-grad {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+
+	/* 图标只给尺寸，上色交给 path 上的 fill/stroke 引用的渐变。
+	   注意这里不能再写 fill / stroke 颜色：CSS 声明优先级高于 SVG 表现属性，
+	   一旦写上就会把 url(#drawerGameGrad) 覆盖掉，图标退回单色 */
 	.drawer-game-ico {
 		display: block;
 		width: 22px;
 		height: 22px;
-		fill: #EFDDB4;
 	}
 
 	/* 心形走描边：三格里留一格「线」，三个实心团并排时边界才分得清 */
 	.drawer-game-ico.is-line {
 		fill: none;
-		stroke: #EFDDB4;
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	/* 条数：只在 >0 时冒出来，0 的时候保持参考图那种干净的一排图标 */
+	/* 条数：只在 >0 时冒出来，0 的时候保持干净的一排图标 */
 	.drawer-game-tile-badge {
 		position: absolute;
 		top: 5px;
@@ -1644,8 +1667,8 @@
 		min-width: 14px;
 		padding: 0 4px;
 		border-radius: 7px;
-		background: rgba(241, 220, 178, 0.16);
-		color: #EFDDB4;
+		background: rgba(var(--th-gold-rgb), 0.2);
+		color: var(--th-gold-3);
 		font-size: 9px;
 		font-weight: 600;
 		line-height: 14px;

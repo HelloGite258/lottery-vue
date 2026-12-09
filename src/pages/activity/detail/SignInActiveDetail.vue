@@ -505,8 +505,8 @@
 	--th-bg-rgb: 0, 66, 74;
 	--th-tx: #EAF7F1;
 	--th-tx-rgb: 234, 247, 241;
-	--th-gold: #53B2F6;
-	--th-gold-rgb: 83, 178, 246;
+	--th-gold: #FFD54A;
+	--th-gold-rgb: 255, 213, 74;
 	--th-accent: #00C2B2;
 }
 
@@ -654,7 +654,7 @@
 }
 
 .si-banner-pill-text {
-	color: #299FF4;
+	color: #FFF81E;
 	font-size: 26rpx;
 	font-weight: 900;
 	font-style: italic;
@@ -680,7 +680,7 @@
 
 /* 可领：黄绿描边 + 青色渐变 + 外发光（.item-act） */
 .si-day.is-today {
-	border-color: #2195E8;
+	border-color: #F3D616;
 	box-shadow: 0 0 18px rgba(201, 255, 51, 0.48);
 }
 
@@ -803,9 +803,9 @@
 	height: 72rpx;
 	margin-left: 16rpx;
 	border-radius: 12rpx;
-	border: 1rpx solid rgba(86, 223, 251, 0.7);
-	background: linear-gradient(180deg, #56DFFB 0%, #339BE6 100%);
-	box-shadow: 0 6rpx 16rpx -8rpx rgba(70, 172, 245, 0.9);
+	border: 1rpx solid rgba(255, 226, 92, 0.7);
+	background: linear-gradient(180deg, #FFE45C 0%, #F0B429 100%);
+	box-shadow: 0 6rpx 16rpx -8rpx rgba(255, 196, 60, 0.9);
 	transition: transform 0.14s ease;
 }
 
@@ -1044,12 +1044,12 @@
 }
 
 .si-cal-day.is-today {
-	border-color: rgba(33, 149, 232, 0.7);
-	background: rgba(33, 149, 232, 0.14);
+	border-color: rgba(243, 214, 22, 0.7);
+	background: rgba(243, 214, 22, 0.14);
 }
 
 .si-cal-day.is-today .si-cal-num {
-	color: #63E2FB;
+	color: #FFF06A;
 	font-weight: 800;
 }
 

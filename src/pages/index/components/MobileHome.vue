@@ -702,16 +702,16 @@
 	// id 必须是唯一值：模板里 :key="banner.id"，重复会让两张图互相顶掉（之前有两项都叫 rescate）。
 	const LOBBY_ACTIVITY_BANNERS = [
 		// 红包雨（LLUVIA DE EFECTIVO）：图上文案是「现金雨」，落地页是 /activity/red-money
-		{ id: 'red-money', src: '/static/home/huodong/cash_rain_lower_text_hq.webp', to: '/activity/red-money' },
+		{ id: 'red-money', src: '/static/home/huodong/jimeng-7.jpg', to: '/activity/red-money' },
 		// 邀请宝箱（INVITA Y GANA）：深绿底翡翠宝箱，落地页是重做后的 /activity/invite-chest。
 		// 排在红包雨之后：红包雨带实时倒计时、时效性最强占第一位，这张从入场动画就能看到半张。
-		{ id: 'invite-chest', src: '/static/home/huodong/invite_treasure_chest_hq.webp', to: '/activity/invite-chest' },
-		{ id: 'vip-ascenso', src: '/static/home/huodong/51a0330faac04c63a06ade0a901e333c.avif', to: '/activity/vip' },
-		{ id: 'first-deposit', src: '/static/home/huodong/c4fcbe43e56242d88bbf3dcd29751906.avif', to: '/activity/first-deposit' },
-		{ id: 'check-in', src: '/static/home/huodong/11f2b84f0b354993a9ca011c289449db.avif', to: '/activity/sign-in?id=5' },
-		{ id: 'betting-wheel', src: '/static/home/huodong/6e26466a03974f1ba83bf9458f66a3a3.avif', to: '/activity/betting-wheel?id=19' },
+		{ id: 'invite-chest', src: '/static/home/huodong/jimeng-6.jpg', to: '/activity/invite-chest' },
+		{ id: 'vip-ascenso', src: '/static/home/huodong/jimeng-5.jpg', to: '/activity/vip' },
+		{ id: 'first-deposit', src: '/static/home/huodong/jimeng-2.jpg', to: '/activity/first-deposit' },
+		{ id: 'check-in', src: '/static/home/huodong/jimeng-3.jpg', to: '/activity/sign-in?id=5' },
+		{ id: 'betting-wheel', src: '/static/home/huodong/jimeng-4.jpg', to: '/activity/betting-wheel?id=19' },
 		// 亏损救济金（RESCATE）：和上面的红包雨是两档，图与落地页都已对上
-		{ id: 'rescate', src: '/static/home/huodong/f09002412f5246718b0838743d635bb8.avif', to: '/activity/loss-relief' },
+		{ id: 'rescate', src: '/static/home/huodong/jimeng-1.jpg', to: '/activity/loss-relief' },
 	]
 	import {
 		createNextJackpotAmount,
