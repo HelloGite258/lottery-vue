@@ -19,7 +19,8 @@ const tabChildren = [
   { path: 'promotions', name: 'Promotions', component: () => import('@/views/Promotions.vue'), meta: { tab: 'promotions' } },
   { path: 'results', name: 'Results', component: () => import('@/views/Results.vue'), meta: { tab: 'results' } },
   { path: 'tris', name: 'Tris', component: () => import('@/views/Tris.vue'), meta: { tab: 'tris', hideTabbar: true } },
-  { path: 'live', name: 'Live', component: page('live/index'), meta: { tab: 'live' } }
+  // 聊天大厅取代原直播页，作为底栏主 tab
+  { path: 'chat', name: 'Chat', component: page('chat/index'), meta: { tab: 'chat' } }
 ]
 
 const stackChildren = [
@@ -27,8 +28,8 @@ const stackChildren = [
   { path: 'recharge', name: 'Recharge', component: page('recharge/index'), meta: { hideTabbar: true } },
   { path: 'withdraw', name: 'Withdraw', component: page('withdraw/index'), meta: { hideTabbar: true } },
   { path: 'messages', name: 'Messages', component: page('messages/index'), meta: { hideTabbar: true } },
-  // 在线聊天室（大厅 + 群主群，当前为纯界面，未接接口）
-  { path: 'chat', name: 'Chat', component: page('chat/index'), meta: { hideTabbar: true } },
+  // 原直播入口已废弃：老链接 /live 统一落到聊天大厅
+  { path: 'live', redirect: '/chat' },
   { path: 'settings', name: 'Settings', component: page('settings/index'), meta: { hideTabbar: true } },
   { path: 'profile', name: 'Profile', component: page('profile/index'), meta: { hideTabbar: true } },
   { path: 'vip', name: 'Vip', component: page('vip/index'), meta: { hideTabbar: true } },
@@ -57,7 +58,6 @@ const stackChildren = [
   { path: 'security-faq', name: 'SecurityFaq', redirect: '/customer-service', meta: { hideTabbar: true } },
   { path: 'change-login-pwd', name: 'ChangeLoginPwd', component: page('change-login-pwd/index'), meta: { hideTabbar: true } },
   { path: 'change-pay-pwd', name: 'ChangePayPwd', component: page('change-pay-pwd/index'), meta: { hideTabbar: true } },
-  { path: 'results-history', name: 'ResultsHistory', component: page('results-history/index'), meta: { hideTabbar: true } },
   { path: 'go-game', name: 'GoGame', component: page('go-game/index'), meta: { hideTabbar: true } },
   { path: 'solo', name: 'Solo', component: page('solo/index'), meta: { hideTabbar: true } },
   { path: 'q', name: 'Q', component: page('q/index'), meta: { hideTabbar: true } },

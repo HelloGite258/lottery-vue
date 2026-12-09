@@ -5,7 +5,7 @@
 		<!-- 顶部导航：与首页/客服页一致的纯平磨砂页头，不再用弹窗金框位图 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-head-copy">
 				<text class="sec-title">{{ $t('drawer.items.security') }}</text>
@@ -20,7 +20,7 @@
 				<view class="sec-hero">
 					<view class="sec-hero-top">
 						<view class="sec-shield">
-							<uni-icons custom-prefix="iconfont" type="icon-anquandengji" size="26" color="#141311"></uni-icons>
+							<uni-icons custom-prefix="iconfont" type="icon-anquandengji" size="26" color="#121213"></uni-icons>
 						</view>
 						<view class="sec-hero-copy">
 							<text class="sec-hero-label">{{ $t('security.levelTitle') }}</text>
@@ -52,7 +52,7 @@
 					</view>
 
 					<view class="sec-meta">
-						<uni-icons type="clock" size="13" color="#6E6559"></uni-icons>
+						<uni-icons type="clock" size="13" color="#5A656D"></uni-icons>
 						<text class="sec-meta-text">{{ $t('security.lastLogin') }} {{ lastLoginTime }}</text>
 					</view>
 				</view>
@@ -73,13 +73,13 @@
 									:custom-prefix="item.customPrefix"
 									:type="item.icon"
 									size="20"
-									color="#A08D6F"
+									color="#718B9E"
 								></uni-icons>
 								<uni-icons
 									v-else
 									:type="item.icon"
 									size="20"
-									color="#A08D6F"
+									color="#718B9E"
 								></uni-icons>
 							</view>
 							<view class="sec-row-copy">
@@ -102,7 +102,7 @@
 							@tap="handleTap(item)"
 						>
 							<view class="sec-row-ico">
-								<uni-icons :type="item.icon" size="20" color="#A08D6F"></uni-icons>
+								<uni-icons :type="item.icon" size="20" color="#718B9E"></uni-icons>
 							</view>
 							<view class="sec-row-copy">
 								<text class="sec-row-title">{{ item.label }}</text>
@@ -121,7 +121,7 @@
 				<!-- ── 安全提示 ── -->
 				<view class="sec-tip">
 					<view class="sec-tip-ico">
-						<uni-icons type="info-filled" size="16" color="#A08D6F"></uni-icons>
+						<uni-icons type="info-filled" size="16" color="#718B9E"></uni-icons>
 					</view>
 					<text class="sec-tip-text">{{ $t('security.safetyTip') }}</text>
 				</view>
@@ -339,8 +339,8 @@
 	html[data-theme='light'] .security-page.security-page .page-bg {
 		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -356,22 +356,22 @@
 
 	/* ── 首页风格令牌（与「我的」/客服页同一套实测色值） ───── */
 	.security-page {
-		--sec-gold: #BFA478;
-		--sec-gold-deep: #8A7148;
-		--sec-gold-line: rgba(212, 175, 115, 0.18);
-		--sec-gold-soft: rgba(212, 175, 115, 0.09);
-		--sec-card-bg: #131315;
-		--sec-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		--sec-gold: #7CA1BB;
+		--sec-gold-deep: #4B6E87;
+		--sec-gold-line: rgba(120, 171, 207, 0.18);
+		--sec-gold-soft: rgba(120, 171, 207, 0.09);
+		--sec-card-bg: #131C2E;
+		--sec-card-grad: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		--sec-menu-bg: rgba(255, 255, 255, 0.024);
 		--sec-line: rgba(255, 255, 255, 0.06);
 		--sec-row-line: rgba(255, 255, 255, 0.04);
-		--sec-tx: #C0B199;
-		--sec-tx-menu: #A2957F;
-		--sec-tx-sub: #83796B;
-		--sec-tx-label: #7E7466;
-		--sec-tx-dim: #635B50;
-		--sec-ico: #A08D6F;
-		--sec-ink: #141311;
+		--sec-tx: #9BAFBE;
+		--sec-tx-menu: #8193A0;
+		--sec-tx-sub: #6C7982;
+		--sec-tx-label: #67747D;
+		--sec-tx-dim: #515B62;
+		--sec-ico: #718B9E;
+		--sec-ink: #121213;
 
 		position: relative;
 		min-height: 100vh;
@@ -403,11 +403,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -425,7 +425,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
@@ -437,7 +437,7 @@
 
 	.sec-title {
 		display: block;
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -447,7 +447,7 @@
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;
@@ -475,7 +475,7 @@
 		border-radius: 32rpx;
 		background-color: var(--sec-card-bg);
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.07), transparent 52%),
+			radial-gradient(120% 130% at 8% 0%, rgba(120, 171, 207, 0.07), transparent 52%),
 			var(--sec-card-grad);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
@@ -495,7 +495,7 @@
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #BFA478 0%, #8A7148 100%);
+		background: linear-gradient(135deg, #7CA1BB 0%, #4B6E87 100%);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 	}
 
@@ -542,7 +542,7 @@
 	}
 
 	.sec-score-max {
-		color: rgba(191, 164, 120, 0.55);
+		color: rgba(124, 161, 187, 0.55);
 		font-size: 20rpx;
 		font-weight: 700;
 		line-height: 44rpx;
@@ -565,7 +565,7 @@
 
 	/* 竖向渐变：每段色相一致，连起来读作一条进度条，而不是四段各自明暗 */
 	.sec-bar-seg.is-on {
-		background: linear-gradient(180deg, #C7B08A 0%, #A98B60 100%);
+		background: linear-gradient(180deg, #8DADC4 0%, #648AA5 100%);
 	}
 
 	.sec-advice {
@@ -595,7 +595,7 @@
 	.sec-advice-text {
 		flex: 1;
 		min-width: 0;
-		color: #A08D6F;
+		color: #718B9E;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.45;

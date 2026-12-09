@@ -13,7 +13,7 @@
 		<!-- ① 顶栏 -->
 		<view class="gl-header">
 			<view class="gl-back" @tap="goBack">
-				<!-- 与充值页 .rc-circle 同款：细描边 + 上下渐变 + 内高光，箭头用香槟金（#E5CFA4） -->
+				<!-- 与充值页 .rc-circle 同款：细描边 + 上下渐变 + 内高光，箭头用香槟金（#9DD5E1） -->
 				<svg class="gl-back-ico" viewBox="0 0 24 24" aria-hidden="true">
 					<polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
 				</svg>
@@ -228,7 +228,7 @@
 		border-radius: 50%;
 		background: linear-gradient(180deg, #26262a 0%, #19191c 100%);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
-		color: #e5cfa4;
+		color: #9DD5E1;
 	}
 
 	.gl-back:active {
@@ -244,7 +244,7 @@
 	.gl-title {
 		flex: 1;
 		min-width: 0;
-		color: #EFE6D5;
+		color: #CCE5EA;
 		font-size: 34rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -258,16 +258,16 @@
 		flex-shrink: 0;
 		height: 56rpx;
 		padding: 0 22rpx;
-		border: 1rpx solid rgba(226, 212, 188, 0.12);
+		border: 1rpx solid rgba(180, 214, 221, 0.12);
 		border-radius: 999rpx;
-		background: rgba(226, 212, 188, 0.05);
-		color: #B9AC97;
+		background: rgba(180, 214, 221, 0.05);
+		color: #99ABB7;
 		font-size: 23rpx;
 		font-weight: 600;
 	}
 
 	.gl-clear:active {
-		background: rgba(226, 212, 188, 0.1);
+		background: rgba(180, 214, 221, 0.1);
 	}
 
 	/* ② 页签 */
@@ -287,10 +287,10 @@
 		gap: 10rpx;
 		box-sizing: border-box;
 		height: 78rpx;
-		border: 1rpx solid rgba(226, 212, 188, 0.07);
+		border: 1rpx solid rgba(180, 214, 221, 0.07);
 		border-radius: 22rpx;
 		background: #131316;
-		color: rgba(216, 204, 184, 0.52);
+		color: rgba(177, 205, 211, 0.52);
 		font-size: 25rpx;
 		font-weight: 700;
 		transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
@@ -303,9 +303,9 @@
 	/* 选中态：底色比未选中暖一档 + 米色描边 + 米白字。
 	   不用金色（在这页比别处亮一截），也不用纯白（面积一大就惨白）。 */
 	.gl-tab.is-on {
-		border-color: rgba(226, 212, 188, 0.2);
-		background: #1E1C18;
-		color: #E9DFCC;
+		border-color: rgba(180, 214, 221, 0.2);
+		background: #191B1D;
+		color: #C4DFE4;
 	}
 
 	.gl-tab-ico {
@@ -327,7 +327,7 @@
 		min-width: 34rpx;
 		padding: 0 8rpx;
 		border-radius: 999rpx;
-		background: rgba(226, 212, 188, 0.07);
+		background: rgba(180, 214, 221, 0.07);
 		color: inherit;
 		font-size: 20rpx;
 		font-weight: 800;
@@ -336,7 +336,7 @@
 	}
 
 	.gl-tab.is-on .gl-tab-count {
-		background: rgba(226, 212, 188, 0.14);
+		background: rgba(180, 214, 221, 0.14);
 	}
 
 	/* ③ 列表 */
@@ -407,7 +407,7 @@
 		height: 100%;
 		padding: 0 10rpx;
 		background: linear-gradient(135deg, #2a2a2f 0%, #1b1b1f 100%);
-		color: rgba(222, 212, 194, 0.72);
+		color: rgba(187, 212, 217, 0.72);
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.3;
@@ -423,7 +423,7 @@
 		padding: 2rpx 10rpx;
 		border-radius: 999rpx;
 		background: rgba(0, 0, 0, 0.56);
-		color: rgba(240, 233, 220, 0.9);
+		color: rgba(211, 231, 235, 0.9);
 		font-size: 18rpx;
 		font-weight: 600;
 		line-height: 26rpx;
@@ -434,7 +434,7 @@
 		display: -webkit-box;
 		margin-top: 10rpx;
 		overflow: hidden;
-		color: rgba(238, 229, 212, 0.86);
+		color: rgba(203, 228, 233, 0.86);
 		font-size: 22rpx;
 		font-weight: 600;
 		line-height: 1.3;
@@ -461,10 +461,10 @@
 		justify-content: center;
 		width: 132rpx;
 		height: 132rpx;
-		border: 1rpx solid rgba(226, 212, 188, 0.08);
+		border: 1rpx solid rgba(180, 214, 221, 0.08);
 		border-radius: 50%;
 		background: #17171A;
-		color: #7E7568;
+		color: #69757D;
 	}
 
 	.gl-empty-ico svg {
@@ -478,7 +478,7 @@
 	}
 
 	.gl-empty-text {
-		color: rgba(216, 204, 184, 0.46);
+		color: rgba(177, 205, 211, 0.46);
 		font-size: 25rpx;
 		font-weight: 500;
 		line-height: 1.5;
@@ -494,16 +494,16 @@
 		height: 76rpx;
 		margin-top: 6rpx;
 		padding: 0 44rpx;
-		border: 1rpx solid rgba(226, 212, 188, 0.22);
+		border: 1rpx solid rgba(180, 214, 221, 0.22);
 		border-radius: 999rpx;
-		background: rgba(226, 212, 188, 0.1);
-		color: #E9DFCC;
+		background: rgba(180, 214, 221, 0.1);
+		color: #C4DFE4;
 		font-size: 25rpx;
 		font-weight: 700;
 	}
 
 	.gl-empty-btn:active {
-		background: rgba(226, 212, 188, 0.16);
+		background: rgba(180, 214, 221, 0.16);
 		transform: scale(0.97);
 	}
 </style>

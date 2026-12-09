@@ -117,7 +117,7 @@
 		彩带参数沿用原先假中奖播报（win-notice-poller.js）那一套，只把每轮的片数加了约一倍。
 		颜色优先读主题的 --th-win-confetti-1..6（深浅色各一套），读不到才用兜底色板。
 	*/
-	const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
+	const CONFETTI_FALLBACK_COLORS = ['#63E2FB', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
 	const CONFETTI_COLOR_COUNT = 6
 	const CONFETTI_VOLLEY_MS = 220
 	const CONFETTI_LIFE_MS = 1900
@@ -740,7 +740,7 @@
 
 	html[data-theme='light'] .dnw-result {
 		--dnw-result-bg: rgba(0, 0, 0, 0.28);
-		--dnw-result-border: rgba(212, 175, 55, 0.42);
+		--dnw-result-border: rgba(63, 145, 204, 0.42);
 	}
 
 	.dnw-result-title {
@@ -844,10 +844,10 @@
 
 	html[data-theme='light'] .dnw-info {
 		--dnw-info-bg: rgba(0, 0, 0, 0.28);
-		--dnw-info-border: rgba(212, 175, 55, 0.42);
-		--dnw-info-icon-bg: rgba(212, 175, 55, 0.16);
-		--dnw-info-title: #f6d98a;
-		--dnw-info-row: rgba(246, 217, 138, 0.82);
+		--dnw-info-border: rgba(63, 145, 204, 0.42);
+		--dnw-info-icon-bg: rgba(63, 145, 204, 0.16);
+		--dnw-info-title: #82E0F2;
+		--dnw-info-row: rgba(130, 224, 242, 0.82);
 	}
 
 	/* 宽高必须相等，border-radius:50% 才是正圆而不是椭圆。
@@ -941,9 +941,9 @@
 		padding: 48rpx 28rpx 32rpx;
 		overflow: hidden;
 		border-radius: 40rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		border: 1rpx solid rgba(120, 171, 207, 0.18);
 		background-color: #141416;
-		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+		background-image: radial-gradient(120% 90% at 50% 0%, #181B1F 0%, #141416 58%);
 		box-shadow:
 			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
@@ -955,7 +955,7 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
-		background: radial-gradient(86% 58% at 50% -12%, rgba(207, 163, 70, 0.16), transparent 64%);
+		background: radial-gradient(86% 58% at 50% -12%, rgba(77, 149, 200, 0.16), transparent 64%);
 	}
 
 	.dnl-card > * {
@@ -978,7 +978,7 @@
 		border: 1rpx solid rgba(255, 255, 255, 0.12);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.06);
-		color: #EFE9DD;
+		color: #D4E6EA;
 		line-height: 0;
 		box-shadow: none;
 		cursor: pointer;
@@ -1007,7 +1007,7 @@
 
 	.dnl-kicker {
 		margin-top: 6rpx;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 22rpx;
 		font-weight: 700;
 		letter-spacing: 3rpx;
@@ -1033,7 +1033,7 @@
 		width: 92rpx;
 		height: 92rpx;
 		border-radius: 50%;
-		border: 1rpx solid rgba(207, 163, 70, 0.42);
+		border: 1rpx solid rgba(77, 149, 200, 0.42);
 		background:
 			radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.08), transparent 58%),
 			#17171A;
@@ -1049,7 +1049,7 @@
 	}
 
 	.dnl-digit-text {
-		color: #E9C87E;
+		color: #78D2E5;
 		font-size: 40rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1059,7 +1059,7 @@
 
 	.dnl-headline {
 		margin-top: 8rpx;
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 38rpx;
 		font-weight: 800;
 		line-height: 1.25;
@@ -1067,13 +1067,13 @@
 	}
 
 	.dnl-card.is-win .dnl-headline {
-		color: #EFE3CC;
+		color: #C3E4EB;
 	}
 
 	.dnl-support {
 		white-space: pre-line;
 		max-width: 520rpx;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 24rpx;
 		font-weight: 600;
 		line-height: 1.45;
@@ -1083,7 +1083,7 @@
 
 	.dnl-amount {
 		margin-top: 4rpx;
-		color: #E9C87E;
+		color: #78D2E5;
 		font-size: 84rpx;
 		font-weight: 800;
 		line-height: 1.05;
@@ -1100,8 +1100,8 @@
 		margin-top: 4rpx;
 		padding: 14rpx 28rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.28);
-		background: rgba(207, 163, 70, 0.1);
+		border: 1rpx solid rgba(77, 149, 200, 0.28);
+		background: rgba(77, 149, 200, 0.1);
 	}
 
 	.dnl-badge-check {
@@ -1112,18 +1112,18 @@
 		width: 36rpx;
 		height: 36rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #DFB654, #B5892E);
+		background: linear-gradient(135deg, #5BA4D8, #357CAE);
 	}
 
 	.dnl-badge-mark {
-		color: #1a1408;
+		color: #0C1016;
 		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 1;
 	}
 
 	.dnl-badge-text {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -1144,7 +1144,7 @@
 	}
 
 	.dnl-sheet-game {
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 28rpx;
 		font-weight: 850;
 		line-height: 1.3;
@@ -1152,7 +1152,7 @@
 	}
 
 	.dnl-sheet-line {
-		color: #8C8275;
+		color: #76828B;
 		font-size: 24rpx;
 		font-weight: 650;
 		line-height: 1.35;
@@ -1182,14 +1182,14 @@
 	.dnl-btn--ghost {
 		border: 1rpx solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.06);
-		color: #E2D4BC;
+		color: #B4D6DD;
 	}
 
 	.dnl-btn--gold {
 		border: 0;
-		background: linear-gradient(135deg, #DFB654, #B5892E);
-		color: #17130A;
-		box-shadow: 0 10rpx 24rpx rgba(207, 163, 70, 0.22);
+		background: linear-gradient(135deg, #5BA4D8, #357CAE);
+		color: #0D1014;
+		box-shadow: 0 10rpx 24rpx rgba(77, 149, 200, 0.22);
 	}
 
 	@keyframes dnw-fade-in {

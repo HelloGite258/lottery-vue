@@ -4,14 +4,14 @@
 
 		<view class="wd-header">
 			<button class="wd-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E8DCC8"></uni-icons>
+				<uni-icons type="left" size="18" color="#C0DDE3"></uni-icons>
 			</button>
 			<view class="wd-head-copy">
 				<text class="wd-title">{{ $t('withdraw.title') }}</text>
 				<text class="wd-sub">{{ $t('withdraw.desc') }}</text>
 			</view>
 			<view class="wd-support" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="headphones" size="20" color="#8DAEC5"></uni-icons>
 				<view v-if="customerChatUnread" class="wd-support-dot"></view>
 			</view>
 		</view>
@@ -69,7 +69,7 @@
 								<text class="bank-name">{{ selectedAccount.bankName }}</text>
 								<text class="bank-sub">{{ $t('withdraw.clabeLabel') }} {{ maskClabe(selectedAccount.clabe) }}</text>
 							</view>
-							<uni-icons type="right" size="16" color="#6E6559"></uni-icons>
+							<uni-icons type="right" size="16" color="#5A656D"></uni-icons>
 						</view>
 						<view v-else class="bank-card is-empty" @tap="goPaymentMethods">
 							<view class="bank-icon">
@@ -79,12 +79,12 @@
 								<text class="bank-name">{{ $t('withdraw.addAccount') }}</text>
 								<text class="bank-sub">{{ $t('withdraw.addAccountDesc') }}</text>
 							</view>
-							<uni-icons type="right" size="16" color="#6E6559"></uni-icons>
+							<uni-icons type="right" size="16" color="#5A656D"></uni-icons>
 						</view>
 					</view>
 
 					<view v-if="lockedAmount > 0" class="lock-tip" @tap="setActiveTab('tasks')">
-						<uni-icons type="locked" size="16" color="#C8B08A"></uni-icons>
+						<uni-icons type="locked" size="16" color="#8DAEC5"></uni-icons>
 						<text>{{ $t('withdraw.unlockTip', { amount: formatCurrency(lockedAmount) }) }}</text>
 					</view>
 				</view>
@@ -116,7 +116,7 @@
 						</view>
 					</view>
 					<view v-else class="task-empty">
-						<uni-icons type="list" size="32" color="#6E6559"></uni-icons>
+						<uni-icons type="list" size="32" color="#5A656D"></uni-icons>
 						<text>{{ taskLoading ? $t('withdraw.taskLoading') : $t('withdraw.taskEmpty') }}</text>
 					</view>
 					<button v-if="taskHasMore" class="task-load-more" @tap="loadTaskHistory(false)">
@@ -141,7 +141,7 @@
 						<text class="account-modal-sub">{{ $t('withdraw.selectAccountDesc') }}</text>
 					</view>
 					<button class="account-modal-close" @tap="closeAccountModal">
-						<uni-icons type="closeempty" size="18" color="#8C8275"></uni-icons>
+						<uni-icons type="closeempty" size="18" color="#76828B"></uni-icons>
 					</button>
 				</view>
 				<view class="account-options">
@@ -165,7 +165,7 @@
 							v-if="selectedAccount && selectedAccount.id === item.id"
 							type="checkmarkempty"
 							size="20"
-							color="#DFC79E"
+							color="#97CFDA"
 						></uni-icons>
 					</view>
 				</view>
@@ -181,7 +181,7 @@
 				<view class="pin-handle"></view>
 				<view class="pin-head">
 					<view class="pin-icon">
-						<uni-icons type="locked" size="26" color="#C8B08A"></uni-icons>
+						<uni-icons type="locked" size="26" color="#8DAEC5"></uni-icons>
 					</view>
 					<text class="pin-title">{{ $t('withdraw.payPwdTitle') }}</text>
 					<text class="pin-desc">{{ $t('withdraw.payPwdDesc') }}</text>
@@ -210,7 +210,7 @@
 							@tap="tapPayPwdKey(key)"
 						>
 							<text v-if="key !== '' && key !== 'del'" class="pin-key-num">{{ key }}</text>
-							<uni-icons v-else-if="key === 'del'" type="trash" size="22" color="#8C8275"></uni-icons>
+							<uni-icons v-else-if="key === 'del'" type="trash" size="22" color="#76828B"></uni-icons>
 						</view>
 					</view>
 				</view>
@@ -220,7 +220,7 @@
 		<view v-if="processingOrderVisible && processingOrder" class="processing-mask" @tap.stop>
 			<view class="processing-modal" @tap.stop>
 				<view class="processing-icon">
-					<uni-icons type="checkmarkempty" size="34" color="#DFC79E"></uni-icons>
+					<uni-icons type="checkmarkempty" size="34" color="#97CFDA"></uni-icons>
 				</view>
 				<text class="processing-title">{{ $t('withdraw.processing.title') }}</text>
 				<text class="processing-desc">{{ $t('withdraw.processing.desc') }}</text>
@@ -235,7 +235,7 @@
 								custom-prefix="iconfont"
 								type="icon-copy"
 								size="14"
-								color="#C8B08A"
+								color="#8DAEC5"
 							></uni-icons>
 						</view>
 					</view>
@@ -812,21 +812,21 @@
 
 	/* ── 首页风格令牌（与「我的」/安全页/客服页同一套实测色值） ───── */
 	.withdraw-page {
-		--wd-gold: #DFC79E;
-		--wd-gold-deep: #A88B5B;
-		--wd-gold-line: rgba(212, 175, 115, 0.24);
-		--wd-gold-soft: rgba(212, 175, 115, 0.12);
-		--wd-card-bg: #131315;
-		--wd-card-grad: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		--wd-gold: #97CFDA;
+		--wd-gold-deep: #5F87A4;
+		--wd-gold-line: rgba(120, 171, 207, 0.24);
+		--wd-gold-soft: rgba(120, 171, 207, 0.12);
+		--wd-card-bg: #131C2E;
+		--wd-card-grad: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		--wd-soft-bg: rgba(255, 255, 255, 0.024);
 		--wd-line: rgba(255, 255, 255, 0.06);
 		--wd-row-line: rgba(255, 255, 255, 0.04);
-		--wd-tx: #F3E5D0;
-		--wd-tx-mid: #E2D4BC;
-		--wd-tx-sub: #8C8275;
-		--wd-tx-label: #8C7E6A;
-		--wd-tx-dim: #6E6559;
-		--wd-ico: #C8B08A;
+		--wd-tx: #C6E8EF;
+		--wd-tx-mid: #B4D6DD;
+		--wd-tx-sub: #76828B;
+		--wd-tx-label: #6C7E8A;
+		--wd-tx-dim: #5A656D;
+		--wd-ico: #8DAEC5;
 
 		position: relative;
 		display: flex;
@@ -1009,7 +1009,7 @@
 		border-radius: 32rpx;
 		background-color: var(--wd-card-bg);
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.14), transparent 52%),
+			radial-gradient(120% 130% at 8% 0%, rgba(120, 171, 207, 0.14), transparent 52%),
 			var(--wd-card-grad);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 12rpx 32rpx rgba(0, 0, 0, 0.35);
 	}
@@ -1125,7 +1125,7 @@
 	}
 
 	.all-btn:active {
-		background: rgba(212, 175, 115, 0.2);
+		background: rgba(120, 171, 207, 0.2);
 	}
 
 	.amount-input-row {
@@ -1163,12 +1163,12 @@
 	}
 
 	.amount-input::placeholder {
-		color: rgba(243, 229, 208, 0.2);
+		color: rgba(198, 232, 239, 0.2);
 		opacity: 1;
 	}
 
 	.amount-placeholder {
-		color: rgba(243, 229, 208, 0.2);
+		color: rgba(198, 232, 239, 0.2);
 	}
 
 	.limit-tip {
@@ -1368,7 +1368,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 18rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #D6C5A9;
+		color: #A2C9D1;
 		font-size: 23rpx;
 		font-weight: 600;
 	}
@@ -1396,9 +1396,9 @@
 		justify-content: center;
 		width: 100%;
 		height: 96rpx;
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		border: 1px solid rgba(120, 171, 207, 0.28);
 		border-radius: 20rpx;
-		background: rgba(212, 175, 115, 0.10);
+		background: rgba(120, 171, 207, 0.10);
 		color: var(--wd-gold);
 		font-size: 29rpx;
 		font-weight: 800;
@@ -1407,7 +1407,7 @@
 	}
 
 	.wd-submit:active {
-		background: rgba(212, 175, 115, 0.16);
+		background: rgba(120, 171, 207, 0.16);
 	}
 
 	.wd-submit.disabled {
@@ -1505,8 +1505,8 @@
 	}
 
 	.account-option.active {
-		border-color: rgba(212, 175, 115, 0.30);
-		background: rgba(212, 175, 115, 0.10);
+		border-color: rgba(120, 171, 207, 0.30);
+		background: rgba(120, 171, 207, 0.10);
 	}
 
 	.account-option-icon {
@@ -1567,7 +1567,7 @@
 		border: 1px dashed rgba(255, 255, 255, 0.14);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.03);
-		color: #D6C5A9;
+		color: #A2C9D1;
 		font-size: 24rpx;
 		font-weight: 600;
 	}
@@ -1653,8 +1653,8 @@
 	}
 
 	.pin-box.filled {
-		border-color: rgba(212, 175, 115, 0.34);
-		background: rgba(212, 175, 115, 0.08);
+		border-color: rgba(120, 171, 207, 0.34);
+		background: rgba(120, 171, 207, 0.08);
 	}
 
 	.pin-box.filled::after {
@@ -1885,21 +1885,21 @@
 		justify-content: center;
 		flex: 1;
 		height: 82rpx;
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		border: 1px solid rgba(120, 171, 207, 0.28);
 		border-radius: 20rpx;
-		background: rgba(212, 175, 115, 0.10);
+		background: rgba(120, 171, 207, 0.10);
 		color: var(--wd-gold);
 		font-size: 26rpx;
 		font-weight: 800;
 	}
 
 	.wd-process-btn:active {
-		background: rgba(212, 175, 115, 0.16);
+		background: rgba(120, 171, 207, 0.16);
 	}
 
 	.wd-process-btn.secondary {
 		border-color: rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
-		color: #D6C5A9;
+		color: #A2C9D1;
 	}
 </style>

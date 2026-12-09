@@ -574,7 +574,7 @@
 	}
 
 	.ag-tm-metric-value.is-gold {
-		color: #DFC48C;
+		color: #86CCDA;
 	}
 
 	.ag-tm-metric-label {
@@ -612,8 +612,8 @@
 	}
 
 	.ag-tm-lvl.is-total {
-		border-color: rgba(223, 196, 140, 0.24);
-		background: rgba(223, 196, 140, 0.08);
+		border-color: rgba(134, 204, 218, 0.24);
+		background: rgba(134, 204, 218, 0.08);
 	}
 
 	.ag-tm-lvl:last-child {
@@ -631,8 +631,8 @@
 	.ag-tm-lvl-tag {
 		padding: 3px 8px;
 		border-radius: 6px;
-		background: rgba(223, 196, 140, 0.14);
-		color: #DFC48C;
+		background: rgba(134, 204, 218, 0.14);
+		color: #86CCDA;
 		font-size: 11px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -673,7 +673,7 @@
 	}
 
 	.ag-tm-lvl-value.is-gold {
-		color: #DFC48C;
+		color: #86CCDA;
 	}
 
 	.ag-tm-lvl-label {
@@ -761,7 +761,7 @@
 	}
 
 	.ag-tm-copy {
-		color: rgba(223, 196, 140, 0.85);
+		color: rgba(134, 204, 218, 0.85);
 		font-size: 12px;
 		font-weight: 600;
 	}
@@ -773,7 +773,7 @@
 	}
 
 	.ag-tm-amount.is-on {
-		color: #DFC48C;
+		color: #86CCDA;
 	}
 
 	.ag-tm-row-sub {
@@ -800,8 +800,8 @@
 	}
 
 	.ag-tm-tag.is-valid {
-		color: #DFC48C;
-		background: rgba(223, 196, 140, 0.14);
+		color: #86CCDA;
+		background: rgba(134, 204, 218, 0.14);
 	}
 
 	.ag-tm-tag.is-pending {
@@ -998,8 +998,8 @@
 	}
 
 	.ag-tm-user-state.is-on {
-		background: rgba(223, 196, 140, 0.14);
-		color: #DFC48C;
+		background: rgba(134, 204, 218, 0.14);
+		color: #86CCDA;
 	}
 
 	.ag-tm-group {
@@ -1044,7 +1044,7 @@
 	}
 
 	.ag-tm-detail-value.is-gold {
-		color: #DFC48C;
+		color: #86CCDA;
 	}
 
 	.ag-tm-last {

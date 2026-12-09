@@ -5,7 +5,7 @@
 		<!-- 顶部导航 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('changePwd.loginTitle') }}</text>
@@ -195,8 +195,8 @@
 	html[data-theme='light'] .clp-page.clp-page .page-bg {
 		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -225,8 +225,8 @@
 		z-index: 0;
 		background-color: #0a0a0a;
 		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
+			radial-gradient(ellipse at 50% 0%, rgba(63, 145, 204, 0.16), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(63, 145, 204, 0.08), transparent 38%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -247,11 +247,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -266,7 +266,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 
@@ -277,14 +277,14 @@
 
 	.sec-title {
 		display: block;
-		color: #E2D4BC; font-size: 17px; font-weight: 700; line-height: 1.15;
+		color: #B4D6DD; font-size: 17px; font-weight: 700; line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
 
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #8C8275; font-size: 11px; font-weight: 500; line-height: 1.2;
+		color: #76828B; font-size: 11px; font-weight: 500; line-height: 1.2;
 		white-space: nowrap; text-overflow: ellipsis;
 	}
 

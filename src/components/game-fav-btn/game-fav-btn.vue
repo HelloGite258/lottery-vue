@@ -3,10 +3,10 @@
 		<!-- 点收藏时的扩散圈：key 变化才会重播，所以用 burstSeq 当 key -->
 		<view v-if="bursting" :key="burstSeq" class="game-fav-burst"></view>
 		<svg v-if="active" viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
-			<path fill="#E9DFCC" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+			<path fill="#C4DFE4" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
 		</svg>
 		<svg v-else viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
-			<path fill="none" stroke="#F0E9DC" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+			<path fill="none" stroke="#D3E7EB" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
 		</svg>
 	</view>
 </template>
@@ -162,7 +162,7 @@
 		height: 100%;
 		flex: none;
 		border-radius: 50%;
-		border: 2rpx solid rgba(233, 223, 204, 0.62);
+		border: 2rpx solid rgba(196, 223, 228, 0.62);
 		opacity: 0;
 		pointer-events: none;
 		animation: game-fav-ring 460ms ease-out forwards;

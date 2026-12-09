@@ -5,7 +5,7 @@
 		<!-- 顶部导航（与 faq 一致） -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('account.settings') }}</text>
@@ -288,11 +288,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -310,7 +310,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 
@@ -324,7 +324,7 @@
 
 	.sec-title {
 		display: block;
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -334,7 +334,7 @@
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;
@@ -372,7 +372,7 @@
 	.section-title {
 		display: block;
 		margin-bottom: 14rpx;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -427,10 +427,10 @@
 		flex-shrink: 0;
 		width: 52rpx;
 		height: 52rpx;
-		border: 3rpx solid rgba(212, 175, 55, 0.9);
+		border: 3rpx solid rgba(63, 145, 204, 0.9);
 		border-radius: 50%;
-		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88));
-		color: #f6d98a;
+		background: radial-gradient(circle at 50% 42%, rgba(32, 44, 62, 0.72), rgba(8, 8, 8, 0.88));
+		color: #82E0F2;
 		font-size: 28rpx;
 		font-weight: 500;
 		line-height: 1;
@@ -460,14 +460,14 @@
 	}
 
 	.row-title {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1.15;
 	}
 
 	.row-desc {
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(130, 224, 242, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 		line-height: 1.32;
@@ -475,7 +475,7 @@
 
 	.row-meta {
 		flex-shrink: 0;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		font-weight: 800;
 	}
@@ -501,8 +501,8 @@
 		width: 14rpx;
 		height: 14rpx;
 		margin-left: 12rpx;
-		border-top: 3rpx solid #f6d98a;
-		border-right: 3rpx solid #f6d98a;
+		border-top: 3rpx solid #82E0F2;
+		border-right: 3rpx solid #82E0F2;
 		transform: rotate(45deg);
 	}
 
@@ -511,8 +511,8 @@
 	.row-icon.is-gold,
 	.row-icon.is-cyan,
 	.row-icon.is-purple {
-		background: radial-gradient(circle at 50% 42%, rgba(72, 56, 22, 0.72), rgba(8, 8, 8, 0.88));
-		color: #f6d98a;
+		background: radial-gradient(circle at 50% 42%, rgba(32, 44, 62, 0.72), rgba(8, 8, 8, 0.88));
+		color: #82E0F2;
 	}
 
 	@media screen and (min-width: 99999px) {

@@ -105,32 +105,6 @@
 						<text class="drawer-game-link-count">{{ gameFavoriteCount }}</text>
 					</view>
 				</view>
-				<view class="drawer-menu-card">
-				<view class="drawer-menu-row" @tap="goResults">
-					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
-						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<circle cx="12" cy="12" r="9"></circle>
-							<polyline points="12 7 12 12 15 15"></polyline>
-						</svg>
-					</view>
-					<text class="drawer-menu-label">{{ $t('drawer.items.drawHistory') }}</text>
-					<text class="drawer-menu-arrow">&gt;</text>
-				</view>
-				<view class="drawer-menu-row" @tap="goBetRecords">
-					<view class="drawer-menu-icon">
-						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<line x1="8" y1="6" x2="21" y2="6"></line>
-							<line x1="8" y1="12" x2="21" y2="12"></line>
-							<line x1="8" y1="18" x2="21" y2="18"></line>
-							<line x1="3" y1="6" x2="3.01" y2="6"></line>
-							<line x1="3" y1="12" x2="3.01" y2="12"></line>
-							<line x1="3" y1="18" x2="3.01" y2="18"></line>
-						</svg>
-					</view>
-					<text class="drawer-menu-label">{{ $t('account.betRecords') }}</text>
-					<text class="drawer-menu-arrow">&gt;</text>
-				</view>
-				</view>
 			</view>
 
 			<view class="drawer-section">
@@ -194,7 +168,7 @@
 			     一律保留，要恢复只把下面这段的注释去掉即可。
 			<view v-if="socialChannels.length" class="drawer-social">
 				<view class="drawer-social-head">
-					<svg-icon name="handshake" :size="16" color="#D4AF37" />
+					<svg-icon name="handshake" :size="16" color="#3F91CC" />
 					<text class="drawer-social-title">{{ $t('drawer.items.joinGroup') }}</text>
 				</view>
 				<view class="drawer-social-list">
@@ -673,12 +647,6 @@
 				this.closeDrawer()
 				openLoginPage({ mode })
 			},
-			goResults() {
-				this.closeDrawer()
-				navigateToWithProgress({
-					url: '/results-history'
-				})
-			},
 			// VIP 徽章 → 独立的 VIP 等级页（不再跳活动页的 VIP 分页）
 			goVipCenter() {
 				this.closeDrawer()
@@ -691,12 +659,6 @@
 					return
 				}
 				navigateAppTab('promotions')
-			},
-			goBetRecords() {
-				this.closeDrawer()
-				navigateToWithProgress({
-					url: '/bet-records'
-				})
 			},
 			// 历史 / 收藏的条数：只读本地缓存，打开抽屉时刷一次
 			refreshGameCounts() {
@@ -778,8 +740,8 @@
 		max-width: 550rpx;
 		padding: 36rpx 28rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(212, 175, 55, 0.26);
-		background: linear-gradient(180deg, rgba(20, 18, 13, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		border-right: 1rpx solid rgba(63, 145, 204, 0.26);
+		background: linear-gradient(180deg, rgba(14, 16, 19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
 		backdrop-filter: blur(18px);
 		-webkit-backdrop-filter: blur(18px);
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
@@ -792,7 +754,7 @@
 		z-index: auto;
 		box-sizing: border-box;
 		pointer-events: none;
-		background: radial-gradient(circle at 10% -6%, rgba(212, 175, 55, 0.14), transparent 46%);
+		background: radial-gradient(circle at 10% -6%, rgba(63, 145, 204, 0.14), transparent 46%);
 	}
 
 	.drawer-head,
@@ -864,7 +826,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 16px;
 		line-height: 1;
 	}
@@ -927,7 +889,7 @@
 		display: block;
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #8C7E6A;
+		color: #6C7E8A;
 		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: 0.5px;
@@ -940,7 +902,7 @@
 		box-sizing: border-box;
 		margin: 24rpx 0 8rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		border: 1rpx solid rgba(63, 145, 204, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		backdrop-filter: blur(10px);
@@ -961,15 +923,15 @@
 		flex-shrink: 0;
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.45);
+		border: 2rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 50%;
-		background: rgba(212, 175, 55, 0.1);
+		background: rgba(63, 145, 204, 0.1);
 		overflow: hidden;
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #f0d78c, #D4AF37);
-		color: #4a3305;
+		background: linear-gradient(135deg, #85DBEC, #3F91CC);
+		color: #13243C;
 		font-size: 38rpx;
 		font-weight: 900;
 	}
@@ -1006,7 +968,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #261100;
+		color: #08111E;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1054,7 +1016,7 @@
 
 	.drawer-user-balance-cur {
 		margin-right: 0.18em;
-		color: #9E8E76;
+		color: #788D9C;
 		font-size: 0.62em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1068,7 +1030,7 @@
 	}
 
 	.drawer-user-balance-dec {
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 0.78em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1221,21 +1183,21 @@
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border: 1rpx solid rgba(63, 145, 204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #f3d78a;
+		color: #82DDEF;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(255, 244, 214, 0.6);
+		border: 1rpx solid rgba(201, 245, 254, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
-		color: #4a3305;
-		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
+			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
 	}
 
 	.wallet-icon {
@@ -1274,7 +1236,7 @@
 		gap: 12rpx;
 		min-height: 58rpx;
 		border-radius: 12rpx;
-		color: #f2ead8;
+		color: #CFE9EE;
 	}
 
 	.drawer-menu-icon {
@@ -1284,7 +1246,7 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
-		color: #e8c96a;
+		color: #70B2E2;
 		font-size: 23rpx;
 		font-weight: 900;
 	}
@@ -1298,14 +1260,14 @@
 	}
 
 	.drawer-menu-meta {
-		color: rgba(246, 217, 138, 0.55);
+		color: rgba(130, 224, 242, 0.55);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
 
 	.drawer-menu-arrow {
 		flex-shrink: 0;
-		color: rgba(246, 217, 138, 0.5);
+		color: rgba(130, 224, 242, 0.5);
 		font-size: 34rpx;
 		line-height: 1;
 	}
@@ -1325,9 +1287,9 @@
 		max-width: 550rpx;
 		padding: 40rpx 30rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(212, 175, 55, 0.26);
-		background: linear-gradient(180deg, rgba(20, 18, 13, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
-		color: #f2ead8;
+		border-right: 1rpx solid rgba(63, 145, 204, 0.26);
+		background: linear-gradient(180deg, rgba(14, 16, 19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		color: #CFE9EE;
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
 	}
 
@@ -1346,7 +1308,7 @@
 		height: 32px;
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 16px;
 	}
 
@@ -1356,7 +1318,7 @@
 		box-sizing: border-box;
 		margin: 20rpx 0 28rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.28);
+		border: 1rpx solid rgba(63, 145, 204, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35);
@@ -1365,13 +1327,13 @@
 	.drawer-avatar {
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(212, 175, 55, 0.45);
-		background: rgba(212, 175, 55, 0.1);
+		border: 2rpx solid rgba(63, 145, 204, 0.45);
+		background: rgba(63, 145, 204, 0.1);
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #f0d78c, #D4AF37);
-		color: #4a3305;
+		background: linear-gradient(135deg, #85DBEC, #3F91CC);
+		color: #13243C;
 		font-size: 38rpx;
 	}
 
@@ -1397,7 +1359,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #261100;
+		color: #08111E;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1464,43 +1426,43 @@
 
 	.drawer-wallet-btn {
 		height: 64rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border: 1rpx solid rgba(63, 145, 204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #f3d78a;
+		color: #82DDEF;
 		font-size: 23rpx;
 		font-weight: 850;
 	}
 
 	.drawer-wallet-btn.is-deposit {
-		border-color: rgba(255, 244, 214, 0.6);
-		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
-		color: #4a3305;
-		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
+		border-color: rgba(201, 245, 254, 0.6);
+		background: linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
 	}
 
 	.drawer-wallet-btn.is-withdraw {
 		background: rgba(255, 255, 255, 0.05);
-		color: #f3d78a;
+		color: #82DDEF;
 	}
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.5);
+		border: 1rpx solid rgba(63, 145, 204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #f3d78a;
+		color: #82DDEF;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(255, 244, 214, 0.6);
+		border: 1rpx solid rgba(201, 245, 254, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #ffe9ad 0%, #f0d78c 36%, #D4AF37 76%, #b8922e 100%);
-		color: #4a3305;
-		box-shadow: 0 6rpx 16rpx rgba(212, 175, 55, 0.35);
+			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
 	}
 
 	.drawer-section {
@@ -1512,7 +1474,7 @@
 	.drawer-section-title {
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #8C7E6A;
+		color: #6C7E8A;
 		font-size: 12px;
 		font-weight: 600;
 		text-transform: none;
@@ -1521,24 +1483,24 @@
 	.drawer-menu-row {
 		min-height: 70rpx;
 		border-radius: 12rpx;
-		color: #f2ead8;
+		color: #CFE9EE;
 	}
 
 	.drawer-menu-icon {
 		width: 36rpx;
 		height: 36rpx;
-		color: #e8c96a;
+		color: #70B2E2;
 		font-size: 21rpx;
 	}
 
 	.drawer-menu-label {
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 14px;
 		font-weight: 400;
 	}
 
 	.drawer-menu-arrow {
-		color: #6E6559;
+		color: #5A656D;
 		font-size: 14px;
 	}
 
@@ -1579,7 +1541,7 @@
 		height: 26px;
 		border-radius: 8px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #B9AC97;
+		color: #99ABB7;
 	}
 
 	.drawer-game-link-ico svg {
@@ -1596,7 +1558,7 @@
 	.drawer-game-link-label {
 		min-width: 0;
 		overflow: hidden;
-		color: #D8CCB8;
+		color: #B1CDD3;
 		font-size: 12px;
 		font-weight: 500;
 		line-height: 1.2;
@@ -1613,7 +1575,7 @@
 		padding: 0 5px;
 		border-radius: 9px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #8C7E6A;
+		color: #6C7E8A;
 		font-size: 10px;
 		font-weight: 600;
 		line-height: 18px;
@@ -1638,7 +1600,7 @@
 	}
 
 	.drawer-social-title {
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1727,7 +1689,7 @@
 	.drawer-tool-chevron {
 		width: 12px;
 		height: 12px;
-		color: #8C8275;
+		color: #76828B;
 	}
 
 	.drawer-tool-logout-ico {
@@ -1767,7 +1729,7 @@
 		padding: 26px 22px 22px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #131315);
+		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #131C2E);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
 	}
 
@@ -1796,7 +1758,7 @@
 	}
 
 	.drawer-logout-title {
-		color: #F3E5D0;
+		color: #C6E8EF;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -1805,7 +1767,7 @@
 
 	.drawer-logout-desc {
 		margin-top: 10px;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 13px;
 		font-weight: 400;
 		line-height: 1.55;
@@ -1847,13 +1809,13 @@
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-cancel {
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #E2D4BC !important;
+		color: #B4D6DD !important;
 	}
 
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-confirm {
 		border: 0;
-		background: linear-gradient(135deg, #DFC79E, #A88B5B);
-		color: #141311 !important;
+		background: linear-gradient(135deg, #97CFDA, #5F87A4);
+		color: #121213 !important;
 	}
 
 

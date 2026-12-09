@@ -8,7 +8,7 @@
 		<view class="header-row">
 			<!-- 独立落地页(solo)无处可返回:整钮去掉,标题贴左自然排,不留空占位 -->
 			<view v-if="!noBack" class="back-btn" @tap="$emit('back')">
-				<uni-icons type="left" size="18" color="#f6d98a"></uni-icons>
+				<uni-icons type="left" size="18" color="#82E0F2"></uni-icons>
 			</view>
 			<view class="game-title-block">
 				<view class="game-title-row">
@@ -16,14 +16,9 @@
 				</view>
 				<text :class="['game-schedule', { 'game-schedule--warning': warning, 'game-schedule--closed': closed }]">{{ subtitle }}</text>
 			</view>
-			<!-- 看开奖历史：独立历史页入口（TRIS / CHISPAZO 玩法页共用） -->
-			<view v-if="showHistory" class="header-history-btn" @tap="$emit('history')">
-				<svg-icon name="history" :size="26" color="#f6d98a" />
-				<text class="header-record-text">{{ historyLabel }}</text>
-			</view>
 			<slot name="right">
 				<view v-if="!noRecords" class="header-record-btn" @tap="$emit('records')">
-					<uni-icons type="calendar" size="15" color="#f6d98a"></uni-icons>
+					<uni-icons type="calendar" size="15" color="#82E0F2"></uni-icons>
 					<text class="header-record-text">{{ recordLabel }}</text>
 				</view>
 			</slot>
@@ -47,10 +42,6 @@
 			closed: { type: Boolean, default: false },
 			/** 右侧按钮文案,默认「我的注单」 */
 			recordText: { type: String, default: '' },
-			/** 显示右侧「看开奖历史」钮(玩法页用,点击 emit history) */
-			showHistory: { type: Boolean, default: false },
-			/** 「看开奖历史」按钮文案,默认走 bet.drawHistory */
-			historyText: { type: String, default: '' },
 			/** 隐藏左侧返回钮(独立落地页 solo 用) */
 			noBack: { type: Boolean, default: false },
 			/** 隐藏右侧「我的注单」钮(独立落地页 solo 用) */
@@ -59,9 +50,6 @@
 		computed: {
 			recordLabel() {
 				return this.recordText || this.$t('bet.betRecords')
-			},
-			historyLabel() {
-				return this.historyText || this.$t('bet.drawHistory')
 			}
 		}
 	}
@@ -102,9 +90,9 @@
 		flex-shrink: 0;
 		width: 68rpx;
 		height: 68rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.72);
+		border: 1rpx solid rgba(63, 145, 204, 0.72);
 		border-radius: 50%;
-		background: rgba(212, 175, 55, 0.12);
+		background: rgba(63, 145, 204, 0.12);
 		padding: 0;
 		margin: 0;
 	}
@@ -136,7 +124,7 @@
 
 	/* 倒计时/封盘状态色:换成亮琥珀/亮红,绿底与深色底上都够醒目(原橙红系在绿底上发闷) */
 	.game-name--countdown {
-		color: #e0a100;
+		color: #0B81D5;
 		font-size: 28rpx;
 		font-weight: 950;
 		letter-spacing: 1rpx;
@@ -171,23 +159,8 @@
 	}
 
 	.header-record-btn,
-	.header-history-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		gap: 7rpx;
-		min-width: 0;
-		padding: 12rpx 15rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.72);
-		border-radius: 999rpx;
-		background: rgba(212, 175, 55, 0.12);
-	}
 
 	/* 两个钮并排时给历史钮收一点内边距,避免中文窄屏把标题挤没 */
-	.header-history-btn {
-		padding: 12rpx 12rpx;
-	}
 
 	.header-record-btn:active,
 	.header-history-btn:active {
@@ -195,7 +168,7 @@
 	}
 
 	.header-record-text {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		line-height: 1;
 		white-space: nowrap;

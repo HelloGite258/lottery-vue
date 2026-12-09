@@ -38,7 +38,7 @@
 					<view v-if="g.code === 'TRIS'" :key="g.code" class="game-card tris" @tap="goTris">
 						<!-- TRIS logo 当背景底图(右侧,同艺术卡"主体在右"的构图) -->
 						<image class="tris-bg-logo" src="/static/tris_no_borde.png" mode="aspectFit"></image>
-						<view class="card-accent" style="background: #a6e23c;"></view>
+						<view class="card-accent tris-accent"></view>
 						<view class="art-body">
 							<view class="card-copy">
 								<text class="art-name">{{ trisCardTitle }}</text>
@@ -407,6 +407,8 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 		width: 8rpx;
 		z-index: 2;
 	}
+	/* TRIS 卡左侧强调条：原内联 background:#a6e23c，提取到 class 统一冰蓝 */
+	.card-accent.tris-accent { background: #57D6FF; }
 
 	.card-copy {
 		display: flex;

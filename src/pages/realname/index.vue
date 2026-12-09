@@ -5,7 +5,7 @@
 		<!-- 顶部导航 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('security.realName') }}</text>
@@ -21,7 +21,7 @@
 					<view class="verified-seal">
 						<view class="seal-ring"></view>
 						<view class="seal-core">
-							<uni-icons type="checkmarkempty" size="22" color="#CFA346"></uni-icons>
+							<uni-icons type="checkmarkempty" size="22" color="#4D95C8"></uni-icons>
 						</view>
 					</view>
 					<text class="verified-title">{{ $t('realname.verifiedTitle') }}</text>
@@ -119,11 +119,11 @@
 
 				<!-- 隐私说明 -->
 				<view v-if="verified" class="privacy-note is-verified">
-					<uni-icons type="locked" size="15" color="#A08A5E"></uni-icons>
+					<uni-icons type="locked" size="15" color="#61849D"></uni-icons>
 					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
 				</view>
 				<view v-if="!verified" class="privacy-note">
-					<uni-icons type="locked" size="15" color="#8C8275"></uni-icons>
+					<uni-icons type="locked" size="15" color="#76828B"></uni-icons>
 					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
 				</view>
 
@@ -275,8 +275,8 @@
 	html[data-theme='light'] .realname-page.realname-page .page-bg {
 		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -306,7 +306,7 @@
 		z-index: 0;
 		background-color: #0A0A0A;
 		background-image:
-			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.14) 0%, transparent 45%),
+			radial-gradient(circle at 75% 82%, rgba(134, 204, 218, 0.14) 0%, transparent 45%),
 			radial-gradient(circle at 20% 22%, rgba(120, 130, 150, 0.1) 0%, transparent 50%),
 			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
@@ -326,11 +326,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -347,7 +347,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 
@@ -358,14 +358,14 @@
 
 	.sec-title {
 		display: block;
-		color: #E2D4BC; font-size: 17px; font-weight: 700; line-height: 1.15;
+		color: #B4D6DD; font-size: 17px; font-weight: 700; line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
 
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #8C8275; font-size: 11px; font-weight: 500; line-height: 1.2;
+		color: #76828B; font-size: 11px; font-weight: 500; line-height: 1.2;
 		white-space: nowrap; text-overflow: ellipsis;
 	}
 
@@ -391,8 +391,8 @@
 		padding: 30px 20px 26px;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 16px;
-		background-color: #131315;
-		background-image: radial-gradient(120% 78% at 50% 0%, rgba(207, 163, 70, 0.05) 0%, transparent 58%);
+		background-color: #131C2E;
+		background-image: radial-gradient(120% 78% at 50% 0%, rgba(77, 149, 200, 0.05) 0%, transparent 58%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 		animation: rn-fade-up 0.45s ease both;
 	}
@@ -410,7 +410,7 @@
 	.seal-ring {
 		position: absolute;
 		inset: 0;
-		border: 1px solid rgba(207, 163, 70, 0.18);
+		border: 1px solid rgba(77, 149, 200, 0.18);
 		border-radius: 50%;
 	}
 
@@ -420,13 +420,13 @@
 		justify-content: center;
 		width: 46px;
 		height: 46px;
-		border: 1px solid rgba(207, 163, 70, 0.34);
+		border: 1px solid rgba(77, 149, 200, 0.34);
 		border-radius: 50%;
-		background: rgba(207, 163, 70, 0.12);
+		background: rgba(77, 149, 200, 0.12);
 	}
 
 	.verified-title {
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -435,7 +435,7 @@
 
 	.verified-desc {
 		margin-top: 6px;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 12px;
 		font-weight: 500;
 		line-height: 1.5;
@@ -454,7 +454,7 @@
 		display: block;
 		margin-bottom: 8px;
 		padding-left: 4px;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px; font-weight: 600; line-height: 1;
 		letter-spacing: 0.4px;
 	}
@@ -463,7 +463,7 @@
 	.rn-card {
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 14px;
-		background: #131315;
+		background: #131C2E;
 		overflow: hidden;
 	}
 
@@ -492,16 +492,16 @@
 		width: 5px;
 		height: 5px;
 		border-radius: 50%;
-		background: #A08A5E;
+		background: #61849D;
 	}
 
 	.info-label {
-		color: #9A9082;
+		color: #839099;
 		font-size: 13px; font-weight: 500;
 	}
 
 	.info-value {
-		color: #EDE3D2;
+		color: #C9E3E8;
 		font-size: 13px; font-weight: 600;
 		letter-spacing: 0.4px;
 		text-align: right;
@@ -525,7 +525,7 @@
 	.field-label {
 		display: block;
 		margin-bottom: 6px;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.4px;
 	}
 
@@ -534,8 +534,8 @@
 	.field-badge {
 		padding: 3px 8px;
 		border-radius: 999px;
-		background: rgba(207, 163, 70, 0.1);
-		color: #A08A5E;
+		background: rgba(77, 149, 200, 0.1);
+		color: #61849D;
 		font-size: 10px; font-weight: 600; line-height: 1;
 	}
 
@@ -571,7 +571,7 @@
 
 	.privacy-text {
 		flex: 1;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px; font-weight: 500; line-height: 1.6;
 	}
 
@@ -583,7 +583,7 @@
 		width: 100%;
 		height: 48px;
 		border-radius: 12px;
-		background: linear-gradient(135deg, #DFB654, #B5892E);
+		background: linear-gradient(135deg, #5BA4D8, #357CAE);
 		box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 		margin-bottom: 14px;
 	}

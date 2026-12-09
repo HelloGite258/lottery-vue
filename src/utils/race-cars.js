@@ -12,8 +12,8 @@
 export const RACE_PRODUKS = ['RACE_PLANE', 'RACE_CAR']
 
 const COLORS = {
-	RACE_PLANE: ['#4f7bff', '#17c98a', '#b98cff', '#ff5d73', '#ff9f1c'],   // 5 号机身白金色,标识色用橘色
-	RACE_CAR: ['#4f7bff', '#17c98a', '#b98cff', '#ff5d73', '#f7c948']
+	RACE_PLANE: ['#4f7bff', '#17c98a', '#b98cff', '#ff5d73', '#279FF4'],   // 5 号机身白金色,标识色用橘色
+	RACE_CAR: ['#4f7bff', '#17c98a', '#b98cff', '#ff5d73', '#51ADEE']
 }
 const NAMES = {
 	// 飞机:短西语名(车道水印只放得下 ≤10 字母),按颜色 蓝闪电/绿毒液/紫暗影/红火焰/橘太阳

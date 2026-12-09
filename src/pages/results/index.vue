@@ -42,14 +42,14 @@
 						</view>
 						<view class="date-switcher">
 							<view :class="['date-step', { disabled: !canGoPrevDate }]" @tap="changeDrawDate(-1)">
-								<uni-icons type="left" size="14" color="#D4AF37"></uni-icons>
+								<uni-icons type="left" size="14" color="#3F91CC"></uni-icons>
 							</view>
 							<view class="date-picker-trigger" @tap="openDatePanel">
 								<text class="section-date">{{ todayText }}</text>
-								<uni-icons type="calendar" size="14" color="#D4AF37"></uni-icons>
+								<uni-icons type="calendar" size="14" color="#3F91CC"></uni-icons>
 							</view>
 							<view :class="['date-step', { disabled: !canGoNextDate }]" @tap="changeDrawDate(1)">
-								<uni-icons type="right" size="14" color="#D4AF37"></uni-icons>
+								<uni-icons type="right" size="14" color="#3F91CC"></uni-icons>
 							</view>
 						</view>
 					</view>
@@ -1708,7 +1708,7 @@
 	}
 
 	.metric-value.amber {
-		color: #ffc84b;
+		color: #54B2F6;
 	}
 
 	.section-head {
@@ -1741,7 +1741,7 @@
 
 	.section-date {
 		flex-shrink: 0;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		font-weight: 800;
 	}
@@ -1763,10 +1763,10 @@
 		gap: 12rpx;
 		height: 58rpx;
 		padding: 0 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.55);
+		border: 1rpx solid rgba(63, 145, 204, 0.55);
 		border-radius: 10rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 23rpx;
 		font-weight: 850;
 		box-sizing: border-box;
@@ -1781,7 +1781,7 @@
 	.filter-pill.compact {
 		justify-content: center;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.trend-loading {
@@ -1891,7 +1891,7 @@
 		border: 0;
 		border-radius: 0;
 		background: transparent;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 24rpx;
 		font-weight: 700;
 	}
@@ -2165,10 +2165,10 @@
 		overflow: visible;
 		/* 对齐首页：去掉  图片花边，原 12px border 的内缩改用 padding */
 		padding: 12px;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(120, 171, 207, 0.22);
 		border-radius: 20px;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 	}
 
@@ -2247,7 +2247,7 @@
 	}
 
 	.date-cell.is-today {
-		border-color: rgba(255, 203, 77, 0.45);
+		border-color: rgba(86, 179, 246, 0.45);
 	}
 
 	.date-cell.is-active {
@@ -2290,12 +2290,12 @@
 		box-sizing: border-box;
 		/* 底部上滑面板：实心磨砂面 + 顶部圆角，原 24rpx border 改等量 padding */
 		padding: 24rpx;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(120, 171, 207, 0.22);
 		border-bottom: 0;
 		border-top-left-radius: 20px;
 		border-top-right-radius: 20px;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 -8px 40px rgba(0, 0, 0, 0.5);
 		animation: resultSheetUp 220ms ease;
 		overflow: visible;
@@ -2558,7 +2558,7 @@
 	}
 
 	.status-pending {
-		background: rgba(255, 191, 59, 0.16);
+		background: rgba(69, 172, 245, 0.16);
 		color: var(--th-gold-5);
 	}
 
@@ -2568,8 +2568,8 @@
 	}
 
 	.status-closed {
-		background: rgba(255, 139, 61, 0.16);
-		color: #ff9b55;
+		background: rgba(71, 173, 245, 0.16);
+		color: #5DB7F6;
 	}
 
 	.status-drawing {
@@ -2834,7 +2834,7 @@
 		position: relative;
 		min-height: 96rpx;
 		padding: 16rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 12rpx;
 		background: #0a0a0a;
 		box-sizing: border-box;
@@ -2843,7 +2843,7 @@
 	.summary-label,
 	.summary-sub {
 		display: block;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 20rpx;
 		font-weight: 800;
 	}
@@ -2920,8 +2920,8 @@
 		width: 30rpx;
 		height: 30rpx;
 		border-radius: 50%;
-		background: #d4af37;
-		color: #1a1408;
+		background: #3F91CC;
+		color: #0C1016;
 		font-size: 18rpx;
 		font-weight: 900;
 	}
@@ -2937,7 +2937,7 @@
 		display: flex;
 		gap: 8rpx;
 		padding: 6rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 12rpx;
 		background: #0a0a0a;
 	}
@@ -2949,14 +2949,14 @@
 		height: 50rpx;
 		padding: 0 18rpx;
 		border-radius: 9rpx;
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(130, 224, 242, 0.72);
 		font-size: 22rpx;
 		font-weight: 900;
 	}
 
 	.analysis-sort-btn.active {
-		background: #d4af37;
-		color: #1a1408;
+		background: #3F91CC;
+		color: #0C1016;
 	}
 
 	.analysis-note {
@@ -2976,7 +2976,7 @@
 	.analysis-card,
 	.rank-panel {
 		padding: 18rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border: 1rpx solid rgba(63, 145, 204, 0.4);
 		border-radius: 12rpx;
 		background: #0a0a0a;
 	}
@@ -3049,7 +3049,7 @@
 		z-index: 1;
 		height: 100%;
 		border-radius: inherit;
-		background: linear-gradient(90deg, var(--th-accent-7), #ffcc4d);
+		background: linear-gradient(90deg, var(--th-accent-7), #56B3F6);
 		transform-origin: left center;
 		animation: analysisBarGrow 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
@@ -3225,18 +3225,18 @@
 		flex-shrink: 0;
 		height: 52rpx;
 		padding: 0 20rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 10rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
 
 	.trend-position-tab.active {
-		border-color: #d4af37;
-		background: #d4af37;
-		color: #1a1408;
+		border-color: #3F91CC;
+		background: #3F91CC;
+		color: #0C1016;
 	}
 
 	.trend-table-zone {
@@ -3255,7 +3255,7 @@
 
 	.trend-foot-scroll {
 		width: 100%;
-		border: 1rpx solid rgba(212, 175, 55, 0.35);
+		border: 1rpx solid rgba(63, 145, 204, 0.35);
 		border-top: 0;
 		border-radius: 0 0 12rpx 12rpx;
 		background: #0a0a0a;
@@ -3269,7 +3269,7 @@
 
 	.trend-table {
 		min-width: 820rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.35);
+		border: 1rpx solid rgba(63, 145, 204, 0.35);
 		border-radius: 12rpx 12rpx 0 0;
 		overflow: visible;
 		background: #0a0a0a;
@@ -3282,7 +3282,7 @@
 		grid-template-columns: 104rpx repeat(10, 58rpx);
 		align-items: center;
 		min-height: 60rpx;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
+		border-bottom: 1rpx solid rgba(63, 145, 204, 0.16);
 	}
 
 	.trend-head {
@@ -3299,7 +3299,7 @@
 	}
 
 	.trend-row.latest {
-		background: #1a160c;
+		background: #0F1217;
 	}
 
 	.trend-row:last-child {
@@ -3315,7 +3315,7 @@
 		height: 100%;
 		padding-left: 16rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 20rpx;
 		font-weight: 800;
 	}
@@ -3345,7 +3345,7 @@
 
 	.trend-cell.head {
 		height: 60rpx;
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.trend-cell.big-zone {
@@ -3361,8 +3361,8 @@
 		width: 38rpx;
 		height: 38rpx;
 		border-radius: 50%;
-		background: #d4af37;
-		color: #1a1408;
+		background: #3F91CC;
+		color: #0C1016;
 		font-size: 20rpx;
 		font-weight: 950;
 		opacity: 0;
@@ -3400,7 +3400,7 @@
 		z-index: 1;
 		height: 3rpx;
 		border-radius: 999rpx;
-		background: #d4af37;
+		background: #3F91CC;
 		transform-origin: left center;
 		animation: trendLineDraw 520ms ease both;
 	}
@@ -3444,7 +3444,7 @@
 
 	.hot-cold-board {
 		padding: 22rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 16rpx;
 		background: #0a0a0a;
 		box-shadow: none;
@@ -3464,14 +3464,14 @@
 	}
 
 	.hot-cold-title {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 30rpx;
 		font-weight: 950;
 	}
 
 	.hot-cold-desc,
 	.hot-cold-sample {
-		color: rgba(246, 217, 138, 0.78);
+		color: rgba(130, 224, 242, 0.78);
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1.45;
@@ -3498,7 +3498,7 @@
 		gap: 18rpx;
 		min-height: 78rpx;
 		padding: 14rpx 0;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
+		border-bottom: 1rpx solid rgba(63, 145, 204, 0.16);
 	}
 
 	.hot-cold-row:last-child {
@@ -3553,7 +3553,7 @@
 	}
 
 	.hot-cold-missing.critical {
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.hot-cold-track {
@@ -3574,38 +3574,38 @@
 		animation: analysisBarGrow 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
 
-	.hot-cold-chip.rank-0 { background: #f6d98a; color: #1a1408; }
-	.hot-cold-chip.rank-1 { background: #e4c56a; color: #1a1408; }
-	.hot-cold-chip.rank-2 { background: #d4af37; color: #1a1408; }
-	.hot-cold-chip.rank-3 { background: #c4a04a; color: #1a1408; }
-	.hot-cold-chip.rank-4 { background: #a8883d; color: #1a1408; }
-	.hot-cold-chip.rank-5 { background: #8c7340; color: #f6d98a; }
-	.hot-cold-chip.rank-6 { background: #6f5e3a; color: #f6d98a; }
-	.hot-cold-chip.rank-7 { background: #574c36; color: #f6d98a; }
-	.hot-cold-chip.rank-8 { background: #433e34; color: #f6d98a; }
-	.hot-cold-chip.rank-9 { background: #2f2c28; color: #f6d98a; }
+	.hot-cold-chip.rank-0 { background: #82E0F2; color: #0C1016; }
+	.hot-cold-chip.rank-1 { background: #70B0DE; color: #0C1016; }
+	.hot-cold-chip.rank-2 { background: #3F91CC; color: #0C1016; }
+	.hot-cold-chip.rank-3 { background: #5090BE; color: #0C1016; }
+	.hot-cold-chip.rank-4 { background: #427BA3; color: #0C1016; }
+	.hot-cold-chip.rank-5 { background: #446C88; color: #82E0F2; }
+	.hot-cold-chip.rank-6 { background: #3D586C; color: #82E0F2; }
+	.hot-cold-chip.rank-7 { background: #3D4550; color: #82E0F2; }
+	.hot-cold-chip.rank-8 { background: #373B40; color: #82E0F2; }
+	.hot-cold-chip.rank-9 { background: #292B2E; color: #82E0F2; }
 
-	.hot-cold-diff.rank-0 { color: #f6d98a; }
-	.hot-cold-diff.rank-1 { color: #e4c56a; }
-	.hot-cold-diff.rank-2 { color: #d4af37; }
-	.hot-cold-diff.rank-3 { color: #c4a04a; }
+	.hot-cold-diff.rank-0 { color: #82E0F2; }
+	.hot-cold-diff.rank-1 { color: #70B0DE; }
+	.hot-cold-diff.rank-2 { color: #3F91CC; }
+	.hot-cold-diff.rank-3 { color: #5090BE; }
 	.hot-cold-diff.rank-4,
-	.hot-cold-diff.rank-5 { color: #a8883d; }
-	.hot-cold-diff.rank-6 { color: #8c7340; }
-	.hot-cold-diff.rank-7 { color: #6f5e3a; }
-	.hot-cold-diff.rank-8 { color: #c4b48a; }
-	.hot-cold-diff.rank-9 { color: #b7aa90; }
+	.hot-cold-diff.rank-5 { color: #427BA3; }
+	.hot-cold-diff.rank-6 { color: #446C88; }
+	.hot-cold-diff.rank-7 { color: #3D586C; }
+	.hot-cold-diff.rank-8 { color: #8DABC1; }
+	.hot-cold-diff.rank-9 { color: #92A6B5; }
 
-	.hot-cold-row.rank-0 .hot-cold-fill { background: #f6d98a; }
-	.hot-cold-row.rank-1 .hot-cold-fill { background: #e4c56a; }
-	.hot-cold-row.rank-2 .hot-cold-fill { background: #d4af37; }
-	.hot-cold-row.rank-3 .hot-cold-fill { background: #c4a04a; }
-	.hot-cold-row.rank-4 .hot-cold-fill { background: #a8883d; }
-	.hot-cold-row.rank-5 .hot-cold-fill { background: #8c7340; }
-	.hot-cold-row.rank-6 .hot-cold-fill { background: #6f5e3a; }
-	.hot-cold-row.rank-7 .hot-cold-fill { background: #574c36; }
-	.hot-cold-row.rank-8 .hot-cold-fill { background: #433e34; }
-	.hot-cold-row.rank-9 .hot-cold-fill { background: #8a8070; }
+	.hot-cold-row.rank-0 .hot-cold-fill { background: #82E0F2; }
+	.hot-cold-row.rank-1 .hot-cold-fill { background: #70B0DE; }
+	.hot-cold-row.rank-2 .hot-cold-fill { background: #3F91CC; }
+	.hot-cold-row.rank-3 .hot-cold-fill { background: #5090BE; }
+	.hot-cold-row.rank-4 .hot-cold-fill { background: #427BA3; }
+	.hot-cold-row.rank-5 .hot-cold-fill { background: #446C88; }
+	.hot-cold-row.rank-6 .hot-cold-fill { background: #3D586C; }
+	.hot-cold-row.rank-7 .hot-cold-fill { background: #3D4550; }
+	.hot-cold-row.rank-8 .hot-cold-fill { background: #373B40; }
+	.hot-cold-row.rank-9 .hot-cold-fill { background: #717F89; }
 
 	.hot-cold-mean-line {
 		position: absolute;
@@ -3613,7 +3613,7 @@
 		bottom: -8rpx;
 		z-index: 2;
 		width: 2rpx;
-		background: #f6d98a;
+		background: #82E0F2;
 		box-shadow: none;
 	}
 
@@ -3672,7 +3672,7 @@
 
 	.missing-board {
 		padding: 22rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 16rpx;
 		background: #0a0a0a;
 		box-shadow: none;
@@ -3692,14 +3692,14 @@
 	}
 
 	.missing-board-title {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 30rpx;
 		font-weight: 950;
 	}
 
 	.missing-board-desc,
 	.missing-board-sort {
-		color: rgba(246, 217, 138, 0.78);
+		color: rgba(130, 224, 242, 0.78);
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1.45;
@@ -3725,7 +3725,7 @@
 		gap: 18rpx;
 		min-height: 78rpx;
 		padding: 14rpx 0;
-		border-bottom: 1rpx solid rgba(212, 175, 55, 0.16);
+		border-bottom: 1rpx solid rgba(63, 145, 204, 0.16);
 	}
 
 	.missing-rank-row:last-child {
@@ -3746,23 +3746,23 @@
 	}
 
 	.missing-rank-chip.critical {
-		background: #f6d98a;
-		color: #1a1408;
+		background: #82E0F2;
+		color: #0C1016;
 	}
 
 	.missing-rank-chip.over {
-		background: #d4af37;
-		color: #1a1408;
+		background: #3F91CC;
+		color: #0C1016;
 	}
 
 	.missing-rank-chip.normal {
-		background: #8c7340;
-		color: #f6d98a;
+		background: #446C88;
+		color: #82E0F2;
 	}
 
 	.missing-rank-chip.fresh {
-		background: #2f2c28;
-		color: #f6d98a;
+		background: #292B2E;
+		color: #82E0F2;
 	}
 
 	.missing-rank-main {
@@ -3787,23 +3787,23 @@
 	}
 
 	.missing-state.critical {
-		background: rgba(246, 217, 138, 0.16);
-		color: #f6d98a;
+		background: rgba(130, 224, 242, 0.16);
+		color: #82E0F2;
 	}
 
 	.missing-state.over {
-		background: rgba(212, 175, 55, 0.16);
-		color: #d4af37;
+		background: rgba(63, 145, 204, 0.16);
+		color: #3F91CC;
 	}
 
 	.missing-state.normal {
-		background: rgba(140, 115, 64, 0.22);
-		color: #c4b48a;
+		background: rgba(68, 108, 136, 0.22);
+		color: #8DABC1;
 	}
 
 	.missing-state.fresh {
 		background: rgba(255, 255, 255, 0.08);
-		color: rgba(246, 217, 138, 0.72);
+		color: rgba(130, 224, 242, 0.72);
 	}
 
 	.missing-rank-values {
@@ -3832,19 +3832,19 @@
 	}
 
 	.missing-rank-fill.critical {
-		background: #f6d98a;
+		background: #82E0F2;
 	}
 
 	.missing-rank-fill.over {
-		background: #d4af37;
+		background: #3F91CC;
 	}
 
 	.missing-rank-fill.normal {
-		background: #8c7340;
+		background: #446C88;
 	}
 
 	.missing-rank-fill.fresh {
-		background: #8a8070;
+		background: #717F89;
 	}
 
 	.missing-rank-mean-line {
@@ -3853,7 +3853,7 @@
 		bottom: -8rpx;
 		z-index: 2;
 		width: 2rpx;
-		background: #f6d98a;
+		background: #82E0F2;
 		box-shadow: none;
 	}
 

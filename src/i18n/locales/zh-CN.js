@@ -82,6 +82,7 @@ export default {
     agent: '代理',
     promotions: '活动',
     live: '直播',
+    chat: '聊天',
     vip: 'VIP',
     help: '客服与帮助',
     account: '我的'
@@ -1925,7 +1926,6 @@ export default {
       results: '开奖结果',
       todayDraws: 'TRIS 官方开奖',
     officialSettleNote: '您的投注以官方公布的开奖结果结算。',
-      drawHistory: '开奖历史',
       charts: '数据图表',
       hotCold: '冷热号码',
       account: '我的账户',
@@ -2066,8 +2066,6 @@ export default {
       rainStartsIn: '距开始',
       recent: '最近在玩',
       popular: '热门游戏',
-      trisWinTitle: 'TRIS 中奖播报',
-      trisWinSub: '最近中奖',
       trending: '趋势游戏',
       trendingPlaying: '人在玩',
       viewAll: '查看全部',
@@ -2665,7 +2663,6 @@ export default {
     numCount: '{count}个号',
     clear: '清空',
     betRecords: '投注记录',
-    drawHistory: '开奖历史',
     quickAll: '全选',
     quickBig: '大号',
     quickSmall: '小号',
@@ -3384,8 +3381,6 @@ export default {
     danLabel: '胆 {digits}',
     tuoLabel: '拖 {digits}',
     kinds: {
-      tris: 'TRIS',
-      chispazo: 'CHISPAZO',
       slots: '其他'
     },
     playHit: '中{count}',
@@ -4151,8 +4146,8 @@ export default {
     officialTitle: 'CHISPAZO 官方开奖结果'
   },
   chat: {
-    entry: '在线聊天',
-    title: '在线聊天',
+    entry: '聊天大厅',
+    title: '聊天大厅',
     online: '{count} 人在线',
     tabLobby: '大厅',
     tabGroups: '群组',

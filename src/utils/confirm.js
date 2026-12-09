@@ -28,10 +28,10 @@ function ensureConfirmStyle() {
 			width: min(84vw, 336px);
 			box-sizing: border-box;
 			overflow: hidden;
-			border: 1px solid rgba(212, 175, 115, 0.22);
+			border: 1px solid rgba(120, 171, 207, 0.22);
 			border-radius: 20px;
-			background-color: #131315;
-			background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+			background-color: #131C2E;
+			background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 			box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.55);
 			animation: appConfirmIn 220ms cubic-bezier(0.2, 0.92, 0.32, 1.12) both;
 		}
@@ -43,7 +43,7 @@ function ensureConfirmStyle() {
 			left: 14%;
 			right: 14%;
 			height: 1px;
-			background: linear-gradient(90deg, transparent, rgba(243, 229, 208, 0.35), transparent);
+			background: linear-gradient(90deg, transparent, rgba(198, 232, 239, 0.35), transparent);
 		}
 		.app-confirm-card.is-leaving {
 			animation: appConfirmOut 170ms ease-in both;
@@ -76,7 +76,7 @@ function ensureConfirmStyle() {
 			color: #E88A8A;
 		}
 		.app-confirm-title {
-			color: #F3E5D0;
+			color: #C6E8EF;
 			font-size: 17px;
 			font-weight: 800;
 			line-height: 1.3;
@@ -114,7 +114,7 @@ function ensureConfirmStyle() {
 			border-radius: 10px;
 			background: rgba(255, 255, 255, 0.04);
 			background-clip: padding-box;
-			color: #D6C5A9;
+			color: #A2C9D1;
 			font-size: 14px;
 			font-weight: 600;
 			cursor: pointer;
@@ -133,11 +133,11 @@ function ensureConfirmStyle() {
 		}
 		/* 主按钮 = 首页登录/注册那颗金渐变；次按钮 = 玻璃底香槟字 */
 		.app-confirm-confirm {
-			border-color: rgba(243, 229, 208, 0.35);
-			background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-			color: #141311;
+			border-color: rgba(198, 232, 239, 0.35);
+			background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
+			color: #121213;
 			font-weight: 700;
-			box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+			box-shadow: 0 2px 10px rgba(95, 135, 164, 0.25);
 		}
 		@keyframes appConfirmIn {
 			0% { opacity: 0; transform: translateY(18px) scale(0.94); }

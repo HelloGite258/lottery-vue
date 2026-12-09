@@ -5366,7 +5366,7 @@
 	}
 
 	.game-name--countdown {
-		color: #e66a00;
+		color: #0C84DA;
 		font-size: 28rpx;
 		font-weight: 950;
 		letter-spacing: 1rpx;
@@ -5824,7 +5824,7 @@
 		height: 22rpx;
 		padding: 0 8rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #ff7a4d, #ff3f6d);
+		background: linear-gradient(135deg, #56B3F6, #ff3f6d);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -5883,7 +5883,7 @@
 
 	.mode-choice-rate {
 		margin-top: 4rpx;
-		color: #ffce55;
+		color: #5DB7F6;
 		font-size: 18rpx;
 		font-weight: 950;
 		line-height: 1;
@@ -6342,7 +6342,7 @@
 	}
 
 	.mode-rate {
-		color: #ffce55;
+		color: #5DB7F6;
 		font-size: 19rpx;
 		font-weight: 900;
 		line-height: 1.1;
@@ -6352,8 +6352,8 @@
 
 	.mode-panel-item.active .mode-rate,
 	.mode-panel-child.active .mode-rate {
-		color: #ffd76b;
-		text-shadow: 0 0 10rpx rgba(255, 206, 85, 0.35);
+		color: #64E2FB;
+		text-shadow: 0 0 10rpx rgba(93, 183, 246, 0.35);
 	}
 
 	/* Slot & numpad overrides for narrower left panel */
@@ -6503,7 +6503,7 @@
 		width: 80rpx;
 		height: 80rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, rgba(var(--th-amber-2-rgb), 0.22), rgba(255, 130, 0, 0.14));
+		background: linear-gradient(135deg, rgba(var(--th-amber-2-rgb), 0.22), rgba(13, 147, 242, 0.14));
 		border: 2rpx solid rgba(var(--th-amber-7-rgb), 0.35);
 		display: flex;
 		align-items: center;
@@ -6555,7 +6555,7 @@
 		width: 44rpx;
 		height: 44rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, rgba(var(--th-amber-2-rgb), 0.2), rgba(255, 130, 0, 0.12));
+		background: linear-gradient(135deg, rgba(var(--th-amber-2-rgb), 0.2), rgba(13, 147, 242, 0.12));
 		border: 1rpx solid rgba(var(--th-amber-7-rgb), 0.3);
 		display: flex;
 		align-items: center;
@@ -7311,7 +7311,7 @@
 	/* 投注单：全包标签 */
 	.slip-all-tag {
 		background: rgba(var(--th-amber-2-rgb), 0.18) !important;
-		color: #ffb43c !important;
+		color: #46ACF5 !important;
 		font-weight: 700;
 	}
 
@@ -8047,7 +8047,7 @@
 	}
 
 	.prize-preview-pill.is-mp {
-		border-color: rgba(255, 195, 35, 0.58);
+		border-color: rgba(46, 162, 244, 0.58);
 		background: rgba(var(--th-dk-2a2008-rgb), 0.36);
 	}
 
@@ -8086,11 +8086,11 @@
 
 	.prize-preview-pill.is-mp .prize-preview-pill-label,
 	.prize-preview-pill.is-mp .prize-preview-pill-amount {
-		color: #ffd23a;
+		color: #44ABF5;
 	}
 
 	.prize-preview-pill.is-mp .prize-preview-pill-rate {
-		color: rgba(255, 210, 58, 0.76);
+		color: rgba(68, 171, 245, 0.76);
 	}
 
 	@media screen and (max-width: 370px) {

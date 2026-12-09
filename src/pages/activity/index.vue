@@ -112,7 +112,7 @@
 		background-color: #09090B;
 		/* 参考 huodong.html .app-shell：顶部香槟光晕 + 纵向深黑渐变，不再铺 mxg 位图 */
 		background-image:
-			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.12) 0%, transparent 45%),
 			linear-gradient(180deg, #151518 0%, #09090B 35%);
 		pointer-events: none;
 	}
@@ -149,7 +149,7 @@
 		left: 3px;
 		width: calc(50% - 3px);
 		border-radius: 9px;
-		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.55),
 			0 3px 10px rgba(0, 0, 0, 0.4);
@@ -180,7 +180,7 @@
 	}
 
 	.tab-text-on {
-		color: #16130D;
+		color: #0F1114;
 		font-weight: 800;
 	}
 

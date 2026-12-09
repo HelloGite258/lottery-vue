@@ -322,7 +322,7 @@
 
 	.ag-cm-metric-value {
 		max-width: 100%;
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 17px;
 		font-weight: 800;
 		line-height: 1.1;
@@ -420,7 +420,7 @@
 	}
 
 	.ag-cm-amount {
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 14px;
 		font-weight: 800;
 	}
@@ -444,8 +444,8 @@
 	}
 
 	.ag-cm-status.is-settled {
-		color: #DFC48C;
-		background: rgba(223, 196, 140, 0.14);
+		color: #86CCDA;
+		background: rgba(134, 204, 218, 0.14);
 	}
 
 	.ag-cm-status.is-pending {

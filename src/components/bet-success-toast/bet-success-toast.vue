@@ -8,7 +8,7 @@
 		:style="{ animationDuration: duration + 'ms' }"
 	>
 		<view class="bet-success-toast-badge">
-			<uni-icons type="checkmarkempty" size="16" color="#C9A663"></uni-icons>
+			<uni-icons type="checkmarkempty" size="16" color="#689EC4"></uni-icons>
 		</view>
 		<view class="bet-success-toast-copy">
 			<text class="bet-success-toast-title">{{ text }}</text>
@@ -109,7 +109,7 @@
 		bottom: 14rpx;
 		width: 6rpx;
 		border-radius: 0 4rpx 4rpx 0;
-		background: #c9a663;
+		background: #689EC4;
 	}
 
 	.bet-success-toast-badge {
@@ -121,7 +121,7 @@
 		height: 54rpx;
 		border-radius: 50%;
 		/* 暗金：18% 金底 + 金色对勾，不用亮金实心圆 */
-		background: rgba(201, 166, 99, 0.18);
+		background: rgba(104, 158, 196, 0.18);
 		animation: betSuccessBadgePop 420ms ease-out both;
 	}
 
@@ -135,7 +135,7 @@
 
 	.bet-success-toast-title {
 		display: block;
-		color: #ede5d4;
+		color: #CBE3E8;
 		font-size: 27rpx;
 		font-weight: 800;
 		letter-spacing: 0.2rpx;
@@ -148,7 +148,7 @@
 	.bet-success-toast-sub {
 		display: block;
 		/* 注数/金额用金色：用户最关心的信息，压灰后一眼扫不到 */
-		color: #c9a663;
+		color: #689EC4;
 		font-size: 21rpx;
 		font-weight: 700;
 		line-height: 1.25;
@@ -164,7 +164,7 @@
 		bottom: 0;
 		height: 3rpx;
 		width: 100%;
-		background: linear-gradient(90deg, rgba(201, 166, 99, 0.9) 0%, rgba(201, 166, 99, 0.35) 100%);
+		background: linear-gradient(90deg, rgba(104, 158, 196, 0.9) 0%, rgba(104, 158, 196, 0.35) 100%);
 		transform-origin: left center;
 		animation: betSuccessBar 2000ms linear both;
 	}

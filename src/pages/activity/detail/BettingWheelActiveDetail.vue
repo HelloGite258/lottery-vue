@@ -1188,14 +1188,14 @@
 }
 
 .bw-prize.is-win {
-	background: linear-gradient(180deg, rgba(255, 232, 120, 0.34) 0%, rgba(255, 178, 40, 0.14) 100%);
+	background: linear-gradient(180deg, rgba(112, 228, 251, 0.34) 0%, rgba(51, 164, 244, 0.14) 100%);
 	box-shadow:
-		inset 0 0 0 2rpx rgba(255, 214, 80, 0.72),
-		0 0 22rpx -4rpx rgba(255, 200, 60, 0.6);
+		inset 0 0 0 2rpx rgba(89, 181, 246, 0.72),
+		0 0 22rpx -4rpx rgba(70, 172, 245, 0.6);
 }
 
 .bw-prize.is-win .bw-prize-name {
-	color: #FFE9A8;
+	color: #9EEDFD;
 }
 
 /* ── 明细面板：深色 #13181E，与参考页 dialog 底色同一个值 ── */

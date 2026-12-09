@@ -4,14 +4,14 @@
 
 		<view class="page-header">
 			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E2D4BC"></uni-icons>
+				<uni-icons type="left" size="18" color="#7DDDFF"></uni-icons>
 			</button>
 			<view class="header-copy">
 				<text class="header-title">{{ $t('customerService.title') }}</text>
 				<text class="header-desc">{{ $t('customerService.desc') }}</text>
 			</view>
 			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#C8B08A"></uni-icons>
+				<uni-icons type="headphones" size="22" color="#7DDDFF"></uni-icons>
 				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
@@ -22,7 +22,7 @@
 				<view class="help-hero">
 					<view class="hero-head">
 						<view class="hero-badge">
-							<uni-icons type="headphones" size="19" color="#141311"></uni-icons>
+							<uni-icons type="headphones" size="19" color="#7DDDFF"></uni-icons>
 						</view>
 						<view class="hero-copy">
 							<text class="hero-title">{{ $t('customerService.chatTitle') }}</text>
@@ -35,7 +35,7 @@
 					</view>
 					<button class="hero-btn" @tap="openLiveChat">
 						<text class="hero-btn-text">{{ $t('customerService.heroCta') }}</text>
-						<uni-icons type="right" size="12" color="#DFC79E"></uni-icons>
+						<uni-icons type="right" size="12" color="#8FE6FF"></uni-icons>
 					</button>
 				</view>
 
@@ -68,7 +68,7 @@
 								:class="['service-arrow', { 'is-open': expandedType === section.type }]"
 								type="bottom"
 								size="15"
-								color="#6E6559"
+								color="#7DDDFF"
 							></uni-icons>
 						</view>
 
@@ -91,7 +91,7 @@
 				</view>
 
 				<view v-else class="empty-inline">
-					<uni-icons type="headphones" size="15" color="#C8B08A"></uni-icons>
+					<uni-icons type="headphones" size="15" color="#7DDDFF"></uni-icons>
 					<text class="empty-inline-text">{{ $t('customerService.emptyDesc') }}</text>
 					<button class="empty-inline-btn" @tap="loadContacts">{{ $t('customerService.reload') }}</button>
 				</view>
@@ -103,7 +103,7 @@
 				</view>
 
 				<view class="qa-search">
-					<uni-icons class="qa-search-ico" type="search" size="14" color="#8C7E6A"></uni-icons>
+					<uni-icons class="qa-search-ico" type="search" size="14" color="#7DDDFF"></uni-icons>
 					<input
 						class="qa-search-input"
 						v-model="faqQuery"
@@ -113,7 +113,7 @@
 						confirm-type="search"
 					/>
 					<view v-if="faqQuery" class="qa-search-clear" @tap="clearFaqQuery">
-						<uni-icons type="closeempty" size="11" color="#8C7E6A"></uni-icons>
+						<uni-icons type="closeempty" size="11" color="#7DDDFF"></uni-icons>
 					</view>
 				</view>
 
@@ -465,8 +465,8 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(85% 32% at 50% 0%, rgba(212, 175, 115, 0.05), transparent 100%),
-			linear-gradient(180deg, #161514 0%, #0B0B0D 55%, #0B0B0D 100%);
+			radial-gradient(85% 32% at 50% 0%, rgba(120, 171, 207, 0.05), transparent 100%),
+			linear-gradient(180deg, #141516 0%, #0B0B0D 55%, #0B0B0D 100%);
 		pointer-events: none;
 	}
 
@@ -512,7 +512,7 @@
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid rgba(255, 255, 255, 0.12);
-		color: #A08D6F;
+		color: #7DDDFF;
 	}
 
 	.support-dot {
@@ -530,13 +530,13 @@
 	.support-btn :deep(.uni-icons),
 	.support-btn :deep([class*='uniui-']),
 	.support-btn :deep(text) {
-		color: #A08D6F !important;
+		color: #7DDDFF !important;
 	}
 
 	.support-btn :deep(svg),
 	.support-btn :deep(path) {
-		fill: #A08D6F !important;
-		color: #A08D6F !important;
+		fill: #7DDDFF !important;
+		color: #7DDDFF !important;
 	}
 
 	.header-copy {
@@ -550,7 +550,7 @@
 	.header-title {
 		font-size: 34rpx;
 		font-weight: 700;
-		color: #C0B199;
+		color: #E8F8FF;
 		line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
@@ -558,7 +558,7 @@
 	.header-desc {
 		font-size: 22rpx;
 		font-weight: 500;
-		color: #83796B;
+		color: #AECBDC;
 		line-height: 1.3;
 	}
 
@@ -585,10 +585,10 @@
 		padding: 24rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 32rpx;
-		background-color: #131315;
+		background-color: #131C2E;
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(212, 175, 115, 0.07), transparent 52%),
-			radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+			radial-gradient(120% 130% at 8% 0%, rgba(120, 171, 207, 0.07), transparent 52%),
+			radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10);
 	}
 
@@ -607,14 +607,14 @@
 		width: 64rpx;
 		height: 64rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #BFA478 0%, #8A7148 100%);
+		background: linear-gradient(135deg, #7DDDFF 0%, #4B6E87 100%);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 	}
 
 	.hero-badge :deep(svg),
 	.hero-badge :deep(path) {
-		fill: #141311 !important;
-		color: #141311 !important;
+		fill: #7DDDFF !important;
+		color: #7DDDFF !important;
 	}
 
 	.hero-copy {
@@ -626,14 +626,14 @@
 	}
 
 	.hero-title {
-		color: #C0B199;
+		color: #E8F8FF;
 		font-size: 28rpx;
 		font-weight: 700;
 		line-height: 1.2;
 	}
 
 	.hero-desc {
-		color: #83796B;
+		color: #AECBDC;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.35;
@@ -660,7 +660,7 @@
 	}
 
 	.hero-live-text {
-		color: #A08D6F;
+		color: #7DDDFF;
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -675,18 +675,18 @@
 		width: 100%;
 		height: 72rpx;
 		margin-top: 22rpx;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(125, 221, 255, 0.36);
 		border-radius: 20rpx;
-		background: rgba(212, 175, 115, 0.08);
+		background: rgba(125, 221, 255, 0.12);
 		box-shadow: none;
 	}
 
 	.hero-btn:active {
-		background: rgba(212, 175, 115, 0.14);
+		background: rgba(125, 221, 255, 0.18);
 	}
 
 	.hero-btn-text {
-		color: #BFA478;
+		color: #7DDDFF;
 		font-size: 26rpx;
 		font-weight: 700;
 		letter-spacing: 0.2px;
@@ -694,8 +694,8 @@
 
 	.hero-btn :deep(svg),
 	.hero-btn :deep(path) {
-		fill: #BFA478 !important;
-		color: #BFA478 !important;
+		fill: #7DDDFF !important;
+		color: #7DDDFF !important;
 	}
 
 	/* ── 分组小标题 ───────────────────────────────────────── */
@@ -713,7 +713,7 @@
 	}
 
 	.section-title {
-		color: #8C7E6A;
+		color: #AECBDC;
 		font-size: 22rpx;
 		font-weight: 600;
 		letter-spacing: 1rpx;
@@ -722,7 +722,7 @@
 	}
 
 	.section-note {
-		color: #6E6559;
+		color: #94BBD0;
 		font-size: 21rpx;
 		font-weight: 500;
 	}
@@ -732,8 +732,8 @@
 	.service-card,
 	.empty-inline {
 		border: 1px solid rgba(255, 255, 255, 0.06);
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
@@ -820,21 +820,21 @@
 	.contact-name {
 		font-size: 28rpx;
 		font-weight: 600;
-		color: #A2957F;
+		color: #D3EEFF;
 	}
 
 	.service-subtitle,
 	.contact-link {
 		font-size: 21rpx;
 		font-weight: 500;
-		color: #83796B;
+		color: #AECBDC;
 		line-height: 1.35;
 	}
 
 	.service-count {
 		font-size: 21rpx;
 		font-weight: 500;
-		color: #6E6559;
+		color: #94BBD0;
 	}
 
 	.contact-list {
@@ -873,7 +873,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #A2957F;
+		color: #D3EEFF;
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -894,7 +894,7 @@
 	.empty-inline-text {
 		flex: 1;
 		min-width: 0;
-		color: #83796B;
+		color: #AECBDC;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.4;
@@ -907,7 +907,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #A2957F;
+		color: #D3EEFF;
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -938,16 +938,16 @@
 		border: 0;
 		outline: none;
 		background: transparent;
-		color: #B3A78E;
+		color: #90A3B1;
 		font-size: 24rpx;
 		font-weight: 500;
-		caret-color: #BFA478;
+		caret-color: #7DDDFF;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
 	.qa-search-input::placeholder {
-		color: #655D52;
+		color: #535D64;
 		font-size: 24rpx;
 		font-weight: 500;
 	}
@@ -971,8 +971,8 @@
 		padding: 4rpx 28rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 28rpx;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
@@ -1001,7 +1001,7 @@
 		border: 0;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #756B5E;
+		color: #7DDDFF;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -1010,7 +1010,7 @@
 	.qa-question {
 		flex: 1;
 		min-width: 0;
-		color: #A2957F;
+		color: #D3EEFF;
 		font-size: 26rpx;
 		font-weight: 600;
 		line-height: 1.45;
@@ -1026,13 +1026,13 @@
 		height: 44rpx;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #756B5E;
+		color: #7DDDFF;
 		transition: background-color 220ms ease, color 220ms ease;
 	}
 
 	.qa-row.is-open .qa-toggle {
 		background: rgba(255, 255, 255, 0.07);
-		color: #BFA478;
+		color: #7DDDFF;
 	}
 
 	.qa-toggle-line {
@@ -1073,7 +1073,7 @@
 	.qa-answer {
 		display: block;
 		margin: 18rpx 0 0 62rpx;
-		color: rgba(206, 194, 174, 0.58);
+		color: rgba(203, 228, 241, 0.9);
 		font-size: 24rpx;
 		font-weight: 500;
 		line-height: 1.7;
@@ -1081,7 +1081,7 @@
 
 	.qa-answer :deep(b),
 	.qa-answer :deep(strong) {
-		color: #B5A78D;
+		color: #8FA4B3;
 		font-weight: 700;
 	}
 
@@ -1099,20 +1099,20 @@
 		padding: 48rpx 28rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 28rpx;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		text-align: center;
 	}
 
 	.qa-empty-title {
-		color: #C0B199;
+		color: #E8F8FF;
 		font-size: 26rpx;
 		font-weight: 700;
 	}
 
 	.qa-empty-desc {
 		margin-top: 10rpx;
-		color: #83796B;
+		color: #AECBDC;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.4;
@@ -1125,10 +1125,10 @@
 		height: 64rpx;
 		margin-top: 24rpx;
 		padding: 0 32rpx;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(125, 221, 255, 0.36);
 		border-radius: 18rpx;
-		background: rgba(212, 175, 115, 0.08);
-		color: #BFA478;
+		background: rgba(125, 221, 255, 0.12);
+		color: #7DDDFF;
 		font-size: 23rpx;
 		font-weight: 700;
 	}

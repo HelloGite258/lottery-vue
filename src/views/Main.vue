@@ -36,18 +36,8 @@
 
 <script>
 import { homeMock } from '@/mock/home.js'
-import { queryOpenDrawSchedule, queryGamePrizeConfig } from '@/api/draw-schedule.js'
 import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
-import {
-  refreshGameBaseSet,
-  setGamePrizeConfig,
-  getGamePrizeConfig as getCachedGamePrizeConfig,
-  getGameBetConfig as getCachedGameBetConfig,
-  refreshGameBetConfig
-} from '@/store/app-store.js'
-import { setDrawScheduleCache, hasDrawScheduleCache } from '@/store/draw-schedule-cache.js'
-import { setChispazoSessionCache, hasChispazoSessionCache } from '@/store/chispazo-session-cache.js'
-import { getChispazoSessions } from '@/api/chispazo.js'
+import { refreshGameBaseSet } from '@/store/app-store.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
@@ -55,7 +45,7 @@ import RechargeSheetHost from '@/components/recharge-sheet/recharge-sheet.vue'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 
-const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris', 'Live']
+const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris', 'Chat']
 
 export default {
   name: 'MainShell',
@@ -111,11 +101,7 @@ export default {
   mounted() {
     this.bindAuthEvents()
     this.loadGameBaseSet()
-    this.loadGamePrizeConfig()
-    this.loadGameBetConfig()
-    setTimeout(() => this.prefetchBetDrawSchedule(), 800)
-    // 28 选 5 场次同理预热；错开 400ms，避免和 TRIS 赛程同时抢首屏带宽
-    setTimeout(() => this.prefetchChispazoSessions(), 1200)
+    // TRIS / 25选5 的开奖日程、赔率配置与场次预热已全部下线，首页不再发这些请求
   },
   beforeUnmount() {
     this.unbindAuthEvents()
@@ -141,33 +127,7 @@ export default {
         console.warn('load game base set failed', error)
       })
     },
-    loadGamePrizeConfig() {
-      if (getCachedGamePrizeConfig() !== null) {
-        // still refresh in background
-      }
-      queryGamePrizeConfig()
-        .then((data) => setGamePrizeConfig(data))
-        .catch((error) => console.warn('load game prize config failed', error))
-    },
-    loadGameBetConfig() {
-      if (getCachedGameBetConfig() !== null) return
-      // 走 store 的并发去重：移动端首页也在拉同一份配置，
-      // 两边各自裸请求会同时打两遍 /drawSchedule/queryGameBetConfig
-      refreshGameBetConfig()
-        .catch((error) => console.warn('load game bet config failed', error))
-    },
-    prefetchBetDrawSchedule() {
-      if (hasDrawScheduleCache()) return
-      queryOpenDrawSchedule()
-        .then((list) => setDrawScheduleCache(list))
-        .catch(() => {})
-    },
-    prefetchChispazoSessions() {
-      if (hasChispazoSessionCache()) return
-      getChispazoSessions()
-        .then((payload) => setChispazoSessionCache(payload))
-        .catch(() => {})
-    }
+    // TRIS / 25选5 预热方法已移除
   }
 }
 </script>

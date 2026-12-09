@@ -309,7 +309,7 @@ export default {
 	height: 94vh;
 	display: flex;
 	flex-direction: column;
-	background: #fdfbf3;
+	background: #E7F7FA;
 	border-radius: 28rpx 28rpx 0 0;
 	padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
 	box-shadow: 0 -16rpx 48rpx rgba(0, 0, 0, 0.3);
@@ -363,7 +363,7 @@ export default {
 	border: 1rpx solid rgba(31, 61, 43, 0.1);
 	border-radius: 12rpx;
 	overflow: hidden;
-	background: #fdfbf3;
+	background: #E7F7FA;
 }
 .frs-scroll { flex: 1; min-height: 0; }
 /* 三种网格:order=期号+5球+MP;digit=期号+10列;mp=期号+2列。列宽须与 JS 连线常量一致 */
@@ -372,14 +372,14 @@ export default {
 	align-items: center;
 	border-bottom: 1rpx solid rgba(31, 61, 43, 0.08);
 	position: relative;
-	background: #fdfbf3;
+	background: #E7F7FA;
 }
 .frs-grid.order { grid-template-columns: 180rpx repeat(5, 84rpx) 90rpx; min-height: 80rpx; }
 .frs-grid.digit { grid-template-columns: 130rpx repeat(10, 58rpx); min-height: 64rpx; }
 .frs-grid.mp { grid-template-columns: 130rpx repeat(2, 150rpx); min-height: 64rpx; }
-.frs-grid.head-row { min-height: 60rpx; background: #f3f1e6; position: sticky; top: 0; z-index: 8; }
+.frs-grid.head-row { min-height: 60rpx; background: #DDEBEE; position: sticky; top: 0; z-index: 8; }
 .frs-grid.latest { background: rgba(15, 122, 67, 0.08); }
-.frs-grid.stat-row { min-height: 48rpx; background: #f3f1e6; border-bottom: 0; }
+.frs-grid.stat-row { min-height: 48rpx; background: #DDEBEE; border-bottom: 0; }
 .frs-issue {
 	display: flex;
 	align-items: center;
@@ -470,7 +470,7 @@ export default {
 	background: rgba(15, 122, 67, 0.5);
 	transform-origin: left center;
 }
-.frs-stats { border-top: 2rpx solid rgba(31, 61, 43, 0.14); background: #f3f1e6; }
+.frs-stats { border-top: 2rpx solid rgba(31, 61, 43, 0.14); background: #DDEBEE; }
 .frs-empty {
 	padding: 60rpx 0;
 	text-align: center;

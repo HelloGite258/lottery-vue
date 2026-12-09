@@ -852,9 +852,9 @@
 	.tip-num {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 46rpx; height: 46rpx; border-radius: 10rpx;
-		background: linear-gradient(135deg, #f5b13c, #f59023);
+		background: linear-gradient(135deg, #45A6EC, #2E9CEB);
 	}
-	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #1a120a; }
+	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #0D1117; }
 	.tip-text { flex: 1; min-width: 0; font-size: 24rpx; font-weight: 600; color: rgba(var(--th-tx-rgb), 0.82); line-height: 1.55; }
 	.tip-body { display: flex; flex-direction: column; gap: 6rpx; flex: 1; min-width: 0; }
 	.tip-title { font-size: 24rpx; font-weight: 900; color: rgba(var(--th-tx-bright-rgb), 0.92); line-height: 1.4; }
@@ -1292,12 +1292,12 @@
 	}
 
 	.play-rules-panel--pc .odds-td.col-2 {
-		color: #ffcf4a;
+		color: #53B2F6;
 	}
 
 	.play-rules-panel--pc .odds-max {
-		border-color: rgba(255, 207, 74, 0.35);
-		background: rgba(255, 207, 74, 0.08);
+		border-color: rgba(83, 178, 246, 0.35);
+		background: rgba(83, 178, 246, 0.08);
 		border-radius: 12px;
 	}
 

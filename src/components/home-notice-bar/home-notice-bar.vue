@@ -223,7 +223,7 @@
 	.home-notice-line {
 		flex-shrink: 0;
 		padding-right: 48px;
-		color: #E1C8A3;
+		color: #9CD2DC;
 		font-size: 12px;
 		font-weight: 600;
 		line-height: 64rpx;

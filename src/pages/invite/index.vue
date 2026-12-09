@@ -1151,7 +1151,7 @@
 	/* ──────────────────────────────────────────────────────────────
 	   agent.html 磨砂玻璃版式
 	   设计令牌：card rgba(30,31,35,.72) + blur24 + 1px 白 .08
-	   香槟 #DFC48C / 正文 #F4F5F7 / 次级 #8E929B / 弱化 #5E626B
+	   香槟 #86CCDA / 正文 #F4F5F7 / 次级 #8E929B / 弱化 #5E626B
 	   尺寸统一用 px（不随视口 rpx 膨胀），页面最宽 480px
 	   ────────────────────────────────────────────────────────────── */
 	button {
@@ -1185,7 +1185,7 @@
 		min-height: 0;
 		background-color: #111214;
 		background-image:
-			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
+			radial-gradient(circle at 75% 82%, rgba(134, 204, 218, 0.18) 0%, transparent 45%),
 			radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
 			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		color: #F4F5F7;
@@ -1219,7 +1219,7 @@
 		z-index: 0;
 		background-color: #111214;
 		background-image:
-			radial-gradient(circle at 75% 82%, rgba(223, 196, 140, 0.18) 0%, transparent 45%),
+			radial-gradient(circle at 75% 82%, rgba(134, 204, 218, 0.18) 0%, transparent 45%),
 			radial-gradient(circle at 20% 25%, rgba(120, 130, 150, 0.12) 0%, transparent 50%),
 			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
 		pointer-events: none;
@@ -1231,7 +1231,7 @@
 		position: absolute;
 		right: 10px;
 		bottom: 78px;
-		color: rgba(223, 196, 140, 0.07);
+		color: rgba(134, 204, 218, 0.07);
 		font-size: 88px;
 		font-weight: 900;
 		font-style: italic;
@@ -1277,8 +1277,8 @@
 		right: 22%;
 		height: 2px;
 		border-radius: 2px;
-		background: #DFC48C;
-		box-shadow: 0 0 8px rgba(223, 196, 140, 0.6);
+		background: #86CCDA;
+		box-shadow: 0 0 8px rgba(134, 204, 218, 0.6);
 	}
 
 	.ag-tab-text {
@@ -1352,7 +1352,7 @@
 
 	@keyframes agFlash {
 		0%, 100% { border-color: rgba(255, 255, 255, 0.08); }
-		40% { border-color: rgba(223, 196, 140, 0.85); box-shadow: 0 0 0 2px rgba(223, 196, 140, 0.16); }
+		40% { border-color: rgba(134, 204, 218, 0.85); box-shadow: 0 0 0 2px rgba(134, 204, 218, 0.16); }
 	}
 
 	/* 卡片小标题：11px 大写字距（agent.html .card-label） */
@@ -1402,7 +1402,7 @@
 		height: 34px;
 		padding: 0 14px;
 		border-radius: 8px;
-		background: linear-gradient(180deg, #E8D2A6 0%, #CFAF72 100%);
+		background: linear-gradient(180deg, #9ED8E4 0%, #77A7CA 100%);
 	}
 
 	.ag-copy-ico {
@@ -1411,7 +1411,7 @@
 		justify-content: center;
 		width: 13px;
 		height: 13px;
-		color: #161410;
+		color: #111315;
 	}
 
 	.ag-copy-ico :deep(svg) {
@@ -1421,7 +1421,7 @@
 	}
 
 	.ag-copy-text {
-		color: #161410;
+		color: #111315;
 		font-size: 12.5px;
 		font-weight: 700;
 		line-height: 1;
@@ -1502,7 +1502,7 @@
 	}
 
 	.ag-stat-num.is-gold {
-		color: #DFC48C;
+		color: #86CCDA;
 	}
 
 	.ag-stat-label {
@@ -1523,7 +1523,7 @@
 		justify-content: center;
 		width: 14px;
 		height: 14px;
-		color: rgba(246, 217, 138, 0.7);
+		color: rgba(130, 224, 242, 0.7);
 	}
 
 	.ag-stat-help :deep(svg) {
@@ -1549,7 +1549,7 @@
 	.ag-eyebrow {
 		display: block;
 		margin-bottom: 4px;
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.6px;
@@ -1610,7 +1610,7 @@
 	}
 
 	.ag-tier-lv {
-		color: #DFC48C;
+		color: #86CCDA;
 		font-weight: 700;
 	}
 
@@ -1628,10 +1628,10 @@
 
 	.ag-rate-pill {
 		padding: 4px 9px;
-		border: 1px solid rgba(223, 196, 140, 0.28);
+		border: 1px solid rgba(134, 204, 218, 0.28);
 		border-radius: 6px;
-		background: rgba(223, 196, 140, 0.14);
-		color: #DFC48C;
+		background: rgba(134, 204, 218, 0.14);
+		color: #86CCDA;
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1698,7 +1698,7 @@
 		height: 6px;
 		margin-top: 7px;
 		border-radius: 50%;
-		background: rgba(223, 196, 140, 0.55);
+		background: rgba(134, 204, 218, 0.55);
 		font-size: 0;
 		line-height: 0;
 		overflow: hidden;
@@ -1724,13 +1724,13 @@
 	}
 
 	.ag-more-text {
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 12px;
 		font-weight: 600;
 	}
 
 	.ag-more-arrow {
-		color: rgba(223, 196, 140, 0.7);
+		color: rgba(134, 204, 218, 0.7);
 		font-size: 10px;
 		line-height: 1;
 	}
@@ -1739,7 +1739,7 @@
 	.ag-desc-lead {
 		display: block;
 		margin-bottom: 12px;
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.45;
@@ -1768,8 +1768,8 @@
 		width: 17px;
 		height: 17px;
 		border-radius: 6px;
-		background: rgba(223, 196, 140, 0.14);
-		color: #DFC48C;
+		background: rgba(134, 204, 218, 0.14);
+		color: #86CCDA;
 		font-size: 11px;
 		font-weight: 700;
 		line-height: 1;
@@ -1804,11 +1804,11 @@
 		padding: 7px 10px;
 		box-sizing: border-box;
 		border-radius: 8px;
-		background: rgba(223, 196, 140, 0.1);
+		background: rgba(134, 204, 218, 0.1);
 	}
 
 	.ag-desc-line-text {
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.4;
@@ -1819,7 +1819,7 @@
 		flex-direction: column;
 		gap: 2px;
 		padding-left: 10px;
-		border-left: 2px solid rgba(223, 196, 140, 0.2);
+		border-left: 2px solid rgba(134, 204, 218, 0.2);
 	}
 
 	.ag-desc-point.is-plain {
@@ -1828,7 +1828,7 @@
 	}
 
 	.ag-desc-label {
-		color: rgba(223, 196, 140, 0.95);
+		color: rgba(134, 204, 218, 0.95);
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.4;
@@ -1845,11 +1845,11 @@
 		gap: 4px 8px;
 		padding: 8px 10px;
 		border-radius: 8px;
-		background: rgba(223, 196, 140, 0.1);
+		background: rgba(134, 204, 218, 0.1);
 	}
 
 	.ag-desc-formula-label {
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.4;
@@ -1877,8 +1877,8 @@
 		min-width: 0;
 		padding: 7px 4px;
 		border-radius: 8px;
-		background: rgba(223, 196, 140, 0.08);
-		color: #DFC48C;
+		background: rgba(134, 204, 218, 0.08);
+		color: #86CCDA;
 		font-size: 11.5px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1939,7 +1939,7 @@
 		left: 50%;
 		z-index: 2;
 		transform: translateX(-50%);
-		color: #DFC48C;
+		color: #86CCDA;
 		font-size: 16px;
 		line-height: 1;
 	}
@@ -1951,7 +1951,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1.5px solid rgba(223, 196, 140, 0.5);
+		border: 1.5px solid rgba(134, 204, 218, 0.5);
 		border-radius: 50%;
 		background:
 			radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), transparent 45%),
@@ -1971,7 +1971,7 @@
 		height: 2px;
 		margin-top: -1px;
 		border-radius: 999px;
-		background: linear-gradient(90deg, transparent, rgba(223, 196, 140, 0.75), transparent);
+		background: linear-gradient(90deg, transparent, rgba(134, 204, 218, 0.75), transparent);
 	}
 
 	.ag-tree-person.is-hero {
@@ -1981,17 +1981,17 @@
 	.ag-tree-person.is-hero .ag-tree-orb {
 		width: 56px;
 		height: 56px;
-		border-color: rgba(223, 196, 140, 0.75);
+		border-color: rgba(134, 204, 218, 0.75);
 		box-shadow:
-			0 0 0 3px rgba(223, 196, 140, 0.12),
-			0 6px 16px rgba(223, 196, 140, 0.2);
+			0 0 0 3px rgba(134, 204, 218, 0.12),
+			0 6px 16px rgba(134, 204, 218, 0.2);
 	}
 
 	.ag-tree-person.is-hero .ag-tree-base {
 		width: 48px;
 		max-width: none;
 		height: 3px;
-		background: linear-gradient(90deg, rgba(223, 196, 140, 0.15), #DFC48C, rgba(223, 196, 140, 0.15));
+		background: linear-gradient(90deg, rgba(134, 204, 218, 0.15), #86CCDA, rgba(134, 204, 218, 0.15));
 	}
 
 	/* 尺寸按「三列 × 每列两下级」算死，保证不顶破边框 */
@@ -2036,7 +2036,7 @@
 		width: 1.5px;
 		height: 6px;
 		margin-left: -0.75px;
-		background: rgba(223, 196, 140, 0.45);
+		background: rgba(134, 204, 218, 0.45);
 	}
 
 	.tree-children.is-root {
@@ -2084,7 +2084,7 @@
 		position: absolute;
 		top: 0;
 		height: 6px;
-		border-top: 1.5px solid rgba(223, 196, 140, 0.45);
+		border-top: 1.5px solid rgba(134, 204, 218, 0.45);
 	}
 
 	.tree-children.is-root > .tree-node::before,
@@ -2107,7 +2107,7 @@
 	.tree-children > .tree-node::after {
 		left: 50%;
 		width: calc(50% + 1px);
-		border-left: 1.5px solid rgba(223, 196, 140, 0.45);
+		border-left: 1.5px solid rgba(134, 204, 218, 0.45);
 		transform: translateX(-1px);
 	}
 
@@ -2123,8 +2123,8 @@
 		left: auto;
 		right: 50%;
 		width: calc(50% + 1px);
-		border-top: 1.5px solid rgba(223, 196, 140, 0.45);
-		border-right: 1.5px solid rgba(223, 196, 140, 0.45);
+		border-top: 1.5px solid rgba(134, 204, 218, 0.45);
+		border-right: 1.5px solid rgba(134, 204, 218, 0.45);
 		border-radius: 0 6px 0 0;
 		transform: translateX(1px);
 	}

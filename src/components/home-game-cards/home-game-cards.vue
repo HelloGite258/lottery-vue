@@ -337,7 +337,7 @@
 
 	.hgc-variant {
 		margin-top: 2rpx;
-		color: #ffd54a;
+		color: #53B2F6;
 		font-size: calc(var(--hgc-scale, 1) * 30rpx);
 		font-weight: 900;
 		line-height: 1.1;
@@ -370,7 +370,7 @@
 		/* 边框跟数字同色，深绿卡面上球的轮廓才咬得住 */
 		border: calc(var(--hgc-scale, 1) * 3rpx) solid #26583D;
 		border-radius: 50%;
-		background: #E8EE72;
+		background: #6CD5EA;
 		/*
 			命中球周围一圈微发光。用 box-shadow 而不是 filter: drop-shadow —— 后者会把
 			整个元素（含数字）都糊一层，而这里只要球体外缘发光。
@@ -378,8 +378,8 @@
 			占位球不要这个，见下面 .is-blank。
 		*/
 		box-shadow:
-			0 0 calc(var(--hgc-scale, 1) * 4rpx) rgba(232, 238, 114, 0.9),
-			0 0 calc(var(--hgc-scale, 1) * 12rpx) rgba(232, 238, 114, 0.55);
+			0 0 calc(var(--hgc-scale, 1) * 4rpx) rgba(108, 213, 234, 0.9),
+			0 0 calc(var(--hgc-scale, 1) * 12rpx) rgba(108, 213, 234, 0.55);
 	}
 
 	/*
@@ -450,19 +450,19 @@
 		width: calc(var(--hgc-scale, 1) * 44rpx);
 		height: calc(var(--hgc-scale, 1) * 44rpx);
 		border-radius: 50%;
-		background: linear-gradient(180deg, #ffe082, #f0b429);
+		background: linear-gradient(180deg, #7AE6FC, #339BE6);
 		box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.25);
 	}
 
 	.hgc-pair-text {
-		color: #5a3a00;
+		color: #122848;
 		font-size: calc(var(--hgc-scale, 1) * 26rpx);
 		font-weight: 900;
 		line-height: 1;
 	}
 
 	.hgc-pair-dash {
-		color: #ffd54a;
+		color: #53B2F6;
 		font-size: calc(var(--hgc-scale, 1) * 28rpx);
 		font-weight: 900;
 		line-height: 1;

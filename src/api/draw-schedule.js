@@ -40,22 +40,6 @@ export function queryDrawScheduleResults(date, gameCode, page) {
 	}).then(unwrapProResult)
 }
 
-/**
- * 全量历史已开奖记录分页(不限日期,开奖时间倒序,只回已开奖):独立开奖历史页滚动翻页用。
- * @param gameCode produk_code,不传后端默认 TRIS
- * @param pageNo 从 1 起
- * @param pageSize 默认 50,后端上限 100
- */
-export function queryDrawResultsHistory(gameCode, pageNo, pageSize) {
-	const data = { pageNo, pageSize }
-	if (gameCode) data.gameCode = gameCode
-	return request({
-		url: '/drawSchedule/queryDrawResultsHistory',
-		method: 'GET',
-		data
-	}).then(unwrapProResult)
-}
-
 export function getLiveStream() {
 	return request({
 		url: '/drawSchedule/getLiveStream',

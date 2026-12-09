@@ -4,9 +4,10 @@
 
 		<!-- 页头：用 ct-* 命名空间，避开 theme.css 里 html .page-header 会套的金框（带 !important，scoped 压不过） -->
 		<view class="ct-header">
-			<button class="ct-icon-btn" aria-label="back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E5B84B"></uni-icons>
+			<button v-if="!isTabEntry" class="ct-icon-btn" aria-label="back" @tap="goBack">
+				<uni-icons type="left" size="18" color="#57D6FF"></uni-icons>
 			</button>
+			<view v-else class="ct-icon-ph"></view>
 			<view class="ct-head-copy">
 				<text class="ct-title">{{ $t('chat.title') }}</text>
 				<view class="ct-status">
@@ -36,7 +37,7 @@
 			<view class="ct-groups">
 				<view class="ct-groups-hero">
 					<view class="ct-groups-ico">
-						<uni-icons type="staff" size="19" color="#241A05"></uni-icons>
+						<uni-icons type="staff" size="19" color="#0B131E"></uni-icons>
 					</view>
 					<view class="ct-groups-hero-copy">
 						<text class="ct-groups-title">{{ $t('chat.groupsTitle') }}</text>
@@ -105,7 +106,7 @@
 		<template v-else>
 			<view v-if="activeGroup" class="ct-room-bar">
 				<view class="ct-room-back" @tap="backToGroups">
-					<uni-icons type="left" size="14" color="#E5B84B"></uni-icons>
+					<uni-icons type="left" size="14" color="#53A4DD"></uni-icons>
 					<text class="ct-room-back-text">{{ $t('chat.tabGroups') }}</text>
 				</view>
 				<text class="ct-room-name">{{ activeGroup.name }}</text>
@@ -114,7 +115,7 @@
 
 			<!-- 大厅公告：固定在滚动区外面，不随消息滚走 -->
 			<view v-if="tab === 'lobby'" class="ct-notice is-fixed">
-				<uni-icons type="info" size="13" color="#E5B84B"></uni-icons>
+				<uni-icons type="info" size="13" color="#53A4DD"></uni-icons>
 				<text class="ct-notice-text">{{ $t('chat.notice') }}</text>
 			</view>
 
@@ -132,7 +133,7 @@
 						</view>
 
 						<view v-else-if="msg.kind === 'system'" class="ct-sys">
-							<uni-icons type="sound" size="12" color="#E5B84B"></uni-icons>
+							<uni-icons type="sound" size="12" color="#53A4DD"></uni-icons>
 							<text class="ct-sys-text">{{ msg.text }}</text>
 						</view>
 
@@ -162,7 +163,7 @@
 									<text class="ct-redpack-tip">{{ redpackTip(msg.redpack) }}</text>
 								</view>
 								<view v-else-if="msg.kind === 'redpackGrab'" class="ct-redpack-grab">
-									<uni-icons type="gift" size="14" color="#E5B84B"></uni-icons>
+									<uni-icons type="gift" size="14" color="#53A4DD"></uni-icons>
 									<text class="ct-redpack-grab-text">{{ $t('chat.someoneGrabbed', { name: msg.grab.playerId, amount: msg.grab.amount }) }}</text>
 								</view>
 								<view v-else-if="msg.kind === 'win'" class="ct-win-msg">
@@ -198,11 +199,18 @@
 					</view>
 
 					<view v-if="!activeMessages.length" class="ct-empty">
-						<view class="ct-empty-ico">
-							<uni-icons type="chatbubble" size="22" color="#E5B84B"></uni-icons>
+						<view class="ct-empty-card">
+							<view class="ct-empty-glow"></view>
+							<view class="ct-empty-ico">
+								<uni-icons type="chatbubble" size="22" color="#57D6FF"></uni-icons>
+							</view>
+							<text class="ct-empty-title">{{ $t('chat.empty') }}</text>
+							<text class="ct-empty-desc">{{ $t('chat.emptyDesc') }}</text>
+							<view class="ct-empty-cta" @tap="greetLobby">
+								<text class="ct-empty-cta-text">{{ $t('chat.quick1') }}</text>
+								<uni-icons type="right" size="11" color="#04101C"></uni-icons>
+							</view>
 						</view>
-						<text class="ct-empty-title">{{ $t('chat.empty') }}</text>
-						<text class="ct-empty-desc">{{ $t('chat.emptyDesc') }}</text>
 					</view>
 
 					<view id="ct-bottom" class="ct-pad"></view>
@@ -240,15 +248,16 @@
 
 			<view class="ct-input-row">
 				<view :class="['ct-emoji-btn', { 'is-on': emojiOpen }]" @tap="toggleEmoji">
-					<uni-icons type="chatbubble" size="18" :color="emojiOpen ? '#241A05' : '#C8B08A'"></uni-icons>
+					<uni-icons type="chatbubble" size="18" :color="emojiOpen ? '#0B131E' : '#8DAEC5'"></uni-icons>
 				</view>
 				<view v-if="canSendImage" class="ct-emoji-btn" @tap="chooseImage">
-					<uni-icons type="image" size="18" color="#C8B08A"></uni-icons>
+					<uni-icons type="image" size="18" color="#8DAEC5"></uni-icons>
 				</view>
 				<view class="ct-emoji-btn" @tap="shareBetOrder">
-					<uni-icons type="paperclip" size="18" color="#C8B08A"></uni-icons>
+					<uni-icons type="paperclip" size="18" color="#8DAEC5"></uni-icons>
 				</view>
 				<input
+					ref="chatInput"
 					v-model="draft"
 					class="ct-input"
 					type="text"
@@ -259,7 +268,7 @@
 					@confirm="send"
 				/>
 				<view :class="['ct-send', { 'is-on': canSend }]" @tap="send">
-					<uni-icons type="paperplane" size="16" :color="canSend ? '#241A05' : '#9C9282'"></uni-icons>
+					<uni-icons type="paperplane" size="16" :color="canSend ? '#0B131E' : '#83919B'"></uni-icons>
 				</view>
 			</view>
 			<view class="ct-safe"></view>
@@ -291,7 +300,7 @@
 			</view>
 
 			<view class="ct-rp-close" @tap.stop="closeRedpack">
-				<uni-icons type="closeempty" size="20" color="#F7D9A8"></uni-icons>
+				<uni-icons type="closeempty" size="20" color="#9FE6F4"></uni-icons>
 			</view>
 		</view>
 
@@ -301,7 +310,7 @@
 				<view class="ct-fo-head">
 					<text class="ct-fo-title">{{ $t('chat.betFollowTitle') }}</text>
 					<view class="ct-fo-x" @tap="closeFollow">
-						<uni-icons type="closeempty" size="18" color="#9C9282"></uni-icons>
+						<uni-icons type="closeempty" size="18" color="#83919B"></uni-icons>
 					</view>
 				</view>
 
@@ -413,12 +422,12 @@ const CHAT_IMAGE_ENABLED = false
 
 // 头像配色：按名字做哈希取色，保证同一个人每次进页面颜色一致
 const AVATAR_GRADIENTS = [
-	'linear-gradient(135deg, #F0C868, #C9922C)',
+	'linear-gradient(135deg, #6FB6E9, #3486C1)',
 	'linear-gradient(135deg, #6FC3A8, #2C7A62)',
 	'linear-gradient(135deg, #7FA8E8, #3C5E9E)',
 	'linear-gradient(135deg, #E8907F, #B04C3C)',
 	'linear-gradient(135deg, #B48EE0, #6B4A9C)',
-	'linear-gradient(135deg, #E2A25C, #A05F26)'
+	'linear-gradient(135deg, #63A9DB, #2C6C9A)'
 ]
 
 // WebSocket 目的地（与 game-websocket WsConstant 一致）
@@ -524,6 +533,11 @@ export default {
 		}
 	},
 	computed: {
+		// 作为底栏主 tab 进入时不显示返回键；从首页/抽屉 push 进来时保留返回键
+		isTabEntry() {
+			const meta = (this.$route && this.$route.meta) || {}
+			return meta.tab === 'chat'
+		},
 		activeGroup() {
 			if (!this.activeGroupId) return null
 			return this.groups.find((item) => String(item.id) === String(this.activeGroupId)) || null
@@ -1066,6 +1080,13 @@ export default {
 		},
 		useQuick(text) {
 			this.draft = this.draft ? `${this.draft} ${text}` : text
+		},
+		greetLobby() {
+			this.useQuick(this.quickPhrases[0])
+			this.$nextTick(() => {
+				const input = this.$refs.chatInput
+				if (input && typeof input.focus === 'function') input.focus()
+			})
 		},
 		send() {
 			const text = this.draft.trim()
@@ -1744,7 +1765,9 @@ export default {
 		width: 100%;
 		height: var(--real-vh, 100vh);
 		overflow: hidden;
-		background: #07080b;
+		/* 聊天大厅已提升为底栏主 tab：输入栏要抬高，避开固定导航 + 中央凸起 */
+		padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+		background: #080B14;
 	}
 
 	.ct-bg {
@@ -1756,8 +1779,8 @@ export default {
 		z-index: 0;
 		pointer-events: none;
 		background:
-			radial-gradient(120% 40% at 50% -6%, rgba(229, 184, 75, 0.16) 0%, rgba(229, 184, 75, 0.05) 38%, rgba(7, 8, 11, 0) 72%),
-			linear-gradient(180deg, #0b0d12 0%, #07080b 42%, #050608 100%);
+			radial-gradient(120% 40% at 50% -6%, rgba(87, 214, 255, 0.16) 0%, rgba(87, 214, 255, 0.05) 38%, rgba(8, 11, 20, 0) 72%),
+			linear-gradient(180deg, #101A2E 0%, #080B14 42%, #05070D 100%);
 	}
 
 	/* ── 页头 ── */
@@ -1780,9 +1803,9 @@ export default {
 		height: 64rpx;
 		margin: 0;
 		padding: 0;
-		border: 1rpx solid rgba(229, 184, 75, 0.24);
+		border: 1rpx solid rgba(83, 164, 221, 0.24);
 		border-radius: 50%;
-		background: rgba(229, 184, 75, 0.1);
+		background: rgba(83, 164, 221, 0.1);
 	}
 
 	.ct-icon-btn::after {
@@ -1804,7 +1827,7 @@ export default {
 	}
 
 	.ct-title {
-		color: #F6EFDF;
+		color: #D5EDF2;
 		font-size: 34rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1827,7 +1850,7 @@ export default {
 	}
 
 	.ct-status-text {
-		color: #8E8578;
+		color: #8FB4C8;
 		font-size: 21rpx;
 		line-height: 1.2;
 	}
@@ -1841,34 +1864,38 @@ export default {
 		box-sizing: border-box;
 		margin: 8rpx 24rpx 0;
 		padding: 6rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.07);
+		border: 1rpx solid rgba(125, 221, 255, 0.16);
 		border-radius: 20rpx;
-		background: rgba(255, 255, 255, 0.045);
+		background: rgba(16, 26, 46, 0.78);
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.04);
 	}
 
 	.ct-tab {
+		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: 1;
 		height: 68rpx;
+		border: 1rpx solid transparent;
 		border-radius: 15rpx;
 	}
 
 	.ct-tab.is-on {
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
-		box-shadow: 0 6rpx 16rpx rgba(217, 162, 60, 0.28);
+		border-color: rgba(125, 221, 255, 0.42);
+		background: linear-gradient(135deg, rgba(87, 214, 255, 0.24), rgba(76, 125, 255, 0.2));
+		box-shadow: 0 4rpx 14rpx rgba(87, 214, 255, 0.14);
 	}
 
 	.ct-tab-text {
-		color: #9A9184;
+		color: #8296B2;
 		font-size: 25rpx;
 		font-weight: 600;
 		line-height: 1;
 	}
 
 	.ct-tab.is-on .ct-tab-text {
-		color: #241A05;
+		color: #CFF3FF;
 		font-weight: 800;
 	}
 
@@ -1877,17 +1904,17 @@ export default {
 		margin-left: 8rpx;
 		padding: 0 8rpx;
 		border-radius: 15rpx;
-		color: #E5B84B;
+		color: #53A4DD;
 		font-size: 19rpx;
 		font-weight: 800;
 		line-height: 30rpx;
 		text-align: center;
-		background: rgba(229, 184, 75, 0.16);
+		background: rgba(83, 164, 221, 0.16);
 	}
 
 	.ct-tab.is-on .ct-tab-badge {
-		color: #241A05;
-		background: rgba(36, 26, 5, 0.18);
+		color: #CFF3FF;
+		background: rgba(125, 221, 255, 0.18);
 	}
 
 	/* 未读红点：无论是否选中都用高对比红色，避免被选中态的深色背景吃掉 */
@@ -1922,9 +1949,10 @@ export default {
 		box-sizing: border-box;
 		margin-bottom: 20rpx;
 		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(229, 184, 75, 0.18);
-		border-radius: 16rpx;
-		background: rgba(229, 184, 75, 0.08);
+		border: 1rpx solid rgba(125, 221, 255, 0.18);
+		border-left: 4rpx solid #57D6FF;
+		border-radius: 14rpx;
+		background: linear-gradient(90deg, rgba(87, 214, 255, 0.1), rgba(87, 214, 255, 0.03));
 	}
 
 	/* 固定公告：在滚动区之外，只占一条高度，不随消息滚动 */
@@ -1946,7 +1974,7 @@ export default {
 	.ct-notice-text {
 		flex: 1;
 		margin-left: 12rpx;
-		color: #C4B392;
+		color: #AFCBDD;
 		font-size: 22rpx;
 		line-height: 1.45;
 	}
@@ -1961,7 +1989,7 @@ export default {
 	}
 
 	.ct-time-text {
-		color: #7E776C;
+		color: #6D767D;
 		font-size: 20rpx;
 		line-height: 1.2;
 	}
@@ -1975,12 +2003,12 @@ export default {
 		margin: 0 auto 24rpx;
 		padding: 10rpx 20rpx;
 		border-radius: 16rpx;
-		background: rgba(229, 184, 75, 0.1);
+		background: rgba(83, 164, 221, 0.1);
 	}
 
 	.ct-sys-text {
 		margin-left: 10rpx;
-		color: #BFAE8C;
+		color: #8FA9BC;
 		font-size: 21rpx;
 		line-height: 1.45;
 		text-align: center;
@@ -2016,7 +2044,7 @@ export default {
 	}
 
 	.ct-ava.is-admin {
-		box-shadow: 0 0 0 2rpx rgba(229, 184, 75, 0.85);
+		box-shadow: 0 0 0 2rpx rgba(83, 164, 221, 0.85);
 	}
 
 	.ct-ava.is-lg {
@@ -2025,7 +2053,7 @@ export default {
 	}
 
 	.ct-ava-text {
-		color: rgba(20, 16, 8, 0.92);
+		color: rgba(10, 13, 18, 0.92);
 		font-size: 24rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -2071,7 +2099,7 @@ export default {
 	.ct-msg-name {
 		max-width: 240rpx;
 		overflow: hidden;
-		color: #AFA595;
+		color: #96A4AE;
 		font-size: 22rpx;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -2090,13 +2118,13 @@ export default {
 	}
 
 	.ct-role.is-admin {
-		color: #241A05;
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		color: #0B131E;
+		background: linear-gradient(180deg, #6BDBF1, #4496D1);
 	}
 
 	.ct-role.is-vip {
-		color: #F0C868;
-		background: rgba(229, 184, 75, 0.14);
+		color: #6FB6E9;
+		background: rgba(83, 164, 221, 0.14);
 	}
 
 	.ct-bubble {
@@ -2108,18 +2136,18 @@ export default {
 	}
 
 	.ct-bubble.is-admin {
-		border-color: rgba(229, 184, 75, 0.3);
-		background: rgba(229, 184, 75, 0.1);
+		border-color: rgba(83, 164, 221, 0.3);
+		background: rgba(83, 164, 221, 0.1);
 	}
 
 	.ct-bubble.is-self {
-		border-color: rgba(240, 205, 120, 0.4);
+		border-color: rgba(113, 215, 236, 0.4);
 		border-radius: 20rpx 6rpx 20rpx 20rpx;
-		background: linear-gradient(180deg, #F2CB70, #DCA43E);
+		background: linear-gradient(180deg, #6AD8EE, #4699D4);
 	}
 
 	.ct-bubble-text {
-		color: #EDE6DA;
+		color: #D1E4E8;
 		font-size: 26rpx;
 		line-height: 1.48;
 		word-break: break-word;
@@ -2143,14 +2171,14 @@ export default {
 		display: block;
 		margin-top: 8rpx;
 		padding: 0 4rpx;
-		color: #EDE6DA;
+		color: #D1E4E8;
 		font-size: 26rpx;
 		line-height: 1.48;
 		word-break: break-word;
 	}
 
 	.ct-bubble.is-self .ct-bubble-caption {
-		color: #221906;
+		color: #0C131C;
 	}
 
 	/* 红包卡片：对齐微信红包气泡——橙色底、左红包、右祝福语、底部一行小字 */
@@ -2162,8 +2190,8 @@ export default {
 		max-width: 100%;
 		padding: 20rpx 22rpx 18rpx;
 		border-radius: 10rpx;
-		background: linear-gradient(180deg, #F2A63C 0%, #EC982C 100%);
-		box-shadow: 0 4rpx 12rpx rgba(150, 70, 10, 0.2);
+		background: linear-gradient(180deg, #45A5E9 0%, #369AE2 100%);
+		box-shadow: 0 4rpx 12rpx rgba(17, 90, 143, 0.2);
 	}
 	.ct-redpack-main {
 		display: flex;
@@ -2191,7 +2219,7 @@ export default {
 		width: 30rpx;
 		height: 30rpx;
 		border-radius: 50%;
-		background: #F7C948;
+		background: #51ADEE;
 		box-shadow: 0 0 0 2rpx rgba(255, 255, 255, 0.25);
 	}
 	.ct-redpack-fu {
@@ -2222,7 +2250,7 @@ export default {
 		padding: 2rpx 12rpx;
 		border-radius: 20rpx;
 		background: rgba(150, 32, 18, 0.32);
-		color: #FFF0D6;
+		color: #C9F5FE;
 		font-size: 19rpx;
 		line-height: 1.5;
 	}
@@ -2246,10 +2274,10 @@ export default {
 		gap: 8rpx;
 		padding: 10rpx 16rpx;
 		border-radius: 20rpx;
-		background: rgba(229, 184, 75, 0.12);
+		background: rgba(83, 164, 221, 0.12);
 	}
 	.ct-redpack-grab-text {
-		color: #E5B84B;
+		color: #53A4DD;
 		font-size: 22rpx;
 	}
 
@@ -2259,15 +2287,15 @@ export default {
 		align-items: center;
 		gap: 10rpx;
 		padding: 12rpx 18rpx;
-		border: 1rpx solid rgba(229, 184, 75, 0.35);
+		border: 1rpx solid rgba(83, 164, 221, 0.35);
 		border-radius: 12rpx;
-		background: linear-gradient(90deg, rgba(229, 184, 75, 0.18), rgba(229, 184, 75, 0.05));
+		background: linear-gradient(90deg, rgba(83, 164, 221, 0.18), rgba(83, 164, 221, 0.05));
 	}
 	.ct-win-ico {
 		font-size: 30rpx;
 	}
 	.ct-win-text {
-		color: #F0D68A;
+		color: #83DAEC;
 		font-size: 24rpx;
 		font-weight: 600;
 		line-height: 1.4;
@@ -2278,9 +2306,9 @@ export default {
 		width: 380rpx;
 		max-width: 100%;
 		padding: 18rpx 20rpx;
-		border: 1rpx solid rgba(240, 205, 120, 0.35);
+		border: 1rpx solid rgba(113, 215, 236, 0.35);
 		border-radius: 12rpx;
-		background: linear-gradient(160deg, rgba(240, 205, 120, 0.16), rgba(7, 8, 11, 0.4));
+		background: linear-gradient(160deg, rgba(113, 215, 236, 0.16), rgba(7, 8, 11, 0.4));
 	}
 	.ct-bet-head {
 		display: flex;
@@ -2291,14 +2319,14 @@ export default {
 		font-size: 26rpx;
 	}
 	.ct-bet-title {
-		color: #F0CD78;
+		color: #71D7EC;
 		font-size: 24rpx;
 		font-weight: 700;
 	}
 	.ct-bet-summary {
 		display: block;
 		margin: 12rpx 0;
-		color: #EDE6DA;
+		color: #D1E4E8;
 		font-size: 24rpx;
 		line-height: 1.4;
 		word-break: break-all;
@@ -2311,14 +2339,14 @@ export default {
 	.ct-bet-period {
 		flex: 1;
 		margin-right: 12rpx;
-		color: #9C9282;
+		color: #83919B;
 		font-size: 20rpx;
 		line-height: 1.4;
 	}
 	.ct-bet-follow {
 		flex-shrink: 0;
-		color: #241A05;
-		background: #E5B84B;
+		color: #0B131E;
+		background: #53A4DD;
 		padding: 6rpx 16rpx;
 		border-radius: 20rpx;
 		font-size: 20rpx;
@@ -2347,9 +2375,9 @@ export default {
 		width: 600rpx;
 		max-width: 100%;
 		padding: 30rpx 30rpx 34rpx;
-		border: 1rpx solid rgba(240, 205, 120, 0.28);
+		border: 1rpx solid rgba(113, 215, 236, 0.28);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #1C1C20 0%, #131315 100%);
+		background: linear-gradient(180deg, #1C1C20 0%, #131C2E 100%);
 		box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
 	}
 
@@ -2360,7 +2388,7 @@ export default {
 	}
 
 	.ct-fo-title {
-		color: #F0CD78;
+		color: #71D7EC;
 		font-size: 30rpx;
 		font-weight: 700;
 	}
@@ -2377,9 +2405,9 @@ export default {
 		gap: 12rpx;
 		margin-top: 24rpx;
 		padding: 22rpx 24rpx;
-		border: 1rpx solid rgba(240, 205, 120, 0.2);
+		border: 1rpx solid rgba(113, 215, 236, 0.2);
 		border-radius: 14rpx;
-		background: rgba(240, 205, 120, 0.08);
+		background: rgba(113, 215, 236, 0.08);
 	}
 
 	.ct-fo-mode-head {
@@ -2389,13 +2417,13 @@ export default {
 	}
 
 	.ct-fo-mode-name {
-		color: #F0CD78;
+		color: #71D7EC;
 		font-size: 26rpx;
 		font-weight: 700;
 	}
 
 	.ct-fo-nums {
-		color: #EDE6DA;
+		color: #D1E4E8;
 		font-size: 34rpx;
 		font-weight: 800;
 		letter-spacing: 6rpx;
@@ -2411,12 +2439,12 @@ export default {
 	}
 
 	.ct-fo-label {
-		color: #9C9282;
+		color: #83919B;
 		font-size: 24rpx;
 	}
 
 	.ct-fo-value {
-		color: #EDE6DA;
+		color: #D1E4E8;
 		font-size: 26rpx;
 		font-weight: 600;
 	}
@@ -2438,7 +2466,7 @@ export default {
 	}
 
 	.ct-fo-qty {
-		color: #9C9282;
+		color: #83919B;
 		font-size: 22rpx;
 	}
 
@@ -2459,7 +2487,7 @@ export default {
 		flex: none;
 		width: 88rpx;
 		height: 84rpx;
-		color: #F0CD78;
+		color: #71D7EC;
 		font-size: 36rpx;
 		font-weight: 700;
 	}
@@ -2488,7 +2516,7 @@ export default {
 	}
 
 	.ct-fo-total-val {
-		color: #F0CD78;
+		color: #71D7EC;
 		font-size: 34rpx;
 		font-weight: 800;
 	}
@@ -2500,10 +2528,10 @@ export default {
 		margin-top: 30rpx;
 		height: 88rpx;
 		border-radius: 44rpx;
-		color: #241A05;
+		color: #0B131E;
 		font-size: 30rpx;
 		font-weight: 800;
-		background: linear-gradient(180deg, #F5D585, #E0A93F);
+		background: linear-gradient(180deg, #7EDEF1, #479CD8);
 	}
 
 	.ct-fo-submit.is-off {
@@ -2511,47 +2539,98 @@ export default {
 	}
 
 	.ct-bubble.is-self .ct-bubble-text {
-		color: #221906;
+		color: #0C131C;
 		font-weight: 500;
 	}
 
 	.ct-msg-time {
 		margin-top: 6rpx;
-		color: #625C53;
+		color: #545C61;
 		font-size: 18rpx;
 		line-height: 1.2;
 	}
 
-	/* 空态 */
+	/* 空态：做成一张有呼吸感的引导卡，而不是孤零零一个图标 */
 	.ct-empty {
+		display: flex;
+		justify-content: center;
+		padding: 110rpx 0 40rpx;
+	}
+
+	.ct-empty-card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 90rpx 0 40rpx;
+		box-sizing: border-box;
+		width: 76%;
+		padding: 46rpx 30rpx 40rpx;
+		overflow: hidden;
+		border: 1rpx solid rgba(125, 221, 255, 0.18);
+		border-radius: 28rpx;
+		background: linear-gradient(180deg, rgba(27, 44, 73, 0.72), rgba(16, 26, 46, 0.5));
+		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 18rpx 40rpx rgba(2, 8, 20, 0.35);
+	}
+
+	.ct-empty-glow {
+		position: absolute;
+		top: -120rpx;
+		left: 50%;
+		width: 320rpx;
+		height: 320rpx;
+		transform: translateX(-50%);
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(87, 214, 255, 0.18), transparent 70%);
+		pointer-events: none;
 	}
 
 	.ct-empty-ico {
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 88rpx;
-		height: 88rpx;
-		margin-bottom: 18rpx;
-		border: 1rpx solid rgba(229, 184, 75, 0.22);
+		width: 96rpx;
+		height: 96rpx;
+		margin-bottom: 22rpx;
+		border: 1rpx solid rgba(125, 221, 255, 0.38);
 		border-radius: 50%;
-		background: rgba(229, 184, 75, 0.08);
+		background: rgba(87, 214, 255, 0.12);
+		box-shadow: 0 0 28rpx rgba(87, 214, 255, 0.18);
 	}
 
 	.ct-empty-title {
-		color: #C9BEA9;
-		font-size: 26rpx;
-		font-weight: 600;
+		position: relative;
+		color: #E8F4FF;
+		font-size: 28rpx;
+		font-weight: 700;
 	}
 
 	.ct-empty-desc {
-		margin-top: 8rpx;
-		color: #7C7468;
+		position: relative;
+		margin-top: 10rpx;
+		color: #8FB4C8;
 		font-size: 22rpx;
+	}
+
+	.ct-empty-cta {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6rpx;
+		height: 60rpx;
+		margin-top: 30rpx;
+		padding: 0 26rpx;
+		border: 1rpx solid rgba(125, 221, 255, 0.38);
+		border-radius: 30rpx;
+		background: linear-gradient(135deg, #7DE3FF, #4C7DFF);
+		box-shadow: 0 6rpx 16rpx rgba(76, 125, 255, 0.22);
+	}
+
+	.ct-empty-cta-text {
+		color: #04101C;
+		font-size: 22rpx;
+		font-weight: 800;
 	}
 
 	/* ── 群列表 ── */
@@ -2565,9 +2644,9 @@ export default {
 		align-items: center;
 		margin-bottom: 22rpx;
 		padding: 22rpx 22rpx;
-		border: 1rpx solid rgba(229, 184, 75, 0.16);
+		border: 1rpx solid rgba(83, 164, 221, 0.16);
 		border-radius: 20rpx;
-		background: linear-gradient(135deg, rgba(229, 184, 75, 0.13), rgba(229, 184, 75, 0.03));
+		background: linear-gradient(135deg, rgba(83, 164, 221, 0.13), rgba(83, 164, 221, 0.03));
 	}
 
 	.ct-groups-ico {
@@ -2578,7 +2657,7 @@ export default {
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 22rpx;
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		background: linear-gradient(180deg, #6BDBF1, #4496D1);
 	}
 
 	.ct-groups-hero-copy {
@@ -2589,7 +2668,7 @@ export default {
 	}
 
 	.ct-groups-title {
-		color: #F0E4CB;
+		color: #C2E5EC;
 		font-size: 27rpx;
 		font-weight: 700;
 		line-height: 1.3;
@@ -2597,7 +2676,7 @@ export default {
 
 	.ct-groups-desc {
 		margin-top: 6rpx;
-		color: #9A8F7E;
+		color: #7F8E99;
 		font-size: 21rpx;
 		line-height: 1.45;
 	}
@@ -2609,7 +2688,7 @@ export default {
 		margin: 8rpx 0 20rpx;
 		padding: 8rpx 12rpx;
 		background: rgba(255, 255, 255, 0.045);
-		border: 1rpx solid rgba(229, 184, 75, 0.16);
+		border: 1rpx solid rgba(83, 164, 221, 0.16);
 		border-radius: 30rpx;
 	}
 
@@ -2621,7 +2700,7 @@ export default {
 		padding: 0 8rpx;
 		border: none;
 		outline: none;
-		color: #F0E4CB;
+		color: #C2E5EC;
 		font-size: 23rpx;
 		line-height: 56rpx;
 		background: transparent;
@@ -2651,12 +2730,12 @@ export default {
 	.ct-group-search-btn {
 		flex: 0 0 auto;
 		padding: 10rpx 24rpx;
-		background: linear-gradient(135deg, #F5CE72, #D9A23C);
+		background: linear-gradient(135deg, #6BDBF1, #4496D1);
 		border-radius: 30rpx;
 	}
 
 	.ct-group-search-btn-text {
-		color: #241A05;
+		color: #0B131E;
 		font-size: 21rpx;
 		font-weight: 700;
 	}
@@ -2664,7 +2743,7 @@ export default {
 	.ct-search-hint {
 		display: block;
 		margin: -8rpx 0 16rpx;
-		color: #E5B84B;
+		color: #53A4DD;
 		font-size: 20rpx;
 		text-align: right;
 	}
@@ -2672,7 +2751,7 @@ export default {
 	.ct-groups-empty {
 		display: block;
 		margin: 24rpx 0 12rpx;
-		color: #9C9282;
+		color: #83919B;
 		font-size: 24rpx;
 		text-align: center;
 	}
@@ -2706,7 +2785,7 @@ export default {
 	.ct-group-name {
 		max-width: 300rpx;
 		overflow: hidden;
-		color: #F1E7D5;
+		color: #CCE7ED;
 		font-size: 27rpx;
 		font-weight: 700;
 		line-height: 1.25;
@@ -2741,18 +2820,18 @@ export default {
 	}
 
 	.ct-group-host {
-		color: #B4A480;
+		color: #839EB1;
 		font-size: 21rpx;
 	}
 
 	.ct-group-sep {
 		margin: 0 6rpx;
-		color: #5C564C;
+		color: #4D555B;
 		font-size: 21rpx;
 	}
 
 	.ct-group-members {
-		color: #7E776C;
+		color: #6D767D;
 		font-size: 21rpx;
 	}
 
@@ -2765,30 +2844,30 @@ export default {
 		height: 60rpx;
 		padding: 0 20rpx;
 		border-radius: 30rpx;
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
-		box-shadow: 0 6rpx 14rpx rgba(217, 162, 60, 0.24);
+		background: linear-gradient(180deg, #6BDBF1, #4496D1);
+		box-shadow: 0 6rpx 14rpx rgba(68, 150, 209, 0.24);
 	}
 
 	.ct-join.is-joined {
-		border: 1rpx solid rgba(229, 184, 75, 0.34);
-		background: rgba(229, 184, 75, 0.12);
+		border: 1rpx solid rgba(83, 164, 221, 0.34);
+		background: rgba(83, 164, 221, 0.12);
 		box-shadow: none;
 	}
 
 	.ct-join-text {
-		color: #241A05;
+		color: #0B131E;
 		font-size: 23rpx;
 		font-weight: 800;
 		line-height: 1;
 	}
 
 	.ct-join.is-joined .ct-join-text {
-		color: #E5B84B;
+		color: #53A4DD;
 	}
 
 	.ct-group-desc {
 		margin-top: 14rpx;
-		color: #8B8377;
+		color: #78828A;
 		font-size: 22rpx;
 		line-height: 1.5;
 	}
@@ -2796,7 +2875,7 @@ export default {
 	.ct-groups-foot {
 		display: block;
 		padding: 6rpx 4rpx 0;
-		color: #625C53;
+		color: #545C61;
 		font-size: 20rpx;
 		line-height: 1.5;
 		text-align: center;
@@ -2826,14 +2905,14 @@ export default {
 
 	.ct-room-back-text {
 		margin-left: 2rpx;
-		color: #E5B84B;
+		color: #53A4DD;
 		font-size: 21rpx;
 	}
 
 	.ct-room-name {
 		flex: 1;
 		overflow: hidden;
-		color: #EFE5D2;
+		color: #C9E5EB;
 		font-size: 24rpx;
 		font-weight: 600;
 		white-space: nowrap;
@@ -2843,7 +2922,7 @@ export default {
 	.ct-room-meta {
 		flex: none;
 		margin-left: 10rpx;
-		color: #7E776C;
+		color: #6D767D;
 		font-size: 20rpx;
 	}
 
@@ -2854,8 +2933,8 @@ export default {
 		flex: none;
 		box-sizing: border-box;
 		padding: 12rpx 20rpx 0;
-		border-top: 1rpx solid rgba(255, 255, 255, 0.06);
-		background: rgba(10, 12, 17, 0.94);
+		border-top: 1rpx solid rgba(125, 221, 255, 0.14);
+		background: rgba(11, 20, 37, 0.94);
 		backdrop-filter: blur(14rpx);
 	}
 
@@ -2873,13 +2952,13 @@ export default {
 	.ct-quick-chip {
 		margin-right: 12rpx;
 		padding: 8rpx 18rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border: 1rpx solid rgba(125, 221, 255, 0.18);
 		border-radius: 26rpx;
-		background: rgba(255, 255, 255, 0.05);
+		background: rgba(125, 221, 255, 0.08);
 	}
 
 	.ct-quick-text {
-		color: #A79C8B;
+		color: #A9C7D9;
 		font-size: 21rpx;
 		line-height: 1.2;
 	}
@@ -2891,9 +2970,9 @@ export default {
 		gap: 16rpx;
 		margin-bottom: 12rpx;
 		padding: 10rpx 12rpx;
-		border: 1rpx solid rgba(229, 184, 75, 0.22);
+		border: 1rpx solid rgba(83, 164, 221, 0.22);
 		border-radius: 16rpx;
-		background: rgba(229, 184, 75, 0.08);
+		background: rgba(83, 164, 221, 0.08);
 	}
 
 	.ct-pending-thumb {
@@ -2925,7 +3004,7 @@ export default {
 	}
 
 	.ct-pending-mask-text {
-		color: #F4E9D2;
+		color: #C8EAF0;
 		font-size: 17rpx;
 		line-height: 1.2;
 		text-align: center;
@@ -2952,7 +3031,7 @@ export default {
 
 	.ct-pending-tip {
 		flex: 1;
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 21rpx;
 		line-height: 1.4;
 	}
@@ -2988,14 +3067,14 @@ export default {
 		width: 72rpx;
 		height: 72rpx;
 		margin-right: 12rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border: 1rpx solid rgba(125, 221, 255, 0.18);
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.05);
+		background: rgba(125, 221, 255, 0.06);
 	}
 
 	.ct-emoji-btn.is-on {
-		border-color: transparent;
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
+		border-color: rgba(125, 221, 255, 0.4);
+		background: rgba(87, 214, 255, 0.2);
 	}
 
 	.ct-input {
@@ -3004,13 +3083,13 @@ export default {
 		height: 76rpx;
 		min-width: 0;
 		padding: 0 24rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border: 1rpx solid rgba(125, 221, 255, 0.18);
 		outline: none;
 		border-radius: 38rpx;
-		color: #EDE6DA;
+		color: #E8F4FF;
 		font-size: 26rpx;
 		line-height: 76rpx;
-		background: rgba(255, 255, 255, 0.05);
+		background: rgba(16, 26, 46, 0.86);
 	}
 
 	.ct-input ::v-deep .uni-input-wrapper,
@@ -3021,7 +3100,7 @@ export default {
 	}
 
 	.ct-input-ph {
-		color: #6C665C;
+		color: #7791AE;
 		font-size: 25rpx;
 	}
 
@@ -3033,15 +3112,15 @@ export default {
 		width: 76rpx;
 		height: 76rpx;
 		margin-left: 12rpx;
-		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border: 1rpx solid rgba(125, 221, 255, 0.22);
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.08);
+		background: rgba(125, 221, 255, 0.08);
 	}
 
 	.ct-send.is-on {
 		border-color: transparent;
-		background: linear-gradient(180deg, #F5CE72, #D9A23C);
-		box-shadow: 0 6rpx 16rpx rgba(217, 162, 60, 0.3);
+		background: linear-gradient(135deg, #7DE3FF, #4C7DFF);
+		box-shadow: 0 6rpx 16rpx rgba(76, 125, 255, 0.26);
 	}
 
 	.ct-safe {
@@ -3095,7 +3174,7 @@ export default {
 	}
 
 	.ct-rp-ava-text {
-		color: #241A05;
+		color: #0B131E;
 		font-size: 24rpx;
 		font-weight: 700;
 	}
@@ -3104,14 +3183,14 @@ export default {
 		flex: 1;
 		min-width: 0;
 		margin-left: 14rpx;
-		color: rgba(255, 242, 228, 0.88);
+		color: rgba(215, 247, 254, 0.88);
 		font-size: 22rpx;
 		line-height: 1.4;
 	}
 
 	.ct-rp-greet {
 		margin-top: 26rpx;
-		color: #FFF6E9;
+		color: #DBF8FE;
 		font-size: 34rpx;
 		font-weight: 600;
 		line-height: 1.4;
@@ -3131,7 +3210,7 @@ export default {
 	.ct-rp-amount-row {
 		display: flex;
 		align-items: baseline;
-		color: #FFF6E9;
+		color: #DBF8FE;
 	}
 
 	.ct-rp-cur {
@@ -3148,7 +3227,7 @@ export default {
 
 	.ct-rp-tip {
 		margin-top: 14rpx;
-		color: rgba(255, 242, 228, 0.82);
+		color: rgba(215, 247, 254, 0.82);
 		font-size: 22rpx;
 	}
 
@@ -3163,7 +3242,7 @@ export default {
 	}
 
 	.ct-rp-empty {
-		color: #FFF0DC;
+		color: #CFF6FE;
 		font-size: 30rpx;
 		line-height: 1.5;
 		text-align: center;
@@ -3176,7 +3255,7 @@ export default {
 		width: 72rpx;
 		height: 72rpx;
 		margin-top: 48rpx;
-		border: 2rpx solid rgba(247, 217, 168, 0.55);
+		border: 2rpx solid rgba(159, 230, 244, 0.55);
 		border-radius: 50%;
 	}
 

@@ -117,8 +117,8 @@
 		margin: 0 auto;
 		padding: 0;
 		/* 参考新版首页：简洁黑底 + 细金顶线（替代繁复金框贴图） */
-		background: linear-gradient(180deg, #100c06 0%, #1a140a 100%);
-		border-top: 1rpx solid rgba(212, 175, 55, 0.55);
+		background: linear-gradient(180deg, #080A0E 0%, #0D1117 100%);
+		border-top: 1rpx solid rgba(63, 145, 204, 0.55);
 		box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.45);
 		border-top-left-radius: 18px;
 		border-top-right-radius: 18px;
@@ -134,7 +134,7 @@
 		width: 120rpx;
 		height: 6rpx;
 		transform: translateX(-50%);
-		background: #100c06;
+		background: #080A0E;
 		pointer-events: none;
 	}
 
@@ -171,7 +171,7 @@
 		border: 0;
 		border-radius: 0;
 		background: transparent;
-		color: #A88B46;
+		color: #4B7EA3;
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -183,7 +183,7 @@
 	}
 
 	.nav-item:not(.featured).active {
-		color: #FFE8B2;
+		color: #A7EFFD;
 		font-weight: 700;
 		background: transparent;
 		box-shadow: none;
@@ -205,7 +205,7 @@
 		justify-content: center;
 		gap: 6rpx;
 		padding-bottom: 0;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 17rpx;
 		line-height: 1;
 		overflow: visible;
@@ -222,7 +222,7 @@
 	}
 
 	.nav-item.featured.active {
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.nav-item:not(.featured) .nav-icon {
@@ -233,7 +233,7 @@
 	}
 
 	.nav-item:not(.featured) .nav-icon-mask {
-		background-color: #8F7638;
+		background-color: #3C6A8B;
 		-webkit-mask-size: contain;
 		mask-size: contain;
 		-webkit-mask-repeat: no-repeat;
@@ -244,8 +244,8 @@
 
 	/* 选中：提亮 + 单层柔光晕（filter 只在这一处，别处不再覆盖） */
 	.nav-item.active .nav-icon-mask {
-		background-color: #FFE8B2;
-		filter: drop-shadow(0 0 8rpx rgba(255, 232, 178, 0.45));
+		background-color: #A7EFFD;
+		filter: drop-shadow(0 0 8rpx rgba(167, 239, 253, 0.45));
 	}
 
 	/* 骑线光条：选中项顶部压在金线上的一小段亮光 */
@@ -258,8 +258,8 @@
 		width: 34rpx;
 		height: 6rpx;
 		border-radius: 3rpx;
-		background: linear-gradient(90deg, rgba(212, 175, 55, 0), #FFE8B2, rgba(212, 175, 55, 0));
-		box-shadow: 0 0 12rpx rgba(255, 232, 178, 0.55);
+		background: linear-gradient(90deg, rgba(63, 145, 204, 0), #A7EFFD, rgba(63, 145, 204, 0));
+		box-shadow: 0 0 12rpx rgba(167, 239, 253, 0.55);
 		transition: opacity 180ms ease, transform 240ms ease;
 		pointer-events: none;
 	}
@@ -281,11 +281,11 @@
 		width: 54px;
 		height: 54px;
 		border-radius: 50%;
-		border: 1px solid rgba(223, 199, 158, 0.45);
-		background: radial-gradient(120% 120% at 30% 20%, #2C2A27 0%, #121214 100%);
+		border: 1px solid rgba(151, 207, 218, 0.45);
+		background: radial-gradient(120% 120% at 30% 20%, #28292B 0%, #121214 100%);
 		box-shadow:
 			0 6px 16px rgba(0, 0, 0, 0.85),
-			inset 0 1px 2px rgba(255, 240, 210, 0.25);
+			inset 0 1px 2px rgba(198, 244, 254, 0.25);
 		transform: translateX(-50%);
 		transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease;
 	}
@@ -309,10 +309,10 @@
 
 	/* 选中态只把描边提亮一档，不追加外扩光环：多叠一层就会重新出现毛边 */
 	.nav-item.featured.active .featured-icon-wrap {
-		border-color: rgba(223, 199, 158, 0.72);
+		border-color: rgba(151, 207, 218, 0.72);
 		box-shadow:
 			0 6px 16px rgba(0, 0, 0, 0.85),
-			inset 0 1px 2px rgba(255, 240, 210, 0.32);
+			inset 0 1px 2px rgba(198, 244, 254, 0.32);
 	}
 
 	.nav-item.featured .nav-label {
@@ -320,7 +320,7 @@
 		left: auto;
 		top: auto;
 		margin: 0;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 17rpx;
 		font-weight: 600;
 		line-height: 1;

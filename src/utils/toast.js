@@ -43,7 +43,7 @@ function ensureDomToastStyle() {
 			pointer-events: none;
 			transform: translateZ(0);
 		}
-		/* 配色对齐首页/抽屉：实心磨砂面 #131315 + 香槟金描边，不用 backdrop-filter */
+		/* 全局午夜蓝：实心磨砂面 #131C2E + 冰蓝描边，不用 backdrop-filter */
 		.app-global-toast-box {
 			position: relative;
 			display: flex;
@@ -52,12 +52,12 @@ function ensureDomToastStyle() {
 			max-width: 82vw;
 			min-height: 40px;
 			padding: 9px 15px 9px 13px;
-			border: 1px solid rgba(212, 175, 115, 0.22);
+			border: 1px solid rgba(120, 171, 207, 0.22);
 			border-radius: 14px;
-			background-color: #131315;
-			background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+			background-color: #131C2E;
+			background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 			box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.45);
-			color: #F2EAD8;
+			color: #CFE9EE;
 			overflow: hidden;
 			animation: appToastIn 260ms cubic-bezier(0.21,1.02,0.73,1) both;
 		}
@@ -69,10 +69,10 @@ function ensureDomToastStyle() {
 			bottom: 9px;
 			width: 3px;
 			border-radius: 0 3px 3px 0;
-			background: linear-gradient(180deg, #A88B5B, rgba(168, 139, 91, 0.35));
+			background: linear-gradient(180deg, #5F87A4, rgba(95, 135, 164, 0.35));
 		}
 		.app-global-toast-box.is-success::before {
-			background: linear-gradient(180deg, #F3D78A, #A88B5B);
+			background: linear-gradient(180deg, #82DDEF, #5F87A4);
 		}
 		.app-global-toast-box.is-error::before {
 			background: linear-gradient(180deg, #E88A8A, rgba(200, 90, 90, 0.45));
@@ -86,15 +86,15 @@ function ensureDomToastStyle() {
 			height: 21px;
 			flex: 0 0 21px;
 			border-radius: 50%;
-			background: rgba(214, 197, 169, 0.12);
-			color: #D6C5A9;
+			background: rgba(162, 201, 209, 0.12);
+			color: #A2C9D1;
 			font-size: 12px;
 			font-weight: 800;
 			line-height: 1;
 		}
 		.app-global-toast-box.is-success .app-global-toast-icon {
-			background: rgba(232, 201, 106, 0.14);
-			color: #F3D78A;
+			background: rgba(112, 178, 226, 0.14);
+			color: #82DDEF;
 		}
 		.app-global-toast-box.is-error .app-global-toast-icon {
 			background: rgba(232, 106, 106, 0.14);

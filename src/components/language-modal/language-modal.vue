@@ -100,7 +100,7 @@
 		inset: 0;
 		border-radius: inherit;
 		padding: 1px;
-		background: linear-gradient(135deg, rgba(223, 199, 158, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%);
+		background: linear-gradient(135deg, rgba(151, 207, 218, 0.3) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.6) 100%);
 		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
 		-webkit-mask-composite: xor;
 		mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -112,7 +112,7 @@
 		display: block;
 		width: 100%;
 		margin-bottom: 18px;
-		color: #F3E5D0;
+		color: #C6E8EF;
 		font-size: 17px;
 		font-weight: 700;
 		letter-spacing: 1px;
@@ -137,7 +137,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 12px;
 		background: rgba(255, 255, 255, 0.025);
-		color: #B5AA99;
+		color: #9AA9B4;
 	}
 
 	.lm-item:active {
@@ -145,9 +145,9 @@
 	}
 
 	.lm-item.is-active {
-		background: linear-gradient(90deg, rgba(212, 175, 115, 0.12) 0%, rgba(212, 175, 115, 0.03) 100%);
-		border-color: rgba(223, 199, 158, 0.45);
-		color: #F3E5D0;
+		background: linear-gradient(90deg, rgba(120, 171, 207, 0.12) 0%, rgba(120, 171, 207, 0.03) 100%);
+		border-color: rgba(151, 207, 218, 0.45);
+		color: #C6E8EF;
 	}
 
 	.lm-item-copy {
@@ -187,8 +187,8 @@
 
 	.lm-item.is-active .lm-check {
 		border-color: transparent;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		color: #141311;
+		background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
+		color: #121213;
 	}
 
 	.lm-check-svg {
@@ -218,7 +218,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 12px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 14px;
 		font-weight: 600;
 		line-height: 1;

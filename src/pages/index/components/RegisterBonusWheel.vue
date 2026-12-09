@@ -4,7 +4,7 @@
 			<!-- 背景彩屑：铺在人物和按钮后面当气氛底，不参与任何布局与交互 -->
 			<view class="rbw-confetti"></view>
 			<button class="rbw-close" @tap="handleClose">
-				<uni-icons type="closeempty" size="24" color="rgba(246, 217, 138, 0.9)"></uni-icons>
+				<uni-icons type="closeempty" size="24" color="rgba(130, 224, 242, 0.9)"></uni-icons>
 			</button>
 
 			<!-- 头部：一排彩旗 + 标语 + 最高可得金额，和参考图的三段式一致 -->
@@ -365,7 +365,7 @@
 	}
 
 	.rbw-flag.is-c0 { background: linear-gradient(180deg, #55dd78 0%, #1f9b3f 100%); }
-	.rbw-flag.is-c1 { background: linear-gradient(180deg, #ffe066 0%, #eda515 100%); }
+	.rbw-flag.is-c1 { background: linear-gradient(180deg, #5FE1FB 0%, #2091E2 100%); }
 	.rbw-flag.is-c2 { background: linear-gradient(180deg, #ff7a6b 0%, #d52b1e 100%); }
 	.rbw-flag.is-c3 { background: linear-gradient(180deg, #79c8ff 0%, #2a72cf 100%); }
 
@@ -376,11 +376,11 @@
 		font-weight: 900;
 		line-height: 1.08;
 		text-align: center;
-		color: #ffe24f;
-		-webkit-text-stroke: 3rpx #43290a;
+		color: #58B4F6;
+		-webkit-text-stroke: 3rpx #152438;
 		paint-order: stroke fill;
 		text-shadow:
-			0 4rpx 0 #7d4a12,
+			0 4rpx 0 #274268,
 			0 8rpx 14rpx rgba(0, 0, 0, 0.65);
 	}
 
@@ -397,8 +397,8 @@
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #fff3d0;
-		-webkit-text-stroke: 2rpx rgba(62, 30, 6, 0.9);
+		color: #C4F4FD;
+		-webkit-text-stroke: 2rpx rgba(17, 31, 51, 0.9);
 		paint-order: stroke fill;
 	}
 
@@ -406,20 +406,20 @@
 		font-size: 62rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #ffe24f;
-		-webkit-text-stroke: 3.5rpx #43290a;
+		color: #58B4F6;
+		-webkit-text-stroke: 3.5rpx #152438;
 		paint-order: stroke fill;
 		text-shadow:
-			0 4rpx 0 #7d4a12,
-			0 0 18rpx rgba(255, 196, 60, 0.55);
+			0 4rpx 0 #274268,
+			0 0 18rpx rgba(70, 172, 245, 0.55);
 	}
 
 	.rbw-head-amount-unit {
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #ffe9b8;
-		-webkit-text-stroke: 2rpx rgba(62, 30, 6, 0.85);
+		color: #ADF0FD;
+		-webkit-text-stroke: 2rpx rgba(17, 31, 51, 0.85);
 		paint-order: stroke fill;
 	}
 
@@ -552,9 +552,9 @@
 		box-sizing: border-box;
 		border-radius: 12rpx;
 		box-shadow:
-			inset 0 0 0 3rpx #ffc247,
-			0 0 14rpx 2rpx rgba(255, 178, 40, 0.8),
-			inset 0 0 16rpx rgba(255, 170, 40, 0.3);
+			inset 0 0 0 3rpx #50B1F6,
+			0 0 14rpx 2rpx rgba(51, 164, 244, 0.8),
+			inset 0 0 16rpx rgba(51, 164, 244, 0.3);
 		pointer-events: none;
 	}
 
@@ -569,22 +569,22 @@
 		width: 100%;
 		height: 100%;
 		border-radius: 12rpx;
-		background: linear-gradient(180deg, #fffdf5 0%, #ffe9c4 44%, #ffc891 100%);
+		background: linear-gradient(180deg, #E7FAFE 0%, #B8F2FD 44%, #88E9FC 100%);
 		border: 1.5rpx solid rgba(255, 255, 255, 0.9);
 		box-shadow:
 			0 3rpx 6rpx rgba(0, 0, 0, 0.32),
-			inset 0 -4rpx 0 rgba(214, 148, 78, 0.22);
+			inset 0 -4rpx 0 rgba(85, 156, 207, 0.22);
 	}
 
 	/* 中奖格：金边 + 外发光，滚动过程中一眼能认出停在哪 */
 	.rbw-reel-item.is-prize .rbw-reel-card {
-		background: linear-gradient(180deg, #fffff8 0%, #fff0cd 46%, #ffd79a 100%);
-		border: 3rpx solid #ffb028;
+		background: linear-gradient(180deg, #fffff8 0%, #C1F3FD 46%, #91EAFC 100%);
+		border: 3rpx solid #33A4F4;
 		box-shadow:
-			0 0 0 2rpx rgba(255, 196, 72, 0.95),
-			0 0 18rpx 4rpx rgba(255, 191, 62, 0.85),
+			0 0 0 2rpx rgba(81, 177, 246, 0.95),
+			0 0 18rpx 4rpx rgba(72, 173, 245, 0.85),
 			0 3rpx 6rpx rgba(0, 0, 0, 0.3),
-			inset 0 -4rpx 0 rgba(214, 148, 78, 0.2);
+			inset 0 -4rpx 0 rgba(85, 156, 207, 0.2);
 	}
 
 	/* 奖项图标：钞票 / 金币 逐行交替（yaojiang 下的方形小图），统一塞进固定盒子 aspectFit。
@@ -592,7 +592,7 @@
 	.rbw-reel-icon {
 		width: 46rpx;
 		height: 42rpx;
-		filter: brightness(1.04) saturate(1.05) drop-shadow(0 2rpx 3rpx rgba(88, 40, 6, 0.38));
+		filter: brightness(1.04) saturate(1.05) drop-shadow(0 2rpx 3rpx rgba(22, 43, 72, 0.38));
 	}
 
 	.rbw-reel-item.is-prize .rbw-reel-icon {
@@ -617,7 +617,7 @@
 		-webkit-text-stroke: 1.2rpx rgba(110, 24, 4, 0.6);
 		text-shadow:
 			0 1rpx 0 rgba(255, 255, 255, 0.8),
-			0 0 10rpx rgba(255, 186, 60, 0.6);
+			0 0 10rpx rgba(70, 172, 245, 0.6);
 	}
 
 	/* 框体压在最上层，只做视觉不做交互（窗口滚动由下层承担） */
@@ -652,12 +652,12 @@
 		height: 82rpx;
 		padding: 0 24rpx;
 		border-radius: 14rpx;
-		background: linear-gradient(180deg, #ffd451 0%, #ffb52b 46%, #ff8c11 100%);
-		border: 2rpx solid rgba(255, 240, 181, 0.95);
+		background: linear-gradient(180deg, #5AB5F6 0%, #36A5F4 46%, #1D9AF3 100%);
+		border: 2rpx solid rgba(170, 239, 253, 0.95);
 		box-shadow:
-			0 8rpx 18rpx rgba(198, 104, 8, 0.45),
+			0 8rpx 18rpx rgba(17, 117, 188, 0.45),
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.75),
-			inset 0 -4rpx 0 rgba(190, 96, 6, 0.28);
+			inset 0 -4rpx 0 rgba(15, 112, 181, 0.28);
 		animation: rbwGoPulse 1.8s ease-in-out infinite;
 	}
 
@@ -670,14 +670,14 @@
 	.rbw-go-text {
 		/* 单行到底：西语长文案也只压在一排里，靠字号自适应不折行 */
 		white-space: nowrap;
-		color: #fffdf5;
+		color: #E7FAFE;
 		font-size: 32rpx;
 		font-weight: 900;
 		letter-spacing: 1rpx;
 		line-height: 1;
 		text-shadow:
-			0 2rpx 0 rgba(178, 84, 0, 0.85),
-			0 3rpx 6rpx rgba(120, 52, 0, 0.45);
+			0 2rpx 0 rgba(9, 102, 169, 0.85),
+			0 3rpx 6rpx rgba(24, 54, 96, 0.45);
 	}
 
 	/* 整排按钮不再缩放（缩放会顶出舞台宽度、边缘跟着抖），改成亮度呼吸 */
@@ -696,10 +696,10 @@
 		gap: 12rpx;
 		padding: 14rpx 18rpx 14rpx 28rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #d4af37 78%, #b8922e 100%);
-		border: 1rpx solid rgba(255, 244, 214, 0.75);
+		background: linear-gradient(135deg, #A3EEFD 0%, #85DBEC 38%, #3F91CC 78%, #357DB1 100%);
+		border: 1rpx solid rgba(201, 245, 254, 0.75);
 		box-shadow:
-			0 8rpx 20rpx rgba(212, 175, 55, 0.42),
+			0 8rpx 20rpx rgba(63, 145, 204, 0.42),
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 		animation: rbwClaimIn 300ms ease-out both;
 	}
@@ -715,7 +715,7 @@
 		min-width: 0;
 		font-size: 28rpx;
 		font-weight: 900;
-		color: #4a2a05;
+		color: #13243C;
 		line-height: 1.25;
 		white-space: normal;
 		text-wrap: balance;
@@ -737,7 +737,7 @@
 	.rbw-claim-btn-text {
 		font-size: 26rpx;
 		font-weight: 900;
-		color: #ffe9c9;
+		color: #BDF3FD;
 		/* 去掉 nowrap："Registrarse y reclamar" 在窄按钮里按空格折成两行 */
 		white-space: normal;
 		text-align: center;

@@ -122,7 +122,7 @@ export default {
 		bottom: 16rpx;
 		width: 6rpx;
 		border-radius: 0 4rpx 4rpx 0;
-		background: #cb820f;
+		background: #187BC2;
 	}
 
 	.msg-toast--success::before { background: var(--th-accent); }
@@ -136,8 +136,8 @@ export default {
 		width: 38rpx;
 		height: 38rpx;
 		border-radius: 50%;
-		background: rgba(203, 130, 15, 0.14);
-		color: #f6b64d;
+		background: rgba(24, 123, 194, 0.14);
+		color: #55AEEE;
 	}
 
 	.msg-toast--success .msg-toast-icon {

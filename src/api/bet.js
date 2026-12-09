@@ -25,16 +25,6 @@ export function playerLotteryBet(data) {
 	}).then(unwrapProResult)
 }
 
-export function queryMainOrderStatic({ searchType = 0 } = {}) {
-	return request({
-		url: '/bet/queryMainOrderStatic',
-		method: 'GET',
-		data: {
-			searchType
-		}
-	}).then(unwrapProResult)
-}
-
 export function queryBetList({ pageNo = 1, pageSize = 10, searchType = 0, orderStatus } = {}) {
 	const data = {
 		pageNo,
@@ -63,26 +53,6 @@ export function queryBetDetailList({ mainId, pageNo = 1, pageSize = 5 } = {}) {
 	}).then(unwrapProResult)
 }
 
-export function cancelBetOrder(mainId) {
-	return request({
-		url: `/bet/cancelBetOrder?mainId=${encodeURIComponent(mainId)}`,
-		method: 'POST',
-		loading: true
-	}).then(unwrapProResult)
-}
-
-export function queryDetailNumbers({ detailId, pageNo = 1, pageSize = 20 } = {}) {
-	return request({
-		url: '/bet/queryDetailNumbers',
-		method: 'GET',
-		data: {
-			detailId,
-			pageNo,
-			pageSize
-		}
-	}).then(unwrapProResult)
-}
-
 // 已被 queryDrawNotice 取代（那个中奖/未中奖统一返回），保留仅为兼容旧客户端
 export function queryWinNotice() {
 	return request({
@@ -102,7 +72,7 @@ export function queryDrawNotice() {
 }
 
 // 弹窗真正展示后才调，服务端据此在 24h 内不再推送该期。
-// 参数拼在 URL 上：后端是 @RequestParam，而 request() 固定发 JSON body，绑不上（同 cancelBetOrder）
+// 参数拼在 URL 上：后端是 @RequestParam，而 request() 固定发 JSON body，绑不上
 export function ackDrawNotice(periodNo) {
 	return request({
 		url: `/bet/ackDrawNotice?periodNo=${encodeURIComponent(periodNo)}`,

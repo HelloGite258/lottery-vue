@@ -5,7 +5,6 @@
 				<text class="draw-hub-title">{{ $t('home.todayDraws') }}</text>
 				<text class="draw-hub-badge">{{ $t('home.drawHub.badgeSessions', { count: todayDrawCount }) }}</text>
 			</view>
-			<text v-if="showHistory" class="draw-hub-history" @tap="handleViewAllResults">{{ $t('home.drawHub.history') }}</text>
 		</view>
 
 		<scroll-view
@@ -90,7 +89,7 @@
 							v-if="!single"
 							:type="activeDrawHasResult ? 'checkbox-filled' : (activeDrawIsDrawing ? 'spinner-cycle' : 'timer')"
 							size="14"
-							:color="activeDrawHasResult ? '#10d65e' : (activeDrawIsDrawing ? '#f5c542' : 'rgba(235,243,251,0.42)')"
+							:color="activeDrawHasResult ? '#10d65e' : (activeDrawIsDrawing ? '#4BA9EC' : 'rgba(235,243,251,0.42)')"
 						></uni-icons>
 						<text>{{ activeDrawStatusTitle }}</text>
 						<text v-if="activeDrawSchedule.issueNo" class="draw-hub-issue">{{ formatIssueNo(activeDrawSchedule.issueNo) }}</text>
@@ -241,10 +240,6 @@
 				type: String,
 				default: 'mobile'
 			},
-			showHistory: {
-				type: Boolean,
-				default: true
-			},
 			single: {
 				type: Boolean,
 				default: false
@@ -278,9 +273,6 @@
 					mp: this.luckyMpResult ? '1' : '0'
 				})
 			},
-			handleViewAllResults() {
-				this.$emit('view-results')
-			}
 		}
 	}
 </script>
@@ -453,12 +445,12 @@
 		display: flex;
 		align-items: baseline;
 		margin-top: 8px;
-		color: #f8df00;
+		color: #0C8FEC;
 		font-size: 28px;
 		font-weight: 900;
 		line-height: 1;
 		white-space: nowrap;
-		text-shadow: 0 6px 20px rgba(248, 223, 0, 0.16);
+		text-shadow: 0 6px 20px rgba(12, 143, 236, 0.16);
 	}
 
 	.draw-hub-digit {
@@ -1003,7 +995,7 @@
 	}
 
 	.draw-hub-card.is-single {
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 		box-shadow: none;
@@ -1041,12 +1033,12 @@
 	.draw-hub-card.is-single .draw-hub-time,
 	.draw-hub-card.is-single .draw-hub-colon,
 	.draw-hub-card.is-single .draw-hub-time-label {
-		color: #c4a45a;
+		color: #5F97BF;
 	}
 
 	.draw-hub-card.is-single .draw-hub-issue {
-		background: rgba(212, 175, 55, 0.16);
-		color: #ffe7a3;
+		background: rgba(63, 145, 204, 0.16);
+		color: #99ECFC;
 	}
 
 	.draw-hub-card.is-single .draw-hub-count-row,
@@ -1061,9 +1053,9 @@
 	}
 
 	.draw-hub-card.is-single .draw-hub-time-num {
-		border-color: rgba(212, 175, 55, 0.7);
-		background: #141210;
-		color: #ffe7a3;
+		border-color: rgba(63, 145, 204, 0.7);
+		background: #111213;
+		color: #99ECFC;
 	}
 	.draw-hub-card.is-mobile .draw-hub-head { padding: 24rpx 28rpx 18rpx; gap: 18rpx; }
 	.draw-hub-card.is-mobile .draw-hub-badge { padding: 5rpx 12rpx; border-width: 1rpx; border-radius: 8rpx; font-size: 19rpx; }
@@ -1180,8 +1172,8 @@
 	}
 
 	.draw-hub-card.is-single.is-mobile .draw-hub-time-num {
-		border-color: rgba(212, 175, 55, 0.7);
-		background: #141210;
-		color: #ffe7a3;
+		border-color: rgba(63, 145, 204, 0.7);
+		background: #111213;
+		color: #99ECFC;
 	}
 </style>

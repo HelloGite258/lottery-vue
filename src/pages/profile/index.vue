@@ -33,7 +33,7 @@
 					<view class="avatar-info">
 						<text class="avatar-name">{{ displayName }}</text>
 						<view class="locked-row">
-              <uni-icons type="locked" size="13" color="#6E6559"></uni-icons>
+              <uni-icons type="locked" size="13" color="#5A656D"></uni-icons>
 							<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 						</view>
 					</view>
@@ -48,7 +48,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-blue">
-									<uni-icons type="phone-filled" size="20" color="#A08D6F"></uni-icons>
+									<uni-icons type="phone-filled" size="20" color="#718B9E"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.mobile') }}</text>
 								<text class="required-mark">*</text>
@@ -62,7 +62,7 @@
 								:has-error="mobileHasError"
 							/>
 							<view v-if="mobileLocked" class="locked-row">
-								<uni-icons type="locked" size="13" color="#6E6559"></uni-icons>
+								<uni-icons type="locked" size="13" color="#5A656D"></uni-icons>
 								<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 							</view>
 							<!-- 格式错误 -->
@@ -80,7 +80,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-gold">
-									<uni-icons type="email-filled" size="20" color="#A08D6F"></uni-icons>
+									<uni-icons type="email-filled" size="20" color="#718B9E"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.email') }}</text>
 							</view>
@@ -389,8 +389,8 @@
 	html[data-theme='light'] .profile-page.profile-page .page-bg {
 		background-color: #0B0B0D !important;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -433,8 +433,8 @@
 		z-index: 0;
 		background-color: #0a0a0a;
 		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(212, 175, 55, 0.08), transparent 38%);
+			radial-gradient(ellipse at 50% 0%, rgba(63, 145, 204, 0.16), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(63, 145, 204, 0.08), transparent 38%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;

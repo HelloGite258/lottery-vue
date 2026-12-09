@@ -82,6 +82,7 @@ export default {
     agent: 'Agent',
     promotions: 'Promos',
     live: 'Live',
+    chat: 'Chat',
     vip: 'VIP',
     help: 'Support & Help',
     account: 'Account'
@@ -1928,7 +1929,6 @@ export default {
       results: 'Results',
       todayDraws: 'Official TRIS draws',
     officialSettleNote: 'Your bets are settled with the published official result.',
-      drawHistory: 'Draw History',
       charts: 'Charts',
       hotCold: 'Hot & Cold Numbers',
       account: 'My Account',
@@ -2069,8 +2069,6 @@ export default {
       rainStartsIn: 'Starts in',
       recent: 'Recently played',
       popular: 'Popular slots',
-      trisWinTitle: 'TRIS Winners',
-      trisWinSub: 'Latest wins',
       trending: 'Trending games',
       trendingPlaying: 'playing',
       viewAll: 'View all',
@@ -2668,7 +2666,6 @@ export default {
     numCount: '{count} digits',
     clear: 'Clear',
     betRecords: 'Records',
-    drawHistory: 'History',
     quickAll: 'Any',
     quickBig: 'High',
     quickSmall: 'Low',
@@ -3387,8 +3384,6 @@ export default {
     danLabel: 'Banker {digits}',
     tuoLabel: 'Drag {digits}',
     kinds: {
-      tris: 'TRIS',
-      chispazo: 'CHISPAZO',
       slots: 'Other'
     },
     playHit: 'Hit {count}',
@@ -4154,8 +4149,8 @@ export default {
     officialTitle: 'Official CHISPAZO results'
   },
   chat: {
-    entry: 'Live chat',
-    title: 'Live chat',
+    entry: 'Chat Hall',
+    title: 'Chat Hall',
     online: '{count} online',
     tabLobby: 'Lobby',
     tabGroups: 'Groups',

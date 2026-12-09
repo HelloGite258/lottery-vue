@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Arrow right">
   <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF59A"/>
-      <stop offset="0.5" stop-color="#FFD64D"/>
-      <stop offset="1" stop-color="#FFB21F"/>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#91EAFC"/>
+      <stop offset="0.5" stop-color="#56B3F6"/>
+      <stop offset="1" stop-color="#2AA0F4"/>
     </linearGradient>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
       <feDropShadow dx="0" dy="3" stdDeviation="1.8" flood-color="#064C2C" flood-opacity=".4"/>
     </filter>
   </defs>
-  <path d="m22 12 22 20-22 20-8-8 13-12-13-12z" fill="url(#gold)" stroke="#9B5D00" stroke-width="2.8" stroke-linejoin="round" filter="url(#shadow)"/>
-  <path d="m23 17 16 15-16 15" fill="none" stroke="#FFF8C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>
+  <path d="m22 12 22 20-22 20-8-8 13-12-13-12z" fill="url(#ice)" stroke="#085993" stroke-width="2.8" stroke-linejoin="round" filter="url(#shadow)"/>
+  <path d="m23 17 16 15-16 15" fill="none" stroke="#B9F2FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>
 </svg>

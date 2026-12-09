@@ -9,7 +9,7 @@ import { t } from '@/i18n/index.js'
 const DRAW_NOTICE_WINDOW = 2 * 60 * 1000
 const SHOWN_DAY_STORAGE_KEY = 'globalWinNoticeShownDay'
 // 兜底色板；实际取值优先读 theme.css 的 --th-win-confetti-1..6（深浅色各一套）
-const CONFETTI_FALLBACK_COLORS = ['#ffd16a', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
+const CONFETTI_FALLBACK_COLORS = ['#63E2FB', '#10d65e', '#57b7ff', '#ff5a6f', '#ffffff', '#b78cff']
 const CONFETTI_COLOR_COUNT = 6
 const WIN_TROPHY = '/static/beijn/jiangbei.webp'
 
@@ -194,14 +194,14 @@ function ensureDom() {
 				box-sizing: border-box;
 				width: min(82vw, 336px);
 				overflow: visible;
-				border: 1px solid rgba(212, 175, 115, 0.18);
+				border: 1px solid rgba(120, 171, 207, 0.18);
 				border-radius: 20px;
 				background-color: #141416;
-				background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+				background-image: radial-gradient(120% 90% at 50% 0%, #181B1F 0%, #141416 58%);
 				box-shadow:
 					0 24px 60px rgba(0, 0, 0, 0.62),
 					inset 0 1px 0 rgba(255, 255, 255, 0.06);
-				color: #E2D4BC;
+				color: #B4D6DD;
 				transform-origin: center;
 				animation: gwn-card-in 420ms cubic-bezier(.2, 1.12, .38, 1) both;
 			}
@@ -238,12 +238,12 @@ function ensureDom() {
 				width: 104px;
 				height: auto;
 				margin: 0 auto 2px;
-				filter: drop-shadow(0 10px 22px rgba(207, 163, 70, 0.22));
+				filter: drop-shadow(0 10px 22px rgba(77, 149, 200, 0.22));
 			}
 			.gwn-title {
 				display: block;
 				margin: 0 0 10px;
-				color: #E2D4BC;
+				color: #B4D6DD;
 				font-size: 22px;
 				font-weight: 800;
 				line-height: 1.25;
@@ -255,7 +255,7 @@ function ensureDom() {
 				gap: 12px;
 				width: min(86%, 300px);
 				margin: 0 auto 14px;
-				color: rgba(207, 163, 70, 0.55);
+				color: rgba(77, 149, 200, 0.55);
 			}
 			.gwn-divider::before,
 			.gwn-divider::after {
@@ -265,10 +265,10 @@ function ensureDom() {
 				border-radius: 1px;
 			}
 			.gwn-divider::before {
-				background: linear-gradient(90deg, rgba(207, 163, 70, 0) 0%, rgba(207, 163, 70, 0.5) 30%, rgba(207, 163, 70, 0.5) 100%);
+				background: linear-gradient(90deg, rgba(77, 149, 200, 0) 0%, rgba(77, 149, 200, 0.5) 30%, rgba(77, 149, 200, 0.5) 100%);
 			}
 			.gwn-divider::after {
-				background: linear-gradient(270deg, rgba(207, 163, 70, 0) 0%, rgba(207, 163, 70, 0.5) 30%, rgba(207, 163, 70, 0.5) 100%);
+				background: linear-gradient(270deg, rgba(77, 149, 200, 0) 0%, rgba(77, 149, 200, 0.5) 30%, rgba(77, 149, 200, 0.5) 100%);
 			}
 			.gwn-divider-mark {
 				flex: none;
@@ -278,7 +278,7 @@ function ensureDom() {
 			.gwn-amount {
 				display: inline;
 				margin: 0;
-				color: #E9C87E;
+				color: #78D2E5;
 				font-size: inherit;
 				font-weight: 800;
 				font-variant-numeric: tabular-nums;
@@ -286,7 +286,7 @@ function ensureDom() {
 			.gwn-info {
 				margin: 0 0 20px;
 				padding: 0 2px;
-				color: #8C8275;
+				color: #76828B;
 				font-size: 13px;
 				font-weight: 600;
 				line-height: 1.55;
@@ -310,7 +310,7 @@ function ensureDom() {
 				border: 1px solid rgba(255, 255, 255, 0.12);
 				border-radius: 10px;
 				background: rgba(255, 255, 255, 0.06);
-				color: #EFE9DD;
+				color: #D4E6EA;
 				line-height: 0;
 				cursor: pointer;
 				appearance: none;
@@ -331,11 +331,11 @@ function ensureDom() {
 				height: 46px;
 				border-radius: 13px;
 				border: 0;
-				background: linear-gradient(135deg, #DFB654, #B5892E);
-				color: #17130A;
+				background: linear-gradient(135deg, #5BA4D8, #357CAE);
+				color: #0D1014;
 				font-size: 15px;
 				font-weight: 800;
-				box-shadow: 0 10px 22px rgba(207, 163, 70, 0.2);
+				box-shadow: 0 10px 22px rgba(77, 149, 200, 0.2);
 				cursor: pointer;
 				user-select: none;
 			}

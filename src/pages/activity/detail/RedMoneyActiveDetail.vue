@@ -477,8 +477,8 @@ html .red-money-page {
 
 /* ── 背景：这一页要自己一套，不能吃全站统一底 ──
    theme.css 末尾有一条「全站页面底色统一 = 首页」的兜底：
-     html .page-bg.page-bg { … radial-gradient(100% 70% at 50% 25%, #161514 → #0B0B0D) !important }
-   它把上半屏整片铺成 rgb(22,21,20) 的暖灰、往下转黑，没有方向光也没有质感，
+     html .page-bg.page-bg { … radial-gradient(100% 70% at 50% 25%, #141516 → #0B0B0D) !important }
+   它把上半屏整片铺成 rgb(20, 21, 22) 的暖灰、往下转黑，没有方向光也没有质感，
    在 390 宽的手机上就是一团糊住的灰雾——红包雨页最显眼就是因为它是全屏独立页。
    同类规则还有 html .campaign-page > .page-bg（已被 :not(.red-money-page) 排除）。
    本页的覆盖必须同时满足：特异性高于 (0,2,1)、带 !important、并且用类名双写，
@@ -552,7 +552,7 @@ html .red-money-page > .page-bg.page-bg::after {
 	color: #F2FBF8;
 }
 
-/* 卡标题左那条竖线在共享样式里是硬编码的金（rgba(212,180,117,.7)），不吃 --th-gold，
+/* 卡标题左那条竖线在共享样式里是硬编码的金（rgba(122, 172, 207,.7)），不吃 --th-gold，
    所以必须单独点名覆盖一次，否则每张卡都挂着一条金色小棍。 */
 .section-title::before {
 	background: rgba(52, 208, 196, 0.72);
@@ -677,7 +677,7 @@ html .red-money-page > .page-bg.page-bg::after {
 	margin-left: -200rpx;
 	border-radius: 50%;
 	pointer-events: none;
-	background: radial-gradient(ellipse at center, rgba(214, 142, 54, 0.22) 0%, rgba(168, 106, 40, 0.07) 46%, rgba(0, 0, 0, 0) 72%);
+	background: radial-gradient(ellipse at center, rgba(62, 146, 206, 0.22) 0%, rgba(46, 114, 162, 0.07) 46%, rgba(0, 0, 0, 0) 72%);
 }
 
 /* 礼盒脚下那团光：盒身金红发亮，落在地面上会留一圈暖反光。
@@ -779,7 +779,7 @@ html .red-money-page > .page-bg.page-bg::after {
 
 .mini-envelope.is-gold,
 .mini-envelope.is-next {
-	background: linear-gradient(165deg, #FFD97A 0%, #E0A62E 62%, #B87C15 100%);
+	background: linear-gradient(165deg, #72E5FB 0%, #3794D7 62%, #1D73B0 100%);
 }
 
 .mini-envelope::after {
@@ -791,7 +791,7 @@ html .red-money-page > .page-bg.page-bg::after {
 	height: 28rpx;
 	margin-left: -14rpx;
 	border-radius: 50%;
-	background: radial-gradient(circle at 34% 28%, #FFF0BC 0%, #F3BE47 52%, #C98A1C 100%);
+	background: radial-gradient(circle at 34% 28%, #B1F0FD 0%, #50AAEA 52%, #257FC0 100%);
 	box-shadow: 0 2rpx 5rpx rgba(0, 0, 0, 0.3);
 }
 
@@ -922,16 +922,16 @@ html .red-money-page > .page-bg.page-bg::after {
 /* 下一场：深底 + 金框。金只出现在这一处——它是「待会儿来这儿」的指路牌，
    不是装饰，所以只有 2rpx 的一圈，不铺底。 */
 .round-cell.is-next {
-	border-color: rgba(244, 200, 96, 0.62);
-	background: rgba(244, 200, 96, 0.055);
+	border-color: rgba(103, 181, 237, 0.62);
+	background: rgba(103, 181, 237, 0.055);
 }
 
 .round-cell.is-next .round-label {
-	color: rgba(244, 200, 96, 0.78);
+	color: rgba(103, 181, 237, 0.78);
 }
 
 .round-cell.is-next .round-time {
-	color: #F6CB62;
+	color: #69B7EF;
 }
 
 /* 已结束：压暗但别压没。0.35 在真机上第一行直接变成一道空白，
@@ -998,7 +998,7 @@ html .red-money-page > .page-bg.page-bg::after {
 }
 
 .prize-value.is-gold {
-	color: #F6CB62;
+	color: #69B7EF;
 }
 
 /* ═══════════════════════════════════════════════════════════

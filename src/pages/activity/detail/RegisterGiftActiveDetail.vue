@@ -398,7 +398,7 @@
 
 <style>
 	page {
-		background: #0A0A0B;
+		background: #080B14;
 	}
 </style>
 
@@ -420,21 +420,21 @@
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
-		background: #0A0A0B;
+		background: #080B14;
 		color: var(--th-tx-strong);
 		overflow: hidden;
 		/* 局部令牌：与首页一致（近黑底 + 灰白字） */
-		--th-bg: #0A0A0B;
+		--th-bg: #080B14;
 		--th-bg-top: #131316;
 		--th-bg-rgb: 10, 10, 11;
 		--th-panel-rgb: 21, 21, 24;
 		--th-tx-rgb: 232, 232, 235;
 		--th-tx: #E8E8EB;
 		--th-tx-strong: #F2F2F4;
-		--th-gold-rgb: 212, 180, 117;
-		--th-gold: #D4B475;
-		--th-accent-rgb: 212, 180, 117;
-		--th-accent: #D4B475;
+		--th-gold-rgb: 122, 172, 207;
+		--th-gold: #7AACCF;
+		--th-accent-rgb: 122, 172, 207;
+		--th-accent: #7AACCF;
 	}
 
 	.page-bg {
@@ -442,11 +442,11 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(120% 52% at 50% -6%, rgba(226, 190, 122, 0.16) 0%, rgba(212, 180, 117, 0.05) 38%, transparent 68%),
-			radial-gradient(70% 34% at 96% 18%, rgba(196, 128, 74, 0.1) 0%, transparent 72%),
-			radial-gradient(90% 40% at 4% 62%, rgba(160, 118, 62, 0.07) 0%, transparent 74%),
-			radial-gradient(110% 34% at 50% 104%, rgba(190, 140, 78, 0.08) 0%, transparent 70%),
-			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #0A0A0B 100%);
+			radial-gradient(120% 52% at 50% -6%, rgba(116, 204, 221, 0.16) 0%, rgba(122, 172, 207, 0.05) 38%, transparent 68%),
+			radial-gradient(70% 34% at 96% 18%, rgba(80, 144, 190, 0.1) 0%, transparent 72%),
+			radial-gradient(90% 40% at 4% 62%, rgba(67, 118, 155, 0.07) 0%, transparent 74%),
+			radial-gradient(110% 34% at 50% 104%, rgba(84, 142, 184, 0.08) 0%, transparent 70%),
+			linear-gradient(180deg, #16141A 0%, #0C0B0C 34%, #080B14 100%);
 		pointer-events: none;
 	}
 
@@ -541,13 +541,13 @@
 	.hero-card {
 		position: relative;
 		overflow: hidden;
-		border: 1rpx solid rgba(226, 190, 122, 0.22);
+		border: 1rpx solid rgba(116, 204, 221, 0.22);
 		border-radius: 18px;
 		background:
-			radial-gradient(96% 84% at 92% 4%, rgba(233, 186, 96, 0.16) 0%, transparent 62%),
-			linear-gradient(158deg, #241E15 0%, #1A1717 44%, #131215 100%);
+			radial-gradient(96% 84% at 92% 4%, rgba(103, 175, 226, 0.16) 0%, transparent 62%),
+			linear-gradient(158deg, #181C21 0%, #1A1717 44%, #131215 100%);
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 186, 0.16),
+			inset 0 1rpx 0 rgba(175, 240, 253, 0.16),
 			0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
 	}
 
@@ -559,7 +559,7 @@
 		left: 12%;
 		right: 12%;
 		height: 2rpx;
-		background: linear-gradient(90deg, transparent, rgba(255, 224, 168, 0.6), transparent);
+		background: linear-gradient(90deg, transparent, rgba(158, 237, 253, 0.6), transparent);
 	}
 
 	/* 顶部装饰线已去掉：与首页一致的纯平面卡片 */
@@ -619,7 +619,7 @@
 		padding: 8rpx 18rpx;
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.06);
-		color: rgba(212, 180, 117, 0.92);
+		color: rgba(122, 172, 207, 0.92);
 		font-size: 21rpx;
 		font-weight: 500;
 		letter-spacing: 0.5rpx;
@@ -649,7 +649,7 @@
 		font-weight: 700;
 		line-height: 1.05;
 		letter-spacing: -1rpx;
-		color: #D4B475;
+		color: #7AACCF;
 	}
 
 	.hero-meta {
@@ -730,7 +730,7 @@
 		width: 4rpx;
 		height: 26rpx;
 		border-radius: 999rpx;
-		background: rgba(212, 180, 117, 0.7);
+		background: rgba(122, 172, 207, 0.7);
 	}
 
 	.steps-list,
@@ -746,7 +746,7 @@
 		display: block;
 		margin: 4rpx 4rpx 18rpx;
 		padding-left: 16rpx;
-		border-left: 3rpx solid rgba(226, 190, 122, 0.45);
+		border-left: 3rpx solid rgba(116, 204, 221, 0.45);
 		color: rgba(232, 232, 235, 0.78);
 		font-size: 24rpx;
 		font-weight: 500;
@@ -766,7 +766,7 @@
 
 	.rule-label {
 		padding-left: 14rpx;
-		border-left: 4rpx solid rgba(212, 180, 117, 0.6);
+		border-left: 4rpx solid rgba(122, 172, 207, 0.6);
 		color: rgba(232, 232, 235, 0.92);
 		font-size: 25rpx;
 		font-weight: 600;
@@ -799,7 +799,7 @@
 		top: 74rpx;
 		bottom: -8rpx;
 		width: 0;
-		border-left: 2rpx dashed rgba(226, 190, 122, 0.18);
+		border-left: 2rpx dashed rgba(116, 204, 221, 0.18);
 		pointer-events: none;
 	}
 
@@ -816,10 +816,10 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
-		border: 1rpx solid rgba(226, 190, 122, 0.3);
+		border: 1rpx solid rgba(116, 204, 221, 0.3);
 		border-radius: 10rpx;
-		color: #EBCA93;
-		background: rgba(226, 190, 122, 0.16);
+		color: #8CD8E7;
+		background: rgba(116, 204, 221, 0.16);
 		font-size: 22rpx;
 		font-weight: 700;
 	}

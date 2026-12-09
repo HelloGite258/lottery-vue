@@ -234,7 +234,7 @@
 		height: 68rpx;
 		margin: 0;
 		border-radius: 18rpx;
-		background: rgba(114, 105, 20, 0.88);
+		background: rgba(39, 62, 95, 0.88);
 		box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.34);
 		transform: translateX(-50%);
 	}
@@ -245,22 +245,22 @@
 	.wheel-layer { z-index: 2; display: flex; align-items: center; justify-content: center; transform: translateY(1.3%); }
 	.wheel-rotor { position: relative; z-index: 2; width: 52.5%; height: 52.5%; will-change: transform; transform-origin: 50% 50%; }
 	.wheel-image { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.pointer-layer { position: absolute; z-index: 4; top: 38%; left: 50%; width: 12%; height: 12%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 5rpx 7rpx rgba(30, 10, 0, 0.48)); }
+	.pointer-layer { position: absolute; z-index: 4; top: 38%; left: 50%; width: 12%; height: 12%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 5rpx 7rpx rgba(6, 13, 24, 0.48)); }
 
 	.prize-node { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 102rpx; pointer-events: none; }
-	.prize-label { color: #ffffff; font-size: 24rpx; font-weight: 950; line-height: 1; white-space: nowrap; text-shadow: -2rpx -2rpx 0 #5d2700, 2rpx -2rpx 0 #5d2700, -2rpx 2rpx 0 #5d2700, 2rpx 2rpx 0 #5d2700, 0 4rpx 8rpx rgba(0,0,0,0.46); }
+	.prize-label { color: #ffffff; font-size: 24rpx; font-weight: 950; line-height: 1; white-space: nowrap; text-shadow: -2rpx -2rpx 0 #132A4A, 2rpx -2rpx 0 #132A4A, -2rpx 2rpx 0 #132A4A, 2rpx 2rpx 0 #132A4A, 0 4rpx 8rpx rgba(0,0,0,0.46); }
 	.prize-cash-wrap { position: relative; width: 78rpx; height: 66rpx; margin-top: 1rpx; transform-origin: center; }
 	.prize-cash { width: 100%; height: 100%; filter: drop-shadow(0 3rpx 3rpx rgba(0,0,0,0.34)); }
 	.cash-symbol { position: absolute; left: 50%; top: 50%; color: #f7ffd7; font-size: 25rpx; font-weight: 950; line-height: 1; text-shadow: 0 2rpx 3rpx rgba(14,83,24,0.7); transform: translate(-50%, -50%); }
 	.prize-node.is-losing { width: 82rpx; }
-	.prize-node.is-losing .prize-label { color: #fff5d7; font-size: 20rpx; white-space: normal; text-align: center; line-height: 1.08; }
-	.prize-node.is-guaranteed .prize-label { color: #fff06a; font-size: 27rpx; }
+	.prize-node.is-losing .prize-label { color: #CAF5FE; font-size: 20rpx; white-space: normal; text-align: center; line-height: 1.08; }
+	.prize-node.is-guaranteed .prize-label { color: #63E2FB; font-size: 27rpx; }
 
 	.winning-sector-svg { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-	.winning-sector-path { fill: rgba(255, 244, 132, 0.16); stroke: #fff4a3; stroke-width: 1.65; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4rpx rgba(255, 212, 59, 0.46)) drop-shadow(0 0 9rpx rgba(255, 210, 42, 0.34)); animation: winningSectorFlash 760ms ease-in-out infinite alternate; }
+	.winning-sector-path { fill: rgba(124, 230, 252, 0.16); stroke: #99ECFC; stroke-width: 1.65; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4rpx rgba(69, 172, 245, 0.46)) drop-shadow(0 0 9rpx rgba(53, 164, 244, 0.34)); animation: winningSectorFlash 760ms ease-in-out infinite alternate; }
 
 	.claim-guide { position: absolute; left: 50%; bottom: 112rpx; z-index: 12; width: 430rpx; height: 92rpx; transform: translateX(-50%); animation: claimGuideIn 260ms ease-out both; }
-	.claim-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border: 4rpx solid #fff23f; border-radius: 22rpx; background: linear-gradient(180deg, #fff98b 0%, #caff6a 100%); box-shadow: 0 10rpx 28rpx rgba(0,0,0,0.36), inset 0 3rpx 7rpx rgba(255,255,255,0.72); }
+	.claim-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border: 4rpx solid #49ADF5; border-radius: 22rpx; background: linear-gradient(180deg, #82E8FC 0%, #caff6a 100%); box-shadow: 0 10rpx 28rpx rgba(0,0,0,0.36), inset 0 3rpx 7rpx rgba(255,255,255,0.72); }
 	.claim-btn text { color: #111608; font-size: 31rpx; font-weight: 950; letter-spacing: 1rpx; }
 	.claim-hand { position: absolute; right: -28rpx; bottom: -70rpx; z-index: 2; width: 126rpx; height: 126rpx; pointer-events: none; filter: drop-shadow(0 7rpx 8rpx rgba(0,0,0,0.28)); animation: claimHandSwipe 1.35s ease-in-out infinite; }
 
@@ -274,22 +274,22 @@
 		justify-content: center;
 		width: 112rpx;
 		height: 112rpx;
-		border: 8rpx solid #ffd84d;
+		border: 8rpx solid #56B3F6;
 		border-radius: 50%;
 		background: linear-gradient(145deg, #ff553b, #d81916 66%, #9b090c);
-		box-shadow: inset 0 9rpx 12rpx rgba(255,255,255,0.4), 0 0 0 6rpx #99600b, 0 12rpx 28rpx rgba(80,13,0,0.58);
+		box-shadow: inset 0 9rpx 12rpx rgba(255,255,255,0.4), 0 0 0 6rpx #125D92, 0 12rpx 28rpx rgba(80,13,0,0.58);
 	}
 	.start-btn:active { transform: scale(0.94); }
-	.start-btn text { color: #fff8cf; font-size: 40rpx; font-weight: 900; letter-spacing: 2rpx; text-shadow: 0 4rpx 3rpx rgba(91,0,0,0.58); }
+	.start-btn text { color: #C3F4FD; font-size: 40rpx; font-weight: 900; letter-spacing: 2rpx; text-shadow: 0 4rpx 3rpx rgba(91,0,0,0.58); }
 	.spin-dots { display: flex; align-items: center; justify-content: center; gap: 10rpx; height: 34rpx; }
-	.spin-dot { display: block; width: 13rpx; height: 13rpx; border-radius: 50%; background: #fff8cf; box-shadow: 0 3rpx 4rpx rgba(91,0,0,0.5); animation: spinDotWave 900ms ease-in-out infinite; animation-delay: -300ms; }
+	.spin-dot { display: block; width: 13rpx; height: 13rpx; border-radius: 50%; background: #C3F4FD; box-shadow: 0 3rpx 4rpx rgba(91,0,0,0.5); animation: spinDotWave 900ms ease-in-out infinite; animation-delay: -300ms; }
 	.spin-dot:nth-child(2) { animation-delay: -150ms; }
 	.spin-dot:nth-child(3) { animation-delay: 0ms; }
 
 	@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
 	@keyframes dialogIn { from { opacity: 0; transform: translateY(28rpx) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
 	@keyframes winningSectorFlash {
-    from { opacity: 0.42; stroke: #ffd83d; stroke-width: 1.2; }
+    from { opacity: 0.42; stroke: #47ADF5; stroke-width: 1.2; }
     to { opacity: 1; stroke: #ffffff; stroke-width: 2.15; }
 	}
 	@keyframes claimGuideIn { from { opacity: 0; transform: translate(-50%, 18rpx) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }

@@ -82,6 +82,7 @@ export default {
     agent: 'Afiliados',
     promotions: 'Promos',
     live: 'En vivo',
+    chat: 'Chat',
     vip: 'VIP',
     help: 'Soporte y ayuda',
     account: 'Cuenta'
@@ -1927,7 +1928,6 @@ export default {
     items: {
       results: 'Resultados',
       todayDraws: 'Sorteos de hoy',
-      drawHistory: 'Historial de sorteos',
       charts: 'Graficas',
       hotCold: 'Números calientes y frios',
       account: 'Mi cuenta',
@@ -2068,8 +2068,6 @@ export default {
       rainStartsIn: 'Empieza en',
       recent: 'Jugados recientemente',
       popular: 'Slots populares',
-      trisWinTitle: 'Ganadores TRIS',
-      trisWinSub: 'Últimos premios',
       trending: 'Juegos en tendencia',
       trendingPlaying: 'jugando',
       viewAll: 'Ver todos',
@@ -2668,7 +2666,6 @@ export default {
     numCount: '{count} dígitos',
     clear: 'Limpiar',
     betRecords: 'Mis apuestas',
-    drawHistory: 'Historial',
     quickAll: 'Todo',
     quickBig: 'Altos',
     quickSmall: 'Bajos',
@@ -3387,8 +3384,6 @@ export default {
     danLabel: 'Fijo {digits}',
     tuoLabel: 'Arrastre {digits}',
     kinds: {
-      tris: 'TRIS',
-      chispazo: 'CHISPAZO',
       slots: 'Otros'
     },
     playHit: 'Acierta {count}',
@@ -4154,8 +4149,8 @@ export default {
     officialTitle: 'Resultados oficiales de CHISPAZO'
   },
   chat: {
-    entry: 'Chat en vivo',
-    title: 'Chat en vivo',
+    entry: 'Sala de chat',
+    title: 'Sala de chat',
     online: '{count} en línea',
     tabLobby: 'Sala general',
     tabGroups: 'Grupos',

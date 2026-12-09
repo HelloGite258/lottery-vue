@@ -640,7 +640,7 @@
 	}
 
 	.fdp-total-value {
-		color: #FFFC46;
+		color: #4FB0F6;
 		font-size: 29rpx;
 		line-height: 41rpx;
 		font-weight: 900;

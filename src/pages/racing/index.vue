@@ -2340,7 +2340,7 @@ export default {
 .state.betting { background: #1746c8; }
 .state.racing { background: #d64560; }
 .state.result { background: #0bb07b; }
-.state.countdown { background: #b26a00; }
+.state.countdown { background: #0966A9; }
 
 /* ---------- 发车 3-2-1-GO 倒计时遮罩 ---------- */
 .start-mask {
@@ -2508,8 +2508,8 @@ export default {
 	box-shadow: 0 0 10rpx rgba(46, 204, 113, 0.9);
 }
 .next-race-pill.locked .pill-dot {
-	background: #ffb020;
-	box-shadow: 0 0 10rpx rgba(255, 176, 32, 0.9);
+	background: #2BA0F4;
+	box-shadow: 0 0 10rpx rgba(43, 160, 244, 0.9);
 }
 .next-race-pill.waiting .pill-dot {
 	background: rgba(255, 255, 255, 0.5);
@@ -3105,7 +3105,7 @@ export default {
 	max-height: 94vh;
 	display: flex;
 	flex-direction: column;
-	background: #fdfbf3;
+	background: #E7F7FA;
 	border-radius: 28rpx 28rpx 0 0;
 	padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
 	box-shadow: 0 -16rpx 48rpx rgba(0, 0, 0, 0.3);
@@ -3148,7 +3148,7 @@ export default {
 	line-height: 1;
 }
 .results-chip.first {
-	box-shadow: 0 0 0 4rpx #f5c400;
+	box-shadow: 0 0 0 4rpx #0C8DE9;
 }
 .results-empty {
 	padding: 60rpx 0;
@@ -3201,7 +3201,7 @@ export default {
 	border: 1rpx solid rgba(31, 61, 43, 0.1);
 	border-radius: 12rpx;
 	overflow: hidden;
-	background: #fdfbf3;
+	background: #E7F7FA;
 }
 .rt-y {
 	flex: 1;
@@ -3225,11 +3225,11 @@ export default {
 	top: 0;
 	z-index: 8;
 	min-height: 60rpx;
-	background: #f3f1e6;
+	background: #DDEBEE;
 }
 .rt-row {
 	position: relative;
-	background: #fdfbf3;
+	background: #E7F7FA;
 }
 .rt-row.latest {
 	background: rgba(15, 122, 67, 0.08);
@@ -3310,7 +3310,7 @@ export default {
 }
 .rt-foot {
 	border-top: 2rpx solid rgba(31, 61, 43, 0.14);
-	background: #f3f1e6;
+	background: #DDEBEE;
 }
 .rt-foot-row {
 	min-height: 48rpx;
@@ -3372,7 +3372,7 @@ export default {
 	color: rgba(31, 61, 43, 0.8);
 }
 .rt-foot-row.head {
-	background: #ece9dc;
+	background: #D4E4E7;
 }
 .rt-head-chip.small {
 	width: 34rpx;
@@ -3383,7 +3383,7 @@ export default {
 .result-card {
 	width: 100%;
 	max-width: 620rpx;
-	background: #fdfbf3;
+	background: #E7F7FA;
 	border-radius: 28rpx;
 	padding: 30rpx 28rpx 28rpx;
 	text-align: center;
@@ -3447,19 +3447,19 @@ export default {
 	background: #ffffff;
 }
 .podium-card.p1 {
-	border-color: #e5b53a;
-	background: #fffaea;
-	box-shadow: 0 6rpx 18rpx rgba(229, 181, 58, 0.25);
+	border-color: #439CDC;
+	background: #DCF8FE;
+	box-shadow: 0 6rpx 18rpx rgba(67, 156, 220, 0.25);
 }
 .podium-card.p2 { border-color: rgba(140, 150, 160, 0.45); }
-.podium-card.p3 { border-color: rgba(196, 132, 60, 0.45); }
+.podium-card.p3 { border-color: rgba(67, 138, 189, 0.45); }
 .podium-card.hit { box-shadow: 0 0 0 4rpx rgba(14, 122, 51, 0.25); }
 .podium-rank {
 	font-size: 26rpx;
 	font-weight: 950;
 	color: #21261f;
 }
-.podium-card.p1 .podium-rank { color: #b8860b; }
+.podium-card.p1 .podium-rank { color: #146EAF; }
 .podium-plane {
 	width: 96rpx;
 	height: 84rpx;

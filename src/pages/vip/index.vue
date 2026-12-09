@@ -527,9 +527,9 @@
 	 * 字号在 2.3 倍上取整并有 23rpx 下限，保证最小注释文字也有 ~12px。
 	 */
 	.vip-page {
-		--vip-gold-light: #F3DFB3;
-		--vip-gold: #D4B475;
-		--vip-gold-dark: #A68344;
+		--vip-gold-light: #AAE4EF;
+		--vip-gold: #7AACCF;
+		--vip-gold-dark: #497CA1;
 		--vip-tx: #F5F5F7;
 		--vip-gray: #8E8E93;
 		--vip-muted: #5C5C62;
@@ -553,7 +553,7 @@
 		z-index: 0;
 		background-color: #09090B;
 		background-image:
-			radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.12) 0%, transparent 45%),
+			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.12) 0%, transparent 45%),
 			linear-gradient(180deg, #151518 0%, #09090B 35%);
 		pointer-events: none;
 	}
@@ -650,9 +650,9 @@
 
 	.vip-current-label {
 		padding: 4rpx 14rpx;
-		border: 2rpx solid rgba(212, 180, 117, 0.3);
+		border: 2rpx solid rgba(122, 172, 207, 0.3);
 		border-radius: 10rpx;
-		background: rgba(212, 180, 117, 0.12);
+		background: rgba(122, 172, 207, 0.12);
 		color: var(--vip-gold-light);
 		font-size: 23rpx;
 		font-weight: 700;
@@ -708,12 +708,12 @@
 		display: block;
 		height: 100%;
 		border-radius: 6rpx;
-		background: linear-gradient(90deg, #C7A76B 0%, #E8D1A3 100%);
+		background: linear-gradient(90deg, #70A0C2 0%, #9BD8E4 100%);
 		transition: width 0.3s ease;
 	}
 
 	.hero-progress-fill.gold {
-		background: linear-gradient(90deg, #A68344 0%, #D4B475 100%);
+		background: linear-gradient(90deg, #497CA1 0%, #7AACCF 100%);
 	}
 
 	.hero-next-level {
@@ -738,9 +738,9 @@
 		justify-content: space-between;
 		gap: 20rpx;
 		padding: 18rpx 20rpx;
-		border: 2rpx solid rgba(212, 180, 117, 0.24);
+		border: 2rpx solid rgba(122, 172, 207, 0.24);
 		border-radius: 20rpx;
-		background: rgba(212, 180, 117, 0.08);
+		background: rgba(122, 172, 207, 0.08);
 	}
 
 	.hero-upgrade-copy,
@@ -781,11 +781,11 @@
 		height: 60rpx;
 		padding: 0 28rpx;
 		border-radius: 999px;
-		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.5),
 			0 6rpx 20rpx rgba(0, 0, 0, 0.4);
-		color: #16130D;
+		color: #0F1114;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
@@ -823,7 +823,7 @@
 		width: 6rpx;
 		height: 26rpx;
 		border-radius: 4rpx;
-		background: linear-gradient(180deg, #F3DFB3, #C7A76B);
+		background: linear-gradient(180deg, #AAE4EF, #70A0C2);
 		transform: translateY(-50%);
 	}
 
@@ -867,14 +867,14 @@
 	}
 
 	.vip-panel-tab.active {
-		background: linear-gradient(180deg, #E8D1A3 0%, #C7A76B 100%);
+		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.55),
 			0 6rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
 	.vip-panel-tab.active text {
-		color: #16130D;
+		color: #0F1114;
 		font-weight: 800;
 	}
 
@@ -1042,8 +1042,8 @@
 	}
 
 	.condition-met-card {
-		border-color: rgba(212, 180, 117, 0.28);
-		background: rgba(212, 180, 117, 0.1);
+		border-color: rgba(122, 172, 207, 0.28);
+		background: rgba(122, 172, 207, 0.1);
 	}
 
 	.condition-met-card .condition-value {
@@ -1058,9 +1058,9 @@
 		justify-content: center;
 		height: 48rpx;
 		padding: 0 20rpx;
-		border: 2rpx solid rgba(212, 180, 117, 0.32);
+		border: 2rpx solid rgba(122, 172, 207, 0.32);
 		border-radius: 999px;
-		background: rgba(212, 180, 117, 0.1);
+		background: rgba(122, 172, 207, 0.1);
 	}
 
 	.condition-action text {
@@ -1070,7 +1070,7 @@
 	}
 
 	.condition-action:active {
-		background: rgba(212, 180, 117, 0.18);
+		background: rgba(122, 172, 207, 0.18);
 	}
 
 	.privilege-grid {
@@ -1147,7 +1147,7 @@
 		width: 34rpx;
 		height: 34rpx;
 		border-radius: 10rpx;
-		background: rgba(212, 180, 117, 0.12);
+		background: rgba(122, 172, 207, 0.12);
 		color: var(--vip-gold);
 		font-size: 23rpx;
 		font-weight: 800;
@@ -1178,9 +1178,9 @@
 
 	.retry-btn {
 		padding: 14rpx 36rpx;
-		border: 2rpx solid rgba(212, 180, 117, 0.32);
+		border: 2rpx solid rgba(122, 172, 207, 0.32);
 		border-radius: 999px;
-		background: rgba(212, 180, 117, 0.1);
+		background: rgba(122, 172, 207, 0.1);
 	}
 
 	.retry-btn text {

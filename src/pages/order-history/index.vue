@@ -7,7 +7,7 @@
 		     那几条带 !important，scoped 样式压不过，换类名是最稳的隔离方式。 -->
 		<view class="rec-header">
 			<button class="rec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#C8B08A"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="rec-copy">
 				<text class="rec-title">{{ $t('orderHistory.title') }}</text>
@@ -438,11 +438,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -460,7 +460,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 
 	.rec-back:active {
@@ -477,7 +477,7 @@
 
 	.rec-title {
 		display: block;
-		color: #E2D4BC;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -487,7 +487,7 @@
 	.rec-sub {
 		display: block;
 		overflow: hidden;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;
@@ -538,19 +538,19 @@
 		justify-content: center;
 		height: 60rpx;
 		padding: 0 22rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		border-radius: 999rpx;
 		background: #0a0a0a;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
 
 	.filter-chip.is-active,
 	.type-chip.is-active {
-		border-color: #d4af37;
-		background: #d4af37;
-		color: #1a1408;
+		border-color: #3F91CC;
+		background: #3F91CC;
+		color: #0C1016;
 	}
 
 	.type-filter-row {
@@ -577,7 +577,7 @@
 		gap: 10rpx;
 		min-width: 0;
 		padding: 22rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 	}
@@ -586,7 +586,7 @@
 	.summary-card.is-profit-positive,
 	.summary-card.is-expense,
 	.summary-card.is-profit-negative {
-		border-color: rgba(212, 175, 55, 0.45);
+		border-color: rgba(63, 145, 204, 0.45);
 		background: #0a0a0a;
 	}
 
@@ -595,7 +595,7 @@
 	}
 
 	.summary-label {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -611,7 +611,7 @@
 
 	.summary-value.is-income,
 	.summary-value.is-profit-positive {
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.summary-value.is-expense {
@@ -654,7 +654,7 @@
 		align-items: center;
 		gap: 18rpx;
 		padding: 22rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 		opacity: 0;
@@ -674,9 +674,9 @@
 
 	.record-icon.is-income,
 	.record-icon.is-expense {
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		background: #111111;
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.record-main {
@@ -694,7 +694,7 @@
 	.record-title {
 		flex: 1;
 		min-width: 0;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1.2;
@@ -713,7 +713,7 @@
 
 	.record-amount.is-income,
 	.record-amount.is-success-amount {
-		color: #f6d98a;
+		color: #82E0F2;
 	}
 
 	.record-amount.is-expense,
@@ -783,13 +783,13 @@
 	}
 
 	.status-badge.is-pending {
-		border-color: rgba(255, 193, 7, 0.28);
-		background: rgba(255, 193, 7, 0.14);
+		border-color: rgba(19, 150, 243, 0.28);
+		background: rgba(19, 150, 243, 0.14);
 	}
 
 	.status-badge.is-reviewing {
-		border-color: rgba(255, 171, 64, 0.34);
-		background: rgba(255, 171, 64, 0.15);
+		border-color: rgba(74, 174, 245, 0.34);
+		background: rgba(74, 174, 245, 0.15);
 	}
 
 	.status-badge.is-success {
@@ -809,11 +809,11 @@
 	}
 
 	.is-pending .status-text {
-		color: #ffd700;
+		color: #0D93F2;
 	}
 
 	.is-reviewing .status-text {
-		color: #ffb347;
+		color: #50B1F6;
 	}
 
 	.is-success .status-text {
@@ -849,19 +849,19 @@
 		width: 130rpx;
 		height: 130rpx;
 		border-radius: 0;
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		background: #0a0a0a;
 	}
 
 	.empty-svg-icon {
 		font-size: 56px;
-		color: #f6d98a;
+		color: #82E0F2;
 		line-height: 1;
 	}
 
 	.empty-title {
 		margin-top: 24rpx;
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 30rpx;
 		font-weight: 900;
 	}
@@ -877,8 +877,8 @@
 		margin-top: 26rpx;
 		padding: 18rpx 34rpx;
 		border-radius: 999rpx;
-		background: #d4af37;
-		color: #1a1408;
+		background: #3F91CC;
+		color: #0C1016;
 		font-size: 24rpx;
 		font-weight: 900;
 	}
@@ -891,7 +891,7 @@
 
 	.skeleton-card {
 		padding: 24rpx;
-		border: 1px solid rgba(212, 175, 55, 0.45);
+		border: 1px solid rgba(63, 145, 204, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 	}

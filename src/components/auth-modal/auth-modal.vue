@@ -650,14 +650,14 @@
 		border-style: solid !important;
 		border-width: 1px 1px 0 1px !important;
 		/* 半透明磨砂：透出遮罩模糊后的页面光影，金色描边点亮轮廓（对齐首页卡片语言） */
-		border-color: rgba(212, 175, 55, 0.30) !important;
+		border-color: rgba(63, 145, 204, 0.30) !important;
 		border-radius: calc(52 * var(--u-rpx)) calc(52 * var(--u-rpx)) 0 0 !important;
 		border-image: none !important;
 		/* 顶部透、底部实：上缘透出被模糊的页面光影（玻璃感），
 		   内容密集的下半段保持足够不透明度保证可读性 */
 		background-color: transparent !important;
 		background-image:
-			radial-gradient(120% 58% at 50% -12%, rgba(212, 175, 55, 0.085) 0%, rgba(212, 175, 55, 0) 60%),
+			radial-gradient(120% 58% at 50% -12%, rgba(63, 145, 204, 0.085) 0%, rgba(63, 145, 204, 0) 60%),
 			linear-gradient(180deg, rgba(24, 24, 28, 0.50) 0%, rgba(8, 8, 10, 0.76) 55%, rgba(5, 5, 7, 0.88) 100%) !important;
 		/* 模糊在 .auth-layer 上做了一层，这里不再叠 backdrop-filter（iOS 双层会黑屏） */
 		backdrop-filter: none;
@@ -665,7 +665,7 @@
 		box-shadow:
 			0 -24px 60px rgba(0, 0, 0, 0.5),
 			inset 0 1px 0 rgba(255, 255, 255, 0.14),
-			inset 0 0 0 1px rgba(212, 175, 55, 0.05) !important;
+			inset 0 0 0 1px rgba(63, 145, 204, 0.05) !important;
 		animation: authSheetUp 280ms cubic-bezier(0.2, 0.82, 0.25, 1) both;
 	}
 
@@ -741,12 +741,12 @@
 	}
 
 	.auth-brand-name {
-		color: #FFF6E2;
+		color: #D5F7FE;
 		font-size: calc(72 * var(--u-rpx));
 		font-weight: 900;
 		letter-spacing: calc(2 * var(--u-rpx));
 		line-height: 1.05;
-		text-shadow: 0 0 calc(24 * var(--u-rpx)) rgba(212, 175, 55, 0.28);
+		text-shadow: 0 0 calc(24 * var(--u-rpx)) rgba(63, 145, 204, 0.28);
 		background-image: none;
 		-webkit-background-clip: initial;
 		background-clip: initial;
@@ -768,7 +768,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: calc(12 * var(--u-rpx));
 		background: rgba(255, 255, 255, 0.07);
-		color: #E5D4B3;
+		color: #ABD8E0;
 		font-size: calc(20 * var(--u-rpx));
 		font-weight: 700;
 		letter-spacing: calc(2 * var(--u-rpx));
@@ -1210,7 +1210,7 @@
 	}
 
 	.auth-switch-link {
-		color: #FFD66E;
+		color: #67E2FB;
 		font-size: calc(24 * var(--u-rpx));
 		font-weight: 700;
 		line-height: 1.4;
@@ -1248,7 +1248,7 @@
 		margin-left: calc(10 * var(--u-rpx));
 		padding: calc(2 * var(--u-rpx)) calc(10 * var(--u-rpx));
 		border-radius: calc(8 * var(--u-rpx));
-		background: #E5D4B3;
+		background: #ABD8E0;
 		color: #1A1B1E;
 		font-size: calc(22 * var(--u-rpx));
 		font-weight: 700;
@@ -1373,12 +1373,12 @@
 		/* 与登录卡同一套玻璃皮肤：半透明磨砂面 + 香槟金描边，去掉  图片花边。
 		   原来 24rpx 的 border 兼作内缩，改用等量 padding 保持内容位置不变 */
 		padding: calc(24 * var(--u-rpx));
-		border: 1px solid rgba(212, 175, 55, 0.30);
+		border: 1px solid rgba(63, 145, 204, 0.30);
 		border-top-left-radius: 20px;
 		border-top-right-radius: 20px;
 		background-color: transparent;
 		background-image:
-			radial-gradient(120% 58% at 50% -12%, rgba(212, 175, 55, 0.085) 0%, rgba(212, 175, 55, 0) 60%),
+			radial-gradient(120% 58% at 50% -12%, rgba(63, 145, 204, 0.085) 0%, rgba(63, 145, 204, 0) 60%),
 			linear-gradient(180deg, rgba(22, 22, 26, 0.72) 0%, rgba(7, 7, 9, 0.90) 60%, rgba(4, 4, 6, 0.95) 100%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -24px 60px rgba(0, 0, 0, 0.5);
 	}

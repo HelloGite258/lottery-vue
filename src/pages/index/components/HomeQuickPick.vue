@@ -941,7 +941,7 @@
 	.sheet-tabs { display: flex; gap: 4rpx; margin: 0 28rpx 20rpx; padding: 6rpx; border: 1rpx solid rgba(var(--th-ink-rgb), 0.1); border-radius: 16rpx; background: rgba(var(--th-ink-rgb), 0.045); }
 	.sheet-tab { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: 58rpx; border: 1rpx solid transparent; border-radius: 11rpx; background: transparent; color: rgba(var(--th-tx-rgb), 0.62); font-size: 25rpx; font-weight: 800; }
 	.sheet-tab.active { background: rgba(var(--th-accent-rgb), 0.2); border-color: rgba(var(--th-accent-rgb), 0.48); color: var(--th-accent); }
-	.mode-top-hot { position: absolute; top: -10rpx; right: 10rpx; display: flex; align-items: center; justify-content: center; gap: 3rpx; height: 34rpx; padding: 0 13rpx 0 9rpx; border-radius: 999rpx; background: linear-gradient(135deg, #ff8a2b, #e8302c); box-shadow: 0 3rpx 10rpx rgba(232, 48, 44, 0.35); }
+	.mode-top-hot { position: absolute; top: -10rpx; right: 10rpx; display: flex; align-items: center; justify-content: center; gap: 3rpx; height: 34rpx; padding: 0 13rpx 0 9rpx; border-radius: 999rpx; background: linear-gradient(135deg, #36A5F4, #e8302c); box-shadow: 0 3rpx 10rpx rgba(232, 48, 44, 0.35); }
 	.mode-top-hot-icon { flex-shrink: 0; }
 	.mode-top-hot-text { color: #fff; font-size: 19rpx; font-weight: 950; letter-spacing: 0.04em; line-height: 1; }
 	.mode-list { max-height: 62vh; border-top: 1rpx solid rgba(var(--th-steel-rgb), 0.12); }

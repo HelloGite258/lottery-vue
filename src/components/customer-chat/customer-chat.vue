@@ -344,7 +344,7 @@
 		box-sizing: border-box;
 		border-radius: 22px 22px 0 0;
 		background: linear-gradient(180deg, #161619 0%, #0B0B0D 100%);
-		border-top: 1px solid rgba(223, 199, 158, 0.28);
+		border-top: 1px solid rgba(151, 207, 218, 0.28);
 		box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85);
 		overflow: hidden;
 		animation: chatSheetUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -362,7 +362,7 @@
 		height: 4px;
 		margin: 0 auto 12px;
 		border-radius: 2px;
-		background: linear-gradient(90deg, #A88B5B 0%, #DFC79E 100%);
+		background: linear-gradient(90deg, #5F87A4 0%, #97CFDA 100%);
 		opacity: 0.7;
 	}
 
@@ -389,15 +389,15 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: #DFC79E;
+		color: #97CFDA;
 	}
 
 	.chat-head-avatar {
 		width: 40px;
 		height: 40px;
 		border-radius: 12px;
-		background: radial-gradient(120% 120% at 20% 15%, #2C2A26 0%, #141416 100%);
-		border: 1px solid rgba(223, 199, 158, 0.35);
+		background: radial-gradient(120% 120% at 20% 15%, #27292B 0%, #141416 100%);
+		border: 1px solid rgba(151, 207, 218, 0.35);
 	}
 
 	.chat-headset {
@@ -426,7 +426,7 @@
 	}
 
 	.chat-title {
-		color: #F3E5D0;
+		color: #C6E8EF;
 		font-size: 15px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -435,9 +435,9 @@
 	.chat-vip {
 		padding: 1px 6px;
 		border-radius: 5px;
-		background: rgba(212, 175, 115, 0.15);
-		border: 1px solid rgba(212, 175, 115, 0.35);
-		color: #DFC79E;
+		background: rgba(120, 171, 207, 0.15);
+		border: 1px solid rgba(120, 171, 207, 0.35);
+		color: #97CFDA;
 		font-size: 10px;
 		font-weight: 700;
 		line-height: 1.4;
@@ -456,7 +456,7 @@
 	}
 
 	.chat-status-text {
-		color: #9E9281;
+		color: #82929D;
 		font-size: 12px;
 		line-height: 1.2;
 	}
@@ -471,7 +471,7 @@
 		border-radius: 10px;
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid rgba(255, 255, 255, 0.08);
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 
 	.chat-close-svg {
@@ -500,7 +500,7 @@
 	.chat-time-divider {
 		display: block;
 		text-align: center;
-		color: #6E6559;
+		color: #5A656D;
 		font-size: 11px;
 		line-height: 1.2;
 	}
@@ -522,8 +522,8 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 9px;
-		background: #1E1D1B;
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		background: #1C1C1D;
+		border: 1px solid rgba(120, 171, 207, 0.28);
 	}
 
 	.msg-bubble {
@@ -537,14 +537,14 @@
 	.msg-user .msg-bubble {
 		padding: 11px 14px;
 		border-radius: 14px 4px 14px 14px;
-		background: linear-gradient(135deg, #DFC79E 0%, #B0915E 100%);
+		background: linear-gradient(135deg, #97CFDA 0%, #628DAC 100%);
 		border: 0;
-		box-shadow: 0 4px 12px rgba(176, 145, 94, 0.2);
+		box-shadow: 0 4px 12px rgba(98, 141, 172, 0.2);
 	}
 
 	.msg-text {
 		display: block;
-		color: #EFE6D8;
+		color: #CFE6EA;
 		font-size: 14px;
 		font-weight: 400;
 		line-height: 1.55;
@@ -552,7 +552,7 @@
 	}
 
 	.msg-user .msg-text {
-		color: #141311;
+		color: #121213;
 		font-weight: 500;
 		line-height: 1.5;
 	}
@@ -567,12 +567,12 @@
 	.chat-faq-chip {
 		padding: 6px 12px;
 		border-radius: 9px;
-		background: rgba(212, 175, 115, 0.06);
-		border: 1px solid rgba(212, 175, 115, 0.24);
+		background: rgba(120, 171, 207, 0.06);
+		border: 1px solid rgba(120, 171, 207, 0.24);
 	}
 
 	.chat-faq-text {
-		color: #DFC79E;
+		color: #97CFDA;
 		font-size: 12px;
 		line-height: 1.3;
 	}
@@ -602,7 +602,7 @@
 		outline: none;
 		background: #0D0D0F;
 		box-shadow: none;
-		color: #F3E5D0;
+		color: #C6E8EF;
 		font-size: 14px;
 		font-weight: 400;
 		line-height: 40px;
@@ -612,7 +612,7 @@
 
 	.chat-input-placeholder,
 	.chat-input::placeholder {
-		color: #6E6559;
+		color: #5A656D;
 		opacity: 1;
 	}
 
@@ -624,24 +624,24 @@
 		height: 40px;
 		padding: 0 18px;
 		border-radius: 11px;
-		border: 1px solid rgba(212, 175, 115, 0.25);
-		background: rgba(212, 175, 115, 0.12);
+		border: 1px solid rgba(120, 171, 207, 0.25);
+		background: rgba(120, 171, 207, 0.12);
 	}
 
 	.chat-send.is-ready {
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		border-color: rgba(255, 240, 210, 0.35);
+		background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
+		border-color: rgba(198, 244, 254, 0.35);
 	}
 
 	.chat-send-text {
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1;
 	}
 
 	.chat-send.is-ready .chat-send-text {
-		color: #141311;
+		color: #121213;
 	}
 
 	@keyframes chatMaskIn {

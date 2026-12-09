@@ -39,12 +39,6 @@
 						</svg>
 						<view v-if="unreadMessageCount > 0" class="lobby-bell-dot"></view>
 					</view>
-					<view class="lobby-bell" :aria-label="$t('chat.title')" @tap="goChat">
-						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-						</svg>
-						<view v-if="chatUnreadTotal > 0" class="lobby-bell-badge">{{ chatUnreadTotal > 99 ? '99+' : chatUnreadTotal }}</view>
-					</view>
 					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
 						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -182,7 +176,6 @@
 								<image class="lobby-action-art" src="/static/home/tris.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
 									<text class="lobby-action-title">{{ $t('home.lobby.playTris') }}</text>
-									<text v-if="trisCountdownText" class="lobby-action-count">{{ trisCountdownText }}</text>
 									<text class="lobby-action-sub">{{ $t('home.lobby.playTrisSub') }}</text>
 									<view class="lobby-action-cta">
 										<text>{{ $t('home.lobby.playTrisCta') }}</text>
@@ -194,7 +187,6 @@
 								<image class="lobby-action-art is-chip" src="/static/home/chispazo.png" mode="aspectFit"></image>
 								<view class="lobby-action-copy">
 									<text class="lobby-action-title">{{ $t('home.lobby.playHispazoo') }}</text>
-									<text v-if="chisHomeCountdownText" class="lobby-action-count">{{ chisHomeCountdownText }}</text>
 									<text class="lobby-action-sub">{{ $t('home.lobby.playHispazooSub') }}</text>
 									<view class="lobby-action-cta">
 										<text>{{ $t('home.lobby.playHispazooCta') }}</text>
@@ -206,7 +198,7 @@
 
 						<view v-if="lobbyPopularCards.length" class="lobby-trend">
 							<view class="lobby-trend-head">
-								<svg-icon class="lobby-trend-ico" name="coins" :size="28" color="#f0c14b" />
+								<svg-icon class="lobby-trend-ico" name="coins" :size="28" color="#53AAE8" />
 								<text class="lobby-trend-title">{{ $t('home.lobby.trending') }}</text>
 							</view>
 							<view class="lobby-trend-viewport">
@@ -376,41 +368,12 @@
 
 						<!-- TRIS 中奖播报：夹在「热门游戏」与第一个品牌游戏分区之间，竖向无缝滚动。
 						     两份数据首尾相接（v-for copy 0/1 + translateY -50%），滚到底不会露白 -->
-						<view v-if="trisWinFeed.length" class="tw-card">
-							<view class="tw-head">
-								<view class="tw-head-left">
-									<view class="tw-live-dot"></view>
-									<text class="tw-title">{{ $t('home.lobby.trisWinTitle') }}</text>
-								</view>
-								<text class="tw-sub">{{ $t('home.lobby.trisWinSub') }}</text>
-							</view>
-							<view class="tw-viewport">
-								<!-- 中奖播报恢复常驻匀速滚动（节拍式「一跳一跳」观感太差）：
-								     CSS transform 动画走合成层，两份数据首尾相接，走到 -50% 无痕回到 0 -->
-								<view class="tw-track" :style="{ animationDuration: trisWinScrollDuration }">
-									<view v-for="copy in [0, 1]" :key="'tw-copy-' + copy" class="tw-group">
-										<view
-											v-for="row in trisWinFeed"
-											:key="`tw-${copy}-${row.id}`"
-											class="tw-row"
-										>
-											<image class="tw-avatar" :src="row.avatar" mode="aspectFill"></image>
-											<view class="tw-copy">
-												<text class="tw-user">{{ row.user }}</text>
-												<text class="tw-meta">{{ $t('bet.chip.' + row.chipKey) }} · {{ row.period }}</text>
-											</view>
-											<text class="tw-amount">{{ row.amountText }}</text>
-										</view>
-									</view>
-								</view>
-							</view>
-						</view>
 
 						<!-- 游戏分类先隐藏，代码保留。优先用品牌接口的 gameCategoryList，无数据时退回固定五项
 						<view class="lobby-section">
 							<view class="lobby-section-head">
 								<view class="lobby-section-title">
-									<svg-icon class="lobby-section-ico is-gold" name="game-mode" :size="34" color="#D4AF37" />
+									<svg-icon class="lobby-section-ico is-gold" name="game-mode" :size="34" color="#3F91CC" />
 									<text>{{ $t('home.lobby.gameCategories') }}</text>
 								</view>
 								<text class="lobby-more is-link" @tap="openAllSlotGames()">{{ $t('home.lobby.viewAll') }}</text>
@@ -724,23 +687,20 @@
 	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames, getGiftList } from '@/api/promotions.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 	import { loadHomeActivities as loadSharedHomeActivities } from '@/utils/home-activities.js'
-	import { getLiveStream, queryPeriodWinSummary } from '@/api/draw-schedule.js'
 	import { navigateAppTab, takeHomeActiveTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
-	import { getUnreadTotal, bindUnread, setActiveChatSession, refreshChatUnread } from '@/utils/chat-notification.js'
 	import { findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
-	import { queryChispazoCountdown } from '@/api/chispazo.js'
 	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
 	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
 	import { preloadFirstDepositAssets } from '@/utils/first-deposit-assets.js'
 	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
 	import { preloadLossReliefAssets } from '@/utils/loss-relief-assets.js'
 	import { preloadBettingWheelAssets } from '@/utils/betting-wheel-assets.js'
-	import { appStore, subscribeGameBaseSet, subscribeGameBetConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
+	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
 	import { buildSocialChannels, normalizeSocialUrl } from '@/utils/social-channels.js'
 	import { attachPcHScroll } from '@/utils/pc-hscroll.js'
 	import HomeNoticeBar from '@/components/home-notice-bar/home-notice-bar.vue'
@@ -752,7 +712,6 @@
 	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
-	import { queryTrisWinners } from '@/api/winner.js'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
 		{ key: 'fc', title: 'FC', src: '/static/pipai/fc.avif' },
@@ -885,14 +844,7 @@
 				decorBeat: true,
 				currentTime: Date.now(),
 				// 首页 CHISPAZO 入口卡倒计时：复用 /chispazo/countdown，状态机同开奖历史页
-				chisHomeBatchNo: '',
-				chisHomeRemain: null,
-				chisHomeDrawStatus: null,
-				chisHomeResultNumbers: '',
-				_chisHomeDeadline: 0,
-				_chisHomeLoading: false,
 				liveBetTimeNow: Date.now(),
-				previousCountdownDisplay: [],
 				liveBetTimer: null,
 				liveBets: [],
 				liveBetDetailVisible: false,
@@ -958,8 +910,6 @@
 				homeSideAdRestoreTimer: null,
 				// 回到顶部按钮：滚过首屏才显示
 				homeBackTopVisible: false,
-				// TRIS 中奖播报（热门游戏与品牌分区之间的滚动条），数据来自 /lotteryWinner/recent
-				trisWinFeed: [],
 				firstDepositPopupVisible: false,
 				firstDepositPopupDismissed: false,
 				// 签到活动弹层（点活动横幅就地滑出，不跳页）
@@ -971,22 +921,8 @@
 				bettingWheelPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
-				unsubscribeGameBetConfig: null,
-				activeDrawName: '',
-				drawStableStateMap: {},
-				drawTabTouched: false,
-				drawHubTabScrollLeft: 0,
-				drawHubTabScrollIntoView: '',
-				drawSlideDirection: 'next',
-				currentResultExpanded: false,
-				previousResultExpanded: false,
-				periodWinSummaryMap: {},
-				periodWinSummaryLoadingMap: {},
-				periodWinSummaryRequestedMap: {},
-				liveStreamUrl: '',
 				unreadMessageCount: 0,
 				customerChatUnread: false,
-				chatUnreadTotal: 0,
 				registerBonusAmount: 0,
 				showRegisterWheel: false
 			}
@@ -1016,43 +952,6 @@
 					this.tryOpenFirstDepositPopupAfterAuth()
 				}
 			},
-			'homeData.todayDraws': {
-				immediate: true,
-				handler(draws) {
-					if (!Array.isArray(draws) || !draws.length) return
-					this.rememberDrawStableStates(draws)
-					const defaultDraw = this.getDefaultDrawSchedule(draws)
-					if (!defaultDraw) return
-					if (!this.drawTabTouched) {
-						this.setActiveDrawName(defaultDraw.name, false)
-						return
-					}
-					const exists = draws.some((draw) => draw.name === this.activeDrawName)
-					if (!exists) {
-						this.drawTabTouched = false
-						this.setActiveDrawName(defaultDraw.name, false)
-					}
-				}
-			},
-			activeDrawResultKey: {
-				immediate: true,
-				handler(key) {
-					if (!key) return
-					this.handleActiveDrawResultSeen(key)
-				}
-			},
-			activeJackpotAmountRaw: {
-				immediate: true,
-				handler(value, oldValue) {
-					this.syncJackpotDisplay(value, oldValue)
-				}
-			},
-			activeJoinCountRaw: {
-				immediate: true,
-				handler(value, oldValue) {
-					this.syncParticipantDisplay(value, oldValue)
-				}
-			}
 		},
 		computed: {
 			siteName() {
@@ -1129,12 +1028,6 @@
 				// 横卡比原来的竖版卡宽（396rpx/张 → 226rpx/张），系数同步放大，滚动速度观感不变
 				return `${(count * 6.2).toFixed(1)}s`
 			},
-			// 中奖播报轨道：常驻匀速滚动的时长，按行数线性放大（每行约 3.2s），
-			// 行数变化时速度观感不变。轨道里放两份数据，滚完一整份正好 -50%，循环无痕。
-			trisWinScrollDuration() {
-				const count = Math.max((this.trisWinFeed || []).length, 1)
-				return `${(count * 3.2).toFixed(1)}s`
-			},
 			visiblePopularCards() {
 				const cards = this.popularGameList || []
 				const total = Math.max(1, Math.ceil(cards.length / LOBBY_PAGE_SIZE))
@@ -1155,66 +1048,8 @@
 			},
 			// 把标题里品牌名 TRIS 的末尾 S 拆出来，单独渲染成货币符号（呼应 TRIS logo 的 $ 造型）。
 			// 按 TRIS 拆而不是按最后一个字符：三种语言的标题位置不同（西语在结尾、中文在开头）
-			drawHubTitleParts() {
-				const raw = String(this.$t('home.todayDraws') || '')
-				const index = raw.lastIndexOf('TRIS')
-				if (index === -1) return { before: raw, after: '', hasBrand: false }
-				return { before: raw.slice(0, index + 3), after: raw.slice(index + 4), hasBrand: true }
-			},
 			// 开奖横幅上的赔率：取 gameBetConfig 里 Directa 5 的 prizeRate。
 			// 用 findLiveBetConfig 而不是自己 find()，因为配置里有分组嵌套，它会递归找
-			directa5RateText() {
-				const config = findLiveBetConfig(this.liveGameBetConfig, 'DIRECTA_5')
-				const rate = Number(config && config.prizeRate) || 0
-				if (!rate) return ''
-				return `$${rate.toLocaleString('en-US')} x $1`
-			},
-			drawHubPrizeText() {
-				const config = findLiveBetConfig(this.liveGameBetConfig, 'DIRECTA_5')
-				const rate = Number(config && config.prizeRate) || 0
-				if (!rate) return ''
-				return `$${rate.toLocaleString('en-US')}`
-			},
-			drawHubCountdownText() {
-				if (this.activeDrawIsDrawing) return this.$t('home.drawHub.drawingLabel')
-				if (this.activeDrawHasResult) return this.nextDrawClockText || '--:--'
-				const parts = this.countdownDisplay || []
-				if (!parts.length) return '--:--:--'
-				return parts.map((item) => item.value).join(':')
-			},
-			drawBoardClockLabel() {
-				if (this.activeDrawHasResult) return this.$t('home.drawHub.currentDraw')
-				if (this.activeDrawIsDrawing) return this.$t('home.drawHub.drawingLabel')
-				return this.$t('home.drawHub.nextIn')
-			},
-			drawHubBoard() {
-				if (this.activeDrawHasResult && this.activeDrawDisplayNumbers.length) {
-					return {
-						kind: 'current',
-						numbers: this.activeDrawDisplayNumbers,
-						mp: this.activeDrawDisplayMp,
-						rolling: this.resultRolling
-					}
-				}
-				const previous = this.activePreviousResult && this.activePreviousResult.numbers
-				if (Array.isArray(previous) && previous.length) {
-					return {
-						kind: 'previous',
-						numbers: previous,
-						mp: this.activePreviousResult.mpResult,
-						rolling: false
-					}
-				}
-				if (Array.isArray(this.luckyNumbers) && this.luckyNumbers.length) {
-					return {
-						kind: 'lucky',
-						numbers: this.luckyNumbers,
-						mp: this.luckyMpResult,
-						rolling: this.luckyRolling
-					}
-				}
-				return { kind: 'empty', numbers: ['-', '-', '-', '-', '-'], mp: null, rolling: false }
-			},
 			telegramSupportUrl() {
 				return String(this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.telegram_server || '').trim()
 			},
@@ -1254,188 +1089,7 @@
 				return buildSocialChannels(this.gameBaseSet && this.gameBaseSet.base)
 					.filter((item) => this.dismissedSocialKeys.indexOf(item.key) === -1)
 			},
-			drawHubSchedules() {
-				return Array.isArray(this.homeData.todayDraws) ? this.homeData.todayDraws : []
-			},
-			activeDrawSchedule() {
-				const draws = this.drawHubSchedules
-				const found = draws.find((draw) => draw.name === this.activeDrawName)
-				const nextDraw = this.homeData.nextDraw || {}
-				return found || draws.find((draw) => draw.name === nextDraw.name) || nextDraw
-			},
-			activeJackpotAmountRaw() {
-				const raw = this.activeDrawSchedule && this.activeDrawSchedule.jackpotAmount != null
-					? this.activeDrawSchedule.jackpotAmount
-					: (this.homeData.jackpot && this.homeData.jackpot.rawAmount)
-				const amount = Number(raw)
-				return Number.isFinite(amount) ? amount : null
-			},
-			activeJoinCountRaw() {
-				const raw = this.activeDrawSchedule && this.activeDrawSchedule.todayJoinCount != null
-					? this.activeDrawSchedule.todayJoinCount
-					: ((this.homeData.jackpot && this.homeData.jackpot.todayJoinCount) || this.jackpotParticipants)
-				const count = Number(raw)
-				return Number.isFinite(count) ? count : 0
-			},
-			activePreviousResult() {
-				return {
-					numbers: [],
-					...(this.homeData.previousResult || {}),
-					...(this.activeDrawSchedule.previousResult || {})
-				}
-			},
-			activeDrawCurrentNumbers() {
-				const numbers = this.activeDrawSchedule && this.activeDrawSchedule.resultNumbers
-				if (Array.isArray(numbers) && numbers.length) return numbers
-				const cached = this.getDrawStableState(this.activeDrawSchedule)
-				return cached && Array.isArray(cached.resultNumbers) ? cached.resultNumbers : []
-			},
-			activeDrawCurrentMp() {
-				const draw = this.activeDrawSchedule || {}
-				if (Array.isArray(draw.resultNumbers) && draw.resultNumbers.length) {
-					return Boolean(draw.resultMp)
-				}
-				const cached = this.getDrawStableState(draw)
-				return cached && cached.hasResult ? Boolean(cached.resultMp) : Boolean(draw.resultMp)
-			},
-			activeCurrentResultStats() {
-				const draw = this.activeDrawSchedule || {}
-				const summary = this.getCachedPeriodWinSummary(draw.issueNo)
-				return {
-					winCount: summary ? summary.winnerCount : draw.winCount,
-					winAmount: summary ? summary.winAmount : draw.winAmount
-				}
-			},
-			activePreviousResultStats() {
-				const previous = this.activePreviousResult || {}
-				const summary = this.getCachedPeriodWinSummary(previous.issueNo)
-				return {
-					winCount: summary ? summary.winnerCount : previous.winCount,
-					winAmount: summary ? summary.winAmount : previous.winAmount
-				}
-			},
-			activeDrawDisplayNumbers() {
-				return this.resultRolling ? this.resultRollNumbers : this.activeDrawCurrentNumbers
-			},
-			activeDrawDisplayMp() {
-				return this.resultRolling ? this.resultRollMp : this.activeDrawCurrentMp
-			},
-			activeDrawHasResult() {
-				const cached = this.getDrawStableState(this.activeDrawSchedule)
-				return this.activeDrawCurrentNumbers.length > 0 ||
-					!!(this.activeDrawSchedule && this.activeDrawSchedule.hasCurrentResult) ||
-					!!(cached && cached.hasResult)
-			},
-			activeDrawStatusTitle() {
-				if (this.activeDrawHasResult) return this.$t('home.currentDraw')
-				if (this.activeDrawIsDrawing) return this.$t('home.drawingNow')
-				return this.$t('home.nextDrawShort')
-			},
-			activeDrawResultKey() {
-				if (!this.activeDrawHasResult) return ''
-				const draw = this.activeDrawSchedule || {}
-				const issue = draw.issueNo || draw.periodNo || ''
-				const name = draw.name || ''
-				return [name, issue, this.activeDrawCurrentNumbers.join(''), this.activeDrawCurrentMp ? '1' : '0']
-					.filter(Boolean)
-					.join(':')
-			},
-			activeDrawIsDrawing() {
-				if (this.activeDrawHasResult) return false
-				const draw = this.activeDrawSchedule || {}
-				const cached = this.getDrawStableState(draw)
-				return this.isDrawDrawingState(draw) || !!(cached && cached.isDrawing)
-			},
-			countdownDisplay() {
-				const nextDraw = this.activeDrawSchedule
-				if (!nextDraw || !nextDraw.nextDrawTime) return []
-
-				const diff = nextDraw.nextDrawTime - this.currentTime
-				if (diff <= 0) {
-					return [
-						{ label: this.$t('home.hours') || 'HORAS', value: '00' },
-						{ label: this.$t('home.minutes') || 'MIN', value: '00' },
-						{ label: this.$t('home.seconds') || 'SEG', value: '00' }
-					]
-				}
-
-				const hours = Math.floor(diff / (1000 * 60 * 60))
-				const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-				const seconds = Math.floor((diff % (1000 * 60)) / 1000)
-
-				return [
-					{ label: this.$t('home.hours') || 'HORAS', value: hours.toString().padStart(2, '0') },
-					{ label: this.$t('home.minutes') || 'MIN', value: minutes.toString().padStart(2, '0') },
-					{ label: this.$t('home.seconds') || 'SEG', value: seconds.toString().padStart(2, '0') }
-				]
-			},
-			trisCountdownText() {
-				const parts = this.countdownDisplay || []
-				if (!parts.length) return ''
-				if (this.activeDrawIsDrawing || parts.every((item) => item.value === '00')) {
-					return this.$t('home.drawingNow')
-				}
-				return parts.map((item) => item.value).join(':')
-			},
 			// CHISPAZO 入口卡：倒计时 → 摇奖中 → 开奖号码，和开奖历史页同一套状态机
-			chisHomeHasResult() {
-				return Number(this.chisHomeDrawStatus) === 1 && String(this.chisHomeResultNumbers || '').trim().length > 0
-			},
-			chisHomeIsDrawing() {
-				return this.chisHomeRemain === 0 && !this.chisHomeHasResult && !!this.chisHomeBatchNo
-			},
-			chisHomeCountdownText() {
-				if (this.chisHomeIsDrawing) return this.$t('hispazoo.drawingTitle')
-				if (this.chisHomeHasResult) return this.$t('hispazoo.resultTitle')
-				if (this.chisHomeRemain == null || this.chisHomeRemain <= 0) return ''
-				const total = Math.max(0, Math.floor(Number(this.chisHomeRemain) || 0))
-				const pad = (n) => String(n).padStart(2, '0')
-				return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
-			},
-			drawStatusText() {
-				const status = Number(this.activeDrawSchedule.drawStatus)
-				if (status === 0) return this.$t('home.waitDraw')
-				if (status === 1) return this.$t('home.selling')
-				if (status === 2) return this.$t('home.closed')
-				if (status === 3) return this.$t('home.drawing')
-				return ''
-			},
-			isLiveDrawing() {
-				return Number(this.activeDrawSchedule.drawStatus) === 3
-			},
-			todayDrawCount() {
-				return this.drawHubSchedules.length
-			},
-			drawHubTabs() {
-				return this.drawHubSchedules
-			},
-			drawSlideClass() {
-				return this.drawSlideDirection === 'prev' ? 'is-slide-prev' : 'is-slide-next'
-			},
-			nextDrawClockText() {
-				if (this.activeDrawSchedule && this.activeDrawSchedule.time) return this.activeDrawSchedule.time
-				const text = this.nextDrawTimeText || ''
-				return text.split(/\s+/).pop() || ''
-			},
-			nextDrawTimeText() {
-				const nextDraw = this.activeDrawSchedule
-				if (!nextDraw || !nextDraw.nextDrawTime) return ''
-
-				const date = new Date(nextDraw.nextDrawTime)
-				const hours = date.getHours()
-				const minutes = date.getMinutes().toString().padStart(2, '0')
-				const timeStr = `${hours.toString().padStart(2, '0')}:${minutes}`
-
-				let periodKey = ''
-				if (hours >= 0 && hours < 6) periodKey = 'earlyMorning'
-				else if (hours >= 6 && hours < 12) periodKey = 'morning'
-				else if (hours >= 12 && hours < 14) periodKey = 'noon'
-				else if (hours >= 14 && hours < 18) periodKey = 'afternoon'
-				else periodKey = 'tonight'
-
-				const period = this.$t(`home.timePeriods.${periodKey}`)
-				return `${period} ${timeStr}`
-			},
 			howToPlaySteps() {
 				this.__localeVersion
 				return [
@@ -1465,37 +1119,12 @@
 					}
 				]
 			},
-			liveBetItems() {
-				return this.liveBets.map((bet, index) => {
-					const userName = bet.userName || ''
-					return {
-						...bet,
-						maskedUserName: this.maskUserName(userName),
-						avatar: userName.slice(0, 1).toUpperCase() || `${index + 1}`,
-						timeAgo: this.formatLiveBetTime(bet.createdAt)
-					}
-				})
-			},
-			jackpotParticipantsText() {
-				const count = this.activeDrawSchedule && this.activeDrawSchedule.todayJoinCount != null
-					? this.activeDrawSchedule.todayJoinCount
-					: ((this.homeData.jackpot && this.homeData.jackpot.todayJoinCount) || this.jackpotParticipants || 0)
-				return Number(count || 0).toLocaleString('en-US')
-			},
-			jackpotAmountText() {
-				return this.jackpotDisplayChars.length
-					? this.jackpotDisplayChars.join('')
-					: this.getActiveJackpotAmountText()
-			},
 
 		},
 		mounted() {
 			this._homeActive = true
 			this.startGameBaseSetSubscription()
-			this.startGameBetConfigSubscription()
 			this.applyPendingActiveTab()
-			this.loadLiveGameBetConfig()
-			this.loadHomeLiveStream()
 			this.loadHomeActivities()
 			// 三个弹层的素材提前下好：入口都是静态横幅（签到 / 救济金 / 转盘），
 			// 不等活动列表接口。new Image() 不插入 DOM，浏览器按最低优先级排队，
@@ -1509,19 +1138,10 @@
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
 			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
-			this.chatUnreadTotal = getUnreadTotal()
-			setActiveChatSession('')
-			this.offChatUnread = bindUnread((map) => {
-				let total = 0
-				Object.keys(map || {}).forEach((k) => { total += Number(map[k] || 0) })
-				this.chatUnreadTotal = total
-			})
-			this.previousCountdownDisplay = this.cloneCountdownDisplay()
 			// 首页只留一个 1s 主时钟：TRIS/CHISPAZO 倒计时、红包场次、热门在线人数、
 			// 下注时长、装饰节拍全部由它按整秒分频驱动，不再各起一个 setInterval
 			this.startHomeClock()
 			this.loadPopularGames()
-			this.loadTrisWinners()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
@@ -1540,11 +1160,6 @@
 		activated() {
 			this._homeActive = true
 			this.pageVisible = true
-			// 回到首页：聊天页可能还在 keep-alive 里没卸载，这里主动解除「正在看会话」标记，
-			// 否则新消息会被当成"当前正在看"从而不计未读、首页角标永远不出现
-			setActiveChatSession('')
-			// 回到首页立即结算一次未读（不用等下一次 15s 轮询）
-			refreshChatUnread()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
 			this.refreshUnreadMessageCount()
 			// keep-alive 切走时 stopHomeClock 已清掉，切回必须重新拉起，否则倒计时不走秒
@@ -1556,7 +1171,6 @@
 			}
 			this.loadRedMoneyTime()
 			this.loadPopularGames()
-			this.loadTrisWinners()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
@@ -1581,11 +1195,9 @@
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
 			this.stopGameBaseSetSubscription()
-			this.stopGameBetConfigSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
 			if (this.offCustomerUnread) this.offCustomerUnread()
-			if (this.offChatUnread) this.offChatUnread()
 		},
 		beforeUnmount() {
 			this.unbindLobbyBrandSpy()
@@ -1602,10 +1214,8 @@
 			this.stopMetricTextEffects()
 			// this.stopJackpotPool()
 			this.stopGameBaseSetSubscription()
-			this.stopGameBetConfigSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			if (this.offCustomerUnread) this.offCustomerUnread()
-			if (this.offChatUnread) this.offChatUnread()
 		},
 		methods: {
 			/* ── 后台/锁屏性能保护 ──
@@ -1649,35 +1259,6 @@
 			onQuickSheetChange(open) {
 				this.quickSheetOpen = !!open
 				this.$emit('quick-sheet-change', this.quickSheetOpen)
-			},
-			loadHomeLiveStream() {
-				getLiveStream()
-					.then((data) => {
-						this.liveStreamUrl = String(data || '').trim()
-					})
-					.catch(() => {
-						this.liveStreamUrl = ''
-					})
-			},
-			openOfficialLiveStream() {
-				const target = String(this.liveStreamUrl || '').trim()
-				if (!target) return
-
-				// #ifdef H5
-				if (typeof window !== 'undefined' && typeof window.open === 'function') {
-					window.open(target, '_blank', 'noopener,noreferrer')
-					return
-				}
-				// #endif
-
-				// #ifdef APP-PLUS
-				if (typeof plus !== 'undefined' && plus.runtime && typeof plus.runtime.openURL === 'function') {
-					plus.runtime.openURL(target)
-					return
-				}
-				// #endif
-
-				uni.setClipboardData({ data: target })
 			},
 			handleHomeScroll(event) {
 				// scroll-view 的 scroll 事件带 detail.scrollTop（H5 落在内层 .uni-scroll-view 上）
@@ -1975,87 +1556,16 @@
 				// #endif
 				uni.setClipboardData({ data: url })
 			},
-			getDrawStableKey(draw) {
-				if (!draw) return ''
-				const name = draw.name || draw.matchesName || ''
-				const issue = draw.issueNo || draw.periodNo || ''
-				const time = draw.time || draw.drawTime || draw.nextDrawTime || ''
-				return [name, issue || time].filter(Boolean).join(':')
-			},
-			hasDrawResultState(draw) {
-				if (!draw) return false
-				const numbers = Array.isArray(draw.resultNumbers) ? draw.resultNumbers : []
-				return numbers.length > 0 || !!draw.hasCurrentResult
-			},
-			isDrawDrawingState(draw) {
-				if (!draw) return false
-				const status = Number(draw.drawStatus)
-				const nextDrawTime = Number(draw.nextDrawTime)
-				return status === 3 || (Number.isFinite(nextDrawTime) && nextDrawTime > 0 && nextDrawTime <= this.currentTime)
-			},
-			getDrawStableState(draw) {
-				const key = this.getDrawStableKey(draw)
-				return key ? this.drawStableStateMap[key] : null
-			},
-			rememberDrawStableStates(draws) {
-				const nextMap = {}
-				draws.forEach((draw) => {
-					const key = this.getDrawStableKey(draw)
-					if (!key) return
-					const previous = this.drawStableStateMap[key] || {}
-					const numbers = Array.isArray(draw.resultNumbers) ? draw.resultNumbers : []
-					const hasResult = this.hasDrawResultState(draw) || !!previous.hasResult
-					nextMap[key] = {
-						hasResult,
-						isDrawing: hasResult ? false : (this.isDrawDrawingState(draw) || !!previous.isDrawing),
-						resultNumbers: numbers.length ? numbers : (Array.isArray(previous.resultNumbers) ? previous.resultNumbers : []),
-						resultMp: numbers.length ? Boolean(draw.resultMp) : Boolean(previous.resultMp)
-					}
-				})
-				this.drawStableStateMap = nextMap
-			},
-			loadLiveGameBetConfig() {
-				const cached = getCachedGameBetConfig()
-				if (cached !== null) {
-					this.liveGameBetConfig = cached
-					this.liveBets = this.liveBets.map((bet) => normalizeLiveBetAmounts(bet, this.liveGameBetConfig))
-					return
-				}
-				// 走 store 的并发去重，跟首页父级 loadGameBetConfig 共用同一个在途请求
-				refreshGameBetConfig()
-					.then((config) => {
-						this.liveGameBetConfig = config
-						this.liveBets = this.liveBets.map((bet) => normalizeLiveBetAmounts(bet, this.liveGameBetConfig))
-					})
-					.catch(() => {
-						this.liveGameBetConfig = null
-					})
-			},
 			startGameBaseSetSubscription() {
 				this.stopGameBaseSetSubscription()
 				this.unsubscribeGameBaseSet = subscribeGameBaseSet((data) => {
 					this.gameBaseSet = data || {}
 				})
 			},
-			startGameBetConfigSubscription() {
-				this.stopGameBetConfigSubscription()
-				this.unsubscribeGameBetConfig = subscribeGameBetConfig((config) => {
-					this.liveGameBetConfig = config || null
-					if (this.liveGameBetConfig) {
-						this.liveBets = this.liveBets.map((bet) => normalizeLiveBetAmounts(bet, this.liveGameBetConfig))
-					}
-				})
-			},
 			stopGameBaseSetSubscription() {
 				if (typeof this.unsubscribeGameBaseSet === 'function') {
 					this.unsubscribeGameBaseSet()
 					this.unsubscribeGameBaseSet = null
-				}
-			},
-			stopGameBetConfigSubscription() {
-				if (typeof this.unsubscribeGameBetConfig === 'function') {
-					this.unsubscribeGameBetConfig()
-					this.unsubscribeGameBetConfig = null
 				}
 			},
 			normalizeBannerImageUrl(value) {
@@ -2090,102 +1600,6 @@
 					return
 				}
 				navigateToWithProgress({ url: '/withdraw' })
-			},
-			selectDrawHubTab(draw) {
-				if (!draw || !draw.name) return
-				const draws = this.drawHubTabs
-				const currentIndex = draws.findIndex((item) => item.name === this.activeDrawName)
-				const nextIndex = draws.findIndex((item) => item.name === draw.name)
-				if (nextIndex !== -1 && currentIndex !== -1 && nextIndex !== currentIndex) {
-					this.drawSlideDirection = nextIndex > currentIndex ? 'next' : 'prev'
-				}
-				this.drawTabTouched = true
-				this.setActiveDrawName(draw.name, true)
-			},
-			getDefaultDrawSchedule(draws) {
-				const list = Array.isArray(draws) ? draws : []
-				if (!list.length) return null
-
-				// 按接口顺序优先选中“可投注(status < 2)”或“开奖中”且尚无开奖结果的场次。
-				const actionable = list.find((draw) => {
-					const status = Number(draw && draw.drawStatus)
-					return !this.hasDrawResultState(draw) &&
-						(this.isDrawDrawingState(draw) || (Number.isFinite(status) && status < 2))
-				})
-				if (actionable) return actionable
-
-				// 尚未全部开奖时，避免默认落到已有结果的场次。
-				const pending = list.find((draw) => {
-					const status = Number(draw && draw.drawStatus)
-					return !this.hasDrawResultState(draw) && status !== 4 && status !== 5
-				})
-				if (pending) return pending
-
-				// 当前数据集均已开奖时，默认展示第一条已开奖数据。
-				return list.find((draw) => this.hasDrawResultState(draw) || Number(draw && draw.drawStatus) === 4) || list[0]
-			},
-			setActiveDrawName(name, touched) {
-				if (!name) return
-				if (typeof touched === 'boolean') this.drawTabTouched = touched
-				this.activeDrawName = name
-				this.previousResultExpanded = false
-				this.previousCountdownDisplay = this.cloneCountdownDisplay()
-				this.syncDrawHubTabScroll()
-			},
-			getDrawTabId(index) {
-				return `draw-hub-tab-${index}`
-			},
-			syncDrawHubTabScroll() {
-				this.$nextTick(() => {
-					const index = this.drawHubTabs.findIndex((draw) => draw.name === this.activeDrawName)
-					if (index <= 1) {
-						this.drawHubTabScrollIntoView = ''
-						this.drawHubTabScrollLeft = 1
-						this.$nextTick(() => {
-							this.drawHubTabScrollLeft = 0
-						})
-						return
-					}
-
-					this.drawHubTabScrollLeft = 0
-					this.drawHubTabScrollIntoView = this.getDrawTabId(index - 1)
-				})
-			},
-			togglePreviousResultStats() {
-				this.previousResultExpanded = !this.previousResultExpanded
-				if (this.previousResultExpanded) {
-					this.loadPeriodWinSummary(this.activePreviousResult && this.activePreviousResult.issueNo)
-				}
-			},
-			toggleCurrentResultStats() {
-				this.currentResultExpanded = !this.currentResultExpanded
-				if (this.currentResultExpanded) {
-					this.loadPeriodWinSummary(this.activeDrawSchedule && this.activeDrawSchedule.issueNo)
-				}
-			},
-			getCachedPeriodWinSummary(periodNo) {
-				const key = String(periodNo || '')
-				return key ? this.periodWinSummaryMap[key] : null
-			},
-			loadPeriodWinSummary(periodNo) {
-				const key = String(periodNo || '')
-				if (!key) return
-				if (this.periodWinSummaryMap[key] || this.periodWinSummaryLoadingMap[key] || this.periodWinSummaryRequestedMap[key]) return
-				this.$set(this.periodWinSummaryLoadingMap, key, true)
-				this.$set(this.periodWinSummaryRequestedMap, key, true)
-				queryPeriodWinSummary(key)
-					.then((data) => {
-						this.$set(this.periodWinSummaryMap, key, {
-							winnerCount: data && data.winnerCount,
-							winAmount: data && data.winAmount
-						})
-					})
-					.catch(() => {
-						this.$delete(this.periodWinSummaryRequestedMap, key)
-					})
-					.finally(() => {
-						this.$delete(this.periodWinSummaryLoadingMap, key)
-					})
 			},
 			applyPendingActiveTab() {
 				const pendingTab = takeHomeActiveTab()
@@ -2254,9 +1668,6 @@
 			goMessages() {
 				navigateToWithProgress('/messages')
 			},
-			goChat() {
-				navigateToWithProgress('/chat')
-			},
 			onLobbyHeroChange(event) {
 				const current = event && event.detail ? event.detail.current : 0
 				this.lobbyHeroIndex = Number(current) || 0
@@ -2280,10 +1691,6 @@
 			},
 			handleLobbyHero(slide) {
 				if (!slide) return
-				if (slide.action === 'results') {
-					this.handleViewAllResults()
-					return
-				}
 				if (slide.action === 'promos') {
 					this.handleDrawerTabChange('promotions')
 					return
@@ -2320,33 +1727,6 @@
 					return
 				}
 				if (key === 'more') this.openDrawer()
-			},
-			// TRIS 中奖播报：真实中奖明细（后端已按 10 个玩法块过滤、手机号已脱敏）
-			loadTrisWinners() {
-				return queryTrisWinners(12).then((data) => {
-					const list = Array.isArray(data) ? data : []
-					this.trisWinFeed = list
-						.map((row, index) => ({
-							id: row.id || `tris-win-${index}`,
-							avatar: `/static/userAvatar/avatar${Number(row.avatarIndex) || 1}.webp`,
-							user: row.user || '',
-							chipKey: row.chipKey || '',
-							period: row.periodNo ? `#${row.periodNo}` : '',
-							amountText: this.formatTrisWinAmount(row.winAmount)
-						}))
-						.filter((row) => row.user && row.chipKey)
-				}).catch(() => {
-					// 拿不到就整块不显示，不拿演示数据冒充真实中奖
-					this.trisWinFeed = []
-				})
-			},
-			formatTrisWinAmount(value) {
-				const amount = Number(value)
-				if (!Number.isFinite(amount)) return '$0.00'
-				return '$' + amount.toLocaleString('en-US', {
-					minimumFractionDigits: 2,
-					maximumFractionDigits: 2
-				})
 			},
 			loadPopularGames() {
 				// pg2 一次返回全部热门游戏，翻页只切本地列表，不再打接口
@@ -3247,29 +2627,6 @@
 					// Storage failure should not block result rendering.
 				}
 			},
-			handleActiveDrawResultSeen(key) {
-				if (!this.activeDrawHasResult || this.hasResultRollPlayed(key)) return
-				this.startResultRoll(key)
-			},
-			startResultRoll(key) {
-				const finalNumbers = [...this.activeDrawCurrentNumbers]
-				const finalMp = this.activeDrawCurrentMp
-				if (!finalNumbers.length) return
-				this.markResultRollPlayed(key)
-				this.stopResultRoll()
-				this.resultRolling = true
-				this.resultRollNumbers = this.createLuckyNumbers()
-				this.resultRollMp = this.createLuckyMpResult()
-				this.resultRollTimer = setInterval(() => {
-					this.resultRollNumbers = this.createLuckyNumbers()
-					this.resultRollMp = this.createLuckyMpResult()
-				}, 70)
-				this.resultRollStopTimer = setTimeout(() => {
-					this.stopResultRoll()
-					this.resultRollNumbers = finalNumbers
-					this.resultRollMp = finalMp
-				}, 2000)
-			},
 			stopResultRoll() {
 				if (this.resultRollTimer) {
 					clearInterval(this.resultRollTimer)
@@ -3280,12 +2637,6 @@
 					this.resultRollStopTimer = null
 				}
 				this.resultRolling = false
-			},
-			getActiveJackpotAmountText() {
-				if (this.activeJackpotAmountRaw != null) {
-					return this.formatJackpotRawAmount(this.activeJackpotAmountRaw)
-				}
-				return (this.homeData.jackpot && this.homeData.jackpot.amount) || '$0'
 			},
 			formatJackpotRawAmount(value) {
 				const amount = Number(value)
@@ -3544,110 +2895,11 @@
 				this.jackpotDigitRollTimers.forEach((timer) => clearInterval(timer))
 				this.jackpotDigitRollTimers = []
 			},
-			handleAddDrawReminder() {
-				const event = this.buildDrawReminderEvent()
-				if (!event) return
-
-				if (typeof uni.addPhoneCalendar === 'function') {
-					uni.addPhoneCalendar({
-						title: event.title,
-						startTime: Math.floor(event.startTime / 1000),
-						endTime: Math.floor(event.endTime / 1000),
-						alarm: true,
-						alarmOffset: 600,
-						notes: event.notes,
-						success: () => {
-							uni.showToast({
-								title: this.$t('home.reminderAdded') || 'Reminder added',
-								icon: 'success'
-							})
-						},
-						fail: () => {
-							this.saveFallbackReminder(event)
-						}
-					})
-					return
-				}
-
-				this.saveFallbackReminder(event)
-			},
 			handleNextDrawAction() {
 				this.navigateToBet()
 			},
-			onDrawBoardNumbersTap() {
-				const kind = this.drawHubBoard && this.drawHubBoard.kind
-				if (kind === 'current') {
-					this.toggleCurrentResultStats()
-					return
-				}
-				if (kind === 'previous') {
-					this.togglePreviousResultStats()
-					return
-				}
-				if (kind === 'lucky') this.handleLuckyBetAction()
-			},
-			handleLuckyBetAction() {
-				if (this.luckyRolling) return
-				const nextDraw = this.activeDrawSchedule || {}
-				const numbers = this.luckyNumbers.map((num) => Number(num)).filter((num) => Number.isFinite(num))
-				if (numbers.length !== 5) return
-				uni.setStorageSync('LIVE_BET_FOLLOW_PREFILL', {
-					createdAt: Date.now(),
-					source: 'lucky',
-					bet: {
-						playName: this.$t('home.luckyNumbers'),
-						summary: numbers.join(''),
-						tokens: numbers.map((num) => ({ text: `${num}` })),
-						detailLines: [
-							{ label: this.$t('home.betNumber'), value: numbers.join('') },
-							{ label: 'MP', value: this.luckyMpResult ? '✓' : '×' }
-						],
-						source: 'lucky',
-						submitItem: {
-							playCode: 'PACKS',
-							modeKey: 'packs',
-							numbers,
-							positions: [],
-							selectedKeys: [],
-							sumItemKey: '',
-							dragonPositions: [],
-							tigerPositions: [],
-							danRows: [],
-							unposN: null,
-							unposDigits: [],
-							danDigits: [],
-							tuoDigits: [],
-							mergeMode: false,
-							packsQuantities: {
-								DIRECTA_5: 1,
-								DIRECTA_4: 1,
-								DIRECTA_3: 1,
-								PAR_INICIAL: 1,
-								PAR_FINAL: 1,
-								INICIAL: 1,
-								FINAL: 1
-							},
-							basePrizeRef: '',
-							unitAmount: 1,
-							mpAmount: 0,
-							mpAuto: !!this.luckyMpResult,
-							quantity: 1
-						}
-					}
-				})
-				const params = []
-				if (nextDraw.issueNo) params.push(`session=${encodeURIComponent(nextDraw.issueNo)}`)
-				params.push('liveFollow=1')
-				params.push('source=lucky')
-				params.push('mode=PACKS')
-				uni.navigateTo({
-					url: `/tris?${params.join('&')}`
-				})
-			},
 			navigateToBet(extraParams = {}) {
-				const nextDraw = this.activeDrawSchedule || {}
 				const params = []
-				if (nextDraw.issueNo) params.push(`session=${encodeURIComponent(nextDraw.issueNo)}`)
 				Object.keys(extraParams).forEach((key) => {
 					const value = extraParams[key]
 					if (value !== undefined && value !== null && value !== '') {
@@ -3677,29 +2929,6 @@
 						})
 					}
 				})
-			},
-			buildDrawReminderEvent() {
-				const nextDraw = this.activeDrawSchedule || {}
-				const startTime = Number(nextDraw.nextDrawTime)
-				if (!startTime || startTime <= Date.now()) {
-					uni.showToast({
-						title: this.$t('home.reminderUnavailable') || 'No upcoming draw',
-						icon: 'none'
-					})
-					return null
-				}
-
-				const drawName = nextDraw.name || this.$t('home.nextDraw')
-				const issueText = nextDraw.issueNo ? this.$t('home.issueNo', { issue: nextDraw.issueNo }) : ''
-				const title = `${drawName} ${this.$t('home.nextDraw')}`
-				const notes = [issueText, this.$t('home.reminderNote')].filter(Boolean).join(' ')
-
-				return {
-					title,
-					notes,
-					startTime,
-					endTime: startTime + 15 * 60 * 1000
-				}
 			},
 			saveFallbackReminder(event) {
 				try {
@@ -3788,7 +3017,6 @@
 				this.stopHomeClock()
 				this._clockTick = 0
 				// 进场先对齐 CHISPAZO 剩余秒数（只发一次请求，之后本地走秒）
-				this.startChisHomeCountdown()
 				this.runDecorBeat()
 				this.onHomeClockTick()
 				this.homeClockTimer = setInterval(() => this.onHomeClockTick(), 1000)
@@ -3804,9 +3032,7 @@
 			onHomeClockTick() {
 				if (!this.pageVisible) return
 				const tick = (this._clockTick = (this._clockTick || 0) + 1)
-				this.previousCountdownDisplay = this.cloneCountdownDisplay()
 				this.currentTime = Date.now()
-				this.tickChisHomeRemain()
 				this.tickRedMoneyClock()
 				// 热门在线人数：3s 抖动一次（原来的 2.6s 不是整秒，无法并入同一时钟）
 				if (tick % 3 === 0) this.tickPopularOnlineCounts()
@@ -3815,74 +3041,7 @@
 				// 装饰节拍：每 7s 一拍（转盘 / 签到角标 / 红点光圈 / 中奖播报推进）
 				if (tick % 7 === 0) this.runDecorBeat()
 			},
-			tickChisHomeRemain() {
-				if (this.chisHomeRemain == null || this.chisHomeRemain <= 0 || !this._chisHomeDeadline) return
-				this.chisHomeRemain = Math.max(0, Math.ceil((this._chisHomeDeadline - Date.now()) / 1000))
-			},
 
-			/* ── 首页 CHISPAZO 入口卡倒计时 ──
-			   进入 / 切回首页时用服务器 remainSeconds 校准一次，之后本地每秒走秒；
-			   不再按状态定时轮询接口，停留期间的跨期更新交给下次进入/切回。 */
-			// 只做一次性对齐（拉接口 + 记 deadline），走秒由主时钟的 tickChisHomeRemain 负责
-			startChisHomeCountdown() {
-				this.loadChisHomeCountdown()
-			},
-			loadChisHomeCountdown() {
-				if (this._chisHomeLoading) return
-				this._chisHomeLoading = true
-				queryChispazoCountdown()
-					.then((data) => this.applyChisHomeCountdown(data))
-					.catch(() => { /* 静默失败，下次进入/切回首页再拉 */ })
-					.finally(() => { this._chisHomeLoading = false })
-			},
-			applyChisHomeCountdown(data) {
-				if (!data) return
-				// remainSeconds 已由后端按服务器时钟算好，本地只做递减，无需解析 nowTime
-				const batchNo = String(data.batchNo == null ? '' : data.batchNo)
-				const rawRemain = data.remainSeconds
-				const remain = rawRemain === null || rawRemain === undefined || rawRemain === '' ? null : Math.max(0, Math.floor(Number(rawRemain)))
-				const drawStatus = data.drawStatus === null || data.drawStatus === undefined || data.drawStatus === '' ? null : Number(data.drawStatus)
-				const resultNumbers = String(data.resultNumbers == null ? '' : data.resultNumbers)
-
-				if (this.chisHomeBatchNo && batchNo && batchNo !== this.chisHomeBatchNo) {
-					this.chisHomeResultNumbers = ''
-					this.chisHomeDrawStatus = null
-				}
-				this.chisHomeBatchNo = batchNo
-				this.chisHomeDrawStatus = Number.isFinite(drawStatus) ? drawStatus : null
-				this.chisHomeResultNumbers = resultNumbers
-
-				if (remain != null && Number.isFinite(remain) && remain > 0) {
-					this.chisHomeRemain = remain
-					this._chisHomeDeadline = Date.now() + remain * 1000
-				} else if (remain === 0) {
-					this.chisHomeRemain = 0
-					this._chisHomeDeadline = 0
-				} else {
-					this.chisHomeRemain = null
-					this._chisHomeDeadline = 0
-				}
-			},
-			cloneCountdownDisplay() {
-				return this.countdownDisplay.map((item) => ({ ...item }))
-			},
-			getCountdownDigits(value) {
-				return String(value || '00').padStart(2, '0').slice(-2).split('')
-			},
-			getPreviousCountdownValue(unitIndex) {
-				const previousItem = this.previousCountdownDisplay[unitIndex]
-				const currentItem = this.countdownDisplay[unitIndex]
-				return (previousItem && previousItem.value) || (currentItem && currentItem.value) || '00'
-			},
-			getPreviousCountdownDigit(unitIndex, digitIndex, fallback) {
-				return this.getCountdownDigits(this.getPreviousCountdownValue(unitIndex))[digitIndex] || fallback
-			},
-			shouldFlipDigit(unitIndex, digitIndex, digit) {
-				return this.getPreviousCountdownDigit(unitIndex, digitIndex, digit) !== digit
-			},
-			getCountdownUnitLabel(index) {
-				return [this.$t('home.hourShort'), this.$t('home.minuteShort'), this.$t('home.secondShort')][index] || ''
-			},
 			initLiveBets() {
 				this.liveBets = createInitialLiveBets(5, this.liveGameBetConfig, this.getLiveBetI18nOptions())
 			},
@@ -4008,11 +3167,6 @@
 				this.activeLiveBet = null
 				this.startLiveBetFeed()
 			},
-			getFollowBetPeriodNos() {
-				const draw = this.activeDrawSchedule || {}
-				const periodNo = draw.issueNo || draw.periodNo || draw.session || draw.sublabel
-				return periodNo ? [String(periodNo)] : []
-			},
 			isAdvancedLiveBetPlay(item) {
 				const code = String((item && item.playCode) || '').toUpperCase()
 				const advancedCodes = [
@@ -4134,11 +3288,6 @@
 			formatLiveBetTime(createdAt) {
 				const seconds = Math.max(0, Math.floor((this.liveBetTimeNow - (createdAt || this.liveBetTimeNow)) / 1000))
 				return this.$t('home.secondsAgo', { seconds })
-			},
-			handleViewAllResults() {
-				uni.navigateTo({
-					url: '/results-history'
-				})
 			},
 			openHispazoo() {
 				uni.navigateTo({
@@ -4617,7 +3766,7 @@
 	}
 
 	.gold {
-		background: linear-gradient(145deg, rgba(126, 76, 16, 0.92), rgba(var(--th-dk-201308-rgb), 0.96));
+		background: linear-gradient(145deg, rgba(38, 66, 104, 0.92), rgba(var(--th-dk-201308-rgb), 0.96));
 	}
 
 	.mode-title {
@@ -4639,7 +3788,7 @@
 		position: relative;
 		padding: 0;
 		overflow: visible;
-		border: 1rpx solid rgba(212, 175, 55, 0.4);
+		border: 1rpx solid rgba(63, 145, 204, 0.4);
 		border-radius: 20rpx;
 		background-color: #0a0a0a;
 		background-image: none;
@@ -4807,7 +3956,7 @@
 		width: 86%;
 		height: 4rpx;
 		border-radius: 4rpx;
-		background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), #D4AF37, rgba(212, 175, 55, 0.15));
+		background: linear-gradient(90deg, rgba(63, 145, 204, 0.15), #3F91CC, rgba(63, 145, 204, 0.15));
 		transform: translateX(-50%);
 		pointer-events: none;
 	}
@@ -5378,8 +4527,8 @@
 		padding: 4rpx 12rpx;
 		margin-top: 12rpx;
 		border-radius: 6rpx;
-		background: rgba(255, 187, 0, 0.2);
-		color: #ffbb00;
+		background: rgba(13, 147, 242, 0.2);
+		color: #0D93F2;
 		font-size: 20rpx;
 		font-weight: bold;
 	}
@@ -5901,13 +5050,13 @@
 
 	.jackpot-label {
 		display: block;
-		color: #ffef9a;
+		color: #91EAFC;
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1;
 		letter-spacing: 0;
 		text-shadow:
-			0 2rpx 0 #8d4b06,
+			0 2rpx 0 #214372,
 			0 5rpx 10rpx rgba(var(--th-shadow-rgb), 0.48);
 	}
 
@@ -5917,16 +5066,16 @@
 		justify-content: center;
 		min-height: 92rpx;
 		margin-top: 18rpx;
-		color: #ffd43d;
+		color: #47ADF5;
 		font-size: 66rpx;
 		font-weight: 900;
 		line-height: 1;
 		text-shadow:
-			0 2rpx 0 #fff7b8,
-			0 5rpx 0 #9f5706,
-			0 9rpx 0 #5b2604,
+			0 2rpx 0 #ADF0FD,
+			0 5rpx 0 #0E5E97,
+			0 9rpx 0 #152B4A,
 			0 14rpx 18rpx rgba(var(--th-shadow-rgb), 0.62),
-			0 0 18rpx rgba(255, 203, 45, 0.72);
+			0 0 18rpx rgba(56, 166, 244, 0.72);
 		white-space: nowrap;
 	}
 
@@ -5945,7 +5094,7 @@
 
 	.jackpot-digit.is-separator {
 		min-width: 24rpx;
-		color: #fff1a6;
+		color: #9CECFC;
 	}
 
 	.jackpot-digit.is-changing {
@@ -5960,7 +5109,7 @@
 	.jackpot-participants {
 		display: block;
 		margin-top: 14rpx;
-		color: rgba(235, 207, 109, 0.85);
+		color: rgba(115, 181, 229, 0.85);
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -6080,8 +5229,8 @@
 	}
 
 	.bet-play-card.gold .bet-play-badge {
-		border-color: rgba(255, 210, 76, 0.55);
-		color: #ffd24c;
+		border-color: rgba(85, 179, 246, 0.55);
+		color: #55B3F6;
 	}
 
 	.bet-play-title-row {
@@ -6155,11 +5304,11 @@
 
 	.bet-play-card.gold .bet-play-subtitle,
 	.bet-play-card.gold .game-players {
-		color: rgba(255, 205, 100, 0.92);
+		color: rgba(93, 225, 251, 0.92);
 	}
 
 	.bet-play-card.gold .bet-play-desc {
-		color: rgba(223, 184, 113, 0.78);
+		color: rgba(118, 176, 218, 0.78);
 	}
 
 	.bet-play-foot {
@@ -6209,8 +5358,8 @@
 	}
 
 	.game-card.gold .game-badge {
-		background: rgba(255, 174, 38, 0.18);
-		color: #ffae26;
+		background: rgba(49, 163, 244, 0.18);
+		color: #31A3F4;
 	}
 
 	.game-card-copy {
@@ -6398,7 +5547,7 @@
 	}
 
 	.draw-status.upcoming {
-		color: #ffbb00;
+		color: #0D93F2;
 	}
 
 	.draw-status.selling {
@@ -6406,7 +5555,7 @@
 	}
 
 	.draw-status.closed {
-		color: #ff8b3d;
+		color: #47ADF5;
 	}
 
 	.draw-status.drawing {
@@ -6560,7 +5709,7 @@
 		position: absolute;
 		inset: 6rpx 0;
 		border-radius: 10rpx;
-		background: linear-gradient(90deg, rgba(var(--th-accent-rgb), 0.03), rgba(255, 207, 74, 0.01), transparent);
+		background: linear-gradient(90deg, rgba(var(--th-accent-rgb), 0.03), rgba(83, 178, 246, 0.01), transparent);
 		animation: liveBetGlow 400ms ease-out forwards;
 		pointer-events: none;
 	}
@@ -6638,8 +5787,8 @@
 		flex-shrink: 0;
 		padding: 2rpx 8rpx;
 		border-radius: 999rpx;
-		background: rgba(255, 196, 69, 0.14);
-		color: #ffc44b;
+		background: rgba(78, 176, 246, 0.14);
+		color: #54B2F6;
 		font-size: 17rpx;
 		font-weight: 950;
 	}
@@ -6722,11 +5871,11 @@
 
 	.live-amount {
 		display: block;
-		color: #ffcf4a;
+		color: #53B2F6;
 		font-size: 22rpx;
 		font-weight: 900;
 		text-align: right;
-		text-shadow: 0 0 10rpx rgba(255, 207, 74, 0.38);
+		text-shadow: 0 0 10rpx rgba(83, 178, 246, 0.38);
 		transform-origin: 50% 50%;
 		animation: amountTick 1.8s ease-in-out infinite;
 	}
@@ -6824,8 +5973,8 @@
 	}
 
 	.live-detail-token.tone-gold {
-		border-color: rgba(255, 196, 69, 0.42);
-		color: #ffc44b;
+		border-color: rgba(78, 176, 246, 0.42);
+		color: #54B2F6;
 	}
 
 	.live-detail-token.tone-green {
@@ -7268,15 +6417,15 @@
 	}
 
 	.feature-svg-cup .icon path:nth-child(1) {
-		fill: #e2a907;
+		fill: #1285D7;
 	}
 
 	.feature-svg-cup .icon path:nth-child(2) {
-		fill: #e2a907;
+		fill: #1285D7;
 	}
 
 	.feature-svg-cup .icon path:nth-child(3) {
-		fill: #ffeb02;
+		fill: #0F93F2;
 	}
 
 	.how-card {
@@ -7455,7 +6604,7 @@
 	.copyright-p {
 		display: block;
 		width: 100%;
-		color: #8C8275;
+		color: #76828B;
 		font-size: 22rpx;
 		/* 650 太粗：这么长一段法律文案用粗体整片压下来像广告语。
 		   降到 500 + 1.6 行高，读起来安静。 */
@@ -7482,7 +6631,7 @@
 
 	.copyright-title {
 		display: block;
-		color: #8C7E6A;
+		color: #6C7E8A;
 		font-size: 19rpx;
 		font-weight: 700;
 		letter-spacing: 1.2px;
@@ -7529,7 +6678,7 @@
 		width: 38rpx;
 		height: 38rpx;
 		fill: none;
-		stroke: #EFE9DD;
+		stroke: #D4E6EA;
 		stroke-width: 2.2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -7707,13 +6856,13 @@
 		min-height: 58px;
 		padding: 0 16px;
 		border: 0;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 		border-radius: 0;
 		border-image: none;
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -7791,11 +6940,11 @@
 		padding-right: 1px;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		background-image: linear-gradient(180deg, #F2E2C4 0%, #CFB183 45%, #A5854F 100%);
+		background-image: linear-gradient(180deg, #BBE6EE 0%, #87AFCB 45%, #5380A1 100%);
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
-		color: #CFB183;
+		color: #87AFCB;
 		white-space: nowrap;
 	}
 
@@ -7819,7 +6968,7 @@
 		gap: 8px;
 		border-radius: 10px;
 		background: radial-gradient(120% 120% at 20% 15%, #242428 0%, #141416 100%);
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(120, 171, 207, 0.22);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 		box-sizing: border-box;
 	}
@@ -7850,7 +6999,7 @@
 		gap: 4px;
 		border-radius: 10px;
 		background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
-		border: 1px solid rgba(212, 175, 115, 0.28);
+		border: 1px solid rgba(120, 171, 207, 0.28);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 		white-space: nowrap;
 		transform-origin: calc(100% - 29px) 0;
@@ -7872,7 +7021,7 @@
 		right: 22px;
 		border-left: 7px solid transparent;
 		border-right: 7px solid transparent;
-		border-bottom: 7px solid rgba(212, 175, 115, 0.45);
+		border-bottom: 7px solid rgba(120, 171, 207, 0.45);
 	}
 
 	.lobby-register-bonus::after {
@@ -7899,7 +7048,7 @@
 	}
 
 	.lobby-register-bonus-text {
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 13px;
 		font-weight: 600;
 		font-style: normal;
@@ -7942,21 +7091,21 @@
 
 	.lobby-balance-currency {
 		margin-right: 2px;
-		color: #9E8E76;
+		color: #788D9C;
 		font-size: 9px;
 		font-weight: 600;
 		line-height: 1;
 	}
 
 	.lobby-balance-int {
-		color: #F3E5D0;
+		color: #C6E8EF;
 		font-size: 14px;
 		font-weight: 700;
 		line-height: 1;
 	}
 
 	.lobby-balance-dec {
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 11px;
 		font-weight: 600;
 		line-height: 1;
@@ -7977,14 +7126,14 @@
 		padding: 0 8px;
 		gap: 2px;
 		border-radius: 7px;
-		border: 1px solid rgba(255, 240, 210, 0.35);
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
+		border: 1px solid rgba(198, 244, 254, 0.35);
+		background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
 		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 	}
 
 	.lobby-wallet .lobby-plus-sign,
 	.lobby-wallet .lobby-plus-text {
-		color: #141311;
+		color: #121213;
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 1;
@@ -7996,7 +7145,7 @@
 		padding: 4px;
 		border: 0;
 		background: transparent;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 
 	.lobby-menu-svg {
@@ -8016,21 +7165,21 @@
 		width: auto;
 		height: 32px;
 		padding: 0 16px;
-		border: 1px solid rgba(243, 229, 208, 0.35);
+		border: 1px solid rgba(198, 232, 239, 0.35);
 		border-radius: 10px;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+		background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
+		box-shadow: 0 2px 10px rgba(95, 135, 164, 0.25);
 	}
 
 	.lobby-plus-sign {
-		color: #141311;
+		color: #121213;
 		font-size: 16px;
 		font-weight: 700;
 		line-height: 1;
 	}
 
 	.lobby-plus-text {
-		color: #141311;
+		color: #121213;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1;
@@ -8045,7 +7194,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		background: rgba(255, 255, 255, 0.03);
 		box-shadow: none;
-		color: #C8B08A;
+		color: #8DAEC5;
 	}
 
 	.lobby-header-svg {
@@ -8117,7 +7266,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 10px;
 		background: rgba(255, 255, 255, 0.04);
-		color: #D6C5A9;
+		color: #A2C9D1;
 		box-shadow: none;
 	}
 
@@ -8125,12 +7274,12 @@
 		overflow: visible;
 		height: 32px;
 		padding: 0 16px;
-		border: 1px solid rgba(243, 229, 208, 0.35);
+		border: 1px solid rgba(198, 232, 239, 0.35);
 		border-radius: 10px;
-		background: linear-gradient(135deg, #DFC79E 0%, #A88B5B 100%);
-		color: #141311;
+		background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
+		color: #121213;
 		font-weight: 700;
-		box-shadow: 0 2px 10px rgba(168, 139, 91, 0.25);
+		box-shadow: 0 2px 10px rgba(95, 135, 164, 0.25);
 	}
 
 	.lobby-main {
@@ -8260,7 +7409,7 @@
 		z-index: 0;
 		pointer-events: none;
 		background:
-			radial-gradient(ellipse 52% 60% at 54% 46%, rgba(212, 175, 90, 0.3) 0%, rgba(176, 108, 40, 0.17) 40%, rgba(120, 62, 22, 0.06) 66%, transparent 82%);
+			radial-gradient(ellipse 52% 60% at 54% 46%, rgba(96, 160, 206, 0.3) 0%, rgba(47, 118, 169, 0.17) 40%, rgba(42, 66, 100, 0.06) 66%, transparent 82%);
 	}
 
 	/* 前景虚化金币：径向渐变画出立体金币 + 轻微高斯模糊，撒在边缘制造镜头纵深 */
@@ -8269,8 +7418,8 @@
 		z-index: 2;
 		pointer-events: none;
 		border-radius: 50%;
-		background: radial-gradient(circle at 34% 28%, #fff0bd 0%, #e8c063 28%, #b9862c 60%, #7a5314 88%);
-		box-shadow: inset -2rpx -3rpx 8rpx rgba(90, 55, 8, 0.55), 0 0 18rpx rgba(212, 175, 90, 0.32);
+		background: radial-gradient(circle at 34% 28%, #B2F0FD 0%, #6AAFE1 28%, #337DB2 60%, #284266 88%);
+		box-shadow: inset -2rpx -3rpx 8rpx rgba(24, 45, 74, 0.55), 0 0 18rpx rgba(96, 160, 206, 0.32);
 	}
 
 	.hero-coin-a {
@@ -8317,7 +7466,7 @@
 	}
 
 	.hero-headline-join {
-		color: #f0d99b;
+		color: #93DDEC;
 		font-size: 22rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
@@ -8327,12 +7476,12 @@
 
 	.hero-headline-bonus {
 		margin-top: 4rpx;
-		color: #ffd76a;
+		color: #63E2FB;
 		font-size: 42rpx;
 		font-weight: 900;
 		letter-spacing: 0;
 		white-space: nowrap;
-		text-shadow: 0 0 18rpx rgba(212, 175, 90, 0.5), 0 3rpx 10rpx rgba(0, 0, 0, 0.9);
+		text-shadow: 0 0 18rpx rgba(96, 160, 206, 0.5), 0 3rpx 10rpx rgba(0, 0, 0, 0.9);
 	}
 
 	.lobby-dots {
@@ -8356,7 +7505,7 @@
 	.lobby-dot.active {
 		width: 22rpx;
 		border-radius: 999rpx;
-		background: #D4AF37;
+		background: #3F91CC;
 	}
 
 	/* 社交入口：一大一小、一左倾一右倾，落在腰部两侧靠拢视觉中心；
@@ -8426,7 +7575,7 @@
 	}
 
 	.lobby-hero-kicker {
-		color: #ffe56a;
+		color: #63E2FB;
 		font-size: 22rpx;
 		font-weight: 800;
 	}
@@ -8454,8 +7603,8 @@
 		margin-top: 22rpx;
 		padding: 0 22rpx;
 		border-radius: 999rpx;
-		background: #D4AF37;
-		color: #3a2a10;
+		background: #3F91CC;
+		color: #182332;
 		font-size: 24rpx;
 		font-weight: 800;
 	}
@@ -8472,7 +7621,7 @@
 		width: 250rpx;
 		height: 250rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle at 32% 30%, #fff4c8 0%, #ffd36a 12%, #ff8a3d 32%, #ff4d78 52%, #c43cff 74%, #5a22c8 100%);
+		background: radial-gradient(circle at 32% 30%, #BCF2FD 0%, #63E2FB 12%, #47ADF5 32%, #ff4d78 52%, #c43cff 74%, #5a22c8 100%);
 		box-shadow: inset -16rpx -20rpx 40rpx rgba(70, 10, 90, 0.25);
 		transform: translateY(-52%);
 	}
@@ -8510,7 +7659,7 @@
 	.lobby-dot.active {
 		width: 22rpx;
 		border-radius: 999rpx;
-		background: #D4AF37;
+		background: #3F91CC;
 	}
 
 	.lobby-tile-name {
@@ -8605,7 +7754,7 @@
 	}
 
 	.lobby-action-kicker {
-		color: #e3c56a;
+		color: #70B0DD;
 		font-size: 18rpx;
 		font-weight: 800;
 		letter-spacing: 2rpx;
@@ -8624,7 +7773,7 @@
 
 	.lobby-action-count {
 		margin-top: 6rpx;
-		color: #fff8e8;
+		color: #DAF8FE;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -8648,10 +7797,10 @@
 		margin-top: 10rpx;
 		padding: 6rpx 20rpx;
 		/* 参考「JUGAR」主按钮：实心金渐变小胶囊 */
-		border: 1rpx solid rgba(255, 244, 214, 0.6);
+		border: 1rpx solid rgba(201, 245, 254, 0.6);
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #ffe9ad 0%, #f0d78c 38%, #D4AF37 78%, #b8922e 100%);
-		color: #3a2405;
+		background: linear-gradient(135deg, #A3EEFD 0%, #85DBEC 38%, #3F91CC 78%, #357DB1 100%);
+		color: #101D2F;
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1.4;
@@ -8744,7 +7893,7 @@
 		height: 10rpx;
 		margin-right: 8rpx;
 		border-radius: 50%;
-		background: rgba(233, 223, 204, 0.55);
+		background: rgba(196, 223, 228, 0.55);
 	}
 
 	/* 进行中：绿点（跟红包雨这张图的绿色系一致）。不用金色——这里不是主 CTA */
@@ -8758,14 +7907,14 @@
 		font-size: 19rpx;
 		line-height: 1;
 		letter-spacing: 0.4rpx;
-		color: rgba(233, 223, 204, 0.62);
+		color: rgba(196, 223, 228, 0.62);
 	}
 
 	.lobby-act-timer-num {
 		font-size: 21rpx;
 		line-height: 1;
 		font-weight: 600;
-		color: #e9dfcc;
+		color: #C4DFE4;
 		/* 等宽数字：秒数跳变时胶囊宽度不抖 */
 		font-variant-numeric: tabular-nums;
 		font-feature-settings: 'tnum';
@@ -8840,7 +7989,7 @@
 	}
 
 	.checkin-tag-text {
-		color: #fff8e8;
+		color: #DAF8FE;
 		font-size: 18rpx;
 		font-weight: 600;
 		line-height: 28rpx;
@@ -8900,15 +8049,15 @@
 		padding: 4rpx 0;
 		transform: rotate(45deg);
 		background: linear-gradient(90deg, #8b1515 0%, #d92626 50%, #7a1010 100%);
-		border-top: 2rpx solid #ffd57e;
-		border-bottom: 2rpx solid #ffd57e;
-		box-shadow: 0 4rpx 16rpx rgba(255, 180, 60, 0.45), 0 6rpx 12rpx rgba(0, 0, 0, 0.6);
+		border-top: 2rpx solid #76E5FB;
+		border-bottom: 2rpx solid #76E5FB;
+		box-shadow: 0 4rpx 16rpx rgba(70, 172, 245, 0.45), 0 6rpx 12rpx rgba(0, 0, 0, 0.6);
 		line-height: 1;
 		text-align: center;
 	}
 
 	.ribbon-badge-text {
-		color: #fff3d1;
+		color: #C5F4FE;
 		font-size: 20rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -8930,11 +8079,11 @@
 		height: 200rpx;
 		box-sizing: border-box;
 		padding: 12rpx 6rpx 8rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.16);
+		border: 1rpx solid rgba(63, 145, 204, 0.16);
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		background: linear-gradient(180deg, #121820 0%, #090E14 100%);
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 168, 0.1),
+			inset 0 1rpx 0 rgba(158, 237, 253, 0.1),
 			0 8rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
@@ -8970,7 +8119,7 @@
 		border-radius: 13rpx;
 		background: linear-gradient(180deg, #EF5A3C 0%, #B31F0E 100%);
 		box-shadow: 0 2rpx 8rpx rgba(120, 16, 6, 0.55);
-		color: #FFF6E4;
+		color: #D7F7FE;
 		font-size: 17rpx;
 		font-weight: 800;
 		line-height: 26rpx;
@@ -9040,7 +8189,7 @@
 		min-height: 52rpx;
 		padding: 0;
 		overflow: hidden;
-		color: #E4D5B7;
+		color: #AFD7DF;
 		font-size: 21rpx;
 		font-weight: 600;
 		line-height: 1.3;
@@ -9060,7 +8209,7 @@
 	}
 
 	.lobby-section-ico.is-gold {
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	/* ── 游戏分类行（参考新版首页） ── */
@@ -9085,10 +8234,10 @@
 		width: 100%;
 		height: 112rpx;
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
-		border: 1rpx solid rgba(212, 175, 55, 0.16);
+		background: linear-gradient(180deg, #121820 0%, #090E14 100%);
+		border: 1rpx solid rgba(63, 145, 204, 0.16);
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 168, 0.1),
+			inset 0 1rpx 0 rgba(158, 237, 253, 0.1),
 			0 8rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
@@ -9100,12 +8249,12 @@
 	.lobby-category-ico-svg {
 		width: 56rpx;
 		height: 56rpx;
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-category-name {
 		max-width: 100%;
-		color: #f3d78a;
+		color: #82DDEF;
 		font-size: 22rpx;
 		font-weight: 700;
 		white-space: nowrap;
@@ -9130,11 +8279,11 @@
 
 	.lobby-section-title {
 		gap: 10rpx;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 30rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
-		text-shadow: 0 0 12rpx rgba(212, 175, 55, 0.28);
+		text-shadow: 0 0 12rpx rgba(63, 145, 204, 0.28);
 	}
 
 	.lobby-section-bar {
@@ -9142,12 +8291,12 @@
 		width: 3px;
 		height: 14px;
 		border-radius: 2px;
-		background-color: #E1C8A3;
+		background-color: #9CD2DC;
 		background-image: none;
 	}
 
 	.lobby-section-ico.is-pink {
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-section-ico.is-purple {
@@ -9169,7 +8318,7 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		color: #8C7E6A;
+		color: #6C7E8A;
 		font-size: 12px;
 		font-weight: 400;
 		line-height: 1;
@@ -9192,11 +8341,11 @@
 		box-sizing: border-box;
 		height: 26px;
 		padding: 0 10px;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(120, 171, 207, 0.22);
 		border-radius: 8px;
 		background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-		color: #C8B08A;
+		color: #8DAEC5;
 		font-size: 12px;
 		font-weight: 500;
 		line-height: 1;
@@ -9204,8 +8353,8 @@
 	}
 
 	.lobby-more.is-pill:active {
-		background: rgba(212, 175, 115, 0.12);
-		color: #F3E5D0;
+		background: rgba(120, 171, 207, 0.12);
+		color: #C6E8EF;
 	}
 
 	.lobby-more-chevron {
@@ -9292,12 +8441,12 @@
 		width: auto;
 		height: 72rpx;
 		padding: 0 18rpx 0 14rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border: 1rpx solid rgba(63, 145, 204, 0.18);
 		border-radius: 16rpx;
 		box-shadow:
-			inset 0 1rpx 0 rgba(255, 232, 168, 0.08),
+			inset 0 1rpx 0 rgba(158, 237, 253, 0.08),
 			0 6rpx 16rpx rgba(0, 0, 0, 0.45);
-		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		background: linear-gradient(180deg, #121820 0%, #090E14 100%);
 		box-sizing: border-box;
 		overflow: hidden;
 	}
@@ -9312,13 +8461,13 @@
 		padding: 12rpx 28rpx;
 		background-color: #0B0B0D;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(212, 175, 115, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #161514 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
 		background-attachment: scroll;
-		border-bottom: 1px solid rgba(212, 175, 115, 0.12);
+		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
 	}
 
 	.lobby-brand-logo {
@@ -9349,7 +8498,7 @@
 		width: auto;
 		max-width: 180rpx;
 		margin-top: 0;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1.25;
@@ -9373,7 +8522,7 @@
 	}
 
 	.lobby-trend-title {
-		color: #f3d78a;
+		color: #82DDEF;
 		font-size: 28rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -9418,11 +8567,11 @@
 		padding: 14rpx 16rpx;
 		overflow: hidden;
 		border-radius: 20rpx;
-		background: linear-gradient(180deg, #1C180F 0%, #141416 72%);
+		background: linear-gradient(180deg, #121519 0%, #141416 72%);
 		/* 描边 2rpx 而不是 1rpx：1rpx 在半透明下只有 0.5 个物理像素，
 		   叠加跑马灯的 transform 亚像素位移，边框会被抗锯齿抹掉——
 		   表现就是「有的卡有下边线、有的没有」。2rpx + 提到 26% 不透明度后就稳定了 */
-		border: 2rpx solid rgba(212, 175, 115, 0.26);
+		border: 2rpx solid rgba(120, 171, 207, 0.26);
 		box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.4), inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
 	}
 
@@ -9470,7 +8619,7 @@
 	}
 
 	.lobby-trend-thumb.is-empty {
-		background: linear-gradient(180deg, #1B1811, #121214);
+		background: linear-gradient(180deg, #131519, #121214);
 	}
 
 	.lobby-trend-copy {
@@ -9486,7 +8635,7 @@
 	.lobby-trend-name {
 		display: block;
 		overflow: hidden;
-		color: #F3EBDA;
+		color: #D0EAEF;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.22;
@@ -9513,7 +8662,7 @@
 	}
 
 	.lobby-trend-play {
-		color: #A99D88;
+		color: #8A9BA7;
 		font-size: 20rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -9524,7 +8673,7 @@
 
 	.lobby-trend-amount {
 		margin-top: 6rpx;
-		color: #E9C87E;
+		color: #78D2E5;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -9537,163 +8686,6 @@
 	@keyframes lobby-trend-marquee {
 		from { transform: translateX(0); }
 		to { transform: translateX(-50%); }
-	}
-
-	/* ─── TRIS 中奖播报（竖向无缝滚动）────────────────────────
-	   高度 = 3 行 × 96rpx，轨道里放两份相同列表，滚到 -50% 正好接回第一份，
-	   所以永远看不到断点；上下用 mask 淡出，条目进出不留硬边 */
-	.tw-card {
-		width: 100%;
-		margin: 8rpx 0 20rpx;
-		padding: 20rpx 20rpx 10rpx;
-		border-radius: 24rpx;
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		background: #131315;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-	}
-
-	.tw-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12rpx;
-		margin-bottom: 10rpx;
-	}
-
-	.tw-head-left {
-		display: flex;
-		align-items: center;
-		gap: 10rpx;
-		min-width: 0;
-	}
-
-	/* 只做一个金点 + 呼吸光圈，不加「LIVE」字样：这里不是真直播，别过度承诺 */
-	.tw-live-dot {
-		position: relative;
-		width: 10rpx;
-		height: 10rpx;
-		border-radius: 50%;
-		flex: 0 0 auto;
-		background: #CFA346;
-	}
-
-	/* 光圈用伪元素做 scale+opacity 扩散，走合成层；不用 box-shadow 动画（每帧重绘）。
-	   只在 .is-decor-beat 那一拍跑一次，静止期 opacity:0 完全不渲染 */
-	.tw-live-dot::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: 50%;
-		border: 2rpx solid rgba(207, 163, 70, 0.6);
-		opacity: 0;
-	}
-
-	.lobby-page.is-decor-beat .tw-live-dot::after {
-		animation: tw-live-pulse 1.2s ease-out 1 both;
-	}
-
-	.tw-title {
-		color: #E2D4BC;
-		font-size: 28rpx;
-		font-weight: 700;
-		line-height: 1.2;
-		letter-spacing: 0.2rpx;
-	}
-
-	.tw-sub {
-		color: #8C8275;
-		font-size: 20rpx;
-		font-weight: 600;
-		line-height: 1.2;
-		white-space: nowrap;
-	}
-
-	.tw-viewport {
-		height: 288rpx;
-		overflow: hidden;
-		-webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 18rpx, #000 calc(100% - 18rpx), rgba(0, 0, 0, 0) 100%);
-		mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 18rpx, #000 calc(100% - 18rpx), rgba(0, 0, 0, 0) 100%);
-	}
-
-	.tw-track {
-		display: flex;
-		flex-direction: column;
-		/* 常驻匀速滚动：只动 transform，走合成层，不触发 layout/paint */
-		animation: tw-roll linear infinite;
-		will-change: transform;
-	}
-
-	@keyframes tw-roll {
-		from { transform: translate3d(0, 0, 0); }
-		to { transform: translate3d(0, -50%, 0); }
-	}
-
-	.tw-group {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.tw-row {
-		display: flex;
-		align-items: center;
-		gap: 16rpx;
-		height: 96rpx;
-	}
-
-	.tw-avatar {
-		width: 64rpx;
-		height: 64rpx;
-		flex: 0 0 auto;
-		border-radius: 50%;
-		border: 1px solid rgba(207, 163, 70, 0.3);
-		background: #1A1A1E;
-	}
-
-	.tw-copy {
-		display: flex;
-		flex-direction: column;
-		flex: 1;
-		min-width: 0;
-		gap: 4rpx;
-	}
-
-	.tw-user {
-		color: #EDE3D2;
-		font-size: 26rpx;
-		font-weight: 700;
-		line-height: 1.1;
-	}
-
-	.tw-meta {
-		color: #8C8275;
-		font-size: 20rpx;
-		font-weight: 500;
-		line-height: 1.2;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-
-	.tw-amount {
-		flex: 0 0 auto;
-		color: #E9C87E;
-		font-size: 28rpx;
-		font-weight: 800;
-		letter-spacing: 0.3rpx;
-		line-height: 1.2;
-		font-variant-numeric: tabular-nums;
-	}
-
-	@keyframes tw-live-pulse {
-		0% {
-			transform: scale(1);
-			opacity: 0.75;
-		}
-		70%,
-		100% {
-			transform: scale(2.6);
-			opacity: 0;
-		}
 	}
 
 	.lobby-section {
@@ -9750,13 +8742,6 @@
 		.lobby-grid.is-page-prev {
 			animation: none;
 		}
-		/* 系统要求减弱动效时，中奖播报停在第一屏，不自动滚 */
-		.tw-track {
-			animation: none;
-		}
-		.tw-live-dot {
-			animation: none;
-		}
 	}
 
 	.lobby-grid .lobby-tile {
@@ -9800,9 +8785,9 @@
 		height: auto;
 		min-height: 90rpx;
 		overflow: hidden;
-		border: 1rpx solid rgba(212, 175, 55, 0.18);
+		border: 1rpx solid rgba(63, 145, 204, 0.18);
 		border-radius: 16rpx;
-		background: linear-gradient(180deg, #241c0e 0%, #171106 100%);
+		background: linear-gradient(180deg, #121820 0%, #090E14 100%);
 		box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.4);
 	}
 
@@ -9826,15 +8811,15 @@
 		border-radius: 8px;
 		background: radial-gradient(120% 120% at 20% 15%, #26262A 0%, #141416 100%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-		color: #DFC79E;
+		color: #97CFDA;
 		line-height: 0;
 	}
 
 	.lobby-pager-arrow {
 		width: 7px;
 		height: 7px;
-		border-top: 1.5px solid #DFC79E;
-		border-right: 1.5px solid #DFC79E;
+		border-top: 1.5px solid #97CFDA;
+		border-right: 1.5px solid #97CFDA;
 		box-sizing: border-box;
 	}
 
@@ -9847,13 +8832,13 @@
 	}
 
 	.lobby-pager-btn.disabled {
-		color: #544E45;
+		color: #464E53;
 		border-color: rgba(255, 255, 255, 0.04);
 		opacity: 1;
 	}
 
 	.lobby-pager-btn.disabled .lobby-pager-arrow {
-		border-color: #544E45;
+		border-color: #464E53;
 	}
 
 	.lobby-pager-status {
@@ -9882,8 +8867,8 @@
 		box-sizing: border-box;
 		width: 40rpx;
 		height: 40rpx;
-		border: 3rpx solid rgba(212, 175, 55, 0.24);
-		border-top-color: #D4AF37;
+		border: 3rpx solid rgba(63, 145, 204, 0.24);
+		border-top-color: #3F91CC;
 		border-radius: 50%;
 		animation: lobbyCoverSpin 0.75s linear infinite;
 		pointer-events: none;
@@ -9914,7 +8899,7 @@
 		/* 封面改成 3:2 横版后卡高只有 ~57px，角标跟着收一号，别压住游戏名 */
 		max-width: calc(100% - 36rpx);
 		padding: 3rpx 9rpx 3rpx 7rpx;
-		border: 1rpx solid rgba(246, 217, 138, 0.32);
+		border: 1rpx solid rgba(130, 224, 242, 0.32);
 		border-radius: 999rpx;
 		background: rgba(4, 14, 8, 0.72);
 		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.45);
@@ -9932,7 +8917,7 @@
 	}
 
 	.lobby-online-num {
-		color: #f6d98a;
+		color: #82E0F2;
 		font-size: 18rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -10003,7 +8988,7 @@
 		box-sizing: border-box;
 		margin-top: 10rpx;
 		padding: 0 4rpx;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 22rpx;
 		font-weight: 700;
 		line-height: 1.25;
@@ -10044,7 +9029,7 @@
 	}
 
 	.lobby-page .draw-hub-card {
-		border: 1rpx solid rgba(212, 175, 55, 0.4) !important;
+		border: 1rpx solid rgba(63, 145, 204, 0.4) !important;
 		border-radius: 20rpx !important;
 		background-color: #0a0a0a !important;
 		background-image: none !important;
@@ -10081,9 +9066,9 @@
 		width: 72rpx;
 		height: 72rpx;
 		border-radius: 50%;
-		border: 2rpx solid #D4AF37;
+		border: 2rpx solid #3F91CC;
 		background: #0A0A0A;
-		box-shadow: inset 0 0 12rpx rgba(212, 175, 55, 0.28);
+		box-shadow: inset 0 0 12rpx rgba(63, 145, 204, 0.28);
 	}
 
 	.draw-board-logo-img {
@@ -10099,13 +9084,13 @@
 
 	.draw-board-name {
 		overflow: hidden;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 28rpx;
 		font-weight: 800;
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		text-shadow: 0 0 12rpx rgba(212, 175, 55, 0.3);
+		text-shadow: 0 0 12rpx rgba(63, 145, 204, 0.3);
 	}
 
 	.draw-board-hint {
@@ -10123,7 +9108,7 @@
 	}
 
 	.draw-board-prize {
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 32rpx;
 		font-weight: 800;
 		line-height: 1.1;
@@ -10142,7 +9127,7 @@
 	}
 
 	.draw-board-clock-value {
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1.15;
@@ -10199,7 +9184,7 @@
 	}
 
 	.draw-board-slot-label {
-		color: #e3c56a;
+		color: #70B0DD;
 		font-size: 18rpx;
 		font-weight: 700;
 		letter-spacing: 1rpx;
@@ -10212,18 +9197,18 @@
 		justify-content: center;
 		width: 100%;
 		height: 92rpx;
-		border: 2rpx solid #D4AF37;
+		border: 2rpx solid #3F91CC;
 		border-radius: 16rpx;
 		background:
-			linear-gradient(180deg, rgba(212, 175, 55, 0.16), transparent 55%),
+			linear-gradient(180deg, rgba(63, 145, 204, 0.16), transparent 55%),
 			#0A0A0A;
 		box-shadow:
-			inset 0 0 0 1rpx rgba(212, 175, 55, 0.28),
-			inset 0 0 18rpx rgba(212, 175, 55, 0.12);
-		color: #D4AF37;
+			inset 0 0 0 1rpx rgba(63, 145, 204, 0.28),
+			inset 0 0 18rpx rgba(63, 145, 204, 0.12);
+		color: #3F91CC;
 		font-size: 44rpx;
 		font-weight: 800;
-		text-shadow: 0 0 12rpx rgba(212, 175, 55, 0.45);
+		text-shadow: 0 0 12rpx rgba(63, 145, 204, 0.45);
 	}
 
 	.draw-board-detail {
@@ -10265,11 +9250,11 @@
 		flex: 1;
 		height: 88rpx;
 		padding: 0 8rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		border-radius: 12rpx;
-		background: rgba(212, 175, 55, 0.08);
+		background: rgba(63, 145, 204, 0.08);
 		box-shadow: none;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 40rpx;
 	}
 
@@ -10280,13 +9265,13 @@
 		z-index: 1;
 		width: 36rpx;
 		margin: 0;
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 40rpx;
 		font-weight: 800;
 		line-height: 1;
 		text-align: center;
 		transform: translateY(-50%);
-		text-shadow: 0 0 10rpx rgba(212, 175, 55, 0.45);
+		text-shadow: 0 0 10rpx rgba(63, 145, 204, 0.45);
 	}
 
 	.draw-board-wait {
@@ -10299,7 +9284,7 @@
 	}
 
 	.draw-board-wait-title {
-		color: #D4AF37;
+		color: #3F91CC;
 		font-size: 32rpx;
 		font-weight: 800;
 	}
@@ -10338,26 +9323,26 @@
 	.lobby-page .draw-hub-issue,
 	.lobby-page .draw-hub-history,
 	.lobby-page .draw-hub-note {
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-page .draw-hub-badge,
 	.lobby-page .draw-hub-issue {
 		border-color: transparent;
 		background: rgba(4, 22, 12, 0.36);
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-page .draw-hub-tab,
 	.lobby-page .draw-hub-tab text {
-		color: #D4AF37;
+		color: #3F91CC;
 		text-shadow: none;
 	}
 
 	.lobby-page .draw-hub-tab.active::after {
 		height: 4rpx;
 		border-radius: 4rpx;
-		background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), #D4AF37, rgba(212, 175, 55, 0.15));
+		background: linear-gradient(90deg, rgba(63, 145, 204, 0.15), #3F91CC, rgba(63, 145, 204, 0.15));
 	}
 
 	.lobby-page .draw-hub-tabs,
@@ -10372,9 +9357,9 @@
 	}
 
 	.lobby-page .draw-hub-cta {
-		background: #D4AF37;
+		background: #3F91CC;
 		box-shadow: none;
-		color: #3a2a10;
+		color: #182332;
 	}
 
 	.lobby-page .draw-hub-countdown,
@@ -10390,7 +9375,7 @@
 
 	.lobby-page .draw-hub-time-num,
 	html[data-theme='light'] .lobby-page .draw-hub-time-num {
-		border-color: #D4AF37 !important;
+		border-color: #3F91CC !important;
 		background: rgba(4, 22, 12, 0.48) !important;
 		color: #ffffff !important;
 	}
@@ -10407,7 +9392,7 @@
 	.lobby-page .draw-hub-small-btn {
 		border-color: transparent;
 		background: rgba(4, 22, 12, 0.36);
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-page .lucky-number,
@@ -10425,7 +9410,7 @@
 
 	.lobby-page .lucky-mp.is-lose {
 		background: rgba(4, 22, 12, 0.36);
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-page .number-ball,
@@ -10443,13 +9428,13 @@
 	html[data-theme='light'] .lobby-page .home-notice-wrap {
 		border-color: transparent !important;
 		border-radius: 20rpx;
-		background-color: #131315 !important;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%) !important;
+		background-color: #131C2E !important;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%) !important;
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.5);
 	}
 
 	.lobby-page .notice-svg {
-		color: #D4AF37;
+		color: #3F91CC;
 	}
 
 	.lobby-page .home-notice ::v-deep .uni-noticebar__content-text,

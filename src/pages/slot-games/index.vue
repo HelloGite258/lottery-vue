@@ -12,7 +12,7 @@
 		<!-- ① 头部:返回 + 标题/副标题 -->
 		<view class="sg-header">
 			<view class="sg-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#E5CFA4"></uni-icons>
+				<uni-icons type="left" size="18" color="#9DD5E1"></uni-icons>
 			</view>
 			<view class="sg-header-copy">
 				<text class="sg-title">{{ $t('home.lobby.allGames') }}</text>
@@ -838,16 +838,16 @@
 		padding: 0 20rpx 0 16rpx;
 		border: 0;
 		border-radius: 16rpx;
-		background-color: #131315;
+		background-color: #131C2E;
 		background-image:
 			var(--sg-noise),
-			radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+			radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		background-repeat: repeat, no-repeat;
 		background-size: 200px 200px, 100% 100%;
 		box-shadow:
 			inset 0 1px 1px rgba(255, 255, 255, 0.12),
 			0 4px 10px rgba(0, 0, 0, 0.35);
-		color: #E1C8A3;
+		color: #9CD2DC;
 		font-size: 25rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -883,7 +883,7 @@
 			radial-gradient(130% 130% at 15% 10%, #121214 0%, #060607 100%);
 		background-repeat: repeat, no-repeat;
 		background-size: 200px 200px, 100% 100%;
-		color: #F3D78A;
+		color: #82DDEF;
 	}
 
 	.sg-pill.is-active::after {
@@ -918,18 +918,18 @@
 	.sg-pill.is-cat {
 		height: 56rpx;
 		padding: 0 22rpx;
-		color: rgba(225, 200, 163, 0.55);
+		color: rgba(156, 210, 220, 0.55);
 		font-size: 23rpx;
 		font-weight: 500;
 	}
 
 	.sg-pill.is-cat.is-active {
-		color: #F3D78A;
+		color: #82DDEF;
 	}
 
 	/* 分类选中：在凹陷面上补一圈极淡的香槟内描边，深底上才分得出来 */
 	.sg-pill.is-cat.is-active::after {
-		background: linear-gradient(135deg, rgba(229, 207, 164, 0.42) 0%, rgba(229, 207, 164, 0.10) 50%, rgba(0, 0, 0, 0.5) 100%);
+		background: linear-gradient(135deg, rgba(157, 213, 225, 0.42) 0%, rgba(157, 213, 225, 0.10) 50%, rgba(0, 0, 0, 0.5) 100%);
 	}
 
 	/* ⑤ 网格 */
@@ -1049,8 +1049,8 @@
 		box-sizing: border-box;
 		width: 40rpx;
 		height: 40rpx;
-		border: 3rpx solid rgba(212, 175, 55, 0.24);
-		border-top-color: #D4AF37;
+		border: 3rpx solid rgba(63, 145, 204, 0.24);
+		border-top-color: #3F91CC;
 		border-radius: 50%;
 		animation: sgCoverSpin 0.75s linear infinite;
 		pointer-events: none;
@@ -1141,7 +1141,7 @@
 		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
 		background: #17171A;
-		color: #E5CFA4;
+		color: #9DD5E1;
 	}
 
 	.sg-page-btn.is-disabled {

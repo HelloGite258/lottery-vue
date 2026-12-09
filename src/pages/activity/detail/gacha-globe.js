@@ -25,7 +25,7 @@ const SHELL = 0.9
 const FLOOR = 0.32
 
 /** 贴图没解码完时顶一两帧的纯色，取球体主色 */
-const FALLBACK = ['#F0503C', '#F58A2E', '#E8465F', '#2F9DE8', '#E8559B', '#2FBF78', '#7C5CF6']
+const FALLBACK = ['#F0503C', '#38A0EB', '#E8465F', '#2F9DE8', '#E8559B', '#2FBF78', '#7C5CF6']
 
 /**
  * 真球贴图：static/home/touzhu/jiqi/6-9.webp

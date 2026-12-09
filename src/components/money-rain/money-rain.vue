@@ -40,7 +40,7 @@
 				</view>
 				<text v-if="hintVisible" class="mr-hud-tip">{{ $t('home.moneyRain.tapHint') }}</text>
 				<button class="mr-hud-exit" @tap="onClose">
-					<uni-icons type="closeempty" size="18" color="rgba(255, 232, 178, 0.7)"></uni-icons>
+					<uni-icons type="closeempty" size="18" color="rgba(167, 239, 253, 0.7)"></uni-icons>
 				</button>
 			</view>
 
@@ -54,7 +54,7 @@
 				<view class="mr-bar-head">
 					<text class="mr-bar-title">{{ titleText }}</text>
 					<button class="mr-bar-close" @tap="onClose">
-						<uni-icons type="closeempty" size="18" color="rgba(255, 232, 178, 0.85)"></uni-icons>
+						<uni-icons type="closeempty" size="18" color="rgba(167, 239, 253, 0.85)"></uni-icons>
 					</button>
 				</view>
 
@@ -73,7 +73,7 @@
 			<!-- 结算 / 已领取大卡：恢复原版居中弹窗样式（金额框 + 按钮） -->
 			<view v-if="showCard" class="mr-dialog">
 				<button class="mr-close" @tap="onClose">
-					<uni-icons type="closeempty" size="22" color="rgba(255, 232, 178, 0.85)"></uni-icons>
+					<uni-icons type="closeempty" size="22" color="rgba(167, 239, 253, 0.85)"></uni-icons>
 				</button>
 
 				<view class="mr-glow"></view>
@@ -629,7 +629,7 @@
 	.mr-hud-pill {
 		padding: 10rpx 26rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(212, 175, 55, 0.45);
+		border: 1rpx solid rgba(63, 145, 204, 0.45);
 		background: rgba(10, 8, 4, 0.62);
 	}
 
@@ -638,18 +638,18 @@
 		font-weight: 700;
 		letter-spacing: 1rpx;
 		font-variant-numeric: tabular-nums;
-		color: #ffe8b2;
+		color: #A7EFFD;
 	}
 
 	.mr-hud-money {
 		font-size: 30rpx;
 		font-weight: 700;
-		color: #ffd76a;
+		color: #63E2FB;
 	}
 
 	.mr-hud-tip {
 		font-size: 22rpx;
-		color: rgba(255, 232, 178, 0.78);
+		color: rgba(167, 239, 253, 0.78);
 	}
 
 	/* 中途退出：只有抢钱中才出现（此时面板已收起） */
@@ -720,14 +720,14 @@
 		font-size: 34rpx;
 		font-weight: 700;
 		white-space: nowrap;
-		color: #ffd76a;
-		text-shadow: 0 4rpx 18rpx rgba(255, 176, 32, 0.6);
+		color: #63E2FB;
+		text-shadow: 0 4rpx 18rpx rgba(43, 160, 244, 0.6);
 		animation: mr-bubble-float 0.9s ease-out forwards;
 	}
 
 	.mr-bubble.is-empty {
 		font-size: 28rpx;
-		color: rgba(255, 245, 220, 0.62);
+		color: rgba(207, 246, 254, 0.62);
 		text-shadow: none;
 	}
 
@@ -790,9 +790,9 @@
 		padding: 44rpx 40rpx 40rpx;
 		box-sizing: border-box;
 		border-radius: 40rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		border: 1rpx solid rgba(120, 171, 207, 0.18);
 		background-color: #141416;
-		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+		background-image: radial-gradient(120% 90% at 50% 0%, #181B1F 0%, #141416 58%);
 		box-shadow:
 			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
@@ -814,9 +814,9 @@
 		padding: 20rpx 22rpx 20rpx 26rpx;
 		box-sizing: border-box;
 		border-radius: 28rpx;
-		border: 1rpx solid rgba(212, 175, 115, 0.18);
+		border: 1rpx solid rgba(120, 171, 207, 0.18);
 		background-color: #141416;
-		background-image: radial-gradient(120% 90% at 50% 0%, #221D15 0%, #141416 58%);
+		background-image: radial-gradient(120% 90% at 50% 0%, #181B1F 0%, #141416 58%);
 		box-shadow:
 			0 24rpx 60rpx rgba(0, 0, 0, 0.62),
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.06);
@@ -847,7 +847,7 @@
 		line-height: 1;
 		letter-spacing: 0.5rpx;
 		font-variant-numeric: tabular-nums;
-		color: #E9C87E;
+		color: #78D2E5;
 	}
 
 	.mr-bar-note {
@@ -868,7 +868,7 @@
 		width: 420rpx;
 		height: 260rpx;
 		transform: translateX(-50%);
-		background: radial-gradient(circle, rgba(207, 163, 70, 0.16) 0%, transparent 68%);
+		background: radial-gradient(circle, rgba(77, 149, 200, 0.16) 0%, transparent 68%);
 		pointer-events: none;
 	}
 
@@ -918,7 +918,7 @@
 		font-size: 40rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
-		color: #E2D4BC;
+		color: #B4D6DD;
 	}
 
 	/* 横条标题：左对齐小字号，占满标题行剩余宽度，超宽省略 */
@@ -931,7 +931,7 @@
 		font-size: 28rpx;
 		font-weight: 800;
 		letter-spacing: 1rpx;
-		color: #E2D4BC;
+		color: #B4D6DD;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -943,7 +943,7 @@
 		margin-top: 12rpx;
 		text-align: center;
 		font-size: 24rpx;
-		color: #8C8275;
+		color: #76828B;
 	}
 
 	.mr-lines {
@@ -965,14 +965,14 @@
 		margin-top: 2rpx;
 		font-size: 22rpx;
 		line-height: 1.5;
-		color: #CFA346;
+		color: #4D95C8;
 	}
 
 	.mr-line-text {
 		flex: 1;
 		font-size: 26rpx;
 		line-height: 1.5;
-		color: #8C8275;
+		color: #76828B;
 	}
 
 	.mr-amount-box {
@@ -993,7 +993,7 @@
 		font-weight: 800;
 		line-height: 1.1;
 		letter-spacing: 1rpx;
-		color: #E9C87E;
+		color: #78D2E5;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -1010,9 +1010,9 @@
 		line-height: 92rpx;
 		border-radius: 26rpx;
 		border: 0;
-		background: linear-gradient(135deg, #DFB654, #B5892E);
-		box-shadow: 0 12rpx 28rpx rgba(207, 163, 70, 0.22);
-		color: #17130A;
+		background: linear-gradient(135deg, #5BA4D8, #357CAE);
+		box-shadow: 0 12rpx 28rpx rgba(77, 149, 200, 0.22);
+		color: #0D1014;
 		font-size: 30rpx;
 		font-weight: 800;
 		letter-spacing: 2rpx;
@@ -1028,9 +1028,9 @@
 		line-height: 64rpx;
 		border-radius: 18rpx;
 		border: 0;
-		background: linear-gradient(135deg, #DFB654, #B5892E);
-		box-shadow: 0 10rpx 22rpx rgba(207, 163, 70, 0.2);
-		color: #17130A;
+		background: linear-gradient(135deg, #5BA4D8, #357CAE);
+		box-shadow: 0 10rpx 22rpx rgba(77, 149, 200, 0.2);
+		color: #0D1014;
 		font-size: 22rpx;
 		font-weight: 800;
 		letter-spacing: 0.5rpx;
@@ -1057,7 +1057,7 @@
 		background: rgba(255, 255, 255, 0.06);
 		border-color: rgba(255, 255, 255, 0.12);
 		box-shadow: none;
-		color: #8C8275;
+		color: #76828B;
 	}
 
 	.mr-action[disabled],

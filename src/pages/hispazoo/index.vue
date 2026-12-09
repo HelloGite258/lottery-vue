@@ -5,10 +5,8 @@
 		<play-page-header
 			:title="$t('hispazoo.pageTitle')"
 			:subtitle="headerSubtitle"
-			show-history
 			@back="goBack"
 			@records="goRecords"
-			@history="goDrawHistory"
 		/>
 
 		<scroll-view scroll-y class="hz-scroll">
@@ -28,7 +26,7 @@
 							@tap="selectSession(item)"
 						>
 							<view v-if="selectedSessionKeys.indexOf(item.key) !== -1" class="hz-session-check">
-								<uni-icons type="checkmarkempty" size="11" color="#CFA346"></uni-icons>
+								<uni-icons type="checkmarkempty" size="11" color="#4D95C8"></uni-icons>
 							</view>
 							<text class="hz-tab-date">{{ item.dateLabel }}</text>
 							<text class="hz-tab-time">{{ item.drawTimeText }}</text>
@@ -36,7 +34,7 @@
 							<text class="hz-tab-sub">#{{ item.batchNo }}</text>
 						</view>
 						<view class="hz-session-arrow">
-							<uni-icons type="right" size="16" color="rgba(207, 163, 70, 0.35)"></uni-icons>
+							<uni-icons type="right" size="16" color="rgba(77, 149, 200, 0.35)"></uni-icons>
 						</view>
 					</view>
 				</scroll-view>
@@ -46,7 +44,7 @@
 				<text class="hz-official-text">{{ $t('hispazoo.officialTitle') }}</text>
 				<view class="hz-official-go">
 					<text>{{ $t('resultsPage.officialSourceAction') }}</text>
-					<uni-icons type="right" size="12" color="#CFA346"></uni-icons>
+					<uni-icons type="right" size="12" color="#4D95C8"></uni-icons>
 				</view>
 			</view>
 
@@ -55,7 +53,7 @@
 				<text class="hz-section-title">{{ $t('hispazoo.pickTitle') }}</text>
 				<text class="hz-pick-count">{{ selected.length }}/{{ pickMax }}</text>
 				<view class="hz-info" @tap="showRule">
-					<uni-icons type="info" size="16" color="#CFA346"></uni-icons>
+					<uni-icons type="info" size="16" color="#4D95C8"></uni-icons>
 				</view>
 			</view>
 			<text class="hz-summary">{{ summaryText }}</text>
@@ -86,7 +84,7 @@
 
 			<view class="hz-tools">
 				<view class="hz-tool hz-tool-ghost" @tap="clearSelection">
-					<uni-icons type="trash" size="16" color="#CFA346"></uni-icons>
+					<uni-icons type="trash" size="16" color="#4D95C8"></uni-icons>
 					<text>{{ $t('hispazoo.clear') }}</text>
 				</view>
 				<view class="hz-tool hz-tool-solid" @tap="pickRandom">
@@ -97,7 +95,7 @@
 
 			<view class="hz-rules">
 				<view class="hz-rules-icon">
-					<uni-icons type="info" size="16" color="#CFA346"></uni-icons>
+					<uni-icons type="info" size="16" color="#4D95C8"></uni-icons>
 				</view>
 				<text class="hz-rules-text">{{ $t('hispazoo.rule', { count: pickMax }) }}</text>
 			</view>
@@ -109,7 +107,7 @@
 				</view>
 				<view v-if="showComboToggle" class="hz-combo-toggle" @tap="toggleCombo">
 					<text>{{ comboExpanded ? $t('hispazoo.showLess') : $t('hispazoo.showAll', { count: combosTotal }) }}</text>
-					<uni-icons :type="comboExpanded ? 'top' : 'bottom'" size="14" color="#CFA346"></uni-icons>
+					<uni-icons :type="comboExpanded ? 'top' : 'bottom'" size="14" color="#4D95C8"></uni-icons>
 				</view>
 			</view>
 			</view>
@@ -662,11 +660,7 @@
 				this.ticketInput = moneyText(this.ticketAmount)
 			},
 			goRecords() {
-				uni.navigateTo({ url: '/bet-records?kind=chispazo' })
-			},
-			// 看开奖历史：独立历史页，直接落在 CHISPAZO 页签
-			goDrawHistory() {
-				uni.navigateTo({ url: '/results-history?kind=chispazo' })
+				uni.navigateTo({ url: '/bet-records' })
 			},
 			openOfficialResults() {
 				const url = 'https://www.loterianacional.gob.mx/Chispazo/Resultados'
@@ -698,8 +692,8 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(ellipse at 50% 0%, rgba(207, 163, 70, 0.18), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(207, 163, 70, 0.08), transparent 36%);
+			radial-gradient(ellipse at 50% 0%, rgba(77, 149, 200, 0.18), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(77, 149, 200, 0.08), transparent 36%);
 		pointer-events: none;
 	}
 
@@ -723,13 +717,13 @@
 		justify-content: center;
 		width: 68rpx;
 		height: 68rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.45);
+		border: 1rpx solid rgba(77, 149, 200, 0.45);
 		border-radius: 50%;
 		background: rgba(12, 12, 12, 0.72);
 	}
 
 	.hz-header-title {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 34rpx;
 		font-weight: 900;
 		letter-spacing: 1rpx;
@@ -757,10 +751,10 @@
 	.hz-amount {
 		box-sizing: border-box;
 		margin-top: 16rpx;
-		border: 1px solid rgba(212, 175, 115, 0.22);
+		border: 1px solid rgba(120, 171, 207, 0.22);
 		border-radius: 16rpx;
-		background-color: #131315;
-		background-image: radial-gradient(130% 130% at 15% 10%, #2B2B2F 0%, #131315 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		background-clip: padding-box;
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
 		overflow: visible;
@@ -804,7 +798,7 @@
 		width: 58rpx;
 		height: 58rpx;
 		border-radius: 50%;
-		background: #B5892E;
+		background: #357CAE;
 	}
 
 	.hz-step-btn text {
@@ -827,7 +821,7 @@
 		outline: none;
 		box-shadow: none;
 		background: transparent;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 31rpx;
 		font-weight: 800;
 		text-align: center;
@@ -846,7 +840,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 8rpx 4rpx 6rpx;
-		border-top: 1px solid rgba(207, 163, 70, 0.16);
+		border-top: 1px solid rgba(77, 149, 200, 0.16);
 	}
 
 	.hz-prize-num {
@@ -863,11 +857,11 @@
 		margin-bottom: 22rpx;
 		padding: 24rpx 26rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(207, 163, 70, 0.35);
+		border: 1rpx solid rgba(77, 149, 200, 0.35);
 		border-radius: 24rpx;
 		background:
-			radial-gradient(ellipse at 88% -20%, rgba(207, 163, 70, 0.22), transparent 55%),
-			rgba(14, 12, 6, 0.72);
+			radial-gradient(ellipse at 88% -20%, rgba(77, 149, 200, 0.22), transparent 55%),
+			rgba(8, 10, 12, 0.72);
 	}
 
 	.hz-hero-top {
@@ -898,7 +892,7 @@
 	.hz-hero-amount {
 		display: block;
 		margin-top: 4rpx;
-		background: linear-gradient(180deg, #cfa346 8%, #CFA346 46%, #cfa346 100%);
+		background: linear-gradient(180deg, #4D95C8 8%, #4D95C8 46%, #4D95C8 100%);
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
@@ -925,13 +919,13 @@
 		gap: 16rpx;
 		margin: 0 0 16rpx;
 		padding: 16rpx 18rpx;
-		border: 1px solid rgba(207, 163, 70, 0.45);
+		border: 1px solid rgba(77, 149, 200, 0.45);
 		background: rgba(10, 10, 10, 0.72);
 	}
 
 	.hz-official-text {
 		min-width: 0;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
@@ -943,13 +937,13 @@
 		gap: 2rpx;
 		height: 48rpx;
 		padding: 0 10rpx 0 18rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.7);
+		border: 1rpx solid rgba(77, 149, 200, 0.7);
 		border-radius: 999rpx;
-		background: rgba(207, 163, 70, 0.12);
+		background: rgba(77, 149, 200, 0.12);
 	}
 
 	.hz-official-go text {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 22rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -962,7 +956,7 @@
 		margin: 0 0 18rpx;
 		padding-top: 8rpx;
 		overflow: hidden;
-		border-bottom: 1rpx solid rgba(207, 163, 70, 0.12);
+		border-bottom: 1rpx solid rgba(77, 149, 200, 0.12);
 	}
 
 	.hz-session-title-line {
@@ -976,7 +970,7 @@
 	.hz-session-line {
 		flex: 1;
 		height: 1rpx;
-		background: rgba(207, 163, 70, 0.22);
+		background: rgba(77, 149, 200, 0.22);
 	}
 
 	.hz-session-title {
@@ -1024,15 +1018,15 @@
 		margin: 6rpx 4rpx;
 		border-radius: 10rpx;
 		background: rgba(10, 10, 10, 0.72);
-		border: 1rpx solid rgba(207, 163, 70, 0.45);
+		border: 1rpx solid rgba(77, 149, 200, 0.45);
 		flex-shrink: 0;
 		overflow: hidden;
 	}
 
 	.hz-session-tab.is-on {
-		box-shadow: 0 8rpx 18rpx rgba(207, 163, 70, 0.22);
-		background: #cfa346;
-		border-color: #CFA346;
+		box-shadow: 0 8rpx 18rpx rgba(77, 149, 200, 0.22);
+		background: #4D95C8;
+		border-color: #4D95C8;
 	}
 
 	.hz-session-check {
@@ -1061,28 +1055,28 @@
 	}
 
 	.hz-tab-date {
-		color: rgba(207, 163, 70, 0.72);
+		color: rgba(77, 149, 200, 0.72);
 		font-size: 19rpx;
 		font-weight: 600;
 		line-height: 1.2;
 	}
 
 	.hz-tab-time {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 26rpx;
 		font-weight: 800;
 		line-height: 1.2;
 	}
 
 	.hz-tab-name {
-		color: rgba(207, 163, 70, 0.86);
+		color: rgba(77, 149, 200, 0.86);
 		font-size: 18rpx;
 		font-weight: 700;
 		line-height: 1.2;
 	}
 
 	.hz-tab-sub {
-		color: rgba(207, 163, 70, 0.62);
+		color: rgba(77, 149, 200, 0.62);
 		font-size: 16rpx;
 		font-weight: 600;
 	}
@@ -1104,7 +1098,7 @@
 		flex: none;
 		padding: 6rpx 14rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(180deg, #cfa346 0%, #cfa346 100%);
+		background: linear-gradient(180deg, #4D95C8 0%, #4D95C8 100%);
 		color: #111111;
 		font-size: 20rpx;
 		font-weight: 900;
@@ -1119,7 +1113,7 @@
 	}
 
 	.hz-section-title {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
@@ -1133,7 +1127,7 @@
 		font-weight: 700;
 		letter-spacing: 0.5rpx;
 		font-variant-numeric: tabular-nums;
-		color: rgba(207, 163, 70, 0.55);
+		color: rgba(77, 149, 200, 0.55);
 	}
 
 	.hz-info {
@@ -1161,7 +1155,7 @@
 		padding: 20rpx 22rpx;
 		box-sizing: border-box;
 		/* 1px 而非 1rpx：0.5px 细线在部分设备上会被亚像素取整丢弃（下边框消失） */
-		border: 1px solid rgba(207, 163, 70, 0.22);
+		border: 1px solid rgba(77, 149, 200, 0.22);
 		border-radius: 18rpx;
 		background: rgba(12, 12, 12, 0.45);
 	}
@@ -1173,7 +1167,7 @@
 		flex: none;
 		width: 40rpx;
 		height: 40rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.4);
+		border: 1rpx solid rgba(77, 149, 200, 0.4);
 		border-radius: 50%;
 	}
 
@@ -1193,7 +1187,7 @@
 	.hz-combo-count {
 		display: block;
 		margin-bottom: 10rpx;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 24rpx;
 		font-weight: 800;
 		line-height: 1.3;
@@ -1208,7 +1202,7 @@
 		overflow-x: hidden;
 		overflow-y: auto;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(207, 163, 70, 0.28);
+		border: 1rpx solid rgba(77, 149, 200, 0.28);
 		border-radius: 20rpx;
 		background: rgba(12, 12, 12, 0.55);
 		-webkit-overflow-scrolling: touch;
@@ -1227,10 +1221,10 @@
 		margin-top: 14rpx;
 		padding: 16rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(207, 163, 70, 0.4);
+		border: 1rpx solid rgba(77, 149, 200, 0.4);
 		border-radius: 999rpx;
 		background: rgba(12, 12, 12, 0.55);
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 24rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -1242,9 +1236,9 @@
 		justify-content: center;
 		min-width: 0;
 		padding: 10rpx 8rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.45);
+		border: 1rpx solid rgba(77, 149, 200, 0.45);
 		border-radius: 999rpx;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -1267,19 +1261,19 @@
 		width: calc((100% - 84rpx) / 7);
 		aspect-ratio: 1 / 1;
 		box-sizing: border-box;
-		border: 2rpx solid rgba(207, 163, 70, 0.55);
+		border: 2rpx solid rgba(77, 149, 200, 0.55);
 		border-radius: 18rpx;
-		background: rgba(20, 16, 8, 0.92);
+		background: rgba(10, 13, 18, 0.92);
 	}
 
 	.hz-cell.is-on {
-		border-color: #CFA346;
-		background: #cfa346;
-		box-shadow: 0 8rpx 18rpx rgba(201, 150, 46, 0.28);
+		border-color: #4D95C8;
+		background: #4D95C8;
+		box-shadow: 0 8rpx 18rpx rgba(54, 135, 193, 0.28);
 	}
 
 	.hz-cell-num {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 34rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -1318,15 +1312,15 @@
 
 	.hz-tool-ghost {
 		flex: 0.9;
-		border: 2rpx solid rgba(207, 163, 70, 0.5);
+		border: 2rpx solid rgba(77, 149, 200, 0.5);
 		background: rgba(12, 12, 12, 0.55);
-		color: #CFA346;
+		color: #4D95C8;
 	}
 
 	.hz-tool-solid {
 		flex: 1.1;
-		border: 1rpx solid #CFA346;
-		background: linear-gradient(180deg, #cfa346 0%, #cfa346 42%, #cfa346 100%);
+		border: 1rpx solid #4D95C8;
+		background: linear-gradient(180deg, #4D95C8 0%, #4D95C8 42%, #4D95C8 100%);
 		color: #111111;
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
 	}
@@ -1348,14 +1342,14 @@
 		min-height: 104rpx;
 		padding: 12rpx 4rpx;
 		box-sizing: border-box;
-		border: 1rpx solid rgba(207, 163, 70, 0.35);
+		border: 1rpx solid rgba(77, 149, 200, 0.35);
 		border-radius: 16rpx;
 		background: rgba(12, 12, 12, 0.55);
 	}
 
 	.hz-payout-card.is-on {
-		border-color: #CFA346;
-		background: #cfa346;
+		border-color: #4D95C8;
+		background: #4D95C8;
 	}
 
 	.hz-hit {
@@ -1371,7 +1365,7 @@
 	}
 
 	.hz-pay {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 19rpx;
 		font-weight: 800;
 		line-height: 1.1;
@@ -1388,7 +1382,7 @@
 
 	.hz-stake-label {
 		flex-shrink: 0;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 24rpx;
 		font-weight: 800;
 	}
@@ -1397,7 +1391,7 @@
 		display: flex;
 		align-items: center;
 		height: 72rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.55);
+		border: 1rpx solid rgba(77, 149, 200, 0.55);
 		border-radius: 12rpx;
 		background: #09090b;
 		overflow: hidden;
@@ -1409,7 +1403,7 @@
 		justify-content: center;
 		width: 72rpx;
 		height: 72rpx;
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 36rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -1445,7 +1439,7 @@
 		box-sizing: border-box;
 		padding: 16rpx 20rpx calc(env(safe-area-inset-bottom) + 16rpx);
 		background: #09090b;
-		border-top: 1rpx solid rgba(207, 163, 70, 0.28);
+		border-top: 1rpx solid rgba(77, 149, 200, 0.28);
 	}
 
 	.hz-bottom-stats {
@@ -1454,9 +1448,9 @@
 		flex: 1;
 		min-width: 0;
 		padding: 12rpx 22rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.28);
+		border: 1rpx solid rgba(77, 149, 200, 0.28);
 		border-radius: 16rpx;
-		background: rgba(18, 14, 8, 0.96);
+		background: rgba(10, 12, 16, 0.96);
 	}
 
 	.hz-bottom-stat {
@@ -1471,17 +1465,17 @@
 		width: 1rpx;
 		height: 46rpx;
 		margin: 0 12rpx;
-		background: rgba(207, 163, 70, 0.28);
+		background: rgba(77, 149, 200, 0.28);
 	}
 
 	.hz-bottom-label {
-		color: rgba(207, 163, 70, 0.72);
+		color: rgba(77, 149, 200, 0.72);
 		font-size: 20rpx;
 		font-weight: 700;
 	}
 
 	.hz-bottom-num {
-		color: #CFA346;
+		color: #4D95C8;
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1.15;
@@ -1497,18 +1491,18 @@
 		justify-content: center;
 		flex: 0 0 200rpx;
 		border-radius: 16rpx;
-		border: 1rpx solid rgba(207, 163, 70, 0.28);
-		background: linear-gradient(180deg, rgba(240, 210, 122, 0.22), rgba(184, 146, 43, 0.16));
-		color: rgba(207, 163, 70, 0.55);
+		border: 1rpx solid rgba(77, 149, 200, 0.28);
+		background: linear-gradient(180deg, rgba(115, 216, 236, 0.22), rgba(50, 124, 177, 0.16));
+		color: rgba(77, 149, 200, 0.55);
 		font-size: 32rpx;
 		font-weight: 900;
 	}
 
 	.hz-play.is-ready {
 		border: 0;
-		background: linear-gradient(180deg, #cfa346 0%, #B5892E 52%, #cfa346 100%);
+		background: linear-gradient(180deg, #4D95C8 0%, #357CAE 52%, #4D95C8 100%);
 		color: #111111;
-		box-shadow: 0 8rpx 20rpx rgba(207, 163, 70, 0.22);
+		box-shadow: 0 8rpx 20rpx rgba(77, 149, 200, 0.22);
 	}
 
 	.hz-play.is-busy {
@@ -1528,7 +1522,7 @@
 	   玩法页皮肤层（按 tris-bet.html 参考稿，与 TRIS 页同一套）
 	     · 页底 #09090B，卡面 #121215 平色，无投影
 	     · 描边两级：白 12%（控件）/ 白 6%（卡与分隔）
-	     · 金色只有 #CFA346，选中态＝实心金 + #111 字
+	     · 金色只有 #4D95C8，选中态＝实心金 + #111 字
 	     · 文字：#F2F2F7 主 / #8E8E93 次 / #636366 最弱
 	   放在样式块最后，同特异性下后写覆盖先写。
 	   ══════════════════════════════════════════════════════════════════ */
@@ -1539,17 +1533,17 @@
 		--hz-line: rgba(255, 255, 255, 0.06);
 		--hz-line-strong: rgba(255, 255, 255, 0.12);
 		--hz-ball-line: rgba(255, 255, 255, 0.14);
-		--hz-gold-soft: rgba(207, 163, 70, 0.12);
-		--hz-gold-line: rgba(207, 163, 70, 0.35);
+		--hz-gold-soft: rgba(77, 149, 200, 0.12);
+		--hz-gold-line: rgba(77, 149, 200, 0.35);
 		--hz-tx: #F2F2F7;
 		--hz-body: #8E8E93;
 		--hz-sub: #8E8E93;
 		--hz-dim: #636366;
-		--hz-gold: #CFA346;
-		--hz-gold-deep: #B5892E;
+		--hz-gold: #4D95C8;
+		--hz-gold-deep: #357CAE;
 		--hz-on-gold: #111111;
-		--hz-ico: #CFA346;
-		--hz-cta: linear-gradient(135deg, #DFB654 0%, #B5892E 100%);
+		--hz-ico: #4D95C8;
+		--hz-cta: linear-gradient(135deg, #5BA4D8 0%, #357CAE 100%);
 		background: #09090B;
 		color: var(--hz-body);
 	}

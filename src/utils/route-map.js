@@ -8,7 +8,7 @@ export const SHELL_TAB_PATHS = {
 	results: '/results',
 	tris: '/tris',
 	promotions: '/promotions',
-	live: '/live',
+	chat: '/chat',
 	account: '/account'
 }
 
@@ -19,7 +19,7 @@ export const SHELL_PATH_TO_TAB = {
 	'/results': 'results',
 	'/tris': 'tris',
 	'/promotions': 'promotions',
-	'/live': 'live',
+	'/chat': 'chat',
 	'/account': 'account'
 }
 
