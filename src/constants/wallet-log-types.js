@@ -52,7 +52,11 @@ export const WALLET_LOG_TYPES = {
 	WALLET_LOG_VIP_DAY_REWARD: 54,
 	WALLET_LOG_VIP_WEEK_REWARD: 55,
 	WALLET_LOG_VIP_MONTH_REWARD: 56,
-	WALLET_LOG_BET_COMMISSION: 57
+	WALLET_LOG_BET_COMMISSION: 57,
+	WALLET_LOG_CAROUSE_TYPE_LOSS_RELIEF: 60,
+	WALLET_LOG_CAROUSE_TYPE_SIGN: 62,
+	WALLET_LOG_CAROUSE_TYPE_RED_ENVELOPE: 63,
+	WALLET_LOG_OPERATE_TYPE_COMMISSION: 64,
 }
 
 const WALLET_LOG_TYPE_LABELS = {
@@ -108,7 +112,11 @@ const WALLET_LOG_TYPE_LABELS = {
 		54: 'VIP日奖',
 		55: 'VIP周奖',
 		56: 'VIP月奖',
-		57: '投注佣金'
+		57: '投注佣金',
+		60: '亏损救济金',
+		62: '签到奖励',
+		63: '红包',
+		64: '三级返佣',
 	},
 	'en-US': {
 		1: 'System credit',
@@ -162,7 +170,11 @@ const WALLET_LOG_TYPE_LABELS = {
 		54: 'VIP daily',
 		55: 'VIP weekly',
 		56: 'VIP monthly',
-		57: 'Bet commission'
+		57: 'Bet commission',
+		60: 'Loss Relief Bonus',
+		62: 'Daily Check-in Reward',
+		63: 'Red Packet',
+		64: 'Three-Tier Commission Rebate',
 	},
 	'es-MX': {
 		1: 'Abono sistema',
@@ -216,12 +228,16 @@ const WALLET_LOG_TYPE_LABELS = {
 		54: 'VIP diario',
 		55: 'VIP semanal',
 		56: 'VIP mensual',
-		57: 'Comisión por apuestas'
+		57: 'Comisión por apuestas',
+		60: 'Fondo de Compensación por Pérdidas',
+		62: 'Recompensa por Registro',
+		63: 'Sobre Rojo',
+		64: 'Comisión de Tres Niveles'
 	}
 }
 
 export const WALLET_INCOME_TYPES = [
-	1, 4, 5, 6, 8, 10, 11, 12, 13, 16, 18, 21, 22, 27, 32, 33, 34, 35, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57
+	1, 4, 5, 6, 8, 10, 11, 12, 13, 16, 18, 21, 22, 27, 32, 33, 34, 35, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 60, 62, 63, 64
 ]
 
 export const WALLET_EXPENSE_TYPES = [
