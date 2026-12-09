@@ -21,34 +21,8 @@
 			<text class="wc-headline">{{ $t('welcome.drawsHeadline') }}</text>
 			<text class="wc-headline-sub">{{ $t('welcome.drawsHeadlineSub') }}</text>
 
-			<image class="wc-tris" src="/static/tris_no_borde.png" mode="aspectFit" @load="scheduleFit" />
-
-			<!--
-				奖金块：吉祥物和金额左右分栏，共用一行高度。
-				这是它能塞进来的前提 —— 上下堆叠要多吃约 160rpx，首屏本来就只剩很窄的余量。
-			-->
-			<view class="wc-prize">
-				<image
-					class="wc-prize-mascot"
-					src="/static/tris_mascot.webp"
-					mode="aspectFit"
-					@load="scheduleFit"
-				/>
-				<view class="wc-prize-copy">
-					<text class="wc-prize-kicker">{{ $t('welcome.winUpTo') }}</text>
-					<view class="wc-prize-box">
-						<text class="wc-prize-amount">{{ prizeAmountText }}</text>
-						<text class="wc-prize-per">{{ perBetText }}</text>
-					</view>
-				</view>
-			</view>
-
 			<image class="wc-logo" :src="logo" mode="aspectFit" @load="scheduleFit" />
 			<text class="wc-settle-note">{{ $t('welcome.settleNote') }}</text>
-
-			<view v-if="drawTimeText" class="wc-times">
-				<text>{{ drawTimeText }}</text>
-			</view>
 
 			<view class="wc-btn wc-btn--primary" @tap="goRegister">
 				<text>{{ $t('auth.register') }}</text>
@@ -73,26 +47,12 @@
 <script>
 	import siteConfig from '@/config/site.js'
 	import { navigateToLogin } from '@/utils/auth-navigation.js'
-	import { subscribeGameBetConfig } from '@/store/app-store.js'
-	import { findLiveBetConfig } from '@/utils/live-bet-generator.js'
 
 	const FADE_MS = 320
-
-	/*
-		奖金数字的兜底值。理由同下面的 DEFAULT_DRAW_TIMES：本遮罩是首屏最先出现的东西，
-		那时 gameBetConfig 接口通常还没回来。拿到真实配置后由 subscribeGameBetConfig 覆盖。
-		90000 / 1 取自线上 DIRECTA_5 的 prizeRate 与 minBetAmount。
-	*/
-	const DEFAULT_PRIZE_RATE = 90000
-	const DEFAULT_MIN_BET = 1
 
 	// 缩放下限：再小就影响可读性和点击面积，宁可让它溢出（此时 overflow 已锁死，
 	// 说明该机型确实放不下，应回头精简内容而不是无限缩）
 	const MIN_FIT_SCALE = 0.62
-
-	// TRIS 每日固定开奖时间。写成常量而不是接口取：本遮罩在首屏最先出现，
-	// 那时开奖计划接口通常还没回来。父组件拿到真实数据后可通过 draw-times 覆盖。
-	const DEFAULT_DRAW_TIMES = ['13:00', '15:00', '17:00', '19:00', '21:15']
 
 	export default {
 		name: 'WelcomeScreen',
@@ -109,41 +69,18 @@
 				leaving: false,
 				logo: siteConfig.logo,
 				name: siteConfig.name,
-				betConfig: null,
-				offBetConfig: null
 			}
 		},
 		computed: {
-			directa5Config() {
-				return findLiveBetConfig(this.betConfig, 'DIRECTA_5') || null
-			},
-			// 不写死金额：首页开奖模块已经在读同一个 configKey，两处必须是同一个数，
-			// 否则玩家在首屏看到的和投注页的赔率对不上
-			prizeAmountText() {
-				const rate = Number(this.directa5Config && this.directa5Config.prizeRate) || DEFAULT_PRIZE_RATE
-				return '$' + rate.toLocaleString('en-US')
-			},
-			perBetText() {
-				const min = Number(this.directa5Config && this.directa5Config.minBetAmount) || DEFAULT_MIN_BET
-				return this.$t('welcome.perBet', { amount: '$' + min.toFixed(2) })
-			},
 			fitStyle() {
 				// 恒等变换不写 transform，避免无谓地给元素建合成层
 				if (this.fitScale === 1 && this.fitOffset === 0) return {}
 				return { transform: 'translateY(' + this.fitOffset + 'px) scale(' + this.fitScale + ')' }
 			},
-			drawTimeText() {
-				const list = this.drawTimes && this.drawTimes.length ? this.drawTimes : DEFAULT_DRAW_TIMES
-				return list.filter(Boolean).join('  ·  ')
 			}
 		},
 		mounted() {
 			this.scheduleFit()
-			// 订阅时会立刻回调一次当前值；接口后到时再回调一次，数字变了行高也可能变，顺手重算高度
-			this.offBetConfig = subscribeGameBetConfig((config) => {
-				this.betConfig = config
-				this.scheduleFit()
-			})
 			// #ifdef H5
 			if (typeof window !== 'undefined') window.addEventListener('resize', this.scheduleFit)
 			// 字体是异步加载的，落地后行高会变，高度得重算
@@ -163,10 +100,6 @@
 				// #ifdef H5
 				if (typeof window !== 'undefined') window.removeEventListener('resize', this.scheduleFit)
 				// #endif
-				if (typeof this.offBetConfig === 'function') {
-					this.offBetConfig()
-					this.offBetConfig = null
-				}
 				if (this._fitTimer) {
 					clearTimeout(this._fitTimer)
 					this._fitTimer = null

@@ -3,8 +3,8 @@ export const APP_EVENTS = {
 	AUTH_EXPIRED: 'app:auth-expired',
 	USER_INFO_UPDATED: 'app:user-info-updated',
 	API_ERROR: 'app:api-error',
-	// 某期开奖出结果了（由 win-notice-poller 的开奖轮询发现并广播）。
-	// 开奖结果通知靠它驱动，比自己再起一条定频轮询精确得多
+	// 某期开奖出结果了。原来的中奖/未中奖通知弹窗（win-notice-poller）已随投注产品下线，
+	// 事件名保留：余额刷新仍用它做派彩到账后的补查触发
 	DRAW_COMPLETED: 'app:draw-completed'
 }
 

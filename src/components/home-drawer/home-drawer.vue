@@ -91,18 +91,8 @@
 				<text class="drawer-search-text">{{ $t('drawer.search') }}</text>
 			</view>
 
-			<!-- 游戏分类四宫格（对齐参考抽屉的 game-menu）：原「明细」里的收藏/最近并进来，
-			     不再单占一个分组，也避免和下面两张入口大卡重复 -->
+			<!-- 游戏分类三宫格：原「明细」里的收藏/最近并进来，不再单占一个分组 -->
 			<view class="drawer-games">
-				<view class="drawer-game-tile" @tap="goTris">
-					<view class="drawer-game-tile-ico">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<circle cx="12" cy="12" r="8.3"></circle>
-							<path d="M8.6 9.4h.02M12 8.2h.02M15.4 9.4h.02M8 13h.02M12 12h.02M16 13h.02M10 16.2h.02M14 16.2h.02"></path>
-						</svg>
-					</view>
-					<text class="drawer-game-tile-label">{{ $t('home.lobby.catTris') }}</text>
-				</view>
 				<view class="drawer-game-tile" @tap="handleSimpleAction('', '/slot-games')">
 					<view class="drawer-game-tile-ico">
 						<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -711,16 +701,6 @@
 			goSearch() {
 				this.closeDrawer()
 				navigateToWithProgress({ url: '/slot-games' })
-			},
-			// 宫格与入口卡里的 TRIS / 代理都是壳内 tab，必须走 tab 切换：
-			// 直接 navigateTo 会把底栏带丢（抽屉本身挂在这些 tab 之上）
-			goTris() {
-				this.closeDrawer()
-				if (!this.routeEnabled) {
-					this.$emit('tab-change', 'tris')
-					return
-				}
-				navigateAppTab('tris')
 			},
 			goAgent() {
 				this.closeDrawer()
@@ -1613,7 +1593,8 @@
 	/* 四宫格：图标在上、文字在下，2 列铺满 —— 与参考抽屉 game-menu 同一形态 */
 	.drawer-games {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* TRIS 入口已下线，剩下 游戏 / 收藏 / 历史 三格，一行排开 */
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
 	}
 

@@ -22,24 +22,6 @@
 					@session-updated="refreshAuthSession"
 					@back-home="switchMobileTab('home')"
 				/>
-				<ResultsPage
-					v-else-if="activeMobileTab === 'results'"
-					key="results"
-					class="mobile-tab-surface"
-					embedded
-					:auth-session="authSession"
-					@session-updated="refreshAuthSession"
-					@back-home="switchMobileTab('home')"
-				/>
-				<MobileBetStep2
-					v-else-if="activeMobileTab === 'tris'"
-					key="tris"
-					class="mobile-tab-surface"
-					embedded
-					:auth-session="authSession"
-					@session-updated="refreshAuthSession"
-					@back-home="switchMobileTab('home')"
-				/>
 				<ActivityPage
 					v-else-if="activeMobileTab === 'promotions'"
 					key="promotions"
@@ -61,9 +43,7 @@
 					@switch-tab="switchMobileTab($event)"
 				/>
 			</keep-alive>
-			<!-- tris tab 嵌的是投注页(自带底栏),藏 tabbar；壳内 tab 本地切换，避免重复 router.replace -->
 			<app-tabbar
-				v-if="activeMobileTab !== 'tris'"
 				:class="{ 'tab-nav-faded': quickSheetOpen }"
 				:items="homeData.navItems"
 				:current="activeMobileTab"
@@ -82,8 +62,6 @@
 	import { refreshGameBaseSet, setGamePrizeConfig, getGamePrizeConfig as getCachedGamePrizeConfig, getGameBetConfig as getCachedGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import MobileHome from './components/MobileHome.vue'
-	import MobileBetStep2 from '@/pages/bet/mobileBetStep2.vue'
-	import ResultsPage from '@/pages/results/index.vue'
 	import ActivityPage from '@/pages/activity/index.vue'
 	import AccountPage from '@/pages/account/index.vue'
 	import InvitePage from '@/pages/invite/index.vue'
@@ -97,8 +75,6 @@
 	export default {
 		components: {
 			MobileHome,
-			MobileBetStep2,
-			ResultsPage,
 			ActivityPage,
 			AccountPage,
 			InvitePage,
@@ -445,7 +421,7 @@
 				}
 			},
 			getMobileTabDirection(previousKey, nextKey) {
-				const order = ['home', 'agent', 'results', 'tris', 'promotions', 'account']
+				const order = ['home', 'agent', 'promotions', 'account']
 				const previousIndex = order.indexOf(previousKey)
 				const nextIndex = order.indexOf(nextKey)
 				if (previousIndex === -1 || nextIndex === -1) return 'right'

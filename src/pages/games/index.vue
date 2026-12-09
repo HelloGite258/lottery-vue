@@ -33,38 +33,29 @@
 		<scroll-view scroll-y class="games-scroll" :show-scrollbar="false">
 			<view class="games-list">
 				<!-- 大厅卡片严格按接口 getPlayableProdukList 返回的站点渲染(顺序同接口):没返回的就不显示,不再放"即将上线"占位 -->
-				<template v-for="g in hallGames">
-					<!-- TRIS:深绿横幅,布局与艺术卡一致(logo 在文字左侧,白字);标题=下一场场次名(与首页同源) -->
-					<view v-if="g.code === 'TRIS'" :key="g.code" class="game-card tris" @tap="goTris">
-						<!-- TRIS logo 当背景底图(右侧,同艺术卡"主体在右"的构图) -->
-						<image class="tris-bg-logo" src="/static/tris_no_borde.png" mode="aspectFit"></image>
-						<view class="card-accent tris-accent"></view>
-						<view class="art-body">
-							<view class="card-copy">
-								<text class="art-name">{{ trisCardTitle }}</text>
-								<text class="art-tag">{{ trisRateText || $t('games.trisTag') }}</text>
-							</view>
-							<view class="card-play tris-play" @tap.stop="goTris">{{ $t('games.play') }}</view>
+				<!-- 自营/其他站点:艺术卡;皮肤按 CARD_ART 注册表取(飞机/赛车/幸运数字),未注册的站点用通用渐变卡 + 接口里的名称 -->
+				<view
+					v-for="g in hallGames"
+					:key="g.code"
+					class="game-card art"
+					:style="g.bg ? {} : { background: g.gradient }"
+					@tap="goCard(g)"
+				>
+					<image v-if="g.bg" class="card-bg" :src="g.bg" mode="aspectFill"></image>
+					<view class="card-shade"></view>
+					<view class="card-accent" :style="{ background: g.accent }"></view>
+					<view class="art-body">
+						<view class="card-copy">
+							<text class="art-name">{{ g.name }}</text>
+							<text class="art-tag">{{ g.tag }}</text>
 						</view>
+						<view class="card-play art-play" :style="{ borderColor: g.accent, color: g.playColor || g.accent }" @tap.stop="goCard(g)">{{ $t('games.play') }}</view>
 					</view>
-					<!-- 自营/其他站点:艺术卡;皮肤按 CARD_ART 注册表取(飞机/赛车/幸运数字),未注册的站点用通用渐变卡 + 接口里的名称 -->
-					<view v-else :key="g.code" class="game-card art" :style="g.bg ? {} : { background: g.gradient }" @tap="goCard(g)">
-						<image v-if="g.bg" class="card-bg" :src="g.bg" mode="aspectFill"></image>
-						<view class="card-shade"></view>
-						<view class="card-accent" :style="{ background: g.accent }"></view>
-						<view class="art-body">
-							<view class="card-copy">
-								<text class="art-name">{{ g.name }}</text>
-								<text class="art-tag">{{ g.tag }}</text>
-							</view>
-							<view class="card-play art-play" :style="{ borderColor: g.accent, color: g.playColor || g.accent }" @tap.stop="goCard(g)">{{ $t('games.play') }}</view>
-						</view>
-					</view>
-				</template>
+				</view>
 			</view>
 		</scroll-view>
 
-		<app-tabbar v-if="!embedded" :items="navItems" current="tris" />
+		<app-tabbar v-if="!embedded" :items="navItems" current="home" />
 
 		<!-- 侧边栏:同首页那份,嵌入模式下切 tab 走宿主(switch-tab),独立模式自己路由 -->
 		<home-drawer
@@ -89,16 +80,11 @@
 	import { getHomeLotteryDrawSchedule, getPlayableProdukList } from '@/api/draw-schedule.js'
 
 	// 站点卡片皮肤注册表(按 produk_code):图/主色/文案 key/落地页。不在表里的站点仍会显示(通用渐变卡,名称取接口字段)
-	const CARD_ART = {
-		RACE_PLANE: { bg: '/static/game/type/plane.webp', accent: '#1668c9', nameKey: 'games.planeName', tagKey: 'games.planeTag', url: '/racing' },
-		RACE_CAR: { bg: '/static/game/type/car.webp', accent: '#c9351b', playColor: '#b32e17', nameKey: 'games.carName', tagKey: 'games.carTag', url: '/racing?game=car' },
-		TRIS_FAST: { bg: '/static/game/type/5ball.webp', accent: '#0e8a5a', nameKey: 'games.fastName', tagKey: 'games.fastTag', url: '/tris?game=TRIS_FAST' },
-		NUM_10: { bg: '/static/game/type/10ball.webp', accent: '#7a2bd0', nameKey: 'games.ballName', tagKey: 'games.ballTag', url: '' }
-	}
+	// 彩票类站点（TRIS / CHISPAZO / 赛车 / 10 球）已全部下线，注册表只剩空表：
+	// 后台若仍返回这些 produkCode，下面的 RETIRED 会直接过滤掉，不再生成死链卡片
+	const CARD_ART = {}
 	const GENERIC_CARD_GRADIENT = 'linear-gradient(135deg, #3b2f7a 0%, #1e5b8f 100%)'
 	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
-	import { getGameBetConfig, refreshGameBetConfig } from '@/store/app-store.js'
-	import { findLiveBetConfig } from '@/utils/live-bet-generator.js'
 	import { navigateToWithProgress, redirectTabWithProgress } from '@/utils/route-progress.js'
 import { openRecharge } from '@/utils/recharge-sheet.js'
 
@@ -118,14 +104,11 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 		data() {
 			return {
 				navItems: homeMock.navItems,
-				gameBetConfig: getGameBetConfig(null),
 				drawerVisible: false,
 				localAuthSession: null,
 				// 可玩站点列表(queryPlayableProdukList):null=未加载/失败(走乐观兜底),数组=以接口为准
 				playableProduks: null,   // 接口返回的可玩站点列表;null=未返回
-				playableFailed: false,   // 接口失败:大厅退回只显示 TRIS(避免网络抖动把大厅清空)
-				// 下一场 TRIS 场次名(与首页同源),空则回退显示 "TRIS"
-				nextTrisName: ''
+				playableFailed: false   // 接口失败:大厅留空，不再兜底塞 TRIS
 			}
 		},
 		computed: {
@@ -133,14 +116,15 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 			hallGames() {
 				let list = []
 				if (Array.isArray(this.playableProduks)) list = this.playableProduks
-				else if (this.playableFailed) list = [{ produkCode: 'TRIS' }]
+				else if (this.playableFailed) list = []
 				const seen = {}
 				const out = []
+				// TRIS / CHISPAZO / 赛车 / 10 球已下线，即使后台还返回也不再展示（避免点进死链）
+				const RETIRED = ['TRIS', 'TRIS_FAST', 'CHISPAZO', 'RACE_PLANE', 'RACE_CAR', 'NUM_10']
 				list.forEach((p) => {
 					const code = String((p && p.produkCode) || '').toUpperCase()
-					if (!code || seen[code]) return
+					if (!code || seen[code] || RETIRED.includes(code)) return
 					seen[code] = true
-					if (code === 'TRIS') { out.push({ code, raw: p }); return }
 					const art = CARD_ART[code] || {}
 					out.push({
 						code,
@@ -164,64 +148,16 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 			drawerAuthSession() {
 				return this.authSession || this.localAuthSession || { token: '', userInfo: null }
 			},
-			trisCardTitle() {
-				return this.nextTrisName || this.$t('games.trisName')
-			},
-			// 与首页 draw-promo 同源:Directa 5 赔率 → "$50,000 x $1"
-			trisRateText() {
-				const config = findLiveBetConfig(this.gameBetConfig, 'DIRECTA_5')
-				const rate = Number(config && config.prizeRate) || 0
-				if (!rate) return ''
-				return `$${rate.toLocaleString('en-US')} x $1`
-			}
 		},
 		created() {
 			if (!this.authSession) this.localAuthSession = getAuthSession()
-			refreshGameBetConfig()
-				.then((data) => { if (data) this.gameBetConfig = data })
-				.catch(() => {})
 			this.loadPlayableGames()
-			this.loadNextTrisDraw()
 		},
 		// keep-alive 嵌入模式下每次切回本 tab 重拉,管理端上/下架能实时反映(接口侧有 60s 缓存)
 		activated() {
 			this.loadPlayableGames()
-			this.loadNextTrisDraw()
 		},
 		methods: {
-			// 下一场 TRIS 场次名:与首页同源同规则(homeDrawScheduleCache 60s 内直接用,过期才请求)
-			loadNextTrisDraw() {
-				const fresh = getHomeDrawScheduleCache({ allowExpired: false })
-				if (fresh) {
-					this.applyNextTrisName(fresh)
-					return
-				}
-				const stale = getHomeDrawScheduleCache()
-				if (stale) this.applyNextTrisName(stale)
-				getHomeLotteryDrawSchedule()
-					.then((data) => {
-						setHomeDrawScheduleCache(data)
-						this.applyNextTrisName(data)
-					})
-					.catch(() => {})
-			},
-			// 同首页 pickNextDrawSchedule:去掉已开奖(status>=2),按剩余秒数升序取最近一场
-			applyNextTrisName(data) {
-				const schedules = data && data.todayDrawSchedules
-				if (!Array.isArray(schedules) || !schedules.length) return
-				const all = schedules.map((item, index) => ({ item, index, t: Number(item.lastDrawTime) }))
-				const candidates = all.filter((x) => Number(x.item.status) < 2)
-				const upcoming = candidates.filter((x) => Number.isFinite(x.t) && x.t > 0)
-				const pool = upcoming.length ? upcoming : (candidates.length ? candidates : all)
-				pool.sort((a, b) => {
-					const at = Number.isFinite(a.t) ? a.t : Number.MAX_SAFE_INTEGER
-					const bt = Number.isFinite(b.t) ? b.t : Number.MAX_SAFE_INTEGER
-					if (at !== bt) return at - bt
-					return a.index - b.index
-				})
-				const name = String((pool[0] && pool[0].item && pool[0].item.matchesName) || '').trim()
-				if (name) this.nextTrisName = name
-			},
 			loadPlayableGames() {
 				getPlayableProdukList()
 					.then((list) => { this.playableProduks = Array.isArray(list) ? list : []; this.playableFailed = false })
@@ -244,10 +180,6 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 			// 游戏页的返回统一 reLaunch 回大厅,所以这里不需要保留页面栈
 			goGame(url) {
 				redirectTabWithProgress({ url }, { direction: 'from-right' })
-			},
-			goTris() {
-				if (!this.isPlayable('TRIS')) return
-				this.goGame('/tris')
 			},
 			// 艺术卡点击:按注册表落地页跳转;后端已上架但前端还没页面的站点(url 为空)只提示
 			goCard(g) {

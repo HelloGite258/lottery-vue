@@ -9,7 +9,7 @@ import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
  *   1) 冷启动 —— F5/首次进站立即刷一次（App onLaunch 传 immediate: true），
  *      保证任何入口页打开时余额都是服务端最新值，而不是本地缓存的旧值
  *   2) 开奖驱动 —— 监听 DRAW_COMPLETED。派彩结算是 XXL-Job 跑的，出号到余额入账
- *      有不固定延迟，沿用 draw-notice-poller 验证过的档位补查几次
+ *      有不固定延迟，沿用开奖派彩验证过的档位补查几次
  *   3) 切回可见 —— 覆盖"去第三方支付完切回来""挂后台很久回来"，比任何轮询都及时
  *   4) 外部按需 —— refreshBalanceNow() 给 PC tab 切换等"进页刷一次"场景调用
  * 余额只在投注/充提/派彩时变，定频轮询 99% 的请求都是空转，所以不做。

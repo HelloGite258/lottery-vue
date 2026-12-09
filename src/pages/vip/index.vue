@@ -465,7 +465,8 @@
 				openRecharge()
 			},
 			goBet() {
-				navigateToWithProgress({ url: '/tris' })
+				// TRIS 投注页已下线，VIP 的「去投注」改到老虎机列表（同样计入游戏流水）
+				navigateToWithProgress({ url: '/slot-games' })
 			},
 			async handleVipLeverUp() {
 				if (!isLoggedIn(getAuthSession())) {

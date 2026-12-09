@@ -821,10 +821,6 @@ html[data-theme='light'] .lobby-page .content-scroll {
    统一在下方「顶部毛玻璃导航栏 / 按钮」区块处理。 */
 html .page.lobby-page .lobby-quick-ico,
 html .page.lobby-page .lobby-pager-btn,
-html .page.lobby-page .lobby-action,
-html .page.lobby-page .lobby-action-tris,
-html .page.lobby-page .lobby-action-results,
-html .page.lobby-page .lobby-action-cta,
 html .page.lobby-page .quick-play-btn,
 html .page.lobby-page .lobby-hero-cta,
 html .page.lobby-page .lobby-category-badge,
@@ -845,19 +841,6 @@ html .page.lobby-page .home-notice-wrap {
 	color: var(--lobby-text) !important;
 	box-shadow: var(--lobby-card-shadow) !important;
 	text-shadow: none !important;
-}
-
-/* 双彩票入口（左 TRIS / 右 CHISPAZO）专用卡面：
-   tris_beijn.png 是深海军蓝底 + 两道细弧光线，298×211 与并排卡片的实际比例（≈1.42）几乎一致，
-   cover 铺满不会把两侧的弧线裁掉，也不需要 distort。
-   噪点层仍压在最上面，保留和其他卡片一致的颗粒质感；底色兜底，图片缺失时不会露白。 */
-html .page.lobby-page .lobby-action-tris,
-html .page.lobby-page .lobby-action-results {
-	background-color: #061429 !important;
-	background-image: var(--lobby-noise-card), url('/static/home/tris_beijn.png') !important;
-	background-repeat: repeat, no-repeat !important;
-	background-size: 200px 200px, cover !important;
-	background-position: 0 0, center center !important;
 }
 
 html .page.lobby-page .lobby-main > .home-notice-wrap,
@@ -892,8 +875,6 @@ html .page.lobby-page .lobby-brand-badge,
 html .page.lobby-page .lobby-category-badge,
 html .page.lobby-page .lobby-quick-ico,
 html .page.lobby-page .lobby-pager-btn,
-html .page.lobby-page .lobby-action-tris,
-html .page.lobby-page .lobby-action-results,
 html .page.lobby-page .lobby-tile-thumb {
 	position: relative !important;
 	border-color: transparent !important;
@@ -903,8 +884,6 @@ html .page.lobby-page .lobby-brand-badge::after,
 html .page.lobby-page .lobby-category-badge::after,
 html .page.lobby-page .lobby-quick-ico::after,
 html .page.lobby-page .lobby-pager-btn::after,
-html .page.lobby-page .lobby-action-tris::after,
-html .page.lobby-page .lobby-action-results::after,
 html .page.lobby-page .lobby-tile-thumb::after {
 	content: "" !important;
 	position: absolute !important;
@@ -1053,11 +1032,6 @@ html .page.lobby-page .lobby-balance-value,
 html .page.lobby-page .lobby-balance-label,
 html .page.lobby-page .lobby-plus-sign,
 html .page.lobby-page .lobby-plus-text,
-html .page.lobby-page .lobby-action-kicker,
-html .page.lobby-page .lobby-action-title,
-html .page.lobby-page .lobby-action-count,
-html .page.lobby-page .lobby-action-sub,
-html .page.lobby-page .lobby-action-cta-arrow,
 html .page.lobby-page .lobby-online-num,
 html .page.lobby-page .lobby-register-bonus-text,
 html .page.lobby-page .feature-title,
@@ -8151,7 +8125,6 @@ html .secondary-btn.secondary-btn,
 html .lucky-bet-btn.lucky-bet-btn,
 html .wide-btn.wide-btn,
 html .lobby-hero-cta.lobby-hero-cta,
-html .lobby-action-cta.lobby-action-cta,
 html .fixed-btn.fixed-btn,
 html .cta-button.cta-button,
 html .retry-btn.retry-btn,
@@ -10191,139 +10164,6 @@ html .bet-records-page.bet-records-page .cx-chip {
 	padding: 6px 4px !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   TRIS / CHISPAZO 玩法页 —— 按 tris-bet.html 参考稿重做
-   参考稿的设计语言（与首页 lobby 的暖香槟不是一套，这里以参考稿为准）：
-     · 页底 #09090B，卡面 #121215 平色，1px 白 6% 描边，16px 圆角，无投影
-     · 描边分两级：弱 12% / 极弱 6%；控件底一律 #09090B
-     · 金色只有一种哑光琥珀 #4D95C8，选中态＝实心金 + #111 字
-     · 文字两级：#F2F2F7 主 / #8E8E93 次，#636366 最弱
-   只作用于 .manual-page（TRIS/手动投注 mobileBetStep2）与 .hz-page（CHISPAZO），
-   赛车、独立落地页等其它玩法页不受影响。
-   ═══════════════════════════════════════════════════════════════════════ */
-html .manual-page,
-html .hz-page,
-html[data-theme='light'] .manual-page,
-html[data-theme='light'] .hz-page {
-	background-color: #09090B !important;
-	background-image: none !important;
-}
-
-html .manual-page .play-page-header,
-html .hz-page .play-page-header,
-html[data-theme='light'] .manual-page .play-page-header,
-html[data-theme='light'] .hz-page .play-page-header {
-	box-sizing: border-box !important;
-	height: auto !important;
-	border-style: solid !important;
-	border-width: 0 !important;
-	border-color: transparent !important;
-	border-top: 0 !important;
-	border-right: 0 !important;
-	border-left: 0 !important;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-	border-radius: 0 !important;
-	border-image-source: none !important;
-	border-image-slice: 0 !important;
-	border-image-width: 0 !important;
-	border-image-repeat: stretch !important;
-	background-color: rgba(9, 9, 11, 0.92) !important;
-	background-image: none !important;
-	background-clip: border-box !important;
-	box-shadow: none !important;
-	overflow: visible !important;
-	padding: calc(env(safe-area-inset-top) + 12px) 16px 12px !important;
-	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
-	backdrop-filter: blur(18px) saturate(1.15) !important;
-}
-
-html .manual-page .play-page-header .back-btn,
-html .hz-page .play-page-header .back-btn,
-html[data-theme='light'] .manual-page .play-page-header .back-btn,
-html[data-theme='light'] .hz-page .play-page-header .back-btn {
-	width: 34px !important;
-	height: 34px !important;
-	min-height: 0 !important;
-	padding: 0 !important;
-	border: 1px solid rgba(255, 255, 255, 0.12) !important;
-	border-radius: 50% !important;
-	background: #09090B !important;
-}
-
-html .manual-page .play-page-header .back-btn .uni-icons,
-html .manual-page .play-page-header .back-btn [class*='uniui-'],
-html .hz-page .play-page-header .back-btn .uni-icons,
-html .hz-page .play-page-header .back-btn [class*='uniui-'] {
-	color: #4D95C8 !important;
-}
-
-html .manual-page .play-page-header .header-row,
-html .hz-page .play-page-header .header-row {
-	gap: 6px !important;
-}
-
-html .manual-page .play-page-header .game-name,
-html .hz-page .play-page-header .game-name {
-	color: #F2F2F7 !important;
-	font-size: 17px !important;
-	font-weight: 700 !important;
-	letter-spacing: 0 !important;
-}
-
-html .manual-page .play-page-header .game-schedule,
-html .hz-page .play-page-header .game-schedule {
-	margin-top: 2px !important;
-	color: #8E8E93 !important;
-	font-size: 11px !important;
-	font-weight: 500 !important;
-	text-shadow: none !important;
-}
-
-html .manual-page .play-page-header .header-record-btn,
-html .manual-page .play-page-header .header-history-btn,
-html .hz-page .play-page-header .header-record-btn,
-html .hz-page .play-page-header .header-history-btn {
-	gap: 5px !important;
-	padding: 6px 9px !important;
-	border: 1px solid rgba(255, 255, 255, 0.12) !important;
-	border-radius: 16px !important;
-	background: #09090B !important;
-}
-
-html .manual-page .play-page-header .header-record-text,
-html .hz-page .play-page-header .header-record-text {
-	color: #F2F2F7 !important;
-	font-size: 11.5px !important;
-	font-weight: 500 !important;
-}
-
-html .manual-page .play-page-header .header-record-btn .uni-icons,
-html .manual-page .play-page-header .header-history-btn .svg-icon,
-html .hz-page .play-page-header .header-record-btn .uni-icons,
-html .hz-page .play-page-header .header-history-btn .svg-icon {
-	color: #4D95C8 !important;
-}
-
-/* 投注卡 / 金额卡：平卡（参考稿 .board-panel / .amount-panel） */
-html .manual-page .editor-card,
-html .manual-page .amount-card,
-html[data-theme='light'] .manual-page .editor-card,
-html[data-theme='light'] .manual-page .amount-card {
-	box-sizing: border-box !important;
-	overflow: visible !important;
-	border-style: solid !important;
-	border-width: 1px !important;
-	border-color: rgba(255, 255, 255, 0.06) !important;
-	border-radius: 16px !important;
-	border-image-source: none !important;
-	border-image-slice: 0 !important;
-	border-image-width: 0 !important;
-	background-color: #121215 !important;
-	background-image: none !important;
-	background-clip: border-box !important;
-	box-shadow: none !important;
-}
-
 /* ── 首页顶栏窄屏降级（追加在文件末尾：同特异性时靠后的规则才生效，
       前面 .lobby-auth .lobby-auth-btn.ghost/.solid 的 padding 也带 !important，必须压在它们后面）
    断点由 344 提到 365：品牌名从 2 字符（F78）换成 4 字符（OROV）后，360 宽下
@@ -10497,10 +10337,6 @@ html[data-theme='light'] .page.lobby-page {
 }
 
 /* 2) 首页新排版：去掉 TRIS / CHISPAZO 两张彩票卡，后面内容自动上移 */
-html .page.lobby-page .lobby-actions,
-html[data-theme='light'] .page.lobby-page .lobby-actions {
-	display: none !important;
-}
 
 /* 活动横幅升为第一视觉：更大圆角、卡片间距放宽，承接被删掉的彩票卡位置 */
 html .page.lobby-page .lobby-act-card,
@@ -10643,7 +10479,6 @@ html .secondary-btn.secondary-btn,
 html .lucky-bet-btn.lucky-bet-btn,
 html .wide-btn.wide-btn,
 html .lobby-hero-cta.lobby-hero-cta,
-html .lobby-action-cta.lobby-action-cta,
 html .fixed-btn.fixed-btn,
 html .cta-button.cta-button,
 html .retry-btn.retry-btn,

@@ -22,7 +22,6 @@
 
 <script>
 	import { appStore, subscribeGameBaseSet } from '@/store/app-store.js'
-	import { buildPcHomeNoticeText, buildPcWinNoticeMessages } from '@/utils/pc-home-win-notice.js'
 
 	export default {
 		name: 'HomeNoticeBar',
@@ -39,7 +38,6 @@
 		},
 		data() {
 			return {
-				winNoticeMessages: [],
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				noticeDuration: '36s',
@@ -59,16 +57,13 @@
 			noticeText() {
 				void this.__localeVersion
 				if (this.variant !== 'pc') return this.$t('home.lobby.noticeBroadcast')
+				// 中奖播报（随机中奖文案）已随 TRIS/赛车下线一并移除，PC 只播后台下发的滚动公告
 				const baseText = this.gameBaseSet && this.gameBaseSet.base && this.gameBaseSet.base.scroll_text
-				return buildPcHomeNoticeText({
-					winNoticeMessages: this.winNoticeMessages,
-					scrollText: baseText
-				})
+				return String(baseText || '').trim()
 			}
 		},
 		mounted() {
 			this.startGameBaseSetSubscription()
-			this.initWinNoticeMessages()
 			this.$nextTick(this.syncNoticeMetrics)
 			// 字体加载完成后宽度会变，重新按实际文案长度算一遍
 			if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
@@ -124,10 +119,6 @@
 					this.unsubscribeGameBaseSet()
 					this.unsubscribeGameBaseSet = null
 				}
-			},
-			initWinNoticeMessages() {
-				const locale = typeof this.$getLocale === 'function' ? this.$getLocale() : 'es-MX'
-				this.winNoticeMessages = buildPcWinNoticeMessages(this.$t.bind(this), locale)
 			}
 		}
 	}

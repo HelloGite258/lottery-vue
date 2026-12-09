@@ -17,8 +17,6 @@ const tabChildren = [
   { path: 'agent', name: 'Agent', component: () => import('@/views/Agent.vue'), meta: { tab: 'agent' } },
   { path: 'account', name: 'Account', component: () => import('@/views/Account.vue'), meta: { tab: 'account' } },
   { path: 'promotions', name: 'Promotions', component: () => import('@/views/Promotions.vue'), meta: { tab: 'promotions' } },
-  { path: 'results', name: 'Results', component: () => import('@/views/Results.vue'), meta: { tab: 'results' } },
-  { path: 'tris', name: 'Tris', component: () => import('@/views/Tris.vue'), meta: { tab: 'tris', hideTabbar: true } },
   // 聊天大厅取代原直播页，作为底栏主 tab
   { path: 'chat', name: 'Chat', component: page('chat/index'), meta: { tab: 'chat' } }
 ]
@@ -30,6 +28,17 @@ const stackChildren = [
   { path: 'messages', name: 'Messages', component: page('messages/index'), meta: { hideTabbar: true } },
   // 原直播入口已废弃：老链接 /live 统一落到聊天大厅
   { path: 'live', redirect: '/chat' },
+  // TRIS / CHISPAZO 投注已下线：旧书签、投放短链（/solo、/q）、旧的 bet/step2
+  // 一律回首页，避免玩家点旧链接进来白屏
+  { path: 'tris', redirect: '/home' },
+  { path: 'hispazoo', redirect: '/home' },
+  { path: 'solo', redirect: '/home' },
+  { path: 'q', redirect: '/home' },
+  { path: 'bet/step2', redirect: '/home' },
+  // 赛车投注整体下线：首页/游戏页入口已移除，旧链接回首页
+  { path: 'racing', redirect: '/home' },
+  // 开奖历史页已删除（TRIS/CHISPAZO/赛车全部下线后不再有可查的开奖），旧链接回首页
+  { path: 'results', redirect: '/home' },
   { path: 'settings', name: 'Settings', component: page('settings/index'), meta: { hideTabbar: true } },
   { path: 'profile', name: 'Profile', component: page('profile/index'), meta: { hideTabbar: true } },
   { path: 'vip', name: 'Vip', component: page('vip/index'), meta: { hideTabbar: true } },
@@ -39,8 +48,6 @@ const stackChildren = [
   { path: 'slot-games', name: 'SlotGames', component: page('slot-games/index'), meta: { hideTabbar: true } },
   // 我的游戏库：历史记录 / 收藏（本地缓存），?tab=history|favorite
   { path: 'game-library', name: 'GameLibrary', component: page('game-library/index'), meta: { hideTabbar: true } },
-  { path: 'racing', name: 'Racing', component: page('racing/index'), meta: { hideTabbar: true } },
-  { path: 'bet/step2', name: 'BetStep2', component: page('bet/mobileBetStep2'), meta: { hideTabbar: true } },
   { path: 'bet-records', name: 'BetRecords', component: page('bet-records/index'), meta: { hideTabbar: true } },
   { path: 'balance-records', name: 'BalanceRecords', component: page('balance-records/index'), meta: { hideTabbar: true } },
   { path: 'order-history', name: 'OrderHistory', component: page('order-history/index'), meta: { hideTabbar: true } },
@@ -59,9 +66,6 @@ const stackChildren = [
   { path: 'change-login-pwd', name: 'ChangeLoginPwd', component: page('change-login-pwd/index'), meta: { hideTabbar: true } },
   { path: 'change-pay-pwd', name: 'ChangePayPwd', component: page('change-pay-pwd/index'), meta: { hideTabbar: true } },
   { path: 'go-game', name: 'GoGame', component: page('go-game/index'), meta: { hideTabbar: true } },
-  { path: 'solo', name: 'Solo', component: page('solo/index'), meta: { hideTabbar: true } },
-  { path: 'q', name: 'Q', component: page('q/index'), meta: { hideTabbar: true } },
-  { path: 'hispazoo', name: 'Hispazoo', component: page('hispazoo/index'), meta: { hideTabbar: true } },
   { path: 'activity/vip', name: 'ActivityVip', component: page('activity/detail/VipActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/sign-in', name: 'ActivitySignIn', component: page('activity/detail/SignInActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/register-gift', name: 'ActivityRegisterGift', component: page('activity/detail/RegisterGiftActiveDetail'), meta: { hideTabbar: true } },

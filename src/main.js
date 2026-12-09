@@ -145,27 +145,21 @@ if (!isShell) {
     .catch(() => {})
 }
 
-// ── 全局中奖弹窗（对齐 uniapp App.vue onLaunch / onShow / onHide）────────
-// 「自己中奖/未中奖」= draw-notice；TRIS 开奖轮询 / 别人中奖播报已下线
+// ── 余额刷新 / 长连接 / 聊天提醒 ────────
+// 全局中奖弹窗（draw-notice）随 TRIS 投注一起下线，这里只保留与投注无关的常驻服务。
 // 只在 iframe 业务窗启动，PC 外层壳不跑，避免双开
 if (!isShell) {
   Promise.all([
-    import('@/utils/draw-notice-poller.js'),
-    import('@/utils/draw-notice-host.js'),
     import('@/utils/balance-refresher.js'),
     import('@/utils/ws-client.js'),
     import('@/utils/chat-notification.js')
   ]).then(([
-    { startDrawNoticePoller, stopDrawNoticePoller, refreshDrawNoticePoller },
-    { mountDrawNoticeHost },
     { startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow },
     { wsClient },
     { startChatNotificationWatcher }
   ]) => {
-    mountDrawNoticeHost()
     // 延后到首屏之后，避免和主包抢带宽
     setTimeout(() => {
-      startDrawNoticePoller({ immediate: true })
       startBalanceRefresher({ immediate: true })
     }, 800)
 
@@ -174,25 +168,21 @@ if (!isShell) {
     startChatNotificationWatcher()
     wsClient.onStatus((st) => {
       if (st.status === 'reconnected') {
-        refreshDrawNoticePoller()
         refreshBalanceNow()
       }
     })
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        startDrawNoticePoller({ immediate: false })
-        refreshDrawNoticePoller()
         startBalanceRefresher({ immediate: false })
         refreshBalanceNow()
         wsClient.ensure()
       } else {
-        stopDrawNoticePoller()
         stopBalanceRefresher()
       }
     })
   }).catch((err) => {
-    console.warn('[boot] notice pollers failed to start', err)
+    console.warn('[boot] pollers failed to start', err)
   })
 }
 }
