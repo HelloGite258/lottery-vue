@@ -365,7 +365,7 @@ export default {
   --rl-gold: #53B2F6;
   --rl-gold-light: #9EEDFD;
   --rl-gold-deep: #3687C1;
-  --rl-ink: #155989;
+  --rl-ink: #8F310F;
   --rl-green: #2DEE88;
 
   /* 整层固定铺满：弹层模式要压过首页 PWA 安装条(101)与 tabbar；
@@ -690,8 +690,8 @@ export default {
   width: 220px;
   height: 40px;
   border-radius: 8px;
-  background: linear-gradient(180deg, #B1F0FD 0%, #5FE1FB 48.08%, #3CA8F5 53.37%, #5DB6F6 96.15%, #AEF0FD 100%);
-  box-shadow: 0 6px 14px rgba(18, 108, 172, 0.32);
+  background: linear-gradient(180deg, #FFF7BC 0%, #FFE766 48.08%, #FFB932 53.37%, #FFCF54 96.15%, #FFEBB9 100%);
+  box-shadow: 0 6px 14px rgba(180, 92, 10, 0.32);
   transform: translateX(-50%);
 }
 
@@ -731,12 +731,12 @@ export default {
   width: 18px;
   height: 18px;
   margin-top: 10px;
-  color: #0C8CE7;
+  color: #F3DF00;
 }
 
 
 .rl-tip-text {
-  color: #0C8CE7;
+  color: #F3DF00;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;

@@ -91,35 +91,38 @@
 				<text class="drawer-search-text">{{ $t('drawer.search') }}</text>
 			</view>
 
-			<!-- 游戏分类三宫格：原「明细」里的收藏/最近并进来，不再单占一个分组 -->
+			<!-- 游戏分类三宫格：原「明细」里的收藏/最近并进来，不再单占一个分组。
+			     形态按参考抽屉做成「图标居中的长条」：文字删了（三格内容就写在 aria-label 里），
+			     收藏/历史的条数只在 >0 时冒角标，0 的时候保持干净的一排图标 -->
 			<view class="drawer-games">
-				<view class="drawer-game-tile" @tap="handleSimpleAction('', '/slot-games')">
-					<view class="drawer-game-tile-ico">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<rect x="3.4" y="5.2" width="17.2" height="13.6" rx="3"></rect>
-							<path d="M8.6 5.2v13.6M15.4 5.2v13.6"></path>
-							<path d="M6.05 12h.02M17.93 12h.02"></path>
-						</svg>
-					</view>
-					<text class="drawer-game-tile-label">{{ $t('home.lobby.catSlots') }}</text>
+				<view
+					class="drawer-game-tile"
+					:aria-label="$t('home.lobby.catSlots')"
+					@tap="handleSimpleAction('', '/slot-games')"
+				>
+					<svg class="drawer-game-ico" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248Z"></path>
+					</svg>
 				</view>
-				<view class="drawer-game-tile" @tap="goGameLibrary('favorite')">
-					<view class="drawer-game-tile-ico">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M12 3.5l2.32 4.7 5.18.76-3.75 3.65.89 5.16L12 15.3l-4.64 2.47.89-5.16L4.5 8.96l5.18-.76L12 3.5z"></path>
-						</svg>
-					</view>
-					<text class="drawer-game-tile-label">{{ $t('home.lobby.favorites') }}</text>
-					<text class="drawer-game-tile-badge">{{ gameFavoriteCount }}</text>
+				<view
+					class="drawer-game-tile"
+					:aria-label="$t('home.lobby.favorites')"
+					@tap="goGameLibrary('favorite')"
+				>
+					<svg class="drawer-game-ico is-line" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"></path>
+					</svg>
+					<text v-if="gameFavoriteCount > 0" class="drawer-game-tile-badge">{{ gameFavoriteCount }}</text>
 				</view>
-				<view class="drawer-game-tile" @tap="goGameLibrary('history')">
-					<view class="drawer-game-tile-ico">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M12 7.3v5l3.1 1.85M3.9 8.9A9 9 0 1 1 3 13.3M3.2 4.6v4.4h4.4"></path>
-						</svg>
-					</view>
-					<text class="drawer-game-tile-label">{{ $t('home.lobby.history') }}</text>
-					<text class="drawer-game-tile-badge">{{ gameHistoryCount }}</text>
+				<view
+					class="drawer-game-tile"
+					:aria-label="$t('home.lobby.history')"
+					@tap="goGameLibrary('history')"
+				>
+					<svg class="drawer-game-ico" viewBox="0 0 24 24" aria-hidden="true">
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm-.95 3.05a.85.85 0 0 0-.85.85v4.15c0 .31.17.6.44.75l3.5 1.79a.85.85 0 0 0 .76-1.52l-3.05-1.56V7.1a.85.85 0 0 0-.85-.85Z"></path>
+					</svg>
+					<text v-if="gameHistoryCount > 0" class="drawer-game-tile-badge">{{ gameHistoryCount }}</text>
 				</view>
 			</view>
 
@@ -1590,10 +1593,11 @@
 		white-space: nowrap;
 	}
 
-	/* 四宫格：图标在上、文字在下，2 列铺满 —— 与参考抽屉 game-menu 同一形态 */
+	/* 三个入口：一行三格，每格是「图标居中」的长条 —— 形态对齐参考抽屉的图标条。
+	   图标全部换成单色矢量：原来 30px 见方塞 3D 彩图，细节糊成一团；
+	   现在火焰与时钟实心、心形描边，三格的轻重有节奏，22px 下轮廓也清楚 */
 	.drawer-games {
 		display: grid;
-		/* TRIS 入口已下线，剩下 游戏 / 收藏 / 历史 三格，一行排开 */
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
 	}
@@ -1601,70 +1605,50 @@
 	.drawer-game-tile {
 		position: relative;
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 7px;
+		align-items: center;
+		justify-content: center;
 		box-sizing: border-box;
 		min-width: 0;
-		padding: 11px 10px 10px;
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.025);
-		transition: background-color 160ms ease;
+		height: 40px;
+		border-radius: 11px;
+		background: rgba(241, 220, 178, 0.075);
+		transition: background-color 160ms ease, transform 160ms ease;
 	}
 
 	.drawer-game-tile:active {
-		background: rgba(255, 255, 255, 0.06);
-		transform: scale(0.985);
+		background: rgba(241, 220, 178, 0.13);
+		transform: scale(0.98);
 	}
 
-	.drawer-game-tile-ico {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 30px;
-		height: 30px;
-		border-radius: 9px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #99ABB7;
-	}
-
-	.drawer-game-tile-ico svg {
+	.drawer-game-ico {
 		display: block;
-		width: 17px;
-		height: 17px;
+		width: 22px;
+		height: 22px;
+		fill: #EFDDB4;
+	}
+
+	/* 心形走描边：三格里留一格「线」，三个实心团并排时边界才分得清 */
+	.drawer-game-ico.is-line {
 		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.7;
+		stroke: #EFDDB4;
+		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	.drawer-game-tile-label {
-		min-width: 0;
-		max-width: 100%;
-		overflow: hidden;
-		color: #B1CDD3;
-		font-size: 12px;
-		font-weight: 500;
-		line-height: 1.2;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	/* 条数：压在格子右上角；0 也显示，让用户知道「有入口但还没数据」 */
+	/* 条数：只在 >0 时冒出来，0 的时候保持参考图那种干净的一排图标 */
 	.drawer-game-tile-badge {
 		position: absolute;
-		top: 8px;
-		right: 8px;
-		min-width: 16px;
-		padding: 0 5px;
-		border-radius: 8px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #6C7E8A;
-		font-size: 10px;
+		top: 5px;
+		right: 6px;
+		min-width: 14px;
+		padding: 0 4px;
+		border-radius: 7px;
+		background: rgba(241, 220, 178, 0.16);
+		color: #EFDDB4;
+		font-size: 9px;
 		font-weight: 600;
-		line-height: 16px;
+		line-height: 14px;
 		text-align: center;
 	}
 
