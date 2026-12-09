@@ -17,7 +17,7 @@ export default {
     requestFailed: '操作失败',
     copySuccess: '复制成功',
     session: '场次',
-    copyright: '版权所有 2015-2026 F78。保留所有权利。v1.0.0'
+    copyright: '版权所有 2015-2026 OROV。保留所有权利。v1.0.0'
   },
   messages: {
     title: '消息',
@@ -1914,13 +1914,15 @@ export default {
     ageWarning: '\u672a\u6210\u5e74\u4eba\u548c\u88ab\u8ba4\u5b9a\u4e3a\u65e0\u884c\u4e3a\u80fd\u529b\u7684\u4eba\u7981\u6b62\u8fdb\u5165\u548c\u53c2\u4e0e\u3002'
   },
   drawer: {
+    search: '搜索游戏',
     sections: {
       play: '游戏',
       draws: '开奖与结果',
       account: '我的账户',
       records: '明细',
       support: '帮助与支持',
-      more: '更多选项'
+      more: '更多选项',
+      promotions: '优惠活动'
     },
     items: {
       results: '开奖结果',
@@ -1943,6 +1945,12 @@ export default {
       language: '语言',
       theme: '主题',
       joinGroup: '加入群组'
+    },
+    entries: {
+      betRecords: '投注记录',
+      betRecordsSub: '查看每一笔投注与结果',
+      agent: '代理中心',
+      agentSub: '邀请好友，赚取返佣'
     },
     meta: {
       spanish: '西班牙语',
@@ -2350,7 +2358,7 @@ export default {
       ballLabel: '第{n}号'
     },
     pwaInstall: {
-      title: '把 F78 添加到主屏幕',
+      title: '把 OROV 添加到主屏幕',
       subtitle: '一键直达，下次不用再输网址。',
       iosStep1: '点击浏览器底部的「分享」按钮',
       iosStep2: '在菜单里选择「添加到主屏幕」',

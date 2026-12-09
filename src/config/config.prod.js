@@ -1,6 +1,6 @@
 const prodConfig = {
-  name: 'F78',
-  pageTitle: 'F78',
+  name: 'OROV',
+  pageTitle: 'OROV',
   logo: '/static/logo/logo.png',
   logo_icon: '/static/logo/logo.png',
 

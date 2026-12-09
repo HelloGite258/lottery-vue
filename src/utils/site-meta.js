@@ -1,6 +1,6 @@
 import siteConfig from '@/config/site.js'
 
-const DEFAULT_SITE_TITLE = 'F78'
+const DEFAULT_SITE_TITLE = 'OROV'
 
 let titleObserver = null
 let installed = false

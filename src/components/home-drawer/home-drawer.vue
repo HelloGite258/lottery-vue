@@ -82,27 +82,98 @@
 					</view>
 				</view>
 
-			<view class="drawer-section">
-				<text class="drawer-section-title">{{ $t('drawer.sections.records') }}</text>
-				<!-- 我的游戏：历史记录 / 收藏，左右并排。两个都是本地缓存，不发请求、不上报 -->
-				<view class="drawer-game-links">
-					<view class="drawer-game-link" @tap="goGameLibrary('history')">
-						<view class="drawer-game-link-ico">
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M12 7.2v5.1l3.2 1.9M3.7 8.6A9 9 0 1 1 3 13.4M3 4.2v4.6h4.6"></path>
-							</svg>
-						</view>
-						<text class="drawer-game-link-label">{{ $t('home.lobby.history') }}</text>
-						<text class="drawer-game-link-count">{{ gameHistoryCount }}</text>
+			<!-- 搜索：抽屉第一屏就能找游戏，落地页是 Slots 列表（那里自带搜索框） -->
+			<view class="drawer-search" @tap="goSearch">
+				<svg class="drawer-search-ico" viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="11" cy="11" r="7.2"></circle>
+					<line x1="16.3" y1="16.3" x2="21" y2="21"></line>
+				</svg>
+				<text class="drawer-search-text">{{ $t('drawer.search') }}</text>
+			</view>
+
+			<!-- 游戏分类四宫格（对齐参考抽屉的 game-menu）：原「明细」里的收藏/最近并进来，
+			     不再单占一个分组，也避免和下面两张入口大卡重复 -->
+			<view class="drawer-games">
+				<view class="drawer-game-tile" @tap="goTris">
+					<view class="drawer-game-tile-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="8.3"></circle>
+							<path d="M8.6 9.4h.02M12 8.2h.02M15.4 9.4h.02M8 13h.02M12 12h.02M16 13h.02M10 16.2h.02M14 16.2h.02"></path>
+						</svg>
 					</view>
-					<view class="drawer-game-link" @tap="goGameLibrary('favorite')">
-						<view class="drawer-game-link-ico">
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"></path>
-							</svg>
-						</view>
-						<text class="drawer-game-link-label">{{ $t('home.lobby.favorites') }}</text>
-						<text class="drawer-game-link-count">{{ gameFavoriteCount }}</text>
+					<text class="drawer-game-tile-label">{{ $t('home.lobby.catTris') }}</text>
+				</view>
+				<view class="drawer-game-tile" @tap="handleSimpleAction('', '/slot-games')">
+					<view class="drawer-game-tile-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="3.4" y="5.2" width="17.2" height="13.6" rx="3"></rect>
+							<path d="M8.6 5.2v13.6M15.4 5.2v13.6"></path>
+							<path d="M6.05 12h.02M17.93 12h.02"></path>
+						</svg>
+					</view>
+					<text class="drawer-game-tile-label">{{ $t('home.lobby.catSlots') }}</text>
+				</view>
+				<view class="drawer-game-tile" @tap="goGameLibrary('favorite')">
+					<view class="drawer-game-tile-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 3.5l2.32 4.7 5.18.76-3.75 3.65.89 5.16L12 15.3l-4.64 2.47.89-5.16L4.5 8.96l5.18-.76L12 3.5z"></path>
+						</svg>
+					</view>
+					<text class="drawer-game-tile-label">{{ $t('home.lobby.favorites') }}</text>
+					<text class="drawer-game-tile-badge">{{ gameFavoriteCount }}</text>
+				</view>
+				<view class="drawer-game-tile" @tap="goGameLibrary('history')">
+					<view class="drawer-game-tile-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 7.3v5l3.1 1.85M3.9 8.9A9 9 0 1 1 3 13.3M3.2 4.6v4.4h4.4"></path>
+						</svg>
+					</view>
+					<text class="drawer-game-tile-label">{{ $t('home.lobby.history') }}</text>
+					<text class="drawer-game-tile-badge">{{ gameHistoryCount }}</text>
+				</view>
+			</view>
+
+			<!-- 两张入口大卡（对齐参考抽屉的 Aposta / Agente）：图标 + 标题 + 一句说明 -->
+			<view class="drawer-entries">
+				<view class="drawer-entry" @tap="goBetRecords">
+					<view class="drawer-entry-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 7.6h16v8.9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path>
+							<path d="M4 7.6V5.7a2 2 0 0 1 2-2h10.3L20 7.6"></path>
+							<path d="M9.6 11.6h4.8"></path>
+						</svg>
+					</view>
+					<view class="drawer-entry-copy">
+						<text class="drawer-entry-title">{{ $t('drawer.entries.betRecords') }}</text>
+						<text class="drawer-entry-sub">{{ $t('drawer.entries.betRecordsSub') }}</text>
+					</view>
+					<text class="drawer-entry-arrow">›</text>
+				</view>
+				<view class="drawer-entry" @tap="goAgent">
+					<view class="drawer-entry-ico">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="9.2" cy="8.2" r="3.2"></circle>
+							<path d="M3.8 19.4c0-3 2.4-5.1 5.4-5.1s5.4 2.1 5.4 5.1"></path>
+							<path d="M17.4 6.4v5.2M14.8 9h5.2"></path>
+						</svg>
+					</view>
+					<view class="drawer-entry-copy">
+						<text class="drawer-entry-title">{{ $t('drawer.entries.agent') }}</text>
+						<text class="drawer-entry-sub">{{ $t('drawer.entries.agentSub') }}</text>
+					</view>
+					<text class="drawer-entry-arrow">›</text>
+				</view>
+			</view>
+
+			<!-- 推广位（对齐参考抽屉的 Promoção）：横幅按原比例铺满，不裁字、不改比例 -->
+			<view class="drawer-section">
+				<text class="drawer-section-title">{{ $t('drawer.sections.promotions') }}</text>
+				<view class="drawer-promo-list">
+					<view class="drawer-promo" @tap="handleSimpleAction('', '/activity/red-money')">
+						<image class="drawer-promo-img" src="/static/home/huodong/cash_rain_lower_text_hq.webp" mode="widthFix"></image>
+					</view>
+					<view class="drawer-promo" @tap="handleSimpleAction('', '/activity/invite-chest')">
+						<image class="drawer-promo-img" src="/static/home/huodong/invite_treasure_chest_hq.webp" mode="widthFix"></image>
 					</view>
 				</view>
 			</view>
@@ -110,30 +181,6 @@
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
 				<view class="drawer-menu-card">
-				<!-- 「Promociones」入口按要求先注释掉（方法 goPromotions 保留，恢复时把这段解开即可）
-				<view class="drawer-menu-row" @tap="goPromotions">
-					<view class="drawer-menu-icon drawer-menu-icon--jackpot">
-						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<polyline points="20 12 20 22 4 22 4 12"></polyline>
-							<rect x="2" y="7" width="20" height="5"></rect>
-							<line x1="12" y1="22" x2="12" y2="7"></line>
-						</svg>
-					</view>
-					<text class="drawer-menu-label">{{ $t('drawer.items.promotions') }}</text>
-					<text class="drawer-menu-arrow">&gt;</text>
-				</view>
-				-->
-				<!-- 在线聊天室：大厅 + 群主群（当前纯界面，未接接口） -->
-				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/chat')">
-					<view class="drawer-menu-icon">
-						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-						</svg>
-					</view>
-					<text class="drawer-menu-label">{{ $t('chat.entry') }}</text>
-					<view class="drawer-live-dot"></view>
-					<text class="drawer-menu-arrow">&gt;</text>
-				</view>
 				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
 					<view class="drawer-menu-icon">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -659,6 +706,33 @@
 					return
 				}
 				navigateAppTab('promotions')
+			},
+			// 搜索：落到 Slots 列表（那边自带搜索框），比新开一个空搜索页体验完整
+			goSearch() {
+				this.closeDrawer()
+				navigateToWithProgress({ url: '/slot-games' })
+			},
+			// 宫格与入口卡里的 TRIS / 代理都是壳内 tab，必须走 tab 切换：
+			// 直接 navigateTo 会把底栏带丢（抽屉本身挂在这些 tab 之上）
+			goTris() {
+				this.closeDrawer()
+				if (!this.routeEnabled) {
+					this.$emit('tab-change', 'tris')
+					return
+				}
+				navigateAppTab('tris')
+			},
+			goAgent() {
+				this.closeDrawer()
+				if (!this.routeEnabled) {
+					this.$emit('tab-change', 'agent')
+					return
+				}
+				navigateAppTab('agent')
+			},
+			goBetRecords() {
+				this.closeDrawer()
+				navigateToWithProgress({ url: '/bet-records' })
 			},
 			// 历史 / 收藏的条数：只读本地缓存，打开抽屉时刷一次
 			refreshGameCounts() {
@@ -1273,15 +1347,6 @@
 	}
 
 	/* 「在线聊天」入口右侧的绿点：说明大厅里有人在线，不抢金色 */
-	.drawer-live-dot {
-		flex-shrink: 0;
-		width: 12rpx;
-		height: 12rpx;
-		border-radius: 50%;
-		background: #3ddc84;
-		box-shadow: 0 0 0 4rpx rgba(61, 220, 132, 0.16);
-	}
-
 	.drawer-panel {
 		width: 70%;
 		max-width: 550rpx;
@@ -1504,21 +1569,60 @@
 		font-size: 14px;
 	}
 
-	/* 「我的游戏」：左右并排两张入口卡（尺寸一律 px，与面板 max-width:310px 对齐）。
-	   配色跟 .drawer-menu-card 同一套中性白，不描金：抽屉里金色只留给余额/充值这类主动作，
-	   这里只是次级入口，带金会和菜单卡抢注意力，也把面板整体提亮。 */
-	.drawer-game-links {
+	/* ── 抽屉功能入口：顺序对齐 brazil-f-f 的 SideBox
+	      （搜索 → 游戏四宫格 → 入口大卡 → 推广位）。
+	      尺寸一律用 px：抽屉面板被 theme.css 钉在 max-width:310px，
+	      而 rpx 按视口宽度换算，宽屏下会把卡片撑破面板。 ── */
+	.drawer-search {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		box-sizing: border-box;
+		min-height: 42px;
+		padding: 0 14px;
+		border: 1px solid rgba(255, 255, 255, 0.07);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.035);
+		transition: background-color 160ms ease;
+	}
+
+	.drawer-search:active {
+		background: rgba(255, 255, 255, 0.07);
+	}
+
+	.drawer-search-ico {
+		flex-shrink: 0;
+		width: 17px;
+		height: 17px;
+		fill: none;
+		stroke: #7F97A6;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+
+	.drawer-search-text {
+		min-width: 0;
+		overflow: hidden;
+		color: #7F97A6;
+		font-size: 13px;
+		line-height: 1;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* 四宫格：图标在上、文字在下，2 列铺满 —— 与参考抽屉 game-menu 同一形态 */
+	.drawer-games {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
-		margin-bottom: 8px;
 	}
 
-	.drawer-game-link {
+	.drawer-game-tile {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		align-items: flex-start;
+		gap: 7px;
 		box-sizing: border-box;
 		min-width: 0;
 		padding: 11px 10px 10px;
@@ -1528,26 +1632,26 @@
 		transition: background-color 160ms ease;
 	}
 
-	.drawer-game-link:active {
+	.drawer-game-tile:active {
 		background: rgba(255, 255, 255, 0.06);
 		transform: scale(0.985);
 	}
 
-	.drawer-game-link-ico {
+	.drawer-game-tile-ico {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 26px;
-		height: 26px;
-		border-radius: 8px;
+		width: 30px;
+		height: 30px;
+		border-radius: 9px;
 		background: rgba(255, 255, 255, 0.05);
 		color: #99ABB7;
 	}
 
-	.drawer-game-link-ico svg {
+	.drawer-game-tile-ico svg {
 		display: block;
-		width: 15px;
-		height: 15px;
+		width: 17px;
+		height: 17px;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.7;
@@ -1555,8 +1659,9 @@
 		stroke-linejoin: round;
 	}
 
-	.drawer-game-link-label {
+	.drawer-game-tile-label {
 		min-width: 0;
+		max-width: 100%;
 		overflow: hidden;
 		color: #B1CDD3;
 		font-size: 12px;
@@ -1566,20 +1671,124 @@
 		white-space: nowrap;
 	}
 
-	/* 条数：压在卡片右上角；0 也显示，让用户知道「有入口但还没数据」 */
-	.drawer-game-link-count {
+	/* 条数：压在格子右上角；0 也显示，让用户知道「有入口但还没数据」 */
+	.drawer-game-tile-badge {
 		position: absolute;
 		top: 8px;
 		right: 8px;
-		min-width: 18px;
+		min-width: 16px;
 		padding: 0 5px;
-		border-radius: 9px;
+		border-radius: 8px;
 		background: rgba(255, 255, 255, 0.05);
 		color: #6C7E8A;
 		font-size: 10px;
 		font-weight: 600;
-		line-height: 18px;
+		line-height: 16px;
 		text-align: center;
+	}
+
+	/* 两张入口大卡：横排「图标 + 标题/说明 + 箭头」，对应参考的 Aposta / Agente */
+	.drawer-entries {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.drawer-entry {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		box-sizing: border-box;
+		padding: 11px 12px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.025);
+		transition: background-color 160ms ease;
+	}
+
+	.drawer-entry:active {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.drawer-entry-ico {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 32px;
+		height: 32px;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.05);
+		color: #99ABB7;
+	}
+
+	.drawer-entry-ico svg {
+		display: block;
+		width: 17px;
+		height: 17px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.drawer-entry-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+	}
+
+	.drawer-entry-title {
+		color: #CFE9EE;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	.drawer-entry-sub {
+		overflow: hidden;
+		color: #6C7E8A;
+		font-size: 11px;
+		line-height: 1.25;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.drawer-entry-arrow {
+		margin-left: auto;
+		padding-left: 6px;
+		color: #5A656D;
+		font-size: 17px;
+		line-height: 1;
+	}
+
+	/* 推广位：横幅 1894×830，按原比例铺满，不裁字、不改比例 */
+	.drawer-promo-list {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.drawer-promo {
+		/* translateZ(0) 不是装饰：.drawer-panel 带 backdrop-filter（blur 18px），
+		   在部分 WebView / headless 合成路径下，它的图片子元素会被整块吞掉（图标能画、位图不画）。
+		   给卡片单独提一层，图片就稳定渲染 —— 已用 CDP 复现并验证。 */
+		transform: translateZ(0);
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.drawer-promo:active {
+		opacity: 0.88;
+	}
+
+	.drawer-promo-img {
+		display: block;
+		width: 100%;
 	}
 
 	/* 加入群组：位于语言/关于工具行上方，与工具行同一条分隔线体系。

@@ -1,7 +1,7 @@
 <template>
   <!-- 电脑端外层：两侧铺背景，中间手机比例 iframe（对齐 brazil-f-f） -->
   <div v-if="isPcShell" class="div-iframe">
-    <iframe class="iframe1" :src="iframeSrc" title="F78"></iframe>
+    <iframe class="iframe1" :src="iframeSrc" title="OROV"></iframe>
   </div>
   <div v-else class="route">
     <RouterView />

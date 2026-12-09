@@ -350,11 +350,11 @@
 		},
 		computed: {
 			siteName() {
-				return siteConfig.name || 'F78'
+				return siteConfig.name || 'OROV'
 			},
 			brandTitle() {
-				// login.html 品牌标记就是站点名本身（F78），不再自动补 .MX
-				return String(this.siteName || 'F78').trim().toUpperCase()
+				// login.html 品牌标记就是站点名本身（OROV），不再自动补 .MX
+				return String(this.siteName || 'OROV').trim().toUpperCase()
 			},
 			isLogin() {
 				return this.currentMode === 'login'
@@ -459,7 +459,7 @@
 		},
 		methods: {
 			withSiteName(sections) {
-				const brandName = String(siteConfig.name || 'F78')
+				const brandName = String(siteConfig.name || 'OROV')
 				return sections.map((section) => ({
 					...section,
 					title: replaceBrandName(section.title, brandName),
@@ -591,7 +591,7 @@
 
 <style>
 	/*
-	 * 登录/注册弹层：F78 冷调磨砂玻璃底部弹窗（样式基准 login.html .frosted-sheet）
+	 * 登录/注册弹层：OROV 冷调磨砂玻璃底部弹窗（样式基准 login.html .frosted-sheet）
 	 * 遮罩淡入 + 面板自底部上滑；登录整页模式（.is-page）走自己的布局覆盖
 	 */
 	.auth-layer {

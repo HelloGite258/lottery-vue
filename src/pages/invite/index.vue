@@ -1,7 +1,7 @@
 <template>
 	<view :class="['invite-page', 'ag-shell', { 'is-embedded': embedded }]">
 		<view class="page-bg">
-			<text class="ag-watermark">F78</text>
+			<text class="ag-watermark">OROV</text>
 		</view>
 
 		<!-- 内层 flex 壳：与首页 .app-shell 同构。
@@ -1037,7 +1037,7 @@
 					return window.location.href
 				}
 				// #endif
-				return siteConfig.name || 'F78'
+				return siteConfig.name || 'OROV'
 			},
 			buildInviteLink() {
 				if (!this.userId) return ''
@@ -1226,7 +1226,7 @@
 		overflow: hidden;
 	}
 
-	/* 背景水印：右下角 F78 雕塑感字样（agent.html .bg-watermark） */
+	/* 背景水印：右下角 OROV 雕塑感字样（agent.html .bg-watermark） */
 	.ag-watermark {
 		position: absolute;
 		right: 10px;

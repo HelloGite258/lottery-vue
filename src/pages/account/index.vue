@@ -220,9 +220,9 @@
 			}
 		},
 		computed: {
-			// 游客态右上角品牌胶囊（wode.html 的 "F78 PASS"）
+			// 游客态右上角品牌胶囊（wode.html 的 "OROV PASS"）
 			brandPassLabel() {
-				const name = String(siteConfig.name || 'F78').trim().toUpperCase()
+				const name = String(siteConfig.name || 'OROV').trim().toUpperCase()
 				return `${name} PASS`
 			},
 			localeOptions() {
@@ -333,7 +333,9 @@
 					// 「Promociones」入口按要求先注释掉（onRowTap 里的 promotions 分支保留，恢复时把这行解开即可）
 					// { key: 'promotions', svg: ROW_ICONS.promotions, label: this.$t('drawer.items.promotions'), action: 'promotions' },
 					{ key: 'support', svg: ROW_ICONS.support, label: this.$t('customerService.title'), meta: '24/7', url: '/customer-service' },
-					{ key: 'settings', svg: ROW_ICONS.settings, label: this.$t('account.settings'), url: '/settings' },
+					// 「设置」页里只有「客服与帮助」和「语言」两项，本列表已经各有一行，入口重复，按要求删掉
+					// （/settings 路由与页面保留，直接访问仍可用，恢复时把这行解开即可）
+					// { key: 'settings', svg: ROW_ICONS.settings, label: this.$t('account.settings'), url: '/settings' },
 					{ key: 'language', svg: ROW_ICONS.language, label: this.$t('drawer.items.language'), meta: this.currentLocaleLabel, action: 'language' }
 				]
 			},

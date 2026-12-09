@@ -257,20 +257,21 @@
 		},
 		computed: {
 			siteName() {
-				return siteConfig.name || 'F78'
+				return siteConfig.name || 'OROV'
 			},
 			siteLogo() {
 				return siteConfig.logo || siteConfig.logo_icon
 			},
 			host() {
+				// 示例地址直接取当前域名：写死品牌域名的话，换站后这里会一直显示旧域名
 				// #ifdef H5
 				try {
-					return window.location.host || 'f78.app'
+					return window.location.host || ''
 				} catch (error) {
-					return 'f78.app'
+					return ''
 				}
 				// #endif
-				return 'f78.app'
+				return ''
 			},
 			blocked() {
 				return this.mode === 'iosInApp' || this.mode === 'androidInApp'

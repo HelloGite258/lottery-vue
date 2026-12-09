@@ -129,7 +129,7 @@ app.config.errorHandler = (err, instance, info) => {
 }
 app.use(router).mount('#app')
 
-// 关掉 index.html 的 F78 刷新/冷启动加载层（对齐 uniapp App.vue → window.__appBootOk）
+// 关掉 index.html 的 OROV 刷新/冷启动加载层（对齐 uniapp App.vue → window.__appBootOk）
 try {
   if (typeof window !== 'undefined' && typeof window.__appBootOk === 'function') {
     window.__appBootOk()

@@ -478,7 +478,7 @@
 					return window.location.href
 				}
 				// #endif
-				return siteConfig.name || 'F78'
+				return siteConfig.name || 'OROV'
 			},
 			buildInviteLink() {
 				if (!this.userId) return ''

@@ -3100,7 +3100,7 @@ html[data-theme='light'] .home-announcement-close {
 	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* ── 登录/注册卡片视觉已迁移到 components/auth-modal/auth-modal.vue（F78 磨砂玻璃底部弹层），此处旧金色覆盖已移除 ── */
+/* ── 登录/注册卡片视觉已迁移到 components/auth-modal/auth-modal.vue（OROV 磨砂玻璃底部弹层），此处旧金色覆盖已移除 ── */
 html[data-theme='light'] .auth-subtitle,
 html[data-theme='light'] .agree-label,
 html[data-theme='light'] .auth-dialog .field-label,
@@ -10325,12 +10325,43 @@ html[data-theme='light'] .manual-page .amount-card {
 }
 
 /* ── 首页顶栏窄屏降级（追加在文件末尾：同特异性时靠后的规则才生效，
-      前面 .lobby-auth .lobby-auth-btn.ghost/.solid 的 padding 也带 !important，必须压在它们后面）── */
-@media (max-width: 344px) {
+      前面 .lobby-auth .lobby-auth-btn.ghost/.solid 的 padding 也带 !important，必须压在它们后面）
+   断点由 344 提到 365：品牌名从 2 字符（F78）换成 4 字符（OROV）后，360 宽下
+   两颗登录按钮按原内边距会把字标挤成「O…」，必须在 360/375 这一档就开始收。 ── */
+@media (max-width: 365px) {
+	html .page.lobby-page .topbar.lobby-topbar,
+	html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar {
+		padding: 0 12px !important;
+	}
+
+	html .page.lobby-page .topbar.lobby-topbar .lobby-header-left {
+		gap: 8px !important;
+	}
+
+	html .page.lobby-page .topbar.lobby-topbar .lobby-auth,
+	html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar .lobby-auth {
+		gap: 6px !important;
+	}
+
 	html .page.lobby-page .topbar.lobby-topbar .lobby-auth .lobby-auth-btn,
 	html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar .lobby-auth .lobby-auth-btn {
-		padding: 0 9px !important;
+		padding: 0 10px !important;
 		font-size: 12px !important;
+	}
+
+	/* 4 个字符在 23.76px（6.6vw）下宽 75px，收完按钮后仍只剩 1px 余量，
+	   字标同步降到 6vw，留出 6px 安全区，避免不同字体回退时又被截断 */
+	html .page.lobby-page .topbar .lobby-mark-word,
+	html[data-theme='light'] .page.lobby-page .topbar .lobby-mark-word {
+		font-size: clamp(19px, 6vw, 26px) !important;
+	}
+
+	/* 已登录态右侧多出余额胶囊 + 两个图标，比未登录更挤：窄屏再收一档。
+	   360 宽实测可用宽度只有 48px 上下，4 个字符按 17px 才放得下 */
+	html .page.lobby-page .topbar.lobby-topbar.is-logged .lobby-mark-word,
+	html[data-theme='light'] .page.lobby-page .topbar.lobby-topbar.is-logged .lobby-mark-word {
+		font-size: 17px !important;
+		letter-spacing: -0.8px !important;
 	}
 }
 

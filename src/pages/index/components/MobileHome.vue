@@ -4,7 +4,7 @@
 			<!-- 安装引导横幅：最顶部一条，可关闭；已从主屏幕启动/静默期内不显示 -->
 			<pwa-install-banner />
 
-			<view class="topbar lobby-topbar">
+			<view :class="['topbar', 'lobby-topbar', { 'is-logged': isUserLoggedIn }]">
 				<view class="lobby-header-left">
 					<view class="lobby-menu" @tap="openDrawer">
 						<svg class="lobby-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6948,6 +6948,13 @@
 		white-space: nowrap;
 	}
 
+	/* 已登录态右侧是余额胶囊 + 铃铛 + 客服，字标可用宽度只剩 55px 上下。
+	   4 个字符按 26px 会截断，这里按可用宽度收一档，保住完整字形。 */
+	.lobby-topbar.is-logged .lobby-mark-word {
+		font-size: clamp(17px, 4.9vw, 20px);
+		letter-spacing: -0.8px;
+	}
+
 	.lobby-section-ico {
 		width: 34rpx;
 		height: 34rpx;
@@ -7122,7 +7129,7 @@
 		width: auto;
 		height: 26px;
 		/* 左右各 8px：es-MX 的「+ Depósito」比 en 的「+ Deposit」略宽，
-		   10px 时 390 宽会把左侧 F78 字标挤到只剩 48.4px（差 0.5px 就出省略号） */
+		   10px 时 390 宽会把左侧 OROV 字标挤到只剩 48.4px（差 0.5px 就出省略号） */
 		padding: 0 8px;
 		gap: 2px;
 		border-radius: 7px;

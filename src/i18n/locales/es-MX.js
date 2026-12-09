@@ -17,7 +17,7 @@ export default {
     requestFailed: 'Operación fallida',
     copySuccess: 'Copiado',
     session: 'Sorteo',
-    copyright: 'Copyright 2015-2026 F78. Todos los derechos reservados. v1.0.0'
+    copyright: 'Copyright 2015-2026 OROV. Todos los derechos reservados. v1.0.0'
   },
   messages: {
     title: 'Mensajes',
@@ -1917,13 +1917,15 @@ export default {
     ageWarning: 'Los menores de edad y las personas legalmente incapaces tienen prohibido entrar y participar.'
   },
   drawer: {
+    search: 'Buscar juegos',
     sections: {
       play: 'Jugar',
       draws: 'Sorteos y resultados',
       account: 'Mi cuenta',
       records: 'Detalle',
       support: 'Ayuda y soporte',
-      more: 'Más opciones'
+      more: 'Más opciones',
+      promotions: 'Promociones'
     },
     items: {
       results: 'Resultados',
@@ -1945,6 +1947,12 @@ export default {
       language: 'Idioma',
       theme: 'Tema',
       joinGroup: 'Únete al grupo'
+    },
+    entries: {
+      betRecords: 'Mis apuestas',
+      betRecordsSub: 'Revisa cada apuesta y su resultado',
+      agent: 'Centro de agentes',
+      agentSub: 'Invita amigos y gana comisiones'
     },
     meta: {
       spanish: 'Espanol',
@@ -2353,7 +2361,7 @@ export default {
       ballLabel: 'N.º {n}'
     },
     pwaInstall: {
-      title: 'Agrega F78 a tu pantalla de inicio',
+      title: 'Agrega OROV a tu pantalla de inicio',
       subtitle: 'Entra con un toque, sin volver a escribir la dirección.',
       iosStep1: 'Toca el botón Compartir en la parte inferior del navegador',
       iosStep2: 'Elige "Agregar a inicio"',

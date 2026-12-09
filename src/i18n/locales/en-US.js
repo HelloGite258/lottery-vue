@@ -17,7 +17,7 @@ export default {
     requestFailed: 'Operation failed',
     copySuccess: 'Copied',
     session: 'Session',
-    copyright: 'Copyright 2015-2026 F78. All rights reserved. v1.0.0'
+    copyright: 'Copyright 2015-2026 OROV. All rights reserved. v1.0.0'
   },
   messages: {
     title: 'Messages',
@@ -1917,13 +1917,15 @@ export default {
     ageWarning: 'Minors and persons legally deemed incapable are prohibited from entering and participating.'
   },
   drawer: {
+    search: 'Search games',
     sections: {
       play: 'Play',
       draws: 'Draws & Results',
       account: 'My Account',
       records: 'Records',
       support: 'Help & Support',
-      more: 'More Options'
+      more: 'More Options',
+      promotions: 'Promotions'
     },
     items: {
       results: 'Results',
@@ -1946,6 +1948,12 @@ export default {
       language: 'Language',
       theme: 'Theme',
       joinGroup: 'Join Group'
+    },
+    entries: {
+      betRecords: 'My bets',
+      betRecordsSub: 'Check each bet and its result',
+      agent: 'Agent center',
+      agentSub: 'Invite friends and earn commission'
     },
     meta: {
       spanish: 'Spanish',
@@ -2353,7 +2361,7 @@ export default {
       ballLabel: 'No. {n}'
     },
     pwaInstall: {
-      title: 'Add F78 to your home screen',
+      title: 'Add OROV to your home screen',
       subtitle: 'One tap to open — no need to type the address again.',
       iosStep1: 'Tap the Share button at the bottom of your browser',
       iosStep2: 'Choose "Add to Home Screen"',
