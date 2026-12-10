@@ -33,7 +33,7 @@
 						<text class="hero-subline">{{ heroSubline }}</text>
 						<view class="hero-art-wrap">
 							<view class="hero-mist"></view>
-							<image class="hero-art" src="/static/active/activity-gift-chest-transparent.webp" mode="aspectFit"></image>
+							<image class="hero-art" src="/static/home/hongbao/houbaoyu.jpg" mode="aspectFill"></image>
 						</view>
 						<view :class="['hero-cta', { 'is-idle': !canEnter }]" @tap="enterRain">
 							<text class="hero-cta-text">{{ heroCtaText }}</text>
@@ -47,7 +47,7 @@
 						<text class="status-title">{{ currentTitle }}</text>
 						<view class="status-body">
 							<view class="status-ico">
-								<view :class="['mini-envelope', running ? 'is-live' : 'is-next']"></view>
+								<image class="mini-envelope" src="/static/home/hongbao/hongbao.png" mode="aspectFit"></image>
 							</view>
 							<view class="status-copy">
 								<text class="status-range">{{ currentRange }}</text>
@@ -96,7 +96,7 @@
 						<text class="section-title">{{ $t('redMoneyActivity.prizesTitle') }}</text>
 						<view v-for="prize in prizeRows" :key="prize.key" class="prize-row">
 							<view class="prize-ico">
-								<view :class="['mini-envelope', prize.gold ? 'is-gold' : 'is-red']"></view>
+								<image class="mini-envelope" src="/static/home/hongbao/hongbao.png" mode="aspectFit"></image>
 							</view>
 							<text class="prize-name">{{ prize.label }}</text>
 							<text :class="['prize-value', { 'is-gold': prize.gold }]">{{ prize.value }}</text>
@@ -620,7 +620,9 @@ html .red-money-page > .page-bg.page-bg::after {
 	overflow: hidden;
 }
 
-/* 主光：从标题正上方打下来，只负责把标题和礼盒托起来，不往卡片区漫 */
+/* 主光：从标题正上方打下来，只负责把标题和宝箱托起来，不往卡片区漫。
+   不要金色、也不要青光：这里只留一点点红包红，够把标题从图里"托"起来就行，
+   太多会跟图里那堆红包撞成一个色块。 */
 .hero-aura {
 	position: absolute;
 	top: -180rpx;
@@ -630,7 +632,7 @@ html .red-money-page > .page-bg.page-bg::after {
 	margin-left: -430rpx;
 	border-radius: 50%;
 	pointer-events: none;
-	background: radial-gradient(circle, rgba(52, 216, 200, 0.19) 0%, rgba(44, 190, 186, 0.055) 46%, rgba(0, 0, 0, 0) 72%);
+	background: radial-gradient(circle, rgba(214, 48, 40, 0.16) 0%, rgba(150, 26, 24, 0.05) 46%, rgba(0, 0, 0, 0) 72%);
 }
 
 /* 斜向光线：只在右上角压两道，模拟参考图里从舞台顶棚打下来的光柱。
@@ -644,26 +646,27 @@ html .red-money-page > .page-bg.page-bg::after {
 	pointer-events: none;
 	opacity: 0.5;
 	background:
-		linear-gradient(72deg, rgba(120, 245, 226, 0) 34%, rgba(120, 245, 226, 0.075) 42%, rgba(120, 245, 226, 0) 50%),
-		linear-gradient(72deg, rgba(120, 245, 226, 0) 54%, rgba(120, 245, 226, 0.05) 61%, rgba(120, 245, 226, 0) 69%);
+		linear-gradient(72deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.055) 42%, rgba(255, 255, 255, 0) 50%),
+		linear-gradient(72deg, rgba(255, 255, 255, 0) 54%, rgba(255, 255, 255, 0.035) 61%, rgba(255, 255, 255, 0) 69%);
 }
 
-/* 大标题：参考图是金黄渐变 + 粗描边，这里换成青白渐变——
-   同一套「赌场招牌」的骨架，但不住回金黑里。字重给到 900，小屏上才撑得住。 */
+/* 大标题：主图换成红金场景后，原来的青白渐变 + 青光大字跟画面打了架。
+   不用金色（用户明确否掉金），改纯白字 + 中性暗影：
+   白在图里的红与深蓝上都站得住，也不会跟红包抢颜色。 */
 .hero-title {
 	position: relative;
 	z-index: 2;
 	display: block;
 	text-align: center;
-	color: #EAFFF9;
+	color: #FFFFFF;
 	font-size: 52rpx;
 	font-weight: 900;
 	line-height: 1.14;
 	letter-spacing: 1rpx;
 	text-transform: uppercase;
 	text-shadow:
-		0 0 42rpx rgba(52, 216, 200, 0.38),
-		0 4rpx 2rpx rgba(0, 0, 0, 0.45);
+		0 2rpx 0 rgba(0, 0, 0, 0.2),
+		0 6rpx 16rpx rgba(0, 0, 0, 0.55);
 }
 
 .hero-subline {
@@ -672,52 +675,41 @@ html .red-money-page > .page-bg.page-bg::after {
 	display: block;
 	margin-top: 12rpx;
 	text-align: center;
-	color: #8FE3CC;
+	color: rgba(255, 255, 255, 0.8);
 	font-size: 25rpx;
 	font-weight: 700;
 	letter-spacing: 0.5rpx;
+	text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.5);
 }
 
 .hero-art-wrap {
 	position: relative;
 	z-index: 1;
-	height: 380rpx;
+	/* 图按「背景」用而不是「卡片」：横向拉满屏宽（750rpx），
+	   容器只负责给它一个可见高度，上下溢出的部分靠遮罩淡出。 */
+	height: 600rpx;
 	margin-top: 2rpx;
 }
 
 .hero-art {
 	position: absolute;
-	top: 0;
+	top: -75rpx;
 	left: 50%;
-	width: 470rpx;
-	height: 380rpx;
-	margin-left: -235rpx;
-	/* 礼盒是外部素材（红金、硬边抠图、改不了色）。要让它「站在场景里」只有两件事管用：
-	     光的方向和色温对得上、脚下有接触面。
-	   之前那圈 34rpx 的青绿外发光是「抠图感」的主因：青光是发散的、把整个轮廓包住，
-	   看起来像把产品图打在一块灯箱上。现在青只留在背景的光里，物体本身只带
-	   「一点暖色自发光 + 一层下沉黑影」，颜色逻辑才顺。 */
-	/* 阴影必须走 drop-shadow：它沿 alpha 轮廓投，只落在物体「外面」，
-	   所以金币缝隙里会自然露出地面、盒子底边不会被一条暗带切断。
-	   之前试过在上面盖一层椭圆暗雾，结果把金币压成一块脏斑——方向错了。
-	     第 1 层：贴地的硬影（接触面，让盒子「压」在桌上）
-	     第 2 层：大范围虚影（环境遮挡，把周围压暗一点，物体就不跳）
-	     第 3 层：一点暖色自发光（金红材质自己在发光，不是被青灯照亮的） */
-	filter:
-		/* 环境色：左上角有一束青绿主光，物体受光的那一侧边缘应该泛青。
-		   做法是把「青色的影子」往左上偏移几个像素——drop-shadow 沿 alpha 轮廓投，
-		   所以它只在轮廓外侧露出 1~2px，正好是一条跟形状完全吻合的边光，
-		   比任何描边都自然（描边会把内部的暗部也一起涂亮）。 */
-		saturate(0.93) brightness(0.97) contrast(1.04)
-		drop-shadow(-8rpx -8rpx 12rpx rgba(96, 232, 204, 0.5))
-		/* 接触影：贴地那一层，硬、短、黑 */
-		drop-shadow(0 6rpx 7rpx rgba(0, 0, 0, 0.55))
-		/* 环境遮蔽：大、软、淡，把物体周身压暗一圈，它就不「跳」出画面了 */
-		drop-shadow(0 20rpx 26rpx rgba(0, 0, 0, 0.42));
+	width: 750rpx;
+	height: 750rpx;
+	margin-left: -375rpx;
+	/* 素材是 1:1 的整张场景图（灯笼宝箱 + 金币 + 红包 + 光束，自带深蓝夜空底）。
+	   做成圆角卡片会一眼看出「贴了一张图」，所以改成直接融进页面：
+	   - 宽度拉满一屏，左右没有边界可言（溢出部分由 .hero-stage 的 overflow 兜底）；
+	   - 上下各溢出 75rpx，再用线性遮罩淡出，方角消失，
+	     图里的暗部与页面底色在同一片暗区里接上，看不出图的边界。
+	   不用径向遮罩是因为宝箱和金币占满画面中下部，圆形淡出会把两侧红包切掉。 */
+	-webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 16%, #000 86%, rgba(0, 0, 0, 0) 100%);
+	mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 16%, #000 86%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* 礼盒脚下那团光：盒身金红发亮，落在地面上会留一圈暖反光。
-   之前这里是青色雾——发光体脚下不可能是青的，这是色温说反了。 */
+/* 宝箱脚下那团光：盒身与金币落在地面上会留一圈反光。
+   跟按钮同色系用红包红，不再用青色雾（发光体脚下不可能是青的）。 */
 .hero-mist {
 	position: absolute;
 	left: 50%;
@@ -727,15 +719,12 @@ html .red-money-page > .page-bg.page-bg::after {
 	margin-left: -200rpx;
 	border-radius: 50%;
 	pointer-events: none;
-	background: radial-gradient(ellipse at center, rgba(62, 146, 206, 0.22) 0%, rgba(46, 114, 162, 0.07) 46%, rgba(0, 0, 0, 0) 72%);
+	background: radial-gradient(ellipse at center, rgba(214, 48, 40, 0.18) 0%, rgba(140, 22, 20, 0.06) 46%, rgba(0, 0, 0, 0) 72%);
 }
 
-/* 礼盒脚下那团光：盒身金红发亮，落在地面上会留一圈暖反光。
-   之前这里是青色雾——发光体脚下不可能是青的，色温说反了。 */
-
-/* 主按钮：参考图那枚金色大按钮是整页的行动锚点。
-   这里保留它的形（宽胶囊 + 厚底边 + 内高光），颜色换成本页的青，
-   不做金色——用户刚把金黑否掉，主按钮再回金等于白改。 */
+/* 主按钮：不要金色（用户明确否掉）。用图里另一个真色彩——红包红：
+   红渐变的按钮在红黑底色上成立，也天然属于这个活动，不必借金色来抬。
+   金只留在图里，界面上的强调色统一交给红 + 白。 */
 .hero-cta {
 	position: relative;
 	z-index: 3;
@@ -745,14 +734,14 @@ html .red-money-page > .page-bg.page-bg::after {
 	width: 520rpx;
 	height: 96rpx;
 	margin: 16rpx auto 0;
-	border: 2rpx solid rgba(170, 250, 232, 0.5);
+	border: 2rpx solid rgba(255, 140, 130, 0.45);
 	border-radius: 18rpx;
-	background: linear-gradient(180deg, #72EAD0 0%, #2FBFA0 48%, #17957E 100%);
+	background: linear-gradient(180deg, #F04A3A 0%, #D4241F 48%, #AB1312 100%);
 	box-shadow:
-		inset 0 2rpx 0 rgba(255, 255, 255, 0.45),
-		inset 0 -5rpx 0 rgba(0, 40, 32, 0.22),
-		0 12rpx 26rpx -8rpx rgba(0, 0, 0, 0.6),
-		0 0 40rpx -6rpx rgba(52, 208, 196, 0.45);
+		inset 0 2rpx 0 rgba(255, 255, 255, 0.35),
+		inset 0 -6rpx 0 rgba(86, 8, 6, 0.35),
+		0 12rpx 26rpx -8rpx rgba(0, 0, 0, 0.65),
+		0 0 40rpx -8rpx rgba(214, 40, 32, 0.4);
 	transition: transform 0.12s ease;
 }
 
@@ -760,27 +749,28 @@ html .red-money-page > .page-bg.page-bg::after {
 	transform: translateY(2rpx);
 }
 
-/* 不在场次：压饱和 + 压亮度，但仍然可读。参考图那枚按钮从不消失，
-   它同时承担「告我还要等多久」——文字已经换成「Empieza 23:30」。 */
+/* 不在场次：去饱和、压亮度，但保持中性黑（不要回暖金，也不回冷青）。 */
 .hero-cta.is-idle {
-	border-color: rgba(160, 230, 220, 0.22);
-	background: linear-gradient(180deg, #2C4A47 0%, #1C3331 100%);
+	border-color: rgba(255, 255, 255, 0.14);
+	background: linear-gradient(180deg, #2C3034 0%, #202428 100%);
 	box-shadow:
-		inset 0 2rpx 0 rgba(255, 255, 255, 0.12),
+		inset 0 2rpx 0 rgba(255, 255, 255, 0.08),
 		0 8rpx 20rpx -10rpx rgba(0, 0, 0, 0.6);
 }
 
 .hero-cta-text {
-	color: #04231C;
+	color: #FFFFFF;
 	font-size: 32rpx;
 	font-weight: 900;
 	letter-spacing: 1rpx;
+	text-shadow: 0 2rpx 4rpx rgba(70, 6, 4, 0.4);
 }
 
 .hero-cta.is-idle .hero-cta-text {
-	color: rgba(200, 240, 232, 0.72);
+	color: rgba(255, 255, 255, 0.62);
 	font-size: 27rpx;
 	font-weight: 700;
+	text-shadow: none;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -812,37 +802,14 @@ html .red-money-page > .page-bg.page-bg::after {
 	background: rgba(255, 255, 255, 0.04);
 }
 
-/* 迷你红包：参考图那一列都靠这枚小红封图标认「这是场次」。
-   用两层伪元素画出「红封 + 金色封印」，比缩小一张礼盒图清楚得多。 */
+/* 迷你红包：直接用运营素材 hongbao.png（红封 + 金印），
+   原来那两层伪元素画的「红封 + 圆封印」在高分屏上边缘发糊，且红/蓝两个变体
+   各画一套颜色，改素材还要改三处样式。
+   场次卡与奖励行统一用这一张：尺寸交给 aspectFit，不裁切、不拉伸。 */
 .mini-envelope {
-	position: relative;
+	display: block;
 	width: 44rpx;
 	height: 52rpx;
-	border-radius: 9rpx;
-	box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.32), 0 4rpx 10rpx -3rpx rgba(0, 0, 0, 0.55);
-}
-
-.mini-envelope.is-red,
-.mini-envelope.is-live {
-	background: linear-gradient(165deg, #FF6B5B 0%, #D0231C 62%, #A31410 100%);
-}
-
-.mini-envelope.is-gold,
-.mini-envelope.is-next {
-	background: linear-gradient(165deg, #72E5FB 0%, #3794D7 62%, #1D73B0 100%);
-}
-
-.mini-envelope::after {
-	content: '';
-	position: absolute;
-	top: 15rpx;
-	left: 50%;
-	width: 28rpx;
-	height: 28rpx;
-	margin-left: -14rpx;
-	border-radius: 50%;
-	background: radial-gradient(circle at 34% 28%, #B1F0FD 0%, #50AAEA 52%, #257FC0 100%);
-	box-shadow: 0 2rpx 5rpx rgba(0, 0, 0, 0.3);
 }
 
 .status-copy {
