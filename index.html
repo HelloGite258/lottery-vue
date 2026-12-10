@@ -191,12 +191,18 @@
         margin-bottom: 4px;
         color: #57D6FF;
       }
-      /* 现代无衬线粗体 OROV 标识（渐变字） */
+      /* 现代无衬线粗体 OROV 标识（渐变字）
+         字号按「圆盘内留白」定：字标宽度不超过圆盘内径的 76%，两侧各留 ~12px 呼吸位，
+         原来 32px 时字宽 93px、离圆环只剩 7px，挤到贴边。OROV 是单个词，不拆行。 */
       .boot-mark {
-        font-size: 32px;
+        font-size: 27px;
         font-weight: 800;
         line-height: 1;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
+        padding: 0 12px;
+        max-width: 100%;
+        white-space: nowrap;
+        text-align: center;
         color: #57D6FF;
         background: linear-gradient(135deg, #A6EEFF 0%, #57D6FF 55%, #3F91CC 100%);
         -webkit-background-clip: text;

@@ -39,13 +39,6 @@
 						</svg>
 						<view v-if="unreadMessageCount > 0" class="lobby-bell-dot"></view>
 					</view>
-					<view class="lobby-bell" :aria-label="$t('customerService.chatTitle')" @tap="goCustomerService">
-						<svg class="lobby-header-svg" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-							<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-						</svg>
-						<view v-if="customerChatUnread" class="lobby-bell-dot"></view>
-					</view>
 				</view>
 				<view v-else class="lobby-auth">
 					<button class="lobby-auth-btn ghost" @tap="goAuth('login')">{{ $t('auth.login') }}</button>
@@ -663,7 +656,6 @@
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
-	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 	import { findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
@@ -876,7 +868,6 @@
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unreadMessageCount: 0,
-				customerChatUnread: false,
 				registerBonusAmount: 0,
 				showRegisterWheel: false
 			}
@@ -1083,7 +1074,6 @@
 
 			this.initLuckyNumbers()
 			uni.$on('messages:updated', this.refreshUnreadMessageCount)
-			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			// 首页只留一个 1s 主时钟：TRIS/CHISPAZO 倒计时、红包场次、热门在线人数、
 			// 下注时长、装饰节拍全部由它按整秒分频驱动，不再各起一个 setInterval
 			this.startHomeClock()
@@ -1142,7 +1132,6 @@
 			this.stopGameBaseSetSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
 			uni.$off('messages:updated', this.refreshUnreadMessageCount)
-			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		beforeUnmount() {
 			this.unbindLobbyBrandSpy()
@@ -1159,7 +1148,6 @@
 			// this.stopJackpotPool()
 			this.stopGameBaseSetSubscription()
 			if (this._onVisibilityChange && typeof document !== 'undefined') document.removeEventListener('visibilitychange', this._onVisibilityChange)
-			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		methods: {
 			/* ── 后台/锁屏性能保护 ──
@@ -2399,9 +2387,6 @@
 					if (link) openLobbyGameFrame(link, card)
 				}).catch(() => {})
 			},
-			goCustomerService() {
-				openCustomerChat()
-			},
 			refreshUnreadMessageCount() {
 				if (!this.isUserLoggedIn) {
 					this.unreadMessageCount = 0
@@ -3041,8 +3026,7 @@
 	}
 
 	.icon-btn,
-	.bell-btn,
-	.support-btn {
+	.bell-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -3093,8 +3077,7 @@
 		transform: translateX(10rpx);
 	}
 
-	.bell-btn,
-	.support-btn {
+	.bell-btn {
 		position: relative;
 		background: rgba(var(--th-home-header-ink-rgb), 0.1);
 	}

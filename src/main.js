@@ -145,18 +145,17 @@ if (!isShell) {
     .catch(() => {})
 }
 
-// ── 余额刷新 / 长连接 / 聊天提醒 ────────
+// ── 余额刷新 / 长连接 ────────
 // 全局中奖弹窗（draw-notice）随 TRIS 投注一起下线，这里只保留与投注无关的常驻服务。
+// 聊天大厅已整体删除，长连接只服务余额刷新与在线客服会话。
 // 只在 iframe 业务窗启动，PC 外层壳不跑，避免双开
 if (!isShell) {
   Promise.all([
     import('@/utils/balance-refresher.js'),
-    import('@/utils/ws-client.js'),
-    import('@/utils/chat-notification.js')
+    import('@/utils/ws-client.js')
   ]).then(([
     { startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow },
-    { wsClient },
-    { startChatNotificationWatcher }
+    { wsClient }
   ]) => {
     // 延后到首屏之后，避免和主包抢带宽
     setTimeout(() => {
@@ -164,8 +163,6 @@ if (!isShell) {
     }, 800)
 
     wsClient.start()
-    // 聊天消息全局提醒：登录后常驻订阅大厅+已加群，首页红点由它驱动
-    startChatNotificationWatcher()
     wsClient.onStatus((st) => {
       if (st.status === 'reconnected') {
         refreshBalanceNow()

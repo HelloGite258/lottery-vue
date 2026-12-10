@@ -70,7 +70,7 @@ export function clearAuthSession(options = {}) {
 
 export function isLoggedIn(session) {
 	// 不传参时按当前本地会话判断；此前空调用永远返回 false，
-	// 导致聊天全局未读监听（chat-notification）从不建立订阅。
+	// 导致依赖登录态的常驻监听（如 WebSocket 订阅）从不建立。
 	const s = session || getAuthSession()
 	const token = s && s.token
 	return typeof token === 'string' && token.trim() !== ''

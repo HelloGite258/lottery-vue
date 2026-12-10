@@ -17,8 +17,8 @@ const tabChildren = [
   { path: 'agent', name: 'Agent', component: () => import('@/views/Agent.vue'), meta: { tab: 'agent' } },
   { path: 'account', name: 'Account', component: () => import('@/views/Account.vue'), meta: { tab: 'account' } },
   { path: 'promotions', name: 'Promotions', component: () => import('@/views/Promotions.vue'), meta: { tab: 'promotions' } },
-  // 聊天大厅取代原直播页，作为底栏主 tab
-  { path: 'chat', name: 'Chat', component: page('chat/index'), meta: { tab: 'chat' } }
+  // 聊天大厅已撤出底栏，退为普通页（抽屉/旧链接仍可进）；第四格改由「客服与帮助」承担
+  { path: 'customer-service', name: 'CustomerService', component: page('customer-service/index'), meta: { tab: 'support' } }
 ]
 
 const stackChildren = [
@@ -26,8 +26,9 @@ const stackChildren = [
   { path: 'recharge', name: 'Recharge', component: page('recharge/index'), meta: { hideTabbar: true } },
   { path: 'withdraw', name: 'Withdraw', component: page('withdraw/index'), meta: { hideTabbar: true } },
   { path: 'messages', name: 'Messages', component: page('messages/index'), meta: { hideTabbar: true } },
-  // 原直播入口已废弃：老链接 /live 统一落到聊天大厅
-  { path: 'live', redirect: '/chat' },
+  // 聊天大厅及其接口已整体下线；旧链接 /chat、/live 一律回首页
+  { path: 'chat', redirect: '/home' },
+  { path: 'live', redirect: '/home' },
   // TRIS / CHISPAZO 投注已下线：旧书签、投放短链（/solo、/q）、旧的 bet/step2
   // 一律回首页，避免玩家点旧链接进来白屏
   { path: 'tris', redirect: '/home' },
@@ -52,7 +53,6 @@ const stackChildren = [
   { path: 'balance-records', name: 'BalanceRecords', component: page('balance-records/index'), meta: { hideTabbar: true } },
   { path: 'order-history', name: 'OrderHistory', component: page('order-history/index'), meta: { hideTabbar: true } },
   { path: 'payment-methods', name: 'PaymentMethods', component: page('payment-methods/index'), meta: { hideTabbar: true } },
-  { path: 'customer-service', name: 'CustomerService', component: page('customer-service/index'), meta: { hideTabbar: true } },
   { path: 'play-rules', name: 'PlayRules', component: page('play-rules/index'), meta: { hideTabbar: true } },
   { path: 'promotions/detail', name: 'PromotionsDetail', component: page('promotions/detail'), meta: { hideTabbar: true } },
   // 常见问题已并入「客服与帮助」页，旧路径保留重定向，避免历史链接 404

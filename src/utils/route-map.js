@@ -6,7 +6,7 @@ export const SHELL_TAB_PATHS = {
 	home: '/home',
 	agent: '/agent',
 	promotions: '/promotions',
-	chat: '/chat',
+	support: '/customer-service',
 	account: '/account'
 }
 
@@ -15,7 +15,7 @@ export const SHELL_PATH_TO_TAB = {
 	'/home': 'home',
 	'/agent': 'agent',
 	'/promotions': 'promotions',
-	'/chat': 'chat',
+	'/customer-service': 'support',
 	'/account': 'account'
 }
 

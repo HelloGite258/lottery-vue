@@ -6,15 +6,15 @@ export const HOME_ACTIVE_TAB_KEY = 'homeActiveTab'
 export const APP_ACTIVE_TAB_KEY = 'appActiveTab'
 
 const HOME_TAB_KEYS = ['home']
-const APP_TAB_ORDER = ['home', 'agent', 'recharge', 'chat', 'account']
-// promotions 保留在壳内 tab 表中：底栏已换成聊天大厅，但抽屉/活动入口仍可能跳 /promotions
-const SHELL_TABS = ['home', 'agent', 'promotions', 'chat', 'account']
+const APP_TAB_ORDER = ['home', 'agent', 'recharge', 'support', 'account']
+// promotions 保留在壳内 tab 表中：底栏没有它的格子，但抽屉/活动入口仍可能跳 /promotions
+const SHELL_TABS = ['home', 'agent', 'promotions', 'support', 'account']
 
 export const APP_TAB_ROUTES = {
 	home: '/home',
 	agent: '/agent',
 	promotions: '/promotions',
-	chat: '/chat',
+	support: '/customer-service',
 	account: '/account',
 	recharge: '/recharge'
 }

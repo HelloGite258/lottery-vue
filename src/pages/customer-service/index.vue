@@ -1,18 +1,11 @@
 <template>
-	<view class="customer-page">
+	<view :class="['customer-page', { 'is-tab': isTabPage }]">
 		<view class="page-bg"></view>
 
 		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="#7DDDFF"></uni-icons>
-			</button>
 			<view class="header-copy">
 				<text class="header-title">{{ $t('customerService.title') }}</text>
 				<text class="header-desc">{{ $t('customerService.desc') }}</text>
-			</view>
-			<view class="support-btn" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="22" color="#7DDDFF"></uni-icons>
-				<view v-if="customerChatUnread" class="support-dot"></view>
 			</view>
 		</view>
 
@@ -35,66 +28,67 @@
 					</view>
 					<button class="hero-btn" @tap="openLiveChat">
 						<text class="hero-btn-text">{{ $t('customerService.heroCta') }}</text>
-						<uni-icons type="right" size="12" color="#8FE6FF"></uni-icons>
+						<!-- 自己画箭头：字体图标（uni-icons）字形在 em 框里偏底，和文字永远差半像素 -->
+						<svg class="hero-btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M9 5l7 7-7 7"></path>
+						</svg>
+						<!-- 客服有新回复：提示挂在这个按钮右上角（底栏本页 tab 不亮角标） -->
+						<view v-if="customerChatUnread" class="hero-btn-dot" aria-hidden="true"></view>
 					</button>
 				</view>
 
-				<!-- ── 联系方式 ─────────────────────────────────── -->
-				<view class="section-head">
-					<text class="section-title">{{ $t('customerService.sectionContact') }}</text>
-					<text v-if="!loading && contactTotal" class="section-note">{{ $t('customerService.count', { count: contactTotal }) }}</text>
-				</view>
+				<!-- ── 联系方式：后台没配联系人时整块（含标题）不渲染，不留空态 ── -->
+				<template v-if="loading || visibleSections.length">
+					<view class="section-head">
+						<text class="section-title">{{ $t('customerService.sectionContact') }}</text>
+						<text v-if="!loading && contactTotal" class="section-note">{{ $t('customerService.count', { count: contactTotal }) }}</text>
+					</view>
 
-				<view v-if="loading" class="skeleton-list">
-					<view v-for="i in 2" :key="i" class="skeleton-card shimmer"></view>
-				</view>
+					<view v-if="loading" class="skeleton-list">
+						<view v-for="i in 2" :key="i" class="skeleton-card shimmer"></view>
+					</view>
 
-				<view v-else-if="visibleSections.length" class="service-list">
-					<view
-						v-for="section in visibleSections"
-						:key="section.type"
-						:class="['service-card', { 'is-open': expandedType === section.type }]"
-					>
-						<view class="service-head" @tap="toggleSection(section.type)">
-							<view :class="['service-icon', 'is-' + section.typeKey]">
-								<image class="service-icon-img" :src="section.icon" mode="aspectFit"></image>
-							</view>
-							<view class="service-title-wrap">
-								<text class="service-title">{{ section.title }}</text>
-								<text v-if="section.subtitle" class="service-subtitle">{{ section.subtitle }}</text>
-							</view>
-							<text v-if="section.items.length > 1" class="service-count">{{ $t('customerService.count', { count: section.items.length }) }}</text>
-							<uni-icons
-								:class="['service-arrow', { 'is-open': expandedType === section.type }]"
-								type="bottom"
-								size="15"
-								color="#7DDDFF"
-							></uni-icons>
-						</view>
-
-						<view v-if="expandedType === section.type" class="contact-list">
-							<view
-								v-for="(item, index) in section.items"
-								:key="`${section.type}-${index}-${item.customerName || item.customerLink}`"
-								class="contact-row"
-							>
-								<view class="contact-copy">
-									<text class="contact-name">{{ item.customerName || section.title }}</text>
-									<text v-if="item.customerLink" class="contact-link">{{ formatLink(item.customerLink) }}</text>
+					<view v-else class="service-list">
+						<view
+							v-for="section in visibleSections"
+							:key="section.type"
+							:class="['service-card', { 'is-open': expandedType === section.type }]"
+						>
+							<view class="service-head" @tap="toggleSection(section.type)">
+								<view :class="['service-icon', 'is-' + section.typeKey]">
+									<image class="service-icon-img" :src="section.icon" mode="aspectFit"></image>
 								</view>
-								<button :class="['contact-btn', 'is-' + section.typeKey]" @tap.stop="openContact(item)">
-									{{ section.actionText }}
-								</button>
+								<view class="service-title-wrap">
+									<text class="service-title">{{ section.title }}</text>
+									<text v-if="section.subtitle" class="service-subtitle">{{ section.subtitle }}</text>
+								</view>
+								<text v-if="section.items.length > 1" class="service-count">{{ $t('customerService.count', { count: section.items.length }) }}</text>
+								<uni-icons
+									:class="['service-arrow', { 'is-open': expandedType === section.type }]"
+									type="bottom"
+									size="15"
+									color="#7DDDFF"
+								></uni-icons>
+							</view>
+
+							<view v-if="expandedType === section.type" class="contact-list">
+								<view
+									v-for="(item, index) in section.items"
+									:key="`${section.type}-${index}-${item.customerName || item.customerLink}`"
+									class="contact-row"
+								>
+									<view class="contact-copy">
+										<text class="contact-name">{{ item.customerName || section.title }}</text>
+										<text v-if="item.customerLink" class="contact-link">{{ formatLink(item.customerLink) }}</text>
+									</view>
+									<button :class="['contact-btn', 'is-' + section.typeKey]" @tap.stop="openContact(item)">
+										{{ section.actionText }}
+									</button>
+								</view>
 							</view>
 						</view>
 					</view>
-				</view>
-
-				<view v-else class="empty-inline">
-					<uni-icons type="headphones" size="15" color="#7DDDFF"></uni-icons>
-					<text class="empty-inline-text">{{ $t('customerService.emptyDesc') }}</text>
-					<button class="empty-inline-btn" @tap="loadContacts">{{ $t('customerService.reload') }}</button>
-				</view>
+				</template>
 
 				<!-- ── 常见问题（含原「常见安全问题」问答组） ────── -->
 				<view class="section-head is-faq">
@@ -157,7 +151,6 @@
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
 	import { getFaqPageContent, getFaqSecurityContent } from '@/mock/faq-page.js'
 	import { getLocale, onLocaleChange } from '@/i18n/index.js'
-	import { reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
@@ -201,6 +194,7 @@
 				groupedContacts: {},
 				expandedType: '',
 				customerChatUnread: false,
+				offCustomerUnread: null,
 				// ── 常见问题（原 /faq 页并入本页）──
 				faqQuery: '',
 				activeKey: '',
@@ -209,6 +203,11 @@
 			}
 		},
 		computed: {
+			// 本页是底栏 tab 的落地页：底部要让开固定导航（详见 .customer-page.is-tab）
+			isTabPage() {
+				const meta = (this.$route && this.$route.meta) || {}
+				return meta.tab === 'support'
+			},
 			visibleSections() {
 				return TYPE_ORDER
 					.map(type => {
@@ -275,15 +274,13 @@
 			// Vue Router 下 onLoad 可能不触发，客服列表要在创建时就拉
 			this.loadContacts()
 			this.openFirstFaq()
+			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			this.offLocaleChange = onLocaleChange((locale) => {
 				this.currentLocale = locale
 				this.$nextTick(() => {
 					this.openFirstFaq()
 				})
 			})
-		},
-		mounted() {
-			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 		},
 		beforeDestroy() {
 			this.removeLocaleListener()
@@ -298,13 +295,6 @@
 		methods: {
 			openLiveChat() {
 				openCustomerChat()
-			},
-			goBack() {
-				if (getCurrentPages().length > 1) {
-					uni.navigateBack({ delta: 1 })
-				} else {
-					reLaunchWithProgress({ url: '/home' })
-				}
 			},
 			removeLocaleListener() {
 				if (this.offLocaleChange) {
@@ -488,57 +478,6 @@
 		background: linear-gradient(180deg, rgba(var(--th-bg-rgb), 0.96), rgba(var(--th-bg-rgb), 0));
 	}
 
-	.back-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 68rpx;
-		height: 68rpx;
-		border-radius: 50%;
-		background: rgba(var(--th-ink-rgb), 0.09);
-		border: 1rpx solid rgba(var(--th-ink-rgb), 0.12);
-	}
-
-	/* 右上角在线客服入口：白系幽灵圆，不再金框发光 */
-	.support-btn {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 68rpx;
-		height: 68rpx;
-		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		color: #7DDDFF;
-	}
-
-	.support-dot {
-		position: absolute;
-		top: 6rpx;
-		right: 6rpx;
-		width: 14rpx;
-		height: 14rpx;
-		border: 3rpx solid #141414;
-		border-radius: 50%;
-		background: #ff284f;
-	}
-
-	.support-btn :deep(uni-icons),
-	.support-btn :deep(.uni-icons),
-	.support-btn :deep([class*='uniui-']),
-	.support-btn :deep(text) {
-		color: #7DDDFF !important;
-	}
-
-	.support-btn :deep(svg),
-	.support-btn :deep(path) {
-		fill: #7DDDFF !important;
-		color: #7DDDFF !important;
-	}
-
 	.header-copy {
 		display: flex;
 		flex: 1;
@@ -575,7 +514,13 @@
 		width: 100%;
 		max-width: 1180px;
 		margin: 0 auto;
+		/* 顶部给固定页头让位，内容从页头下方开始 */
 		padding: calc(140rpx + env(safe-area-inset-top)) 28rpx 0;
+	}
+
+	/* 作为底栏 tab 进入时，底部让开固定导航（64px + 安全区），否则最后一屏会被压住 */
+	.customer-page.is-tab .page-content {
+		padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
 	}
 
 	/* ── 在线客服主卡：与安全页同一张平卡，金只留在小徽标上 ───── */
@@ -668,6 +613,7 @@
 
 	/* 主按钮从「满gold渐变块」降级为「金线 + 10% 金底」的安静主按钮 */
 	.hero-btn {
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -681,6 +627,31 @@
 		box-shadow: none;
 	}
 
+	/* 客服有新回复：贴在按钮右上角的红点；底栏在本页 tab 上不亮角标，提示只能落在这里 */
+	.hero-btn-dot {
+		position: absolute;
+		top: 14rpx;
+		right: 22rpx;
+		width: 14rpx;
+		height: 14rpx;
+		border-radius: 50%;
+		background: #ff284f;
+		box-shadow: 0 0 0 3rpx rgba(19, 28, 46, 0.92);
+		pointer-events: none;
+		animation: heroDotBreath 1.8s ease-in-out infinite;
+	}
+
+	@keyframes heroDotBreath {
+		0%, 100% {
+			transform: scale(1);
+			opacity: 1;
+		}
+		50% {
+			transform: scale(1.18);
+			opacity: 0.82;
+		}
+	}
+
 	.hero-btn:active {
 		background: rgba(125, 221, 255, 0.18);
 	}
@@ -692,10 +663,19 @@
 		letter-spacing: 0.2px;
 	}
 
-	.hero-btn :deep(svg),
-	.hero-btn :deep(path) {
-		fill: #7DDDFF !important;
-		color: #7DDDFF !important;
+	/* 按钮内箭头：SVG 画出来，盒子就是 13px 见方，flex 居中即视觉居中。
+	   1rpx 微调：文字墨迹（含下沿留白）比盒子中心低约 0.8px，箭头补上来才是光学居中 */
+	.hero-btn-arrow {
+		display: block;
+		flex-shrink: 0;
+		width: 26rpx;
+		height: 26rpx;
+		fill: none;
+		stroke: #7DDDFF;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transform: translateY(1rpx);
 	}
 
 	/* ── 分组小标题 ───────────────────────────────────────── */
@@ -729,8 +709,7 @@
 
 	/* ── 联系方式 ─────────────────────────────────────────── */
 
-	.service-card,
-	.empty-inline {
+	.service-card {
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		background-color: #131C2E;
 		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
@@ -880,36 +859,6 @@
 
 	.contact-btn:active {
 		background: rgba(255, 255, 255, 0.08);
-	}
-
-	/* 没有可用渠道时的紧凑提示条 */
-	.empty-inline {
-		display: flex;
-		align-items: center;
-		gap: 14rpx;
-		padding: 22rpx 26rpx;
-		border-radius: 28rpx;
-	}
-
-	.empty-inline-text {
-		flex: 1;
-		min-width: 0;
-		color: #AECBDC;
-		font-size: 22rpx;
-		font-weight: 500;
-		line-height: 1.4;
-	}
-
-	.empty-inline-btn {
-		flex-shrink: 0;
-		height: 48rpx;
-		padding: 0 20rpx;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 14rpx;
-		background: rgba(255, 255, 255, 0.04);
-		color: #D3EEFF;
-		font-size: 21rpx;
-		font-weight: 600;
 	}
 
 	/* ── 常见问题：搜索 ───────────────────────────────────── */

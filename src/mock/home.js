@@ -122,11 +122,12 @@ export const homeMock = {
       featured: true
     },
     {
-      key: 'chat',
-      label: 'Chat',
-      labelKey: 'nav.chat',
-      iconPath: '/static/tabbar/chat.svg',
-      activeIconPath: '/static/tabbar/chat-active.svg'
+      // 第四格是客服（聊天大厅已整体下线）
+      key: 'support',
+      label: 'Soporte',
+      labelKey: 'nav.support',
+      iconPath: '/static/tabbar/support.svg',
+      activeIconPath: '/static/tabbar/support-active.svg'
     },
     {
       key: 'account',

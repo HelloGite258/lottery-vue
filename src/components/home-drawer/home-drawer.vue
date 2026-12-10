@@ -184,7 +184,7 @@
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.more') }}</text>
 				<view class="drawer-menu-card">
-				<view class="drawer-menu-row" @tap="handleSimpleAction('', '/customer-service')">
+				<view class="drawer-menu-row" @tap="goCustomerService">
 					<view class="drawer-menu-icon">
 						<svg class="drawer-menu-svg" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -709,6 +709,15 @@
 					return
 				}
 				navigateAppTab('promotions')
+			},
+			// 客服已是底栏 tab：抽屉里点它按 tab 切换走，不再 push 一个「无返回键的 tab 页」
+			goCustomerService() {
+				this.closeDrawer()
+				if (!this.routeEnabled) {
+					this.$emit('tab-change', 'support')
+					return
+				}
+				navigateAppTab('support')
 			},
 			// 搜索：落到 Slots 列表（那边自带搜索框），比新开一个空搜索页体验完整
 			goSearch() {

@@ -30,7 +30,7 @@ export function isAuthSheetHostReady() {
 export const MOBILE_LOGIN_PAGE = '/auth'
 export const PC_HOME_PAGE = '/home'
 const AUTH_RETURN_KEY = 'authReturnUrl'
-const INDEX_TAB_KEYS = ['home', 'agent', 'promotions', 'chat', 'account']
+const INDEX_TAB_KEYS = ['home', 'agent', 'promotions', 'support', 'account']
 
 export function isPcViewport() {
 	// 桌面站已下线：电脑浏览器也走手机端页面和跳转

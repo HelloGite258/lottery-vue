@@ -7079,28 +7079,6 @@ html[data-theme='light'] .faq-page .header-desc {
 	color: rgba(130, 224, 242, 0.72) !important;
 }
 
-html .customer-page .support-btn,
-html .customer-page .support-btn uni-icons,
-html .customer-page .support-btn .uni-icons,
-html .customer-page .support-btn [class*='uniui-'],
-html .customer-page .support-btn text,
-html[data-theme='light'] .customer-page .support-btn,
-html[data-theme='light'] .customer-page .support-btn uni-icons,
-html[data-theme='light'] .customer-page .support-btn .uni-icons,
-html[data-theme='light'] .customer-page .support-btn [class*='uniui-'],
-html[data-theme='light'] .customer-page .support-btn text {
-	color: #82E0F2 !important;
-}
-
-html .customer-page .support-btn svg,
-html .customer-page .support-btn path,
-html[data-theme='light'] .customer-page .support-btn svg,
-html[data-theme='light'] .customer-page .support-btn path {
-	fill: #82E0F2 !important;
-	stroke: #82E0F2 !important;
-	color: #82E0F2 !important;
-}
-
 /* =====================================================================
  * 全局禁止双击缩放（double-tap zoom）
  * 双指捏合（pinch）由 index.html 拦 gesture* 事件兜底（iOS Safari 无视
@@ -8801,7 +8779,6 @@ html .profile-page.profile-page .page-header {
 }
 
 html .faq-page.faq-page .back-btn,
-html .customer-page.customer-page .back-btn,
 html .payment-page.payment-page .back-btn,
 html .profile-page.profile-page .back-btn {
 	width: 36px !important;
@@ -9006,29 +8983,6 @@ html .customer-page.customer-page .contact-btn {
 	color: #8193A0 !important;
 	font-size: 11.5px !important;
 	font-weight: 600 !important;
-}
-
-html .customer-page.customer-page .support-btn {
-	width: 36px !important;
-	height: 36px !important;
-	border: 1px solid rgba(255, 255, 255, 0.12) !important;
-	background: rgba(255, 255, 255, 0.04) !important;
-	box-shadow: none !important;
-	color: var(--sub-ico) !important;
-}
-
-html .customer-page.customer-page .support-dot {
-	top: 3px !important;
-	right: 3px !important;
-	width: 7px !important;
-	height: 7px !important;
-	border: 2px solid #131C2E !important;
-}
-
-html .customer-page.customer-page .support-btn svg,
-html .customer-page.customer-page .support-btn path {
-	fill: var(--sub-ico) !important;
-	color: var(--sub-ico) !important;
 }
 
 html .customer-page.customer-page .empty-icon {
@@ -11397,28 +11351,7 @@ html #app .customer-page.customer-page {
 	--sub-gold-soft: rgba(125, 221, 255, 0.12) !important;
 }
 
-/* 页头：返回键 / 耳机键必须一眼看到 */
-html #app .customer-page.customer-page .back-btn,
-html #app .customer-page.customer-page .support-btn {
-	border-color: rgba(125, 221, 255, 0.28) !important;
-	background-color: rgba(125, 221, 255, 0.10) !important;
-}
-
-html #app .customer-page.customer-page .back-btn uni-icons,
-html #app .customer-page.customer-page .back-btn .uni-icons,
-html #app .customer-page.customer-page .support-btn uni-icons,
-html #app .customer-page.customer-page .support-btn .uni-icons,
-html #app .customer-page.customer-page .support-btn [class*='uniui-'],
-html #app .customer-page.customer-page .support-btn text {
-	color: #7DDDFF !important;
-}
-
-html #app .customer-page.customer-page .support-btn svg,
-html #app .customer-page.customer-page .support-btn path {
-	color: #7DDDFF !important;
-	fill: #7DDDFF !important;
-	stroke: #7DDDFF !important;
-}
+/* 页头：标题与描述 */
 
 html #app .customer-page.customer-page .header-title,
 html #app .customer-page.customer-page .hero-title {
@@ -11428,10 +11361,6 @@ html #app .customer-page.customer-page .hero-title {
 html #app .customer-page.customer-page .header-desc,
 html #app .customer-page.customer-page .hero-desc {
 	color: var(--sub-tx-sub) !important;
-}
-
-html #app .customer-page.customer-page .support-dot {
-	border-color: #131C2E !important;
 }
 
 /* 在线客服徽标：深蓝底 + 冰蓝图标，比浅蓝底黑图标清楚 */

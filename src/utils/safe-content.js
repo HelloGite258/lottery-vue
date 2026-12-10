@@ -5,7 +5,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/agent',
 	'/account',
 	'/promotions',
-	'/chat',
 	'/auth',
 	'/recharge',
 	'/withdraw',
