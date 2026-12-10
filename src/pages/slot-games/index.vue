@@ -819,7 +819,10 @@
 		width: max-content;
 		min-width: 100%;
 		gap: 14rpx;
-		padding: 0 28rpx;
+		/* 与首页品牌条同一个毛病：横滑视口是 overflow-y: hidden，高度由这一行撑出，
+		   正好等于胶囊高 72rpx → 裁剪线压在胶囊底边，描边、内高光和投影全被切掉，
+		   看着就是「胶囊下边没了」。行内补 4rpx 下留白，让内容比胶囊高 2px。 */
+		padding: 4rpx 28rpx 4rpx;
 		box-sizing: border-box;
 	}
 
@@ -844,9 +847,9 @@
 			radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		background-repeat: repeat, no-repeat;
 		background-size: 200px 200px, 100% 100%;
-		box-shadow:
-			inset 0 1px 1px rgba(255, 255, 255, 0.12),
-			0 4px 10px rgba(0, 0, 0, 0.35);
+		/* 外投影 0 4px 10px 在这个深底上本来就看不出，反而在下沿露出 2px 后被横滑视口
+		   齐齐切一刀，变成一条突兀的暗带 —— 去掉，只留 inset 内高光与 1px 渐变描边 */
+		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
 		color: #9CD2DC;
 		font-size: 25rpx;
 		font-weight: 600;
