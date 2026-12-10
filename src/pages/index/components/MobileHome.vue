@@ -7394,7 +7394,12 @@
 		width: max-content;
 		min-width: 100%;
 		gap: 22rpx;
-		padding: 0 4rpx;
+		/* 设计错在这一格：横滑视口是 overflow-y: hidden，高度由这一行内容撑出来，
+		   原来行高正好等于芯片高 72rpx → 裁剪线压在芯片底边上，1rpx 描边和
+		   inset 内高光被整条切掉，看着就是「品牌条下边没了」。
+		   行内补 4rpx 下留白 = 让滚动内容比芯片高 2px，裁剪线下移，
+		   芯片本身不位移（比给每颗芯片各挂一个 margin 干净）。 */
+		padding: 4rpx 4rpx;
 	}
 
 	.lobby-brand-item {
@@ -7430,10 +7435,9 @@
 		margin-left: -28rpx;
 		margin-right: -28rpx;
 		padding: 12rpx 28rpx;
-		background-color: #0B0B0D;
-		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
+		/* 与页面同色 rgb(14,20,34)，不做黑底方块 */
+		background-color: #0E1422;
+		background-image: none;
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;

@@ -952,10 +952,10 @@ html[data-theme='light'] .page.lobby-page .lobby-main > .lobby-brand-wrap {
 	margin-left: -28rpx !important;
 	margin-right: -28rpx !important;
 	padding: 12rpx 28rpx !important;
-	background-color: #0B0B0D !important;
-	background-image:
-		radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-		radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
+	/* 不跟黑底：用页面在品牌条这个高度上的实际色 rgb(14,20,34)，
+	   吸顶时照样挡得住下面滑上来的卡片，但不再是一块黑方块 */
+	background-color: #0E1422 !important;
+	background-image: none !important;
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
 	background-size: 100% 100% !important;
