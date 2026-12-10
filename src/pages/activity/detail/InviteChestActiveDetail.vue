@@ -1,10 +1,16 @@
 <template>
-	<view class="invite-chest-page">
+	<!-- 弹层模式挂到 body：宿主的 tab-panel 带 transform（页面切换滑动），
+	     会让 position: fixed 变成相对那块面板定位，弹层铺不满屏。
+	     路由页模式（popup=false）不用 teleport，保持原渲染位置 -->
+	<teleport to="body" :disabled="!popup">
+	<view :class="['ic-layer', popup && 'is-popup', popup && closing && 'is-closing']">
+		<view v-if="popup" class="ic-mask" @tap="closeSheet"></view>
+	<view :class="['invite-chest-page', popup && 'is-sheet']">
 		<view class="page-bg"></view>
 
 		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+			<button class="back-btn" @tap="popup ? closeSheet() : goBack()">
+				<uni-icons :type="popup ? 'closeempty' : 'left'" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
 			</button>
 			<text class="header-title">{{ displayTitle }}</text>
 			<button class="help-btn" @tap="scrollToRules">?</button>
@@ -207,6 +213,8 @@
 			@close="closeQrModal"
 		/>
 	</view>
+	</view>
+	</teleport>
 </template>
 
 <script>
@@ -223,9 +231,18 @@
 	export default {
 		name: 'InviteChestActiveDetail',
 		components: { InvitePosterModal },
+		/* popup = 作为弹层使用（首页活动横幅点开）：不自带页面栈，
+		   关闭只 emit('close') 交给宿主卸载；路由页直接用地址打开时不传，关掉走返回 */
+		props: {
+			popup: {
+				type: Boolean,
+				default: false
+			}
+		},
 		data() {
 			return {
 				INVITE_CHEST_ACTIVITY_ID,
+				closing: false,
 				activityTitle: '',
 				betNeed: 0,
 				depositNeed: 0,
@@ -550,11 +567,31 @@
 				plus.runtime.openURL(url)
 				// #endif
 			},
+			/* 关闭：先播下滑退场（200ms）再收尾。
+			   弹层模式只 emit('close')，不碰路由——关掉还停在首页原位置；
+			   路由页模式（外部链接直接打开）才返回 */
+			closeSheet() {
+				if (this.closing) return
+				this.closing = true
+				clearTimeout(this._closeTimer)
+				this._closeTimer = setTimeout(() => {
+					this._closeTimer = null
+					if (this.popup) {
+						this.$emit('close')
+						this.closing = false
+						return
+					}
+					this.goBack()
+				}, 200)
+			},
 			goBack() {
 				// 活动详情约定：返回落首页
 				startDualPageSlide('back')
 				reLaunchWithProgress({ url: '/home' })
 			}
+		},
+		beforeUnmount() {
+			clearTimeout(this._closeTimer)
 		}
 	}
 </script>
@@ -566,6 +603,68 @@
 </style>
 
 <style scoped>
+	/* ══════════════════════════════════════════════════════════════════
+	   弹层模式（popup = true，首页活动横幅点开时用）
+	     - 不跳页：组件挂在首页里，transform 从底部滑出，占满整屏
+	     - 关闭只 emit('close')，宿主卸载即回到原位置，页面栈不动
+	     - 路由页模式（外链直接打开）不加 .is-popup，保持原样
+	   ══════════════════════════════════════════════════════════════════ */
+	.ic-layer.is-popup {
+		position: fixed;
+		inset: 0;
+		/* 压过首页 PWA 安装条（101）和 tabbar */
+		z-index: 300;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		background: rgba(0, 0, 0, 0.55);
+		animation: ic-mask-in 0.24s ease both;
+	}
+
+	.ic-layer.is-popup .ic-mask {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	.ic-layer.is-popup .invite-chest-page {
+		position: relative;
+		z-index: 1;
+		height: 100%;
+		min-height: 0;
+		animation: ic-sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+		will-change: transform;
+	}
+
+	/* 退场：面板下滑 + 遮罩淡出，时长和 closeSheet 里 200ms 的定时器对齐 */
+	.ic-layer.is-popup.is-closing {
+		animation: ic-mask-out 0.2s ease both;
+	}
+
+	.ic-layer.is-popup.is-closing .invite-chest-page {
+		animation: ic-sheet-down 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+	}
+
+	@keyframes ic-mask-in {
+		from { background: rgba(0, 0, 0, 0); }
+		to { background: rgba(0, 0, 0, 0.55); }
+	}
+
+	@keyframes ic-mask-out {
+		from { background: rgba(0, 0, 0, 0.55); }
+		to { background: rgba(0, 0, 0, 0); }
+	}
+
+	@keyframes ic-sheet-up {
+		from { transform: translateY(100%); }
+		to { transform: translateY(0); }
+	}
+
+	@keyframes ic-sheet-down {
+		from { transform: translateY(0); }
+		to { transform: translateY(100%); }
+	}
+
 	/* ══════════════════════════════════════════════════════════════════
 	   邀请宝箱 · 参考 eluck 的「Caja Misteriosa de Estrellas」重做
 	   配色统一到午夜蓝 / 冰蓝：

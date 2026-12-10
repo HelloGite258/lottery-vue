@@ -144,7 +144,7 @@
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
-	import { isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
+	import { saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { campaignDetailUrl, CAMPAIGN_ACTIVITY_ID } from '@/utils/campaign-activity.js'
 	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
 	import { preloadLossReliefAssets } from '@/utils/loss-relief-assets.js'
@@ -351,11 +351,7 @@
 					this.openJumpActivity(item)
 					return
 				}
-				if (isFirstDepositActivity(item)) {
-					saveActivityDetailContext('first-deposit', item)
-					this.navigateToDetail('/activity/first-deposit')
-					return
-				}
+				// 首存奖金详情页已删除：不再单独跳转，落到下面的通用活动详情页
 				if (Number(item && item.id) === 1) {
 					this.navigateToDetail(`/activity/invite-chest?id=${item.id}&title=${encodeURIComponent(item.title || '')}`)
 					return

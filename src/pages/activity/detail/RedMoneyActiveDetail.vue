@@ -1,11 +1,17 @@
 <template>
-	<view class="campaign-page red-money-page">
+	<!-- 弹层模式挂到 body：宿主的 tab-panel 带 transform（页面切换滑动），
+	     会让 position: fixed 变成相对那块面板定位，弹层铺不满屏。
+	     路由页模式（popup=false）不用 teleport，保持原渲染位置 -->
+	<teleport to="body" :disabled="!popup">
+	<view :class="['campaign-layer', popup && 'is-popup', popup && closing && 'is-closing']">
+		<view v-if="popup" class="layer-mask" @tap="closeSheet"></view>
+	<view :class="['campaign-page', 'red-money-page', popup && 'sheet-page']">
 		<view class="page-bg"></view>
 		<!-- 页头：参考图的导航是「返回 + 居中单行标题」。
 		     原来这里是「标题 + 副标题」两行左对齐，占了 96rpx 还跟下面的 hero 大标题重复报一遍活动名。 -->
 		<view class="page-header">
-			<button class="back-btn" @tap="goBack">
-				<uni-icons type="left" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+			<button class="back-btn" @tap="popup ? closeSheet() : goBack()">
+				<uni-icons :type="popup ? 'closeempty' : 'left'" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
 			</button>
 			<text class="header-title header-title--center">{{ titleText }}</text>
 			<view class="header-gap"></view>
@@ -135,6 +141,8 @@
 			</view>
 		</scroll-view>
 	</view>
+	</view>
+	</teleport>
 </template>
 
 <script>
@@ -144,6 +152,7 @@
 		RED_MONEY_ACTIVITY_ID,
 		formatCountdown,
 		parseRedMoneyConfig,
+		requestOpenMoneyRain,
 		requestOpenMoneyRainAfterReturn,
 		resolveRedMoneyCountdown,
 		resolveRedMoneySchedule,
@@ -159,9 +168,18 @@
 
 	export default {
 		components: { ActivitySwitcher },
+		/* popup = 作为弹层使用（首页活动横幅点开）：不自带页面栈，
+		   关闭只 emit('close') 交给宿主卸载；路由页直接用地址打开时不传，关掉走返回 */
+		props: {
+			popup: {
+				type: Boolean,
+				default: false
+			}
+		},
 		data() {
 			return {
 				RED_MONEY_ACTIVITY_ID,
+				closing: false,
 				loading: true,
 				activityTitle: '',
 				// 活动列表 params 解出来的配置，timeList = 每天的固定场次 [{ startTime, endTime }]
@@ -315,6 +333,7 @@
 			this.startClock()
 		},
 		beforeUnmount() {
+			clearTimeout(this._closeTimer)
 			this.stopClock()
 		},
 		methods: {
@@ -423,15 +442,36 @@
 				if (Array.isArray(data.list)) return data.list
 				return []
 			},
+			/* 关闭：先播下滑退场（200ms）再收尾。
+			   弹层模式只 emit('close')，不碰路由；路由页模式才返回 */
+			closeSheet() {
+				if (this.closing) return
+				this.closing = true
+				clearTimeout(this._closeTimer)
+				this._closeTimer = setTimeout(() => {
+					this._closeTimer = null
+					if (this.popup) {
+						this.$emit('close')
+						this.closing = false
+						return
+					}
+					this.goBack()
+				}, 200)
+			},
 			goBack() {
 				startDualPageSlide('back')
 				// 活动详情返回统一落首页
 				reLaunchWithProgress({ url: '/home' })
 			},
-			// 主按钮「Entrar ahora」：红包雨弹层由首页壳里的 MoneyRainHost 负责，
-			// 这一页自己不开弹窗。直接 emit 会丢——那一刻宿主还没挂载；
-			// 所以先把「回来就开」的意图记下，回首页后宿主挂载时自己消费。
+			// 主按钮「Entrar ahora」：红包雨弹层由首页壳里的 MoneyRainHost 负责。
+			// 弹层模式下宿主就在当前壳里，直接发事件开场；路由页模式宿主还没挂载、
+			// 事件会丢，所以先记「回来就开」的意图，回首页后由宿主消费。
 			enterRain() {
+				if (this.popup) {
+					this.$emit('close')
+					requestOpenMoneyRain()
+					return
+				}
 				requestOpenMoneyRainAfterReturn()
 				startDualPageSlide('back')
 				reLaunchWithProgress({ url: '/home' })
@@ -450,6 +490,16 @@
 
 <style scoped>
 @import './campaign-detail.css';
+
+/* 这层在路由页模式下只是占位容器：撑满可用高度，页面根节点的 height:100%
+   才有参照，否则百分比高度会退化成 auto，内容区被压成 0。
+   弹层模式（.is-popup）由 campaign-detail.css 接管成 fixed 整屏层。 */
+.campaign-layer {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
 
 /* ── 青碧令牌：把这一页从「金黑」整族挪到青绿侧 ──
    campaign-detail.css 在 .campaign-page 上钉了一套局部令牌（--th-bg / --th-panel /

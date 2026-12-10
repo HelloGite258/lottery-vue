@@ -70,7 +70,8 @@ const stackChildren = [
   { path: 'activity/sign-in', name: 'ActivitySignIn', component: page('activity/detail/SignInActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/register-gift', name: 'ActivityRegisterGift', component: page('activity/detail/RegisterGiftActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/invite-chest', name: 'ActivityInviteChest', component: page('activity/detail/InviteChestActiveDetail'), meta: { hideTabbar: true } },
-  { path: 'activity/first-deposit', name: 'ActivityFirstDeposit', component: page('activity/detail/FirstDepositActiveDetail'), meta: { hideTabbar: true } },
+  // 首存奖金详情页已删除（档位接口长期返回 0 选项，页面只剩空表）；旧链接回首页
+  { path: 'activity/first-deposit', redirect: '/home' },
   { path: 'activity/loss-relief', name: 'ActivityLossRelief', component: page('activity/detail/LossReliefActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/betting-wheel', name: 'ActivityBettingWheel', component: page('activity/detail/BettingWheelActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/red-money', name: 'ActivityRedMoney', component: page('activity/detail/RedMoneyActiveDetail'), meta: { hideTabbar: true } }

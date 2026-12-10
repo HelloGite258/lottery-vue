@@ -35,7 +35,6 @@ const REGISTERED_PAGE_PATHS = [
 	'/activity/sign-in',
 	'/activity/register-gift',
 	'/activity/invite-chest',
-	'/activity/first-deposit',
 	'/activity/loss-relief',
 	'/activity/betting-wheel'
 ]

@@ -613,6 +613,21 @@
 			@close="bettingWheelPopupVisible = false"
 		/>
 
+		<!-- 邀请宝箱：点活动横幅就地弹层（占满全屏、从底部滑出），不跳 /activity/invite-chest。
+		     v-if 挂载 = 每次打开重新拉一遍邀请配置，关掉即卸载，页面栈不动 -->
+		<invite-chest-active-detail
+			v-if="inviteChestPopupVisible"
+			popup
+			@close="inviteChestPopupVisible = false"
+		/>
+
+		<!-- 红包雨活动详情：同样就地弹层，不跳 /activity/red-money -->
+		<red-money-active-detail
+			v-if="redMoneyPopupVisible"
+			popup
+			@close="redMoneyPopupVisible = false"
+		/>
+
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
@@ -675,6 +690,8 @@
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
 	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
+	import InviteChestActiveDetail from '@/pages/activity/detail/InviteChestActiveDetail.vue'
+	import RedMoneyActiveDetail from '@/pages/activity/detail/RedMoneyActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
@@ -699,7 +716,9 @@
 		// 排在红包雨之后：红包雨带实时倒计时、时效性最强占第一位，这张从入场动画就能看到半张。
 		{ id: 'invite-chest', src: '/static/home/huodong/jimeng-6.jpg', to: '/activity/invite-chest' },
 		{ id: 'vip-ascenso', src: '/static/home/huodong/jimeng-5.jpg', to: '/activity/vip' },
-		{ id: 'first-deposit', src: '/static/home/huodong/jimeng-2.jpg', to: '/activity/first-deposit' },
+		// 首存详情页已删除：横幅文案仍保留，点击直接走首充弹窗（见 openActivityBanner）；
+		// to 只作弹窗打不开时的兜底，落到充值页
+		{ id: 'first-deposit', src: '/static/home/huodong/jimeng-2.jpg', to: '/recharge' },
 		{ id: 'check-in', src: '/static/home/huodong/jimeng-3.jpg', to: '/activity/sign-in?id=5' },
 		{ id: 'betting-wheel', src: '/static/home/huodong/jimeng-4.jpg', to: '/activity/betting-wheel?id=19' },
 		// 亏损救济金（RESCATE）：和上面的红包雨是两档，图与落地页都已对上
@@ -745,6 +764,8 @@
 			LossReliefActiveDetail,
 			VipActiveDetail,
 			BettingWheelActiveDetail,
+			InviteChestActiveDetail,
+			RedMoneyActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -865,6 +886,9 @@
 				// VIP 活动详情弹层 / 投注转盘活动详情弹层（都是底部滑出、占满全屏）
 				vipPopupVisible: false,
 				bettingWheelPopupVisible: false,
+				// 邀请宝箱 / 红包雨：同样挂在本页当弹层，点横幅就地滑出，不跳页
+				inviteChestPopupVisible: false,
+				redMoneyPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unreadMessageCount: 0,
@@ -879,6 +903,8 @@
 			$route() {
 				this.vipPopupVisible = false
 				this.bettingWheelPopupVisible = false
+				this.inviteChestPopupVisible = false
+				this.redMoneyPopupVisible = false
 			},
 			authSession: {
 				deep: true,
@@ -1401,7 +1427,8 @@
 				this.redMoneyTickMode = ''
 			},
 			openRedMoneyActivity() {
-				navigateToWithProgress({ url: '/activity/red-money' })
+				// 红包雨详情已挂在本页当弹层，不再跳 /activity/red-money
+				this.redMoneyPopupVisible = true
 			},
 			openFirstDepositActivity() {
 				if (!FIRST_DEPOSIT_POPUP_ENABLED) return
@@ -2140,7 +2167,7 @@
 				if (this.openActivitySheet(target)) return
 				navigateToWithProgress({ url })
 			},
-			// 能弹层打开的活动详情（VIP / 投注转盘）：命中就就地滑出，页面栈不动
+			// 能弹层打开的活动详情（VIP / 投注转盘 / 邀请宝箱 / 红包雨）：命中就就地滑出，页面栈不动
 			openActivitySheet(url) {
 				const target = String(url || '')
 				if (!target) return false
@@ -2150,6 +2177,15 @@
 				}
 				if (target.indexOf('/activity/betting-wheel') > -1) {
 					this.bettingWheelPopupVisible = true
+					return true
+				}
+				// 邀请宝箱 / 红包雨：这两页已挂在本页当弹层，回到首页不用重新滑动
+				if (target.indexOf('/activity/invite-chest') > -1) {
+					this.inviteChestPopupVisible = true
+					return true
+				}
+				if (target.indexOf('/activity/red-money') > -1) {
+					this.redMoneyPopupVisible = true
 					return true
 				}
 				return false
@@ -2163,7 +2199,7 @@
 						this.openFirstDepositActivity()
 						return
 					}
-					// 活动没拉到 / 开关关着：退回详情页，不让点击变成「点了没反应」
+					// 活动没拉到 / 开关关着：直接去充值页（详情页已删除），不让点击变成「点了没反应」
 					if (banner.to) this.openQuickPage(banner.to)
 					return
 				}
