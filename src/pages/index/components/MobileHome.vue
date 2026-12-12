@@ -661,7 +661,7 @@
 	import PwaInstallBanner from '@/components/pwa-install-banner/pwa-install-banner.vue'
 	import siteConfig from '@/config/site.js'
 	import { CURRENCY_SYMBOL, formatUserBalance, formatUserBalanceParts, isLoggedIn } from '@/utils/auth-storage.js'
-	import { openLoginPage } from '@/utils/auth-navigation.js'
+	import { navigateToLogin, openLoginPage } from '@/utils/auth-navigation.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { getPlayNotReadEmailNum } from '@/api/announcement.js'
 	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames, getGiftList } from '@/api/promotions.js'
@@ -2195,11 +2195,19 @@
 			openActivityBanner(banner) {
 				if (!banner) return
 				if (banner.id === 'first-deposit') {
+					// 判断顺序按「配置 → 登录 → 充值」：活动列表游客也能拉到，
+					// 所以拿到配置就直接弹首充窗（未登录时窗口里的 CTA 自己会引去注册）。
 					if (FIRST_DEPOSIT_POPUP_ENABLED && this.firstDepositActivity) {
 						this.openFirstDepositActivity()
 						return
 					}
-					// 活动没拉到 / 开关关着：直接去充值页（详情页已删除），不让点击变成「点了没反应」
+					// 拿不到配置（后台还没配首充活动 / 接口失败）：
+					//   未登录 → 就地弹登录/注册层（壳里有 AuthSheetHost，不跳整页）；
+					//   已登录 → 说明活动确实没配，这时才回落到充值页，不让点击变成「点了没反应」。
+					if (!this.isUserLoggedIn) {
+						navigateToLogin()
+						return
+					}
 					if (banner.to) this.openQuickPage(banner.to)
 					return
 				}
