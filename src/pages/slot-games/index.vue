@@ -819,7 +819,7 @@
 		width: max-content;
 		min-width: 100%;
 		gap: 14rpx;
-		padding: 0 28rpx;
+    padding: 4rpx 28rpx 4rpx;
 		box-sizing: border-box;
 	}
 

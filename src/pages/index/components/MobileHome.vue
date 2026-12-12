@@ -9274,7 +9274,7 @@
 		width: max-content;
 		min-width: 100%;
 		gap: 22rpx;
-		padding: 0 4rpx;
+    padding: 4rpx 4rpx;
 	}
 
 	.lobby-brand-item {
