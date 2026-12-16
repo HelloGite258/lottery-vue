@@ -243,11 +243,17 @@
 			currentPath() {
 				return (this.$route && this.$route.path) || ''
 			},
+			// userType=3 为博主：不参与红包雨（不自动弹、手动入口也不开抢）
+			isBlogger() {
+				const session = getAuthSession()
+				return Number(session && session.userInfo && session.userInfo.userType) === 3
+			},
 			// ------------------------------------------------------------------
 			// 调度：登录态 + 不在黑名单页面 + 当前没有弹层 → 查场次
 			// ------------------------------------------------------------------
 			canAutoCheck() {
 				if (this.visible) return false
+				if (this.isBlogger()) return false
 				if (!isLoggedIn(getAuthSession())) return false
 				if (isMoneyRainBlocked(this.currentPath())) return false
 				if (typeof document !== 'undefined' && document.hidden) return false
@@ -368,6 +374,7 @@
 			// 手动入口（活动卡点击 / ?moneyRain=1）：不看黑名单、不看本场是否弹过
 			open() {
 				if (this.visible) return
+				if (this.isBlogger()) return
 				this.resetState(null)
 				queryRedMoney()
 					.then((data) => {
@@ -447,6 +454,7 @@
 			// open：服务端按配置把本场金额拆成多包，先不入账，返回每包金额
 			openSession() {
 				if (this.claiming || this.opened || this.claimed) return
+				if (this.isBlogger()) return
 				if (!this.active) return
 				this.claiming = true
 				openRedMoney()
