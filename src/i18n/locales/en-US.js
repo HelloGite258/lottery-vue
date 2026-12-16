@@ -137,6 +137,7 @@ export default {
     minLimit: 'Min per withdrawal {amount}',
     maxLimit: 'Max per withdrawal {amount}',
     rangeTip: 'Min {min} · Max {max}',
+    bloggerTip: 'Creator perks · no withdrawal limits, no daily cap, no turnover required',
     tabs: {
       withdraw: 'Withdraw',
       tasks: 'Turnover Tasks'

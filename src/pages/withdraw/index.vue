@@ -20,14 +20,14 @@
 			<view class="page-content">
 				<view class="tabs">
 					<view :class="['tab', { active: activeTab === 'withdraw' }]" @tap="setActiveTab('withdraw')">{{ $t('withdraw.tabs.withdraw') }}</view>
-					<view :class="['tab', { active: activeTab === 'tasks' }]" @tap="setActiveTab('tasks')">{{ $t('withdraw.tabs.tasks') }}</view>
+					<view v-if="!isBlogger" :class="['tab', { active: activeTab === 'tasks' }]" @tap="setActiveTab('tasks')">{{ $t('withdraw.tabs.tasks') }}</view>
 				</view>
 
 				<view v-if="activeTab === 'withdraw'" class="withdraw-panel">
 					<view class="balance-card">
 						<text class="balance-label">{{ $t('withdraw.availableBalance') }}</text>
 						<text class="balance-value">{{ formatCurrency(balanceAmount) }}</text>
-						<view v-if="lockedAmount > 0" class="balance-meta">
+						<view v-if="!isBlogger && lockedAmount > 0" class="balance-meta">
 							<view class="locked-info">
 								<text class="locked-text">{{ $t('withdraw.lockedAmount', { amount: formatCurrency(lockedAmount) }) }}</text>
 								<view class="locked-help" @tap.stop="toggleLockedTip">?</view>
@@ -83,7 +83,7 @@
 						</view>
 					</view>
 
-					<view v-if="lockedAmount > 0" class="lock-tip" @tap="setActiveTab('tasks')">
+					<view v-if="!isBlogger && lockedAmount > 0" class="lock-tip" @tap="setActiveTab('tasks')">
 						<uni-icons type="locked" size="16" color="#8DAEC5"></uni-icons>
 						<text>{{ $t('withdraw.unlockTip', { amount: formatCurrency(lockedAmount) }) }}</text>
 					</view>
@@ -366,6 +366,10 @@
 			userInfo() {
 				return this.authSession.userInfo || {}
 			},
+			// userType=3 为博主：不限单笔最低/最高、不限提现次数、不限打码
+			isBlogger() {
+				return Number(this.userInfo.userType) === 3
+			},
 			// 站点基础配置(含单笔最低/最高提现:base.min_take / base.max_take)
 			baseConfig() {
 				return (this.gameBaseSet && this.gameBaseSet.base) || {}
@@ -375,6 +379,14 @@
 			},
 			maxTake() {
 				return this.toNumber(this.baseConfig.max_take)
+			},
+			// 实际生效的单笔上限：站点基础配置(base.max_take) 与 提现接口下发的
+			// withdrawMaxAmountOnce 取较小值。注意限额里的 0 = 不让提（不是不限制），
+			// 所以 0 要参与取小：任一边为 0，结果就是 0，展示 $0 即表示不可提现。
+			effectiveOnceMax() {
+				const a = this.toNumber(this.maxTake)
+				const b = this.toNumber(this.withdrawConfig.withdrawMaxAmountOnce)
+				return Math.min(a, b)
 			},
 			balanceAmount() {
 				return this.toNumber(this.userInfo.money)
@@ -400,23 +412,33 @@
 				return this.taskTotalPages > 0 && this.taskPageNo < this.taskTotalPages
 			},
 			withdrawLimitText() {
-				const amount = this.formatCurrency(this.withdrawConfig.lastWithdrawAmount)
 				const commission = this.toNumber(this.withdrawConfig.commission)
-				const items = [this.$t('withdraw.remainingToday', { amount })]
+				const items = []
 
+				// 手续费与用户类型无关，所有人都显示
 				if (commission > 0) {
-					items.unshift(this.$t('withdraw.feeOnly', {
+					items.push(this.$t('withdraw.feeOnly', {
 						fee: this.formatPercentValue(commission)
 					}))
 				}
 
-				// 单笔最低/最高(来自 gameBaseSet.base),排在最前
-				if (this.minTake > 0 || this.maxTake > 0) {
-					items.unshift(this.$t('withdraw.rangeTip', {
-						min: this.formatCurrency(this.minTake),
-						max: this.maxTake > 0 ? this.formatCurrency(this.maxTake) : '∞'
-					}))
+				if (this.isBlogger) {
+					// 博主(userType=3)：不限最低/最高、不限次数、不限打码，只展示专属说明
+					items.push(this.$t('withdraw.bloggerTip'))
+					return items.join(' · ')
 				}
+
+				const amount = this.formatCurrency(this.withdrawConfig.lastWithdrawAmount)
+				items.push(this.$t('withdraw.remainingToday', { amount }))
+
+				// 单笔最低/最高，排在最前。最高取「站点配置 base.max_take」与
+				// 「接口 withdrawMaxAmountOnce」的较小值，与提交校验的实际生效值一致。
+				// 0 = 不让提，照常显示 $0，不能当成"不限"隐藏掉或显示 ∞。
+				const onceMax = this.effectiveOnceMax
+				items.unshift(this.$t('withdraw.rangeTip', {
+					min: this.formatCurrency(this.minTake),
+					max: this.formatCurrency(onceMax)
+				}))
 
 				return items.join(' · ')
 			}
@@ -680,29 +702,32 @@
 					uni.showToast({ title: this.$t('withdraw.amountRequired'), icon: 'none' })
 					return
 				}
-				if (this.minTake > 0 && this.withdrawAmount < this.minTake) {
-					uni.showToast({ title: this.$t('withdraw.minLimit', { amount: this.formatCurrency(this.minTake) }), icon: 'none' })
-					return
-				}
-				if (this.maxTake > 0 && this.withdrawAmount > this.maxTake) {
-					uni.showToast({ title: this.$t('withdraw.maxLimit', { amount: this.formatCurrency(this.maxTake) }), icon: 'none' })
-					return
-				}
+				// 余额校验对所有人生效；限额/次数/打码限制对博主(userType=3)不生效
 				if (this.withdrawAmount > this.balanceAmount) {
 					uni.showToast({ title: this.$t('withdraw.balanceLow'), icon: 'none' })
 					return
 				}
-				if (this.lockedAmount > 0) {
-					uni.showToast({ title: this.$t('withdraw.lockedToast', { amount: this.formatCurrency(this.lockedAmount) }), icon: 'none' })
-					return
-				}
-				if (this.withdrawAmount > this.toNumber(this.withdrawConfig.withdrawMaxAmountOnce)) {
-					uni.showToast({ title: this.$t('withdraw.onceLimit', { amount: this.formatCurrency(this.withdrawConfig.withdrawMaxAmountOnce) }), icon: 'none' })
-					return
-				}
-				if (this.withdrawAmount > this.toNumber(this.withdrawConfig.lastWithdrawAmount)) {
-					uni.showToast({ title: this.$t('withdraw.dayLimit', { amount: this.formatCurrency(this.withdrawConfig.lastWithdrawAmount) }), icon: 'none' })
-					return
+				if (!this.isBlogger) {
+					if (this.minTake > 0 && this.withdrawAmount < this.minTake) {
+						uni.showToast({ title: this.$t('withdraw.minLimit', { amount: this.formatCurrency(this.minTake) }), icon: 'none' })
+						return
+					}
+					if (this.maxTake > 0 && this.withdrawAmount > this.maxTake) {
+						uni.showToast({ title: this.$t('withdraw.maxLimit', { amount: this.formatCurrency(this.maxTake) }), icon: 'none' })
+						return
+					}
+					if (this.lockedAmount > 0) {
+						uni.showToast({ title: this.$t('withdraw.lockedToast', { amount: this.formatCurrency(this.lockedAmount) }), icon: 'none' })
+						return
+					}
+					if (this.withdrawAmount > this.toNumber(this.withdrawConfig.withdrawMaxAmountOnce)) {
+						uni.showToast({ title: this.$t('withdraw.onceLimit', { amount: this.formatCurrency(this.withdrawConfig.withdrawMaxAmountOnce) }), icon: 'none' })
+						return
+					}
+					if (this.withdrawAmount > this.toNumber(this.withdrawConfig.lastWithdrawAmount)) {
+						uni.showToast({ title: this.$t('withdraw.dayLimit', { amount: this.formatCurrency(this.withdrawConfig.lastWithdrawAmount) }), icon: 'none' })
+						return
+					}
 				}
 
 				if (this.hasBoundSafePassword == null) {

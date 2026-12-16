@@ -137,6 +137,7 @@ export default {
     minLimit: 'Mín. por retiro {amount}',
     maxLimit: 'Máx. por retiro {amount}',
     rangeTip: 'Mín {min} · Máx {max}',
+    bloggerTip: 'Beneficio creador · retiros sin límite, sin tope diario y sin apuestas',
     tabs: {
       withdraw: 'Retiro',
       tasks: 'Tareas de apuestas'

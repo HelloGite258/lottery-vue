@@ -137,6 +137,7 @@ export default {
     minLimit: '单笔最低 {amount}',
     maxLimit: '单笔最高 {amount}',
     rangeTip: '最低 {min} · 最高 {max}',
+    bloggerTip: '博主专属 · 提现不限额、不限次数、无需打码',
     tabs: {
       withdraw: '\u63d0\u73b0',
       tasks: '\u6253\u7801\u4efb\u52a1'
