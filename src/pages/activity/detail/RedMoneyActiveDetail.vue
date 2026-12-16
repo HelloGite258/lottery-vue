@@ -162,9 +162,9 @@
 	import { queryRedMoneyTime } from '@/api/red-money.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
-	// 详情页展示的「每场最高金额」：不再跟后台 params.maxReward 走，固定 100。
-	// 后台配 10 时页面也显示 $100，改这个常量即可；场次与提现倍数仍读后台配置。
-	const DEFAULT_MAX_REWARD = 100
+	// 详情页展示的「每场最高金额」：不再跟后台 params.maxReward 走，固定 777。
+	// 后台配 10 时页面也显示 $777，改这个常量即可；场次与提现倍数仍读后台配置。
+	const DEFAULT_MAX_REWARD = 777
 
 	export default {
 		components: { ActivitySwitcher },
@@ -243,7 +243,7 @@
 			remainingSessionCount() {
 				return this.sessionRows.filter((row) => !row.past).length
 			},
-			// hero 副标题：报「每场最高 $100」，金额取本地常量，不再依赖后台是否配了上限
+			// hero 副标题：报「每场最高 $777」，金额取本地常量，不再依赖后台是否配了上限
 			heroSubline() {
 				return this.$t('redMoneyActivity.heroSubline', { amount: this.money(DEFAULT_MAX_REWARD) })
 			},
