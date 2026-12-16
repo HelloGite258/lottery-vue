@@ -10890,7 +10890,6 @@ html .official-source-badge,
 html .guide-badge,
 html .rule-cat-badge,
 html .win-box,
-html .fixed-cta,
 html .ms-retry,
 html .rd-submit,
 html .rd-submit-btn {
@@ -11093,7 +11092,6 @@ html #app .official-source-badge,
 html #app .guide-badge,
 html #app .rule-cat-badge,
 html #app .win-box,
-html #app .fixed-cta,
 html #app .ms-retry,
 html #app .rd-submit,
 html #app .rd-submit-btn {
@@ -11741,8 +11739,13 @@ html #app .bottom-nav .nav-item.featured::after {
  * 19. 邀请宝箱：整页从翡翠绿改为午夜蓝 / 冰蓝
  * 页面自身 scoped 规则已转色，这里只压住第 12.4 节把 .fixed-cta
  * 强行刷成实心按钮的全局规则，并统一页头圆钮的冰蓝描边。
+ *
+ * 注意：弹层模式（popup=true）时组件 teleport 到 body，.invite-chest-page
+ * 不在 #app 内，只写 `html #app ...` 会失配、退回通用实心按钮色（白蓝）。
+ * 因此每条规则都补一份 `html .ic-layer ...` 覆盖弹层场景。
  * ===================================================================== */
-html #app .invite-chest-page .fixed-cta {
+html #app .invite-chest-page .fixed-cta,
+html .ic-layer .invite-chest-page .fixed-cta {
 	background: linear-gradient(180deg, rgba(5, 9, 20, 0) 0%, rgba(5, 9, 20, 0.86) 44%, #050914 100%) !important;
 	background-image: linear-gradient(180deg, rgba(5, 9, 20, 0) 0%, rgba(5, 9, 20, 0.86) 44%, #050914 100%) !important;
 	color: #DCEEFF !important;
@@ -11750,24 +11753,29 @@ html #app .invite-chest-page .fixed-cta {
 	box-shadow: none !important;
 }
 
-html #app .invite-chest-page .cta-pill {
+html #app .invite-chest-page .cta-pill,
+html .ic-layer .invite-chest-page .cta-pill {
 	border-color: rgba(166, 238, 255, 0.55) !important;
 	background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 52%, #3F91CC 100%) !important;
 	background-image: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 52%, #3F91CC 100%) !important;
 	box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.55), 0 10rpx 30rpx -8rpx rgba(87, 214, 255, 0.45) !important;
 }
 
-html #app .invite-chest-page .cta-pill-text {
+html #app .invite-chest-page .cta-pill-text,
+html .ic-layer .invite-chest-page .cta-pill-text {
 	color: #06182B !important;
 }
 
 html #app .invite-chest-page .back-btn,
-html #app .invite-chest-page .help-btn {
+html #app .invite-chest-page .help-btn,
+html .ic-layer .invite-chest-page .back-btn,
+html .ic-layer .invite-chest-page .help-btn {
 	border-color: rgba(125, 221, 255, 0.32) !important;
 	background: rgba(16, 26, 46, 0.86) !important;
 	color: #7DDDFF !important;
 }
 
-html #app .invite-chest-page .back-btn .uni-icons {
+html #app .invite-chest-page .back-btn .uni-icons,
+html .ic-layer .invite-chest-page .back-btn .uni-icons {
 	color: #7DDDFF !important;
 }
