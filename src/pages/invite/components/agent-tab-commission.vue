@@ -20,17 +20,6 @@
 				/>
 			</view>
 
-			<view class="ag-cm-filters">
-				<view
-					v-for="filter in levelFilters"
-					:key="filter.key"
-					:class="['ag-cm-filter', { 'is-active': selectedLevel === filter.value }]"
-					@tap="selectLevel(filter.value)"
-				>
-					<text>{{ filter.label }}</text>
-				</view>
-			</view>
-
 			<view v-for="(item, index) in visibleRecords" :key="recordKey(item, index)" class="ag-cm-row">
 				<view class="ag-cm-row-main">
 					<text class="ag-cm-type">{{ typeLabel(item) }}</text>
@@ -71,6 +60,7 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
+	import { getBonusList, getUserSon, getUserSonHistory } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -94,8 +84,7 @@
 				loading: false,
 				requestId: 0,
 				expandedRecordKeys: [],
-				dateIndex: 0,
-				selectedLevel: null
+				dateIndex: 0
 			}
 		},
 		computed: {
@@ -123,17 +112,9 @@
 					{ key: 'total', label: this.cm.summaryTotal, value: fmt(s && s.total) }
 				]
 			},
-			levelFilters() {
-				return [
-					{ key: 'all', value: null, label: this.cm.filterAll },
-					{ key: 'level1', value: 1, label: `${this.cm.level} 1` },
-					{ key: 'level2', value: 2, label: `${this.cm.level} 2` },
-					{ key: 'level3', value: 3, label: `${this.cm.level} 3` }
-				]
-			},
+			// 后端 bonusList 不返回层级字段，Level 1/2/3 筛选无法生效，已整体移除
 			visibleRecords() {
-				if (this.selectedLevel == null) return this.records
-				return this.records.filter((item) => Number(item.rewardLevel || item.level) === this.selectedLevel)
+				return this.records
 			},
 			hasMore() {
 				return this.records.length < this.total
@@ -244,13 +225,28 @@
 				this.dateIndex = Number(index) || 0
 				this.loadRecords(true)
 			},
-			selectLevel(level) {
-				if (this.selectedLevel === level) return
-				this.selectedLevel = level
-				this.loadRecords(true)
-			},
 			loadSummary() {
-				// /user/agent/commissionSummary 已下线：无数据源，汇总保持 '--'
+				// 数据源：GET /user/userSon/{time}（对齐 brazil-f-f 的 get_user_son_history）
+				// 0=今天 1=昨天，取返回里的 commission；累计总额用 GET /user/userSon 的
+				// commission + commission2。
+				Promise.all([
+					getUserSonHistory(0).catch(() => null),
+					getUserSonHistory(1).catch(() => null),
+					getUserSon().catch(() => null)
+				]).then(([today, yesterday, total]) => {
+					const n = (v) => {
+						const num = Number(v)
+						return Number.isFinite(num) ? num : null
+					}
+					const t = (today && n(today.commission) != null) ? n(today.commission) : null
+					const y = (yesterday && n(yesterday.commission) != null) ? n(yesterday.commission) : null
+					const sum = total
+						? ((n(total.commission) || 0) + (n(total.commission2) || 0))
+						: null
+					this.summary = { today: t, yesterday: y, total: sum }
+				}).catch(() => {
+					this.summary = null
+				})
 			},
 			loadRecords(reset) {
 				if (this.loading && !reset) return
@@ -261,8 +257,30 @@
 					this.expandedRecordKeys = []
 					this.requestId += 1
 				}
-				// /user/agent/commissionList 已下线：无数据源，列表恒为空
-				this.loading = false
+				const requestId = this.requestId
+				this.loading = true
+				// 数据源：GET /user/userSon/bonusList（对齐 brazil-f-f 的 get_bonus_list）
+				// 后端一次返回全量数组，不分页；字段 rewardTime / status / rewardType / reward。
+				getBonusList().then((list) => {
+					if (requestId !== this.requestId) return
+					const rows = (Array.isArray(list) ? list : []).map((item) => this.mapRecord(item))
+					this.records = rows
+					this.total = rows.length
+				}).catch(() => {
+				}).finally(() => {
+					if (requestId === this.requestId) this.loading = false
+				})
+			},
+			// 后端字段 → 页面字段：reward 是金额，页面模板读 item.amount
+			mapRecord(item) {
+				const src = item || {}
+				return {
+					...src,
+					amount: src.reward,
+					rewardTime: src.rewardTime || src.createTime || '',
+					rewardType: src.rewardType,
+					status: src.status
+				}
 			}
 		}
 	}
@@ -351,34 +369,6 @@
 		line-height: 1.2;
 		text-transform: uppercase;
 		white-space: nowrap;
-	}
-
-	/* 筛选胶囊（agent.html .filter-chip） */
-	.ag-cm-filters {
-		display: flex;
-		gap: 8px;
-		margin-bottom: 4px;
-	}
-
-	.ag-cm-filter {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 34px;
-		padding: 0 4px;
-		border: 1px solid transparent;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #8E929B;
-		font-size: 12.5px;
-		font-weight: 600;
-	}
-
-	.ag-cm-filter.is-active {
-		border-color: rgba(255, 255, 255, 0.15);
-		background: rgba(255, 255, 255, 0.12);
-		color: #F4F5F7;
 	}
 
 	.ag-cm-row {

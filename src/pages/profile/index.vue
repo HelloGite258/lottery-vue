@@ -51,27 +51,20 @@
 									<uni-icons type="phone-filled" size="20" color="#718B9E"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.mobile') }}</text>
-								<text class="required-mark">*</text>
 							</view>
+							<!-- 手机号注册时确定，个人资料只读展示，不允许修改
+							     （后端 POST /user/userPersonData 也只收 ws/fb/te/email，不收 mobile） -->
 							<c-input
 								type="number"
 								v-model="form.mobile"
-								:placeholder="$t('profile.mobilePlaceholder')"
-								:maxlength="10"
-								:disabled="mobileLocked"
-								:has-error="mobileHasError"
+								:placeholder="$t('profile.mobileEmpty')"
+								:maxlength="11"
+								:disabled="true"
 							/>
-							<view v-if="mobileLocked" class="locked-row">
+							<view class="locked-row">
 								<uni-icons type="locked" size="13" color="#5A656D"></uni-icons>
 								<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 							</view>
-							<!-- 格式错误 -->
-							<text v-if="mobileRequiredError" class="field-error">
-								{{ $t('profile.mobileRequired') }}
-							</text>
-							<text v-else-if="form.mobile && !phoneValid" class="field-error">
-								{{ $t('profile.mobileError') }}
-							</text>
 						</view>
 
 						<view class="field-sep"></view>
@@ -143,7 +136,7 @@
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
 	import { accountLabel, accountPrefix } from '@/utils/user-display.js'
 	import { reLaunchWithProgress } from '@/utils/route-progress.js'
-	import { bindingPlayerInfo, getPlayerInfo } from '@/api/profile.js'
+	import { bindingPlayerInfo, getGameUser, getPlayerInfo } from '@/api/profile.js'
 
 	export default {
 		name: 'ProfilePage',
@@ -155,7 +148,6 @@
 				saving: false,
 				// 记录服务端返回的原始手机号，号码未变化时跳过远程校验
 				originalMobile: '',
-				saveAttempted: false,
 				form: {
 					mobile: '',
 					email: '',
@@ -167,36 +159,16 @@
 			}
 		},
 		computed: {
-			// 注册时已绑定手机号的账号不允许再修改（与用户名同规则）
-			mobileLocked() {
-				return !!String(this.originalMobile || '').trim()
-			},
 			userAvatar() {
 				if (this.avatarLoadFailed) return ''
 				return getUserAvatarPath(this.avatarIndex)
 			},
-			// 与注册页保持一致：恰好 10 位数字
-			phoneValid() {
-				return /^\d{10}$/.test(String(this.form.mobile || ''))
-			},
 			emailValid() {
 				return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(this.form.email || ''))
 			},
-			mobileRequiredError() {
-				return this.saveAttempted && !String(this.form.mobile || '').trim()
-			},
-			// 输入框红框标记
-			mobileHasError() {
-				if (this.mobileRequiredError) return true
-				if (!this.form.mobile) return false
-				if (!this.phoneValid) return true
-				return false
-			},
-			// 保存按钮是否可点
+			// 保存按钮是否可点（手机号只读，不参与校验）
 			canSave() {
-				if (!String(this.form.mobile || '').trim()) return false
-				if (!this.phoneValid) return false
-				if (this.form.email  && !this.emailValid) return false
+				if (this.form.email && !this.emailValid) return false
 				return true
 			},
 			displayName() {
@@ -272,7 +244,7 @@
 				const session = getAuthSession()
 				this.userInfo = session.userInfo || null
 				if (this.userInfo) {
-					const mobile = this.userInfo.mobile || this.userInfo.phone || ''
+					const mobile = this.pickMobile(this.userInfo)
 					this.form.mobile = mobile
 					this.originalMobile = mobile
 					this.form.email = this.userInfo.email || ''
@@ -324,24 +296,39 @@
 					reLaunchWithProgress({ url: '/account' })
 				}
 			},
-			loadProfileData() {
-				getPlayerInfo()
-					.then((res) => {
-						const data = (res && res.data) ? res.data : res
-						if (!data) return
-						if (data.mobile) {
-							this.form.mobile    = data.mobile
-							this.originalMobile = data.mobile  // 服务端优先
-						}
-						if (data.email)    this.form.email    = data.email
-						if (data.facebook) this.form.facebook = data.facebook
-						if (data.instagram)this.form.instagram= data.instagram
-						if (data.telegram) this.form.telegram = data.telegram
-						if (data.whatsApp) this.form.whatsApp = data.whatsApp
-					})
-					.catch(() => {
-						// 静默失败：保留本地预填值
-					})
+			async loadProfileData() {
+				// 联系方式：/user/userPersonData（后端字段 ws/fb/te/email）
+				let person = null
+				try {
+					person = await getPlayerInfo()
+				} catch (error) {
+					person = null
+				}
+				if (person) {
+					if (person.email)    this.form.email    = person.email
+					if (person.facebook) this.form.facebook = person.facebook
+					if (person.instagram)this.form.instagram= person.instagram
+					if (person.telegram) this.form.telegram = person.telegram
+					if (person.whatsApp) this.form.whatsApp = person.whatsApp
+				}
+
+				// 手机号只读展示，来源优先级：userPersonData > gameUser > 本地会话（注册时写入）
+				let mobile = this.pickMobile(person) || this.pickMobile(this.userInfo)
+				if (!mobile) {
+					try {
+						mobile = this.pickMobile(await getGameUser())
+					} catch (error) {}
+				}
+				if (mobile) {
+					this.form.mobile = mobile
+					this.originalMobile = mobile
+				}
+			},
+			// 后端手机号字段名不统一，按可能的字段名依次取
+			pickMobile(source) {
+				if (!source || typeof source !== 'object') return ''
+				const raw = source.mobile || source.phone || source.tel || source.mobilePhone || ''
+				return String(raw || '').trim()
 			},
 			handleSave() {
 				if (!isLoggedIn(getAuthSession())) {
@@ -349,15 +336,6 @@
 					return
 				}
 				if (this.saving) return
-				this.saveAttempted = true
-				if (!String(this.form.mobile || '').trim()) {
-					uni.showToast({ title: this.$t('profile.mobileRequired'), icon: 'none' })
-					return
-				}
-				if (!this.phoneValid) {
-					uni.showToast({ title: this.$t('profile.mobileError'), icon: 'none' })
-					return
-				}
 				if (this.form.email && !this.emailValid) {
 					uni.showToast({ title: this.$t('profile.emailError'), icon: 'none' })
 					return

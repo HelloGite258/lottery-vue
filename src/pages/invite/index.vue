@@ -69,37 +69,26 @@
 						</view>
 					</view>
 
-					<!-- ③ 三级流水佣金 -->
+					<!-- ③ 代理信息（对齐 brazil-f-f Comecar.vue 的 agent-card：
+					     agent_account / agent_mode / settlement_period 三项，
+					     原「三级流水佣金」那段介绍是按已下线的 linkJump 接口编的，参考项目没有） -->
 					<view class="ag-card">
-						<view class="ag-promo-head">
-							<view class="ag-promo-copy">
-								<text class="ag-eyebrow">{{ tierCopy.title }}</text>
-								<text class="ag-promo-title">{{ linkJumpTitle }}</text>
-								<text class="ag-promo-desc">{{ tierCopy.subtitle }}</text>
-							</view>
-							<image class="ag-medal" src="/static/invite/rank-3-stars.webp" mode="aspectFit"></image>
-						</view>
-
-						<view v-if="!overviewTiers.length" class="ag-tier-empty">{{ tierCopy.empty }}</view>
-						<view v-else class="ag-tier-list">
-							<view v-for="row in overviewTiers" :key="row.level" class="ag-tier-row" @tap="jumpToRules">
-								<text class="ag-tier-text">
-									<text class="ag-tier-lv">{{ row.lv }}</text>
-									<text v-if="row.rest" class="ag-tier-dot">·</text>
-									<text v-if="row.rest" class="ag-tier-rest">{{ row.rest }}</text>
-								</text>
-								<view class="ag-tier-end">
-									<text class="ag-rate-pill">{{ row.rate }}</text>
-									<text class="ag-tier-go">›</text>
+						<view class="ag-info-list">
+							<view class="ag-info-item">
+								<text class="ag-info-label">{{ agentContent.agentInfo.account }}</text>
+								<view class="ag-info-value">
+									<text class="ag-info-id">{{ userId || '--' }}</text>
 								</view>
 							</view>
+							<view class="ag-info-item">
+								<text class="ag-info-label">{{ agentContent.agentInfo.mode }}</text>
+								<text class="ag-info-value is-link" @tap="flashInviteCard">{{ agentContent.agentInfo.modeValue }}</text>
+							</view>
+							<view class="ag-info-item">
+								<text class="ag-info-label">{{ agentContent.agentInfo.settlement }}</text>
+								<text class="ag-info-value">{{ agentContent.agentInfo.settlementValue }}</text>
+							</view>
 						</view>
-
-						<text v-if="overviewValidText" class="ag-footnote">{{ overviewValidText }}</text>
-
-						<button class="ag-cta" @tap="flashInviteCard">
-							<text class="ag-cta-text">{{ agentContent.apply.keepInviting }}</text>
-						</button>
 					</view>
 
 					<!-- ④ 规则 + 关系树 -->
@@ -242,6 +231,7 @@
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getGameBaseSet as getCachedGameBaseSet } from '@/store/app-store.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
+	import { getUserSon } from '@/api/invite.js'
 	import AgentTabTeam from './components/agent-tab-team.vue'
 	import AgentTabCommission from './components/agent-tab-commission.vue'
 	import InvitePosterModal from '@/components/invite-poster-modal/invite-poster-modal.vue'
@@ -693,16 +683,24 @@
 				}
 			},
 			stats() {
-				// agent/benefit 已下线：累计邀请/有效好友/累计奖励暂无数据源，全部 '--' 占位
+				// 数据源：GET /user/userSon（对齐 brazil-f-f 的 get_user_son）
+				// sonTotal=全部下级、son/son2=一级/二级、effective_son=有效邀请、
+				// commission+commission2=累计佣金
 				const a = this.agentData || {}
-				const reward = parseFloat(a.reward)
-				const rewardText = '$' + (Number.isFinite(reward) ? reward : 0).toLocaleString('en-US', {
+				const num = (v) => {
+					const n = Number(v)
+					return Number.isFinite(n) ? n : null
+				}
+				const total = num(a.totalTeamCount)
+				const valid = num(a.teamCount)
+				const reward = num(a.reward)
+				const rewardText = '$' + (reward != null ? reward : 0).toLocaleString('en-US', {
 					minimumFractionDigits: 2,
 					maximumFractionDigits: 2
 				})
 				return [
-					{ key: 'invited', label: this.content.stats[0], value: String(a.totalTeamCount ?? '--'), icon: 'staff', iconSize: 24, theme: 'purple' },
-					{ key: 'valid',   label: this.content.stats[1], value: String(a.teamCount ?? '--'), icon: 'checkbox-filled', iconSize: 25, theme: 'green', tip: 'validRule', tipColor: 'var(--th-accent)' },
+					{ key: 'invited', label: this.content.stats[0], value: total != null ? String(total) : '--', icon: 'staff', iconSize: 24, theme: 'purple' },
+					{ key: 'valid',   label: this.content.stats[1], value: valid != null ? String(valid) : '--', icon: 'checkbox-filled', iconSize: 25, theme: 'green', tip: 'validRule', tipColor: 'var(--th-accent)' },
 					{ key: 'reward',  label: this.content.stats[2], value: rewardText, icon: 'icon-meiyuan', customPrefix: 'iconfont', iconSize: 24, theme: 'gold', tip: 'rewardSettlement', tipColor: 'var(--th-home-jackpot-amount)' }
 				]
 			},
@@ -802,6 +800,7 @@
 					}))
 					return
 				}
+				this.loadSonData()
 			},
 			//进度条内文案：未达标显示"还差N"，达标后显示 100%
 			//星级 = 等级数：1 级 1 颗，依次递增；0 级（普通会员）不给星
@@ -860,6 +859,41 @@
 			},
 			syncInviteSession() {
 				this.userInfo = getAuthSession().userInfo || null
+				if (this.userId) this.loadSonData()
+			},
+			// 概览三格 + 团队 tab 的数据源：GET /user/userSon
+			// 后端字段（对齐 brazil-f-f 的 get_user_son）：
+			//   son / son2 = 一级 / 二级下级人数，sonTotal = 全部下级
+			//   effective_son = 有效邀请，son_add / son2_add = 有充值记录的下级数
+			//   commission / commission2 = 一级 / 二级佣金，no_get_reward = 待领奖励
+			loadSonData() {
+				if (!isLoggedIn(getAuthSession())) return
+				getUserSon().then((data) => {
+					const d = data || {}
+					const n = (v) => {
+						const num = Number(v)
+						return Number.isFinite(num) ? num : null
+					}
+					const son = n(d.son)
+					const son2 = n(d.son2)
+					const total = n(d.sonTotal) != null ? n(d.sonTotal) : ((son || 0) + (son2 || 0))
+					const valid = n(d.effective_son) != null
+						? n(d.effective_son)
+						: ((n(d.son_add) || 0) + (n(d.son2_add) || 0))
+					const c1 = n(d.commission) || 0
+					const c2 = n(d.commission2) || 0
+					this.agentData = {
+						totalDirectCount: son,
+						totalLevel2Count: son2,
+						totalTeamCount: total,
+						teamCount: valid,
+						reward: c1 + c2,
+						pendingReward: n(d.no_get_reward),
+						deposit: (n(d.son_add_money) || 0) + (n(d.son2_add_money) || 0)
+					}
+				}).catch(() => {
+					// 接口失败保持 '--' 占位
+				})
 			},
 			fillTpl(tpl, map) {
 				return String(tpl || '').replace(/\{(\w+)\}/g, (matched, name) => {
@@ -1278,6 +1312,45 @@
 	}
 
 	/* ─── 通用磨砂卡（agent.html .glass-card） ───── */
+	.ag-info-list {
+		display: flex;
+		flex-direction: column;
+		gap: 22rpx;
+	}
+
+	.ag-info-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20rpx;
+	}
+
+	.ag-info-label {
+		font-size: 24rpx;
+		font-weight: 700;
+		color: rgba(var(--th-tx-rgb), 0.62);
+	}
+
+	.ag-info-value {
+		display: flex;
+		align-items: center;
+		gap: 10rpx;
+		font-size: 26rpx;
+		font-weight: 800;
+		color: var(--th-tx-strong);
+	}
+
+	.ag-info-value.is-link {
+		color: var(--th-accent);
+		text-decoration: underline;
+	}
+
+	.ag-info-id {
+		font-size: 26rpx;
+		font-weight: 900;
+		color: var(--th-tx-strong);
+	}
+
 	.ag-card {
 		box-sizing: border-box;
 		padding: 16px;

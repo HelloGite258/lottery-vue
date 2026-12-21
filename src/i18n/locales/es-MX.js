@@ -143,6 +143,7 @@ export default {
       turnoverValue: 'Rollover',
       rate: 'Multiplicador'
     },
+    pendingAudit: 'Total pendiente de auditoría',
     taskEmpty: 'Sin tareas de apuestas',
     taskLoading: 'Cargando...',
     loadMore: 'Cargar más',
@@ -310,6 +311,8 @@ export default {
     bankAuto: 'Banco automático por CLABE',
     unknownBank: 'Banco desconocido',
     name: 'Nombre del titular',
+    accountNumber: 'Número de cuenta',
+    accountNumberPlaceholder: 'Ingresa el número de cuenta',
     namePlaceholder: 'Ingresa nombre legal',
     safePwd: 'PIN de seguridad',
     safePwdRequired: 'Ingresa tu PIN de seguridad de 6 dígitos.',
@@ -1758,7 +1761,7 @@ export default {
   home: {
     lobby: {
       heroJoin: 'ÚNETE AL CANAL OFICIAL',
-      heroBonus: 'BONO GRATIS MX$50',
+      heroBonus: 'BONO GRATIS ₦50',
       balance: 'SALDO',
       kicker: '¡QUE EMPIECE!',
       title: 'Diversión para cada momento',
@@ -2241,6 +2244,7 @@ export default {
     saving: 'Guardando...',
     saveSuccess: 'Perfil guardado exitosamente',
     saveFail: 'Error al guardar, inténtalo de nuevo',
+    mobileEmpty: 'Sin número de teléfono vinculado',
     mobilePlaceholder: 'Ingresa tu teléfono de 10 dígitos',
     mobileRequired: 'El teléfono es obligatorio',
     mobileError: 'El teléfono debe tener exactamente 10 dígitos',
@@ -2349,7 +2353,6 @@ export default {
     last7days: 'Últimos 7 días',
     last15days: 'Últimos 15 días',
     last30days: 'Últimos 30 días',
-    all: 'Todos',
     deposit: 'Depósitos',
     withdraw: 'Retiros',
     totalDeposit: 'Total depositado',

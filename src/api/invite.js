@@ -1,53 +1,134 @@
 import { request } from './request.js'
 
+function unwrap(res) {
+	return (res && res.data) ? res.data : res
+}
+
 /**
- * 获取玩家邀请汇总数据
- * @returns {{ son: number, effective_son: number, no_get_reward: number }}
+ * 邀请汇总
+ * GET /user/userSon（对齐 brazil-f-f 的 get_user_son）
+ * @returns {{son, son2, sonTotal, son_add, son2_add, son_add_money, son2_add_money,
+ *            commission, commission2, no_get_reward, ...}}
+ *   son / son2 = 一级 / 二级下级人数，sonTotal = 全部下级
+ *   son_add / son2_add = 有充值记录的下级数，commission / commission2 = 一级 / 二级佣金
  */
 export function getUserSon() {
-	return request({ url: '/user/userSon', method: 'GET' }).then((res) => {
-		return (res && res.data) ? res.data : res
-	})
+	return request({ url: '/user/userSon', method: 'GET' }).then(unwrap)
 }
 
+/**
+ * 邀请宝箱活动配置（InviteChestActiveDetail 在用）
+ * /user/getInviteConfig 后端不存在（404），silent 掉不再弹「请求失败」，页面走空配置兜底。
+ */
 export function getInviteConfig() {
-	return request({ url: '/user/getInviteConfig', method: 'GET' }).then((res) => {
-		return (res && res.data) ? res.data : res
-	})
+	return request({ url: '/user/getInviteConfig', method: 'GET', silent: true }).then(unwrap)
 }
 
+/**
+ * 领取邀请宝箱阶梯奖励（InviteChestActiveDetail 在用）
+ * /user/getInviteReward 后端不存在（404），保持导出避免页面 import 报错。
+ */
 export function getInviteReward(id) {
 	return request({
 		url: '/user/getInviteReward',
 		method: 'POST',
-		data: { id }
-	}).then((res) => {
-		return (res && res.data) ? res.data : res
+		data: { id },
+		silent: true
+	}).then(unwrap)
+}
+
+/**
+ * 时间段汇总
+ * GET /user/userSon/{time}（对齐 brazil-f-f 的 get_user_son_history）
+ * @param {number} time 0今天 1昨天 2本周 3上周 4本月 5上月
+ * @returns {{son_1, first_add, add_people, son1_add_money, son_add_money_all, commission}}
+ */
+export function getUserSonHistory(time = 0) {
+	return request({ url: `/user/userSon/${encodeURIComponent(time)}`, method: 'GET' }).then(unwrap)
+}
+
+/**
+ * 佣金 / 奖励明细
+ * GET /user/userSon/bonusList?type=（对齐 brazil-f-f 的 get_bonus_list）
+ * @param {number|string} [type] 不传 = 全部；参考项目里 14 = 首充、1 = 额外奖励
+ * @returns {Promise<Array<{rewardTime, status, rewardType, reward}>>}
+ */
+export function getBonusList(type) {
+	const url = (type === undefined || type === null || type === '')
+		? '/user/userSon/bonusList'
+		: `/user/userSon/bonusList?type=${encodeURIComponent(type)}`
+	return request({ url, method: 'GET' }).then((res) => {
+		const data = unwrap(res)
+		return Array.isArray(data) ? data : []
 	})
 }
 
 /**
- * 获取下级详情列表
- * @param {{ pageNo: number, pageSize: number }} params
- * @returns {Promise<{records: Array, total: number, size: number, current: number, pages: number}>}
+ * 领取待领奖励
+ * GET /user/userSon/reward（对齐 brazil-f-f 的 get_user_son_reward）
  */
-export function getSonDetail({ pageNo = 1, pageSize = 10, time = 0, childLevel = 1 } = {}) {
+export function getUserSonReward() {
+	return request({ url: '/user/userSon/reward', method: 'GET' }).then(unwrap)
+}
+
+/**
+ * 下级明细列表
+ * PUT /user/userSon/sonDetail（对齐 brazil-f-f 的 get_subordinate_data）
+ * 注意：后端不接收 pageNo / pageSize / time / childLevel，一次返回全量数组；
+ * 时间范围用秒级时间戳 begin / end，id 是成员 ID 搜索（不传 = 全部）。
+ * @returns {Promise<Array<{sonId, vipLevel, registerTime, loginTime, totalBet,
+ *   commissionGenerated, netProfit, currentBalance, activeStatus, lockFlag}>>}
+ */
+export function getSonDetail({ begin, end, id } = {}) {
+	const data = { begin, end }
+	if (id !== undefined && id !== null && id !== '') data.id = id
 	return request({
 		url: '/user/userSon/sonDetail',
 		method: 'PUT',
-		data: { pageNo, pageSize, time, childLevel }
+		data
 	}).then((res) => {
-		return (res && res.data) ? res.data : res
+		const body = unwrap(res)
+		if (Array.isArray(body)) return body
+		if (body && Array.isArray(body.list)) return body.list
+		if (body && Array.isArray(body.records)) return body.records
+		return []
 	})
 }
 
 /**
- * 下级团队时间段汇总（充值/投注/佣金等）
- * @param {number} type 0=今天 1=昨天 2=近7天 3=近15天 4=近30天
- * @returns {Promise<{son_add_money_all: number, betting: number, commission: number}>}
+ * 下级汇总（按时间段）
+ * PUT /user/userSon/{id}（对齐 brazil-f-f 的 get_user_son_total）
+ * @param {number} id 参考项目默认传 1
+ * @returns {Promise<{list: Array, total: {all_add, first_add_all, son1_add_money,
+ *   son1_first_add, son2_add_money, son2_first_add}}>}
  */
-export function getUserTypeSon(type = 0) {
-	return request({ url: `/user/userSon/${type}`, method: 'GET' }).then((res) => {
-		return (res && res.data) ? res.data : res
-	})
+export function getUserSonTotal(id = 1, begin, end) {
+	return request({
+		url: `/user/userSon/${encodeURIComponent(id)}`,
+		method: 'PUT',
+		data: { begin, end }
+	}).then(unwrap)
+}
+
+/**
+ * 页面时间筛选项 → 秒级时间戳区间
+ * 对应 utils/invite-page-content.js 的 timeOptions：0今天 1昨天 2近7天 3近15天 4近30天
+ */
+export function resolveTimeRange(index) {
+	const now = new Date()
+	const dayStart = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000)
+	const dayEnd = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime() / 1000)
+	const DAY = 86400
+	switch (Number(index)) {
+		case 1:
+			return { begin: dayStart - DAY, end: dayStart - 1 }
+		case 2:
+			return { begin: dayStart - 6 * DAY, end: dayEnd }
+		case 3:
+			return { begin: dayStart - 14 * DAY, end: dayEnd }
+		case 4:
+			return { begin: dayStart - 29 * DAY, end: dayEnd }
+		default:
+			return { begin: dayStart, end: dayEnd }
+	}
 }

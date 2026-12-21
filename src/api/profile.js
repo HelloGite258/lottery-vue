@@ -316,14 +316,16 @@ export function queryProcessingWithdrawOrder() {
 	})
 }
 
-export function takeGameAddHistory({ pageNo = 1, pageSize = 10 } = {}) {
+/**
+ * 打码任务（未完成投注明细）
+ * GET /user/takeGameAddHistory2（对齐 brazil-f-f 的 take_game_add_history，无参数、一次返回全量）
+ * 返回 data = { takeOrderOutDtos: [...], remaining_coding_tasks: 待审核打码总额 }
+ * 每项字段：task_name / create_time / before_take_game / giveaway_Amount / new_take_game
+ */
+export function takeGameAddHistory() {
 	return request({
-		url: '/user/takeGameAddHistory',
-		method: 'GET',
-		data: {
-			pageNo,
-			pageSize
-		}
+		url: '/user/takeGameAddHistory2',
+		method: 'GET'
 	}).then((res) => {
 		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
 			return Promise.reject({
@@ -331,13 +333,38 @@ export function takeGameAddHistory({ pageNo = 1, pageSize = 10 } = {}) {
 				message: res.message || t('common.requestFailed')
 			})
 		}
-		const data = res && res.data ? res.data : res
+		const data = (res && res.data) ? res.data : res
+		const list = Array.isArray(data)
+			? data
+			: (Array.isArray(data && data.takeOrderOutDtos)
+				? data.takeOrderOutDtos
+				: (Array.isArray(data && data.records) ? data.records : []))
 		return {
-			records: Array.isArray(data && data.records) ? data.records : [],
-			current: Number((data && data.current) || pageNo),
-			size: Number((data && data.size) || pageSize),
-			total: Number((data && data.total) || 0),
-			pages: Number((data && data.pages) || 0)
+			records: list,
+			current: 1,
+			size: list.length,
+			total: list.length,
+			pages: 1,
+			remainingCodingTasks: Number((data && data.remaining_coding_tasks) || 0)
 		}
+	})
+}
+
+/**
+ * 玩家实时信息
+ * GET /user/gameUser —— take_game（未完成打码金额）、take_password（是否已设支付密码）等
+ */
+export function getGameUser() {
+	return request({
+		url: '/user/gameUser',
+		method: 'GET'
+	}).then((res) => {
+		if (res && (res.success === false || (res.code != null && Number(res.code) !== 200))) {
+			return Promise.reject({
+				code: res.code,
+				message: res.message || t('common.requestFailed')
+			})
+		}
+		return (res && res.data) ? res.data : {}
 	})
 }

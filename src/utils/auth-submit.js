@@ -32,6 +32,22 @@ export function submitAuthLogin(payload) {
 }
 
 /**
+ * 注册时填的手机号后端不回包（/user/userPersonData 也不返回 mobile），
+ * 个人资料页要只读展示它，所以在注册成功时并进本地会话。
+ */
+export function withRegisteredPhone(result, phone) {
+	const mobile = String(phone || '').trim()
+	if (!mobile || !result || typeof result !== 'object') return result
+	return {
+		...result,
+		userInfo: {
+			...(result.userInfo || {}),
+			mobile
+		}
+	}
+}
+
+/**
  * 注册（同上）。成功后再补存账号密码，方便下次一键登录。
  */
 export function submitAuthRegister(payload) {
@@ -40,7 +56,7 @@ export function submitAuthRegister(payload) {
 		saveAuthCredentials({
 			account: payload.user_name || payload.phone
 		})
-		saveAuthSession(result)
+		saveAuthSession(withRegisteredPhone(result, payload.phone))
 		markFirstDepositPopupAfterAuth()
 		uni.showToast({
 			title: t('auth.registerSuccess'),

@@ -103,6 +103,13 @@ export const agentCenterContentMap = {
 			keepInviting: '继续邀请',
 			maxLevel: '已达最高等级'
 		},
+		agentInfo: {
+			account: '代理账号',
+			mode: '代理模式',
+			modeValue: '无限推广',
+			settlement: '结算周期',
+			settlementValue: '每日结算'
+		},
 		commissionTiers: {
 			title: '三级流水佣金',
 			programTitle: '专属代理福利',
@@ -265,6 +272,13 @@ export const agentCenterContentMap = {
 			keepInviting: 'Keep inviting',
 			maxLevel: 'Max level reached'
 		},
+		agentInfo: {
+			account: 'Agent account',
+			mode: 'Agent mode',
+			modeValue: 'Unlimited reach',
+			settlement: 'Settlement period',
+			settlementValue: 'Daily payout'
+		},
 		commissionTiers: {
 			title: '3-level turnover commission',
 			programTitle: 'Exclusive partner perks',
@@ -426,6 +440,13 @@ export const agentCenterContentMap = {
 			nextLevelLabel: 'Próximo nivel',
 			keepInviting: 'Seguir invitando',
 			maxLevel: 'Nivel máximo alcanzado'
+		},
+		agentInfo: {
+			account: 'Cuenta de agente',
+			mode: 'Modo de agente',
+			modeValue: 'Alcance ilimitado',
+			settlement: 'Período de liquidación',
+			settlementValue: 'Pago diario'
 		},
 		commissionTiers: {
 			title: 'Comisión de volumen en 3 niveles',

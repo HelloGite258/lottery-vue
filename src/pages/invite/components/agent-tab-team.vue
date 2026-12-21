@@ -2,25 +2,13 @@
 	<view class="ag-tm">
 		<!-- 团队数据 -->
 		<view class="ag-tm-panel">
+			<!-- 后端 userSon/{id} 只有 1、2 级的首充/充值，没有 3 级与投注/佣金拆分，
+			     分级视图残缺，故只保留汇总，去掉「汇总/分级」切换。 -->
 			<view class="ag-tm-head">
 				<text class="ag-tm-kicker">{{ ac.team.teamDataTitle }}</text>
-				<view class="ag-tm-toggle">
-					<view
-						:class="['ag-tm-toggle-btn', { 'is-active': statsView === 'summary' }]"
-						@tap="setStatsView('summary')"
-					>
-						<text>{{ ac.team.viewSummary }}</text>
-					</view>
-					<view
-						:class="['ag-tm-toggle-btn', { 'is-active': statsView === 'level' }]"
-						@tap="setStatsView('level')"
-					>
-						<text>{{ ac.team.viewByLevel }}</text>
-					</view>
-				</view>
 			</view>
 
-			<view v-if="statsView === 'summary'" class="ag-tm-metrics">
+			<view class="ag-tm-metrics">
 				<view class="ag-tm-metric">
 					<text class="ag-tm-metric-value">{{ directCount }}</text>
 					<text class="ag-tm-metric-label">{{ ac.team.summaryDirect }}</text>
@@ -40,77 +28,6 @@
 				</view>
 			</view>
 
-			<view v-else class="ag-tm-level-wrap">
-				<view class="ag-tm-level-filter">
-					<agent-time-filter
-						:value="statsTimeIndex"
-						:options="c.timeOptions"
-						:title="c.recordsTitle"
-						:cancel-text="c.cancel"
-						@change="onStatsTimeChange"
-					/>
-				</view>
-
-				<template v-if="statsList.length">
-					<view class="ag-tm-lvl is-total">
-						<view class="ag-tm-lvl-head">
-							<text class="ag-tm-lvl-tag">{{ ac.team.totalRow }}</text>
-							<text class="ag-tm-lvl-meta">{{ statsTotal.newCount }} {{ ac.team.thNew }} · {{ statsTotal.activeCount }} {{ ac.team.thActive }}</text>
-						</view>
-						<view class="ag-tm-lvl-grid">
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value">{{ formatMoneyShort(statsTotal.deposit) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.deposits }}</text>
-							</view>
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value">{{ formatMoneyShort(statsTotal.bet) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.bets }}</text>
-							</view>
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value is-gold">{{ formatMoneyShort(statsTotal.commission) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.commissionLabel }}</text>
-							</view>
-						</view>
-					</view>
-
-					<view v-for="row in statsList" :key="row.level" class="ag-tm-lvl">
-						<view class="ag-tm-lvl-head">
-							<text class="ag-tm-lvl-tag">{{ ac.team.levelTabs[row.level - 1] }}</text>
-							<text class="ag-tm-lvl-meta">{{ row.newCount }} {{ ac.team.thNew }} · {{ row.activeCount }} {{ ac.team.thActive }}</text>
-						</view>
-						<view class="ag-tm-lvl-grid">
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value">{{ formatMoneyShort(row.deposit) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.deposits }}</text>
-							</view>
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value">{{ formatMoneyShort(row.bet) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.bets }}</text>
-							</view>
-							<view class="ag-tm-lvl-cell">
-								<text class="ag-tm-lvl-value is-gold">{{ formatMoneyShort(row.commission) }}</text>
-								<text class="ag-tm-lvl-label">{{ ac.team.commissionLabel }}</text>
-							</view>
-						</view>
-					</view>
-				</template>
-				<view v-else-if="!statsLoading" class="ag-tm-empty">
-					<view class="ag-empty-ico" v-html="EMPTY_ICONS.team"></view>
-					<text>{{ c.recordsEmpty }}</text>
-				</view>
-			</view>
-		</view>
-
-		<!-- 层级筛选 -->
-		<view class="ag-tm-filters">
-			<view
-				v-for="(label, index) in levelTabItems"
-				:key="index"
-				:class="['ag-tm-filter', { 'is-active': levelIndex === index }]"
-				@tap="selectLevel(index)"
-			>
-				<text>{{ label }}</text>
-			</view>
 		</view>
 
 		<!-- 成员列表 -->
@@ -153,7 +70,7 @@
 					</text>
 				</view>
 				<view class="ag-tm-row-sub">
-					<text class="ag-tm-meta">{{ memberLevelLabel(item) }} · {{ item.activeStatus ? ac.team.accountActive : ac.team.accountInactive }}</text>
+					<text class="ag-tm-meta">{{ memberLevelLabel(item) ? memberLevelLabel(item) + ' · ' : '' }}{{ item.activeStatus ? ac.team.accountActive : ac.team.accountInactive }}</text>
 					<text class="ag-tm-amount-label">{{ ac.team.commissionLabel }}</text>
 				</view>
 				<view class="ag-tm-row-foot">
@@ -190,7 +107,7 @@
 
 					<view v-if="detailItem" class="ag-tm-modal-body">
 					<view class="ag-tm-user">
-						<text class="ag-tm-user-id">ID: {{ detailItem.sonId }} · {{ memberLevelLabel(detailItem) }}</text>
+						<text class="ag-tm-user-id">ID: {{ detailItem.sonId }}{{ memberLevelLabel(detailItem) ? ' · ' + memberLevelLabel(detailItem) : '' }}</text>
 						<text :class="['ag-tm-user-state', { 'is-on': detailItem.activeStatus }]">
 							{{ detailItem.activeStatus ? ac.team.accountActive : ac.team.accountInactive }}
 						</text>
@@ -251,7 +168,7 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getSonDetail } from '@/api/invite.js'
+	import { getSonDetail, resolveTimeRange } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -274,13 +191,7 @@
 		data() {
 			return {
 				EMPTY_ICONS,
-				levelIndex: 0,
 				statusFilter: 'all',
-				statsView: 'summary',
-				statsTimeIndex: 2,
-				statsLoading: false,
-				statsLoaded: false,
-				statsList: [],
 				records: [],
 				recordsPage: 1,
 				recordsPageSize: 10,
@@ -313,23 +224,6 @@
 				const total = a.totalTeamCount != null ? a.totalTeamCount : a.teamCount
 				return total != null ? String(total) : '--'
 			},
-			levelTabItems() {
-				const a = this.agentData || {}
-				const n1 = Number(a.totalDirectCount)
-				const n2 = Number(a.totalLevel2Count)
-				const total = Number(a.totalTeamCount != null ? a.totalTeamCount : a.teamCount)
-				const n3 = (Number.isFinite(total) && Number.isFinite(n1) && Number.isFinite(n2))
-					? Math.max(0, total - n1 - n2)
-					: null
-				const counts = [
-					Number.isFinite(n1) ? n1 : null,
-					Number.isFinite(n2) ? n2 : null,
-					n3
-				]
-				return this.ac.team.levelTabs.map((label, i) => {
-					return counts[i] != null ? label + ' · ' + counts[i] : label
-				})
-			},
 			statusTabs() {
 				const t = this.ac.team
 				return [
@@ -341,17 +235,6 @@
 			filteredRecords() {
 				if (this.statusFilter === 'all') return this.records
 				return this.records.filter((item) => this.statusOf(item) === this.statusFilter)
-			},
-			statsTotal() {
-				const t = { newCount: 0, activeCount: 0, deposit: 0, bet: 0, commission: 0 }
-				this.statsList.forEach((row) => {
-					t.newCount += Number(row.newCount) || 0
-					t.activeCount += Number(row.activeCount) || 0
-					t.deposit += Number(row.deposit) || 0
-					t.bet += Number(row.bet) || 0
-					t.commission += Number(row.commission) || 0
-				})
-				return t
 			}
 		},
 		created() {
@@ -383,41 +266,11 @@
 				this.detailIndex = index
 				this.detailVisible = true
 			},
-			setStatsView(view) {
-				if (this.statsView === view) return
-				this.statsView = view
-				if (view === 'level' && !this.statsLoaded) {
-					this.loadTeamStats()
-				}
-			},
-			loadTeamStats() {
-				// /user/agent/teamStats 已下线：无数据源，分级统计恒为空
-				this.statsList = []
-				this.statsLoaded = true
-			},
-			formatMoneyShort(val) {
-				if (val === null || val === undefined || val === '') return '--'
-				const n = parseFloat(val)
-				if (!Number.isFinite(n)) return '--'
-				if (Math.abs(n) >= 1000) {
-					return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-				}
-				return '$' + n.toFixed(2)
-			},
-			selectLevel(index) {
-				if (this.levelIndex === index) return
-				this.levelIndex = index
-				this.loadRecords(true)
-			},
+			// 后端 sonDetail 不返回层级字段：没有就留空，模板不再拼层级文案
 			memberLevelLabel(item) {
 				const lv = Number(item && (item.childLevel != null ? item.childLevel : item.level))
-				const idx = Number.isFinite(lv) && lv >= 1 ? lv - 1 : this.levelIndex
-				return this.ac.team.levelTabs[idx] || ''
-			},
-			onStatsTimeChange(index) {
-				if (this.statsTimeIndex === index) return
-				this.statsTimeIndex = index
-				this.loadTeamStats()
+				if (!Number.isFinite(lv) || lv < 1) return ''
+				return this.ac.team.levelTabs[lv - 1] || ''
 			},
 			onRecordsTimeChange(index) {
 				if (this.recordsTimeIndex === index) return
@@ -427,29 +280,21 @@
 			loadRecords(reset = false) {
 				if (this.recordsLoading) return
 				if (!reset && this.recordsNoMore) return
+				// 数据源：PUT /user/userSon/sonDetail（对齐 brazil-f-f 的 get_subordinate_data）
+				// 后端一次返回全量数组，没有分页；时间范围用秒级时间戳 begin / end。
 				if (reset) {
 					this.recordsPage = 1
 					this.recordsNoMore = false
 					this.records = []
 				}
-				const time = this.recordsTimeIndex
-				const childLevel = this.levelIndex + 1
+				const { begin, end } = resolveTimeRange(this.recordsTimeIndex)
 				this.recordsLoading = true
-				getSonDetail({ pageNo: this.recordsPage, pageSize: this.recordsPageSize, time, childLevel })
-					.then((page) => {
-						const list = this.extractRecords(page)
-						this.recordsTotal = Number(page && page.total) || 0
-						if (reset) {
-							this.records = list
-						} else {
-							this.records = this.records.concat(list)
-						}
-						const current = Number(page && page.current) || this.recordsPage
-						const pages = Number(page && page.pages) || 0
-						this.recordsNoMore = list.length < this.recordsPageSize
-							|| (this.recordsTotal > 0 && this.records.length >= this.recordsTotal)
-							|| (pages > 0 && current >= pages)
-						if (!this.recordsNoMore) this.recordsPage = current + 1
+				getSonDetail({ begin, end })
+					.then((list) => {
+						const rows = (Array.isArray(list) ? list : []).map((item) => this.mapRecord(item))
+						this.records = rows
+						this.recordsTotal = rows.length
+						this.recordsNoMore = true
 					})
 					.catch(() => {
 					})
@@ -457,12 +302,21 @@
 						this.recordsLoading = false
 					})
 			},
-			extractRecords(page) {
-				if (Array.isArray(page)) return page
-				if (page && Array.isArray(page.records)) return page.records
-				if (page && Array.isArray(page.list)) return page.list
-				if (page && Array.isArray(page.rows)) return page.rows
-				return []
+			// 后端字段（sonDetail）：sonId / vipLevel / registerTime / loginTime / totalBet /
+			// commissionGenerated / netProfit / currentBalance / activeStatus / lockFlag
+			mapRecord(item) {
+				const src = item || {}
+				const active = src.activeStatus
+				return {
+					...src,
+					sonId: src.sonId,
+					childLevel: src.childLevel != null ? src.childLevel : src.level,
+					// 页面用 availFlag 判「有效」，后端给的是 activeStatus（true / 'Ativo'）
+					availFlag: active === true || active === 1 || active === 'Ativo',
+					commissionGenerated: src.commissionGenerated,
+					registerTime: src.registerTime || '',
+					loginTime: src.loginTime || ''
+				}
 			},
 			formatAmount(val) {
 				if (val === null || val === undefined || val === '') return '--'
@@ -513,35 +367,6 @@
 		white-space: nowrap;
 	}
 
-	/* 分段控件（agent.html .pill-switch） */
-	.ag-tm-toggle {
-		display: flex;
-		flex-shrink: 0;
-		padding: 3px;
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 9px;
-		background: rgba(0, 0, 0, 0.28);
-	}
-
-	.ag-tm-toggle-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 26px;
-		padding: 0 10px;
-		border-radius: 6px;
-		color: #8E929B;
-		font-size: 11.5px;
-		font-weight: 600;
-		line-height: 1;
-		white-space: nowrap;
-	}
-
-	.ag-tm-toggle-btn.is-active {
-		background: rgba(255, 255, 255, 0.12);
-		color: #F4F5F7;
-	}
-
 	.ag-tm-metrics {
 		display: flex;
 		gap: 8px;
@@ -589,118 +414,6 @@
 
 	.ag-tm-metric-split {
 		display: none;
-	}
-
-	.ag-tm-level-filter {
-		display: flex;
-		justify-content: flex-end;
-		margin-bottom: 10px;
-	}
-
-	.ag-tm-lvl {
-		padding: 12px 14px;
-		margin-bottom: 8px;
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		border-radius: 12px;
-		background: rgba(0, 0, 0, 0.22);
-	}
-
-	.ag-tm-lvl.is-total {
-		border-color: rgba(134, 204, 218, 0.24);
-		background: rgba(134, 204, 218, 0.08);
-	}
-
-	.ag-tm-lvl:last-child {
-		margin-bottom: 0;
-	}
-
-	.ag-tm-lvl-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		margin-bottom: 10px;
-	}
-
-	.ag-tm-lvl-tag {
-		padding: 3px 8px;
-		border-radius: 6px;
-		background: rgba(134, 204, 218, 0.14);
-		color: #86CCDA;
-		font-size: 11px;
-		font-weight: 700;
-		line-height: 1.3;
-	}
-
-	.ag-tm-lvl-meta {
-		color: #8E929B;
-		font-size: 11px;
-		line-height: 1.3;
-	}
-
-	.ag-tm-lvl-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	.ag-tm-lvl-cell {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 3px;
-		min-width: 0;
-	}
-
-	.ag-tm-lvl-grid .ag-tm-lvl-cell + .ag-tm-lvl-cell {
-		border-left: 1px solid rgba(255, 255, 255, 0.06);
-	}
-
-	.ag-tm-lvl-value {
-		max-width: 100%;
-		color: #F4F5F7;
-		font-size: 14px;
-		font-weight: 800;
-		line-height: 1.1;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.ag-tm-lvl-value.is-gold {
-		color: #86CCDA;
-	}
-
-	.ag-tm-lvl-label {
-		color: #5E626B;
-		font-size: 10.5px;
-		line-height: 1.3;
-	}
-
-	/* 筛选胶囊（agent.html .filter-chip） */
-	.ag-tm-filters {
-		display: flex;
-		gap: 8px;
-	}
-
-	.ag-tm-filter {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 34px;
-		padding: 0 4px;
-		border: 1px solid transparent;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #8E929B;
-		font-size: 12.5px;
-		font-weight: 600;
-	}
-
-	.ag-tm-filter.is-active {
-		border-color: rgba(255, 255, 255, 0.15);
-		background: rgba(255, 255, 255, 0.12);
-		color: #F4F5F7;
 	}
 
 	.ag-tm-status {

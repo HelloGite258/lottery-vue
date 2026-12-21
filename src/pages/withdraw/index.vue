@@ -86,11 +86,15 @@
 				</view>
 
 				<view v-else class="task-panel">
+					<view class="task-head">
+						<text class="task-head-label">{{ $t('withdraw.pendingAudit') }}</text>
+						<text class="task-head-value">{{ formatCurrency(remainingCodingTasks) }}</text>
+					</view>
 					<view v-if="taskRecords.length" class="task-list">
 						<view v-for="(item, index) in taskRecords" :key="`${item.create_time || ''}-${index}`" class="task-card">
 							<view class="task-card-head">
 								<view class="task-main">
-									<text class="task-name">{{ getTaskTypeLabel(item.type) }}</text>
+									<text class="task-name">{{ getTaskTypeLabel(item.task_name) }}</text>
 									<text class="task-time">{{ item.create_time || '--' }}</text>
 								</view>
 								<text class="task-value">{{ formatCurrency(item.before_take_game) }}</text>
@@ -105,8 +109,8 @@
 									<text class="task-metric-value is-gift">{{ formatCurrency(item.giveaway_Amount) }}</text>
 								</view>
 								<view class="task-metric">
-									<text class="task-metric-label">{{ $t('withdraw.metrics.rate') }}</text>
-									<text class="task-metric-value">{{ formatRate(item.rate) }}</text>
+									<text class="task-metric-label">{{ $t('withdraw.metrics.turnoverValue') }}</text>
+									<text class="task-metric-value">{{ formatCurrency(item.new_take_game) }}</text>
 								</view>
 							</view>
 						</view>
@@ -286,32 +290,17 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
-	import { getBankActiveList, getPayPasswordBound, getSelectedTakeCard, getTakeCardList, queryProcessingWithdrawOrder, setTakeCardDefault, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
-	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
+	import { getBankActiveList, getGameUser, getSelectedTakeCard, getTakeCardList, queryProcessingWithdrawOrder, setTakeCardDefault, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
+	import { navigateBackWithProgress, navigateToWithProgress, redirectToWithProgress } from '@/utils/route-progress.js'
 
+	// 对齐 brazil-f-f Take_money_view_2 的 task_name 取值
 	const TASK_TYPE_LABEL_KEYS = {
+		0: 'withdraw.taskTypes.deposit',
 		1: 'withdraw.taskTypes.invite',
-		2: 'withdraw.taskTypes.deposit',
-		3: 'withdraw.taskTypes.exchangeCode',
-		4: 'withdraw.taskTypes.newUser',
-		5: 'withdraw.taskTypes.sign',
 		6: 'withdraw.taskTypes.vip',
-		7: 'withdraw.taskTypes.referral',
-		8: 'withdraw.taskTypes.binding',
-		9: 'withdraw.taskTypes.dayDeposit',
-		10: 'withdraw.taskTypes.financialInvestment',
-		11: 'withdraw.taskTypes.depositLotteryReward',
 		12: 'withdraw.taskTypes.registerReward',
-		13: 'withdraw.taskTypes.turntableRewards',
 		14: 'withdraw.taskTypes.depositReferralReward',
-		15: 'withdraw.taskTypes.redMoneyReward',
-		16: 'withdraw.taskTypes.firstDepositBonus',
-		17: 'withdraw.taskTypes.freeSpins',
-		18: 'withdraw.taskTypes.betRebate',
-		19: 'withdraw.taskTypes.bettingOnWheels',
-		20: 'withdraw.taskTypes.depositWheel',
-		21: 'withdraw.taskTypes.inviteDeposit',
-		22: 'withdraw.taskTypes.totalDeposit'
+		16: 'withdraw.taskTypes.firstDepositBonus'
 	}
 
 	export default {
@@ -324,8 +313,8 @@
 				activeTab: 'withdraw',
 				accounts: [],
 				bankList: [],
-				selectedAccountId: null,
 				accountModalVisible: false,
+				switchingAccountId: null,
 				lockedTipVisible: false,
 				amountText: '',
 				hasBoundSafePassword: null,
@@ -341,6 +330,8 @@
 				taskTotalPages: 0,
 				taskLoading: false,
 				taskLoaded: false,
+				takeGame: null,
+				remainingCodingTasks: 0,
 				numpadRows: [
 					['1', '2', '3'],
 					['4', '5', '6'],
@@ -372,14 +363,17 @@
 			balanceAmount() {
 				return this.toNumber(this.userInfo.money)
 			},
+			// 未完成打码金额：后端字段是 gameUser.take_game（对齐 brazil-f-f 的 store.users.take_game）
 			lockedAmount() {
+				if (this.takeGame != null) return this.toNumber(this.takeGame)
 				return this.toNumber(this.userInfo.withdrawLimitAmount || this.userInfo.withdrawLimit || this.userInfo.withdraw_limit_amount)
 			},
 			withdrawAmount() {
 				return this.toNumber(this.amountText)
 			},
+			// 提现页不提供选卡：只认后端「当前选中卡」（takeCard/1），没有就是没设默认
 			selectedAccount() {
-				return this.accounts.find((item) => item.id === this.selectedAccountId) || this.accounts.find((item) => item.isDefault) || this.accounts[0] || null
+				return this.accounts.find((item) => item.isDefault) || null
 			},
 			submitAmountText() {
 				return this.withdrawAmount > 0 ? this.formatCurrency(this.withdrawAmount) : '$0'
@@ -444,12 +438,20 @@
 					this._withdrawBooted = true
 					// 先拿收款账户，订单弹层要靠卡号回查银行名/持卡人
 					this.loadAccounts().then(() => this.loadProcessingOrder())
-					this.loadPlayerState()
+					// 参考项目 Head.vue / Middle_button.vue：进提现前先判 take_password，
+					// 没设置安全密码的一律先去 password_set 设置页，不能进提现页。
+					this.loadPlayerState().then((bound) => {
+						if (bound === false) this.goSetPayPassword()
+					})
 					refreshGameBaseSet().then((data) => { if (data) this.gameBaseSet = data }).catch(() => {})
 					return
 				}
 				this.loadAccounts()
 				this.loadPlayerState()
+			},
+			// 未设置安全密码 → 跳设置页，设置成功后由 redirect 回到提现页
+			goSetPayPassword() {
+				redirectToWithProgress({ url: '/change-pay-pwd?mode=bind&redirect=/withdraw' })
 			},
 			toNumber(value) {
 				const num = Number(value || 0)
@@ -470,6 +472,7 @@
 					maximumFractionDigits: 2
 				})}`
 			},
+			// 后端字段是 task_name（对齐 brazil-f-f Take_money_view_2）
 			getTaskTypeLabel(type) {
 				const key = TASK_TYPE_LABEL_KEYS[Number(type)] || 'withdraw.taskTypes.activityGift'
 				return this.$t(key)
@@ -560,19 +563,17 @@
 				}
 			},
 			async loadTaskHistory(reset = false) {
+				// takeGameAddHistory2 一次返回全量，没有分页
 				if (this.taskLoading) return
-				const nextPage = reset ? 1 : this.taskPageNo + 1
-				if (!reset && this.taskTotalPages && nextPage > this.taskTotalPages) return
+				if (!reset && this.taskLoaded) return
 				this.taskLoading = true
 				try {
-					const page = await takeGameAddHistory({
-						pageNo: nextPage,
-						pageSize: this.taskPageSize
-					})
+					const page = await takeGameAddHistory()
 					const records = Array.isArray(page.records) ? page.records : []
-					this.taskRecords = reset ? records : this.taskRecords.concat(records)
-					this.taskPageNo = Number(page.current || nextPage)
-					this.taskTotalPages = Number(page.pages || 0)
+					this.taskRecords = records
+					this.remainingCodingTasks = this.toNumber(page.remainingCodingTasks)
+					this.taskPageNo = 1
+					this.taskTotalPages = 1
 					this.taskLoaded = true
 				} catch (error) {
 					if (reset) this.taskRecords = []
@@ -632,8 +633,11 @@
 				return this.bankList
 			},
 			async loadAccounts() {
+				// 银行列表只用于映射银行名，拿不到也不能把已绑定的卡清空
 				try {
 					await this.loadBankList()
+				} catch (error) {}
+				try {
 					const list = await getTakeCardList()
 					// 当前选中卡单独取：列表里 status 未必标记
 					let selected = null
@@ -643,17 +647,17 @@
 						selected = null
 					}
 					this.accounts = list.map((item) => this.mapTakeCard(item, selected))
-					if (!this.selectedAccountId && this.selectedAccount) {
-						this.selectedAccountId = this.selectedAccount.id
-					}
 				} catch (error) {
-					this.accounts = []
+					// 只有「列表本身」拉失败才清空；其他异常保留当前列表
+					if (!Array.isArray(this.accounts)) this.accounts = []
 				}
 			},
 			async loadPlayerState() {
 				try {
-					// 旧接口 /user/getPlayerSate 已 404，改看 gameUser.take_password
-					this.hasBoundSafePassword = await getPayPasswordBound()
+					// 旧接口 /user/getPlayerSate 已 404，改拉 gameUser：take_password + take_game（未完成打码）
+					const user = await getGameUser()
+					this.hasBoundSafePassword = Number(user.take_password) === 1
+					this.takeGame = this.toNumber(user.take_game)
 				} catch (error) {}
 				return this.hasBoundSafePassword
 			},
@@ -678,10 +682,29 @@
 			closeAccountModal() {
 				this.accountModalVisible = false
 			},
-			selectAccount(item) {
+			// 后端按「当前选中卡」打款（提交不带卡号），所以选卡必须同步后端：
+			// DELETE /user/takeCard/{id} 切当前选中卡，成功后重拉列表刷新勾选。
+			async selectAccount(item) {
 				if (!item || item.id == null) return
-				this.selectedAccountId = item.id
-				this.accountModalVisible = false
+				if (this.switchingAccountId != null) return
+				if (this.selectedAccount && String(this.selectedAccount.id) === String(item.id)) {
+					this.accountModalVisible = false
+					return
+				}
+				this.switchingAccountId = item.id
+				try {
+					await setTakeCardDefault(item.id)
+					await this.loadAccounts()
+					this.accountModalVisible = false
+					uni.showToast({ title: this.$t('paymentMethods.setDefaultSuccess'), icon: 'success' })
+				} catch (error) {
+					uni.showToast({
+						title: (error && error.message) || this.$t('paymentMethods.setDefaultFail'),
+						icon: 'none'
+					})
+				} finally {
+					this.switchingAccountId = null
+				}
 			},
 			toggleLockedTip() {
 				this.lockedTipVisible = !this.lockedTipVisible
@@ -724,8 +747,9 @@
 				if (this.hasBoundSafePassword == null) {
 					await this.loadPlayerState()
 				}
+				// 参考项目没有「不带密码直接提现」这条路：没设置安全密码必须先去设置
 				if (this.hasBoundSafePassword === false) {
-					await this.submitWithdraw('')
+					this.goSetPayPassword()
 					return
 				}
 
@@ -757,7 +781,8 @@
 					return
 				}
 				const password = String(payPassword || '')
-				if (this.hasBoundSafePassword !== false && password.length !== 6) {
+				// 参考项目 Take_money_view_1：take_password 恒随单提交，没有「免密提现」
+				if (password.length !== 6) {
 					this.payPwdError = this.$t('withdraw.pinRequired')
 					return
 				}
@@ -765,12 +790,10 @@
 				this.submitting = true
 				try {
 					// 后端按「当前选中卡」打款，所以不传 cardId / take_type；
-					// 换卡要先在收款账户页切默认（setTakeCardDefault）。
+					// 弹层里选卡时已经调 setTakeCardDefault 同步过默认卡。
 					const payload = {
-						take_money: this.withdrawAmount
-					}
-					if (this.hasBoundSafePassword !== false) {
-						payload.take_password = password
+						take_money: this.withdrawAmount,
+						take_password: password
 					}
 					const order = await submitWithdrawOrder(payload)
 					this.payPwdVisible = false
@@ -1270,6 +1293,28 @@
 	}
 
 	/* ── 打码任务列表 ────────────────────────────────────── */
+	.task-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 20rpx 24rpx;
+		margin-bottom: 16rpx;
+		border-radius: 20rpx;
+		background: rgba(var(--th-ink-rgb), 0.05);
+		border: 1rpx solid rgba(var(--th-ink-rgb), 0.10);
+	}
+
+	.task-head-label {
+		font-size: 24rpx;
+		color: rgba(var(--th-tx-rgb), 0.72);
+	}
+
+	.task-head-value {
+		font-size: 28rpx;
+		font-weight: 700;
+		color: rgba(var(--th-ink-rgb), 0.92);
+	}
+
 	.task-panel {
 		margin-top: 26rpx;
 		padding-bottom: 36rpx;

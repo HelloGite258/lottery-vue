@@ -143,6 +143,7 @@ export default {
       turnoverValue: '\u6253\u7801\u503c',
       rate: '\u6253\u7801\u500d\u7387'
     },
+    pendingAudit: '待审核打码总额',
     taskEmpty: '\u6682\u65e0\u6253\u7801\u4efb\u52a1',
     taskLoading: '\u52a0\u8f7d\u4e2d...',
     loadMore: '\u52a0\u8f7d\u66f4\u591a',
@@ -310,6 +311,8 @@ export default {
     bankAuto: '输入 CLABE 前 3 位后自动识别',
     unknownBank: '未知银行',
     name: '账户姓名',
+    accountNumber: '账户号',
+    accountNumberPlaceholder: '请输入账户号',
     namePlaceholder: '请输入实名姓名',
     safePwd: '安全密码',
     safePwdRequired: '请输入 6 位安全密码',
@@ -1756,7 +1759,7 @@ export default {
   home: {
     lobby: {
       heroJoin: '加入官方频道',
-      heroBonus: '免费领 MX$50 奖金',
+      heroBonus: '免费领 ₦50 奖金',
       balance: '余额',
       kicker: '开始吧',
       title: '每一刻都好玩',
@@ -2238,6 +2241,7 @@ export default {
     saving: '保存中...',
     saveSuccess: '资料保存成功',
     saveFail: '保存失败，请重试',
+    mobileEmpty: '未绑定手机号',
     mobilePlaceholder: '请输入 10 位手机号',
     mobileRequired: '手机号不能为空',
     mobileError: '手机号需为 10 位数字',
@@ -2346,7 +2350,6 @@ export default {
     last7days: '近7天',
     last15days: '近15天',
     last30days: '近30天',
-    all: '全部',
     deposit: '充值',
     withdraw: '提现',
     totalDeposit: '充值总额',

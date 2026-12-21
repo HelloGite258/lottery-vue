@@ -7437,7 +7437,7 @@ html[data-theme='light'] .page.lobby-page .lobby-quick-name {
 }
 
 /* 红包雨倒计时牌：跨在卡片上沿，不占卡片内部高度（5 张卡的基线才齐）。
-   和签到卡的 +MX$50 用同一套红色促销签语言。 */
+   和签到卡的 +₦50 用同一套红色促销签语言。 */
 html .page.lobby-page .quick-timer,
 html .page.lobby-page .quick-timer text,
 html .page.lobby-page .quick-timer uni-text,

@@ -94,6 +94,18 @@ export function setGlobalError(error) {
 	return globalState.lastError
 }
 
+/**
+ * 合并用户信息时保留本地手机号：服务端有就用服务端的，没有就沿用本地会话里的。
+ */
+function keepLocalMobile(nextUserInfo, localUserInfo) {
+	if (!nextUserInfo || typeof nextUserInfo !== 'object') return nextUserInfo || null
+	const serverMobile = nextUserInfo.mobile || nextUserInfo.phone || ''
+	if (serverMobile) return nextUserInfo
+	const localMobile = (localUserInfo && (localUserInfo.mobile || localUserInfo.phone)) || ''
+	if (!localMobile) return nextUserInfo
+	return { ...nextUserInfo, mobile: localMobile }
+}
+
 export function refreshGlobalUserInfo(options = {}) {
 	const session = getAuthSession()
 	if (!session.token) {
@@ -121,7 +133,9 @@ export function refreshGlobalUserInfo(options = {}) {
 			}
 			const nextSession = {
 				token: requestToken,
-				userInfo: userInfo || null
+				// gameUser 不返回手机号，刷新时保留本地已有的 mobile / phone，
+				// 否则注册时存下的号码会被整体覆盖掉，个人资料页又变成「未绑定」。
+				userInfo: keepLocalMobile(userInfo, session.userInfo)
 			}
 			saveAuthSession(nextSession, { emit: false })
 			globalState.authSession = nextSession

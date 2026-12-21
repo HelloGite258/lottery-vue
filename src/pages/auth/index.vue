@@ -28,6 +28,7 @@
 	import { markFirstDepositPopupAfterAuth } from '@/utils/first-deposit-popup.js'
 	import { reLaunchWithProgress, navigateBackWithProgress } from '@/utils/route-progress.js'
 	import { saveAppActiveTab } from '@/utils/tab-navigation.js'
+	import { withRegisteredPhone } from '@/utils/auth-submit.js'
 
 	export default {
 		name: 'AuthPage',
@@ -91,7 +92,7 @@
 					saveAuthCredentials({
 						account: payload.user_name || payload.phone
 					})
-					saveAuthSession(result)
+					saveAuthSession(withRegisteredPhone(result, payload.phone))
 					markFirstDepositPopupAfterAuth()
 					uni.showToast({
 						title: this.$t('auth.registerSuccess'),

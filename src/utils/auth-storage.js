@@ -76,8 +76,8 @@ export function isLoggedIn(session) {
 	return typeof token === 'string' && token.trim() !== ''
 }
 
-/** 站点计价货币符号（墨西哥比索）。余额展示统一走这里，只改一处即可全站切换 */
-export const CURRENCY_SYMBOL = 'MX$'
+/** 站点计价货币符号（尼日利亚奈拉）。余额展示统一走这里，只改一处即可全站切换 */
+export const CURRENCY_SYMBOL = '₦'
 
 export function formatUserBalance(userInfo, symbol = '$') {
 	const amount = Number(userInfo && userInfo.money != null ? userInfo.money : 0)

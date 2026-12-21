@@ -82,15 +82,6 @@
 				</view>
 				<view class="form-body">
 					<view class="field">
-						<text class="field-label">{{ $t('paymentMethods.accountType') }}</text>
-						<view class="account-type-tabs">
-							<button :class="['account-type-tab', { active: accountType === 'clabe' }]" @tap="switchAccountType('clabe')">CLABE</button>
-							<button :class="['account-type-tab', { active: accountType === 'debit' }]" @tap="switchAccountType('debit')">{{ $t('paymentMethods.debitCard') }}</button>
-						</view>
-					</view>
-					<transition :name="accountTypeTransition" mode="out-in">
-						<view :key="accountType" class="account-form-panel">
-					<view class="field">
 						<text class="field-label">{{ $t('paymentMethods.bank') }}</text>
 						<view class="bank-select-wrap">
 							<button :class="['bank-select', { 'has-value': selectedBankName }]" @tap="toggleBankDropdown">
@@ -110,30 +101,15 @@
 						</view>
 					</view>
 					<view class="field">
-						<text class="field-label">{{ accountType === 'clabe' ? $t('paymentMethods.clabe') : $t('paymentMethods.debitCardNumber') }}</text>
+						<text class="field-label">{{ $t('paymentMethods.accountNumber') }}</text>
 						<c-input
-							v-if="accountType === 'clabe'"
 							type="text"
 							inputmode="numeric"
-							:clabe-number="true"
-							v-model="clabeInput"
-							:maxlength="21"
-							:placeholder="$t('paymentMethods.clabePlaceholder')"
-							@input="onClabeInput"
-							@clear="clearClabeInput"
+							v-model="form.card"
+							:placeholder="$t('paymentMethods.accountNumberPlaceholder')"
+							@input="onCardInput"
+							@clear="form.card = ''"
 						/>
-						<c-input
-							v-else
-							type="text"
-							inputmode="numeric"
-							:card-number="true"
-							v-model="debitCard"
-							:maxlength="19"
-							:placeholder="$t('paymentMethods.debitCardPlaceholder')"
-							@input="onDebitCardInput"
-							@clear="debitCard = ''"
-						/>
-						<text v-if="accountTip" :class="['field-tip', { 'is-error': !accountNumberValid }]">{{ accountTip }}</text>
 					</view>
 					<view class="field">
 						<text class="field-label">{{ $t('paymentMethods.name') }}</text>
@@ -143,36 +119,6 @@
 							:placeholder="$t('paymentMethods.namePlaceholder')"
 						/>
 					</view>
-					<view v-if="hasBoundSafePassword !== false" class="field">
-						<text class="field-label">{{ $t('paymentMethods.safePwd') }}</text>
-						<view :class="['safe-password-input', { 'is-ready': safePasswordReady, 'is-active': safePwdVisible, 'is-error': safePasswordFieldError }]" @tap="openSafePasswordModal">
-							<text :class="['safe-password-value', { 'is-placeholder': !safePasswordReady }]">{{ safePasswordReady ? '••••••' : $t('withdraw.payPwdDesc') }}</text>
-						</view>
-						<text v-if="safePasswordFieldError" class="field-tip is-error">{{ $t('paymentMethods.safePwdRequired') }}</text>
-					</view>
-					<view :class="['field', { 'has-security-tip': hasBoundSafePassword === false }]">
-						<view class="default-switch-row">
-							<view class="default-switch-copy">
-								<text class="default-switch-title">{{ $t('paymentMethods.setAsDefault') }}</text>
-								<text class="default-switch-desc">{{ $t('paymentMethods.setAsDefaultDesc') }}</text>
-							</view>
-							<button
-								:class="['dark-switch', { 'is-on': form.isDefault }]"
-								@tap="form.isDefault = !form.isDefault"
-							>
-								<view class="dark-switch-dot"></view>
-							</button>
-						</view>
-					</view>
-					<view v-if="hasBoundSafePassword === false" class="safe-password-hint-card">
-						<view class="safe-password-hint-copy">
-							<view class="safe-password-hint-title"><uni-icons type="locked" size="16" color="#97CFDA"></uni-icons><text>{{ $t('paymentMethods.safePwdHintTitle') }}</text></view>
-							<text class="safe-password-hint-desc">{{ $t('paymentMethods.safePwdHintDesc') }}</text>
-						</view>
-						<button class="bind-safe-password-btn" @tap="goBindSafePassword">{{ $t('paymentMethods.safePwdActivate') }}</button>
-					</view>
-						</view>
-					</transition>
 				</view>
 				<view class="modal-foot">
 					<button class="save-btn" :disabled="!canSave" :class="{ disabled: !canSave }" @tap="saveAccount">{{ $t('paymentMethods.save') }}</button>
@@ -232,10 +178,10 @@
 </template>
 
 <script>
-	import { addTakeCard, checkTakePassword, getBankActiveList, getPayPasswordBound, getSelectedTakeCard, getTakeCardList, setTakeCardDefault } from '@/api/profile.js'
+	import { addTakeCard, checkTakePassword, getBankActiveList, getGameUser, getSelectedTakeCard, getTakeCardList, setTakeCardDefault } from '@/api/profile.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
-	import { navigateBackWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
+	import { navigateBackWithProgress, reLaunchWithProgress, redirectToWithProgress } from '@/utils/route-progress.js'
 
 	const BANK_LIST_CACHE_KEY = 'payment_methods_bank_list_cache'
 	const BANK_LIST_CACHE_TTL = 10 * 60 * 1000
@@ -267,9 +213,7 @@
 				safePwdVisible: false,
 				safePasswordDigits: [],
 				safePwdError: '',
-				safePasswordFieldError: false,
 				checkingPlayerState: false,
-				hasBoundSafePassword: null,
 				bankList: [],
 				selectedBankId: null,
 				selectedBankName: '',
@@ -281,62 +225,21 @@
 					['', '0', 'del']
 				],
 				form: {
-					clabe: '',
-					holderName: '',
-					isDefault: false
-				},
-				clabeFocus: '',
-				clabeInputVersion: 0,
-				clabeParts: {
-					bank: '',
-					branch: '',
-					account: '',
-					check: ''
-				},
-				accountType: 'clabe',
-				clabeInput: '',
-				debitCard: '',
-				accountTypeTransition: 'account-slide-left'
+					card: '',
+					holderName: ''
+				}
 			}
 		},
 		computed: {
-			normalizedClabe() {
-				return `${this.clabeParts.bank}${this.clabeParts.branch}${this.clabeParts.account}${this.clabeParts.check}`.replace(/\D/g, '').slice(0, 18)
+			// 参考项目 T3_add_card：账户号只过滤非数字，不校验长度
+			normalizedCard() {
+				return String(this.form.card || '').replace(/\D/g, '')
 			},
-			formattedClabe() {
-				const clabe = this.normalizedClabe
-				return [clabe.slice(0, 3), clabe.slice(3, 6), clabe.slice(6, 17), clabe.slice(17, 18)]
-					.filter(Boolean)
-					.join(' ')
-			},
-			clabeValid() {
-				return this.normalizedClabe.length === 18
-			},
-			clabeTip() {
-				if (!this.normalizedClabe) return ''
-				if (this.normalizedClabe.length < 18) return this.$t('paymentMethods.clabeRemain', { count: 18 - this.normalizedClabe.length })
-				if (!this.clabeValid) return this.$t('paymentMethods.clabeInvalid')
-				return this.$t('paymentMethods.clabeOkUnknown')
-			},
-			normalizedDebitCard() {
-				return String(this.debitCard || '').replace(/\D/g, '').slice(0, 16)
-			},
-			accountNumberValid() {
-				return this.accountType === 'clabe'
-					? this.clabeValid
-					: this.isValidDebitCard(this.normalizedDebitCard)
-			},
-			normalizedAccountNumber() {
-				return this.accountType === 'clabe' ? this.normalizedClabe : this.normalizedDebitCard
-			},
-			accountTip() {
-				if (this.accountType === 'clabe') return this.clabeTip
-				if (!this.normalizedDebitCard) return ''
-				if (!this.accountNumberValid) return this.$t('paymentMethods.debitCardInvalid')
-				return this.$t('paymentMethods.debitCardValid')
-			},
+			// 参考项目 sub()：银行必选 + 卡号非空 + 姓名非空即可提交
 			canSave() {
-				return this.accountNumberValid && !!this.selectedBankId && String(this.form.holderName || '').trim().length >= 2
+				return !!this.selectedBankId
+					&& !!this.normalizedCard
+					&& !!String(this.form.holderName || '').trim()
 			},
 			safePasswordReady() {
 				return this.safePasswordDigits.length === 6
@@ -355,7 +258,7 @@
 			this.bootPaymentPage()
 		},
 		methods: {
-			bootPaymentPage() {
+			async bootPaymentPage() {
 				// cardList / 银行卡列表没有 @PassToken
 				if (!isLoggedIn(getAuthSession())) {
 					if (!this._loginGateShown) {
@@ -365,44 +268,28 @@
 					return
 				}
 				this._loginGateShown = false
+				// 参考项目里收款账户是提现页内的 tab，进提现页前已用 take_password 拦过；
+				// 本项目是独立路由，所以进页先补这道拦截：没设置安全密码先去设置。
+				try {
+					const user = await getGameUser()
+					if (Number(user && user.take_password) !== 1) {
+						redirectToWithProgress({ url: '/change-pay-pwd?mode=bind&redirect=/payment-methods' })
+						return
+					}
+				} catch (error) {}
 				this.loadAccounts()
 			},
-			switchAccountType(type) {
-				const nextType = type === 'debit' ? 'debit' : 'clabe'
-				if (nextType === this.accountType) return
-				this.accountTypeTransition = nextType === 'debit' ? 'account-slide-left' : 'account-slide-right'
-				this.accountType = nextType
-				this.bankDropdownVisible = false
-				this.clabeFocus = this.accountType === 'clabe' ? 'bank' : ''
-			},
-			onDebitCardInput(event) {
+			// 参考项目 T3_add_card 的 filterInput：只过滤非数字，不限长度
+			onCardInput(event) {
 				const rawValue = event && event.detail ? event.detail.value : event
-				const digits = String(rawValue || '').replace(/\D/g, '').slice(0, 16)
-				this.debitCard = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim()
+				this.form.card = String(rawValue || '').replace(/\D/g, '')
 			},
-			onClabeInput(event) {
-				const rawValue = event && event.detail ? event.detail.value : event
-				const clabe = String(rawValue || '').replace(/\D/g, '').slice(0, 18)
-				this.clabeParts = {
-					bank: clabe.slice(0, 3),
-					branch: clabe.slice(3, 6),
-					account: clabe.slice(6, 17),
-					check: clabe.slice(17, 18)
+			goBack() {
+				if (getCurrentPages().length > 1) {
+					navigateBackWithProgress({ delta: 1 })
+					return
 				}
-				this.clabeInput = this.formattedClabe
-			},
-			clearClabeInput() {
-				this.clabeInput = ''
-				this.clabeParts = {
-					bank: '',
-					branch: '',
-					account: '',
-					check: ''
-				}
-			},
-			isValidDebitCard(value) {
-				const digits = String(value || '').replace(/\D/g, '')
-				return /^\d{16}$/.test(digits)
+				reLaunchWithProgress({ url: '/account' })
 			},
 			readCachedBankList() {
 				try {
@@ -453,92 +340,6 @@
 				this.selectedBankName = (item && item.bankName) || ''
 				this.bankDropdownVisible = false
 			},
-			onClabePartInput(key, event, maxLength) {
-				const raw = String(event && event.detail ? event.detail.value : '')
-				const normalized = raw.replace(/\D/g, '').slice(0, 18)
-				const nextValue = normalized.slice(0, maxLength)
-				const hasInvalidChars = /\D/.test(raw)
-				if (hasInvalidChars) {
-					if (event && event.detail) event.detail.value = nextValue
-					if (event && event.target) event.target.value = nextValue
-				}
-				if (normalized.length === 18) {
-					this.fillClabeParts(normalized)
-					return
-				}
-				const prevValue = String(this.clabeParts[key] || '')
-				if (hasInvalidChars && nextValue === prevValue) {
-					this.refreshClabeInputs()
-					this.setClabeFocus(key)
-					return
-				}
-				const isDelete = normalized.length < prevValue.length
-				if (!isDelete && prevValue.length >= maxLength) {
-					this.refreshClabeInputs()
-					this.focusNextClabePart(key)
-					return
-				}
-				this.clabeParts = {
-					...this.clabeParts,
-					[key]: nextValue
-				}
-				if (normalized.length >= maxLength) {
-					this.focusNextClabePart(key)
-				}
-			},
-			onClabePaste(event) {
-				const text = String((event && event.clipboardData && event.clipboardData.getData('text')) || '')
-				const normalized = text.replace(/\D/g, '').slice(0, 18)
-				if (normalized.length === 18) {
-					this.fillClabeParts(normalized)
-				}
-			},
-			fillClabeParts(value, focusKey = '') {
-				const clabe = String(value || '').replace(/\D/g, '').slice(0, 18)
-				this.clabeParts = {
-					bank: clabe.slice(0, 3),
-					branch: clabe.slice(3, 6),
-					account: clabe.slice(6, 17),
-					check: clabe.slice(17, 18)
-				}
-				this.refreshClabeInputs()
-				this.setClabeFocus(focusKey)
-			},
-			clearClabe() {
-				this.clabeParts = {
-					bank: '',
-					branch: '',
-					account: '',
-					check: ''
-				}
-				this.refreshClabeInputs()
-				this.setClabeFocus('bank')
-			},
-			focusNextClabePart(key) {
-				const nextMap = {
-					bank: 'branch',
-					branch: 'account',
-					account: 'check',
-					check: ''
-				}
-				this.setClabeFocus(nextMap[key] || '')
-			},
-			setClabeFocus(key) {
-				this.clabeFocus = ''
-				this.$nextTick(() => {
-					this.clabeFocus = key || ''
-				})
-			},
-			refreshClabeInputs() {
-				this.clabeInputVersion += 1
-			},
-			goBack() {
-				if (getCurrentPages().length > 1) {
-					navigateBackWithProgress({ delta: 1 })
-					return
-				}
-				reLaunchWithProgress({ url: '/account' })
-			},
 			// 后端「默认卡」以 GET /user/takeCard/1 返回的当前选中卡为准（列表 takeCard/2 的 status 不一定带 1）
 			mapTakeCard(item, selected) {
 				const card = String(item && item.card ? item.card : '')
@@ -573,9 +374,13 @@
 			},
 			async loadAccounts() {
 				if (!isLoggedIn(getAuthSession())) return
+				// 银行列表只用于映射银行名，拿不到也绝不能把已绑定的卡清空
+				if (!this.bankList.length) {
+					try {
+						await this.loadBankList()
+					} catch (error) {}
+				}
 				try {
-					// 银行名要靠 bankActiveList 映射，先确保列表在手
-					if (!this.bankList.length) await this.loadBankList()
 					const list = await getTakeCardList()
 					// 当前选中卡单独取：列表里 status 未必标记
 					let selected = null
@@ -586,60 +391,26 @@
 					}
 					this.accounts = list.map((item) => this.mapTakeCard(item, selected))
 				} catch (error) {
-					this.accounts = []
+					// 只有「列表本身」拉失败才清空；其他异常保留当前列表，避免卡凭空消失
+					if (!Array.isArray(this.accounts)) this.accounts = []
 				}
 			},
-			async openAddModal() {
+			// 参考项目 Take_money_view_3：点「添加」先弹密码框，校验通过才开表单。
+			// 是否已设置安全密码已由 bootPaymentPage 进页时拦过，这里不再重复查。
+			openAddModal() {
 				if (this.isCardLimitReached) {
 					uni.showToast({ title: this.$t('paymentMethods.limitTitle', { count: MAX_CARD_COUNT }), icon: 'none' })
 					return
 				}
 				if (this.checkingPlayerState) return
-				this.checkingPlayerState = true
-				try {
-					// 旧接口 /user/getPlayerSate 已 404，改看 gameUser.take_password
-					this.hasBoundSafePassword = await getPayPasswordBound()
-					if (!this.hasBoundSafePassword) {
-						uni.showModal({
-							title: this.$t('paymentMethods.bindSafeTitle'),
-							content: this.$t('paymentMethods.bindSafeContent'),
-							confirmText: this.$t('paymentMethods.goBind'),
-							cancelText: this.$t('paymentMethods.later'),
-							success: (modalRes) => {
-								if (modalRes.confirm) {
-									uni.navigateTo({
-										url: '/change-pay-pwd?mode=bind'
-									})
-									return
-								}
-								this.openBankFormModal()
-							}
-						})
-						return
-					}
-					this.openBankFormModal()
-				} catch (error) {
-					uni.showToast({
-						title: (error && error.message) || this.$t('profile.saveFail'),
-						icon: 'none'
-					})
-				} finally {
-					this.checkingPlayerState = false
-				}
-			},
-			openSafePasswordModal() {
+				this.safePasswordDigits = []
 				this.safePwdError = ''
-				this.safePasswordFieldError = false
 				this.safePwdVisible = true
-			},
-			goBindSafePassword() {
-				this.closeAddModal()
-				uni.navigateTo({ url: '/change-pay-pwd?mode=bind' })
 			},
 			closeSafePasswordModal() {
 				this.safePwdVisible = false
 				this.safePwdError = ''
-				this.safePasswordFieldError = false
+				this.safePasswordDigits = []
 			},
 			tapSafePwdKey(key) {
 				if (key === '') return
@@ -655,84 +426,56 @@
 					setTimeout(() => this.confirmSafePassword(), 180)
 				}
 			},
-			confirmSafePassword() {
+			// PUT /user/takeCard/1 校验支付密码，data === 1 才算通过
+			async confirmSafePassword() {
 				if (!this.safePasswordReady) {
 					this.safePwdError = this.$t('withdraw.pinRequired')
 					return
 				}
+				if (this.checkingPlayerState) return
+				this.checkingPlayerState = true
+				let passed = false
+				try {
+					passed = await checkTakePassword(this.safePasswordDigits.join(''))
+				} catch (error) {
+					passed = false
+				} finally {
+					this.checkingPlayerState = false
+				}
+				if (!passed) {
+					this.safePwdError = this.$t('withdraw.pinError')
+					this.safePasswordDigits = []
+					return
+				}
 				this.safePwdVisible = false
 				this.safePwdError = ''
-				this.safePasswordFieldError = false
+				this.openBankFormModal()
 			},
-			openBankFormModal() {
+			async openBankFormModal() {
 				this.form = {
-					clabe: '',
-					holderName: '',
-					isDefault: this.accounts.length === 0
+					card: '',
+					holderName: ''
 				}
 				this.selectedBankId = null
 				this.selectedBankName = ''
 				this.bankDropdownVisible = false
-				this.accountType = 'clabe'
-				this.clabeInput = ''
-				this.debitCard = ''
-				this.clabeParts = {
-					bank: '',
-					branch: '',
-					account: '',
-					check: ''
-				}
-				this.refreshClabeInputs()
-				this.setClabeFocus('bank')
-				this.safePasswordDigits = []
-				this.safePwdError = ''
-				this.safePasswordFieldError = false
 				this.modalVisible = true
-				this.loadBankList()
+				// 参考项目 loadBankList：列表加载完默认选中第一个银行
+				const list = await this.loadBankList()
+				if (!this.selectedBankId && list && list.length) {
+					this.selectBank(list[0])
+				}
 			},
 			closeAddModal() {
 				this.modalVisible = false
-				this.safePwdVisible = false
 				this.bankDropdownVisible = false
-				this.clabeFocus = ''
-				this.safePasswordDigits = []
-				this.safePwdError = ''
-				this.safePasswordFieldError = false
 			},
+			// 参考项目 sub()：只提交 { type: bankId, card, name }
 			async saveAccount() {
 				if (!this.canSave) return
-				if (this.hasBoundSafePassword === true && !this.safePasswordReady) {
-					this.safePasswordFieldError = true
-					return
-				}
-				const cardNumber = this.normalizedAccountNumber
-				const exists = this.accounts.some((item) => item.clabe === cardNumber)
-				if (exists) {
-					uni.showToast({ title: this.$t('paymentMethods.clabeInvalid'), icon: 'none' })
-					return
-				}
-				// 后端不再随添加卡一起收支付密码，改为先单独校验（PUT /user/takeCard/1）
-				if (this.hasBoundSafePassword === true) {
-					let passed = false
-					try {
-						passed = await checkTakePassword(this.safePasswordDigits.join(''))
-					} catch (error) {
-						uni.showToast({
-							title: (error && error.message) || this.$t('profile.saveFail'),
-							icon: 'none'
-						})
-						return
-					}
-					if (!passed) {
-						this.safePasswordFieldError = true
-						this.safePwdError = this.$t('withdraw.pinError')
-						this.safePasswordDigits = []
-						return
-					}
-				}
 				try {
 					await addTakeCard({
-						card: cardNumber,
+						card: this.normalizedCard,
 						name: String(this.form.holderName || '').trim(),
 						bankId: this.selectedBankId
 					})
@@ -743,19 +486,8 @@
 					})
 					return
 				}
-				const wantDefault = this.form.isDefault === true
 				this.closeAddModal()
 				await this.loadAccounts()
-				// 后端添加时不接受 isDefault，勾了「设为默认」就再切一次选中
-				if (wantDefault) {
-					const added = this.accounts.find((item) => item.clabe === cardNumber)
-					if (added && !added.isDefault) {
-						try {
-							await setTakeCardDefault(added.id)
-							await this.loadAccounts()
-						} catch (error) {}
-					}
-				}
 				uni.showToast({ title: this.$t('profile.saveSuccess'), icon: 'success' })
 			},
 			async setDefault(id) {

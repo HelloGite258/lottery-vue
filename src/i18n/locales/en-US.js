@@ -143,6 +143,7 @@ export default {
       turnoverValue: 'Turnover',
       rate: 'Rate'
     },
+    pendingAudit: 'Pending audit amount',
     taskEmpty: 'No turnover tasks',
     taskLoading: 'Loading...',
     loadMore: 'Load more',
@@ -310,6 +311,8 @@ export default {
     bankAuto: 'Bank auto-detected from CLABE',
     unknownBank: 'Unknown bank',
     name: 'Account name',
+    accountNumber: 'Account number',
+    accountNumberPlaceholder: 'Enter the account number',
     namePlaceholder: 'Enter legal name',
     safePwd: 'Security PIN',
     safePwdRequired: 'Enter your 6-digit security PIN.',
@@ -1759,7 +1762,7 @@ export default {
   home: {
     lobby: {
       heroJoin: 'JOIN THE OFFICIAL CHANNEL',
-      heroBonus: 'FREE BONUS MX$50',
+      heroBonus: 'FREE BONUS ₦50',
       balance: 'BALANCE',
       kicker: 'LET\'S GO!',
       title: 'Fun for every moment',
@@ -2241,6 +2244,7 @@ export default {
     saving: 'Saving...',
     saveSuccess: 'Profile saved successfully',
     saveFail: 'Failed to save, please try again',
+    mobileEmpty: 'No phone number bound',
     mobilePlaceholder: 'Enter 10-digit phone number',
     mobileRequired: 'Phone number is required',
     mobileError: 'Phone number must be exactly 10 digits',
@@ -2349,7 +2353,6 @@ export default {
     last7days: 'Last 7 Days',
     last15days: 'Last 15 Days',
     last30days: 'Last 30 Days',
-    all: 'All',
     deposit: 'Deposit',
     withdraw: 'Withdraw',
     totalDeposit: 'Total Deposited',

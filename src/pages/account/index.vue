@@ -284,7 +284,7 @@
 			balanceParts() {
 				return formatUserBalanceParts(this.userInfo)
 			},
-			// 位数多（带 MX$ 且整数位变长）时整组降档字号，避免被卡片宽度截断
+			// 位数多（带 ₦ 且整数位变长）时整组降档字号，避免被卡片宽度截断
 			balanceSizeClass() {
 				const parts = this.balanceParts
 				const len = parts.symbol.length + parts.int.length + parts.dec.length
@@ -1022,7 +1022,7 @@
 		letter-spacing: 0.5rpx;
 	}
 
-	/* 带 MX$ 前缀后位数变多，长金额分两档降字号，避免被卡片宽度截断 */
+	/* 带 ₦ 前缀后位数变多，长金额分两档降字号，避免被卡片宽度截断 */
 	.acct-balance-val.is-long {
 		font-size: 38rpx;
 		letter-spacing: 0;

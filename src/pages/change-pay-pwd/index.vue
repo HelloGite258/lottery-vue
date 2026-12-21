@@ -79,8 +79,9 @@
 
 <script>
 	import { bindPayPassword, changePayPassword } from '@/api/security.js'
+	import { getGameUser } from '@/api/profile.js'
 	import { patchGlobalUserInfo } from '@/store/global-state.js'
-	import { getAuthSession } from '@/utils/auth-storage.js'
+	import { redirectToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
 
 	function readQueryValue(value) {
 		if (Array.isArray(value)) return value[0] || ''
@@ -99,6 +100,7 @@
 				newPwd: '',     // change 模式新密码
 				errorMsg: '',
 				submitting: false,
+				redirect: '',   // 设置成功后要跳回的页面（提现 / 收款账户）
 				numpadRows: [
 					['1', '2', '3'],
 					['4', '5', '6'],
@@ -134,20 +136,48 @@
 			this.syncMode(options)
 		},
 		methods: {
-			syncMode(options) {
+			// 模式以后端为准：参考项目 Password_set.vue onMounted 先 restMoney() 拉 gameUser，
+			// 再用 take_password === 1 判「已设置」，本地会话不可信（可能过期或被覆盖）。
+			// created 和 onLoad 都会触发，用 _modeSynced 防止重复打两次 gameUser。
+			async syncMode(options) {
+				if (this._modeSynced) return
+				this._modeSynced = true
 				const query = (this.$route && this.$route.query) || {}
 				const mode = readQueryValue((options && options.mode) || query.mode)
-				const user = getAuthSession().userInfo || {}
-				const alreadySet = Number(user.take_password) === 1 || Number(user.takePassword) === 1
-				// 已设置过必须走 PUT /user/password/pay，不能再打首次绑定
+				this.redirect = readQueryValue((options && options.redirect) || query.redirect)
+				let alreadySet = null
+				try {
+					const user = await getGameUser()
+					alreadySet = Number(user && user.take_password) === 1
+				} catch (error) {
+					alreadySet = null
+				}
+				if (alreadySet === null) {
+					// 查不到状态：只按显式 mode 走，绝不误判成「已设置」去要旧密码
+					if (mode === 'change') this.mode = 'change'
+					return
+				}
+				// 已设置过必须走 PUT /user/paymentPassword，不能再打首次绑定（后端会回 1034）
 				this.mode = (mode === 'change' || alreadySet) ? 'change' : 'bind'
+				// 参考项目：已设置却进了首次设置路由 → 直接跳回来源页，不让用户白输一遍
+				if (alreadySet && mode !== 'change' && this.redirect) {
+					redirectToWithProgress({ url: this.redirect })
+				}
 			},
 			goBack() {
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack({ delta: 1 })
 				} else {
-					uni.reLaunch({ url: '/security' })
+					reLaunchWithProgress({ url: '/security' })
 				}
+			},
+			// 设置/修改成功后回到来源页；没有来源就退回安全中心
+			leaveAfterSuccess() {
+				if (this.redirect) {
+					redirectToWithProgress({ url: this.redirect })
+					return
+				}
+				this.goBack()
 			},
 
 			tapNum(key) {
@@ -205,7 +235,7 @@
 					await bindPayPassword(this.firstPwd)
 					patchGlobalUserInfo({ take_password: 1 })
 					uni.showToast({ title: this.$t('changePwd.bindSuccess'), icon: 'success', duration: 2000 })
-					setTimeout(() => this.goBack(), 1800)
+					setTimeout(() => this.leaveAfterSuccess(), 1800)
 				} catch (e) {
 					const msg = (e && e.message) || this.$t('changePwd.pwdFail')
 					uni.showToast({ title: msg, icon: 'none', duration: 2500 })
@@ -225,7 +255,7 @@
 						newPassword: this.newPwd
 					})
 					uni.showToast({ title: this.$t('changePwd.changeSuccess'), icon: 'success', duration: 2000 })
-					setTimeout(() => this.goBack(), 1800)
+					setTimeout(() => this.leaveAfterSuccess(), 1800)
 				} catch (e) {
 					const msg = (e && e.message) || this.$t('changePwd.pwdFail')
 					uni.showToast({ title: msg, icon: 'none', duration: 2500 })

@@ -158,7 +158,7 @@
 				// 默认「近 7 天」而不是「今天」：录屏里看到用户反复点进记录页却总是空的 ——
 				// 昨天的单子在今天筛选下不显示，而用户不会主动去点时间筛选
 				selectedTime: 2,
-				selectedType: null,
+				selectedType: 1,
 				pageNo: 1,
 				pageSize: 20,
 				total: 0,
@@ -182,12 +182,13 @@
 					{ value: 4, label: this.$t('orderHistory.last30days') }
 				]
 			},
+			// 后端 OrderHistory 的 type 必传，只有 1=充值 / 2=提现 两种查询，
+			// 不存在「全部」查询（参考项目里「所有类型」也是注释掉的），所以没有全部按钮。
 			typeOptions() {
 				void this.__localeVersion
 				return [
-					{ value: null, label: this.$t('orderHistory.all') },
-					{ value: '1', label: this.$t('orderHistory.deposit') },
-					{ value: '2', label: this.$t('orderHistory.withdraw') }
+					{ value: 1, label: this.$t('orderHistory.deposit') },
+					{ value: 2, label: this.$t('orderHistory.withdraw') }
 				]
 			},
 			profitTone() {
@@ -280,11 +281,11 @@
 				this.loading = true
 				const params = {
 					time: this.selectedTime,
+					type: this.selectedType,
 					accountType: 0,
 					pageNo: this.pageNo,
 					pageSize: this.pageSize
 				}
-				if (this.selectedType !== null) params.type = this.selectedType
 				try {
 					const res = await getOrderHistory(params)
 					const data = (res && res.data) ? res.data : res
@@ -330,7 +331,7 @@
 				if (Number(item.orderType) === 2) return false
 				if (item.add_order) return true
 				if (item.take_order) return false
-				return this.selectedType === '1'
+				return Number(this.selectedType) === 1
 			},
 			rawOrderNo(item) {
 				if (Number(item.orderType) === 1) return item.add_order || item.take_order || ''
@@ -555,7 +556,7 @@
 
 	.type-filter-row {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 12rpx;
 		margin-bottom: 20rpx;
 	}
