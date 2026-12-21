@@ -31,6 +31,10 @@
 
     <!-- 邀请红包：分享链接带 ?hb= 落地、登录/注册成功后弹出 -->
     <RedPacketPopup />
+
+    <!-- 邀请宝箱：全站入口（首页横幅 / 抽屉推广位 / 活动列表 / 活动切换器）统一就地弹层，
+         不再跳 /activity/invite-chest 路由页 -->
+    <InviteChestSheetHost />
   </div>
 </template>
 
@@ -42,6 +46,7 @@ import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 import RechargeSheetHost from '@/components/recharge-sheet/recharge-sheet.vue'
 import RedPacketPopup from '@/components/red-packet-popup/red-packet-popup.vue'
+import InviteChestSheetHost from '@/components/invite-chest-sheet/invite-chest-sheet.vue'
 import { setRedPacketPageReady } from '@/utils/red-packet-claim.js'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
@@ -55,7 +60,8 @@ export default {
     AppTabbar,
     AuthSheetHost,
     RechargeSheetHost,
-    RedPacketPopup
+    RedPacketPopup,
+    InviteChestSheetHost
   },
   data() {
     return {

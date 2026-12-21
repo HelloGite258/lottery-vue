@@ -75,6 +75,7 @@
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { campaignDetailUrl } from '@/utils/campaign-activity.js'
+	import { openInviteChestSheet } from '@/utils/invite-chest-sheet.js'
 
 	export default {
 		name: 'ActivitySwitcher',
@@ -155,9 +156,10 @@
 				}
 				this.visible = false
 				this.closing = false
-				// 首存奖金详情页已删除：不再单独跳转，落到下面的通用活动详情页
+				// 邀请宝箱：就地弹层（壳层 invite-chest-sheet 宿主），不跳路由页
 				if (Number(item.id) === Number(this.inviteChestActivityId)) {
-					this.navigateToActivityDetail(`/activity/invite-chest?id=${item.id}&title=${encodeURIComponent(item.title || '')}`)
+					this.visible = false
+					openInviteChestSheet({ title: item.title || '' })
 					return
 				}
 				// VIP 活动直接进活动页 VIP 页签，不再走 VipActiveDetail

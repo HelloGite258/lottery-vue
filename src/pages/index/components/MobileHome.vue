@@ -648,13 +648,8 @@
 			@close="bettingWheelPopupVisible = false"
 		/>
 
-		<!-- 邀请宝箱：点活动横幅就地弹层（占满全屏、从底部滑出），不跳 /activity/invite-chest。
-		     v-if 挂载 = 每次打开重新拉一遍邀请配置，关掉即卸载，页面栈不动 -->
-		<invite-chest-active-detail
-			v-if="inviteChestPopupVisible"
-			popup
-			@close="inviteChestPopupVisible = false"
-		/>
+		<!-- 邀请宝箱：全站统一走壳层的 invite-chest-sheet 宿主（首页横幅、抽屉、活动页都发事件），
+		     本页不再单独挂载，也不再跳 /activity/invite-chest 路由页 -->
 
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
@@ -702,6 +697,7 @@
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
+	import { openInviteChestSheet } from '@/utils/invite-chest-sheet.js'
 	import { findEnabledFirstDepositActivity, isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
 	import { CAMPAIGN_ACTIVITY_ID } from '@/utils/campaign-activity.js'
 	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
@@ -720,7 +716,6 @@
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
 	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
-	import InviteChestActiveDetail from '@/pages/activity/detail/InviteChestActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
@@ -774,7 +769,6 @@
 			LossReliefActiveDetail,
 			VipActiveDetail,
 			BettingWheelActiveDetail,
-			InviteChestActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -885,8 +879,6 @@
 				// VIP 活动详情弹层 / 投注转盘活动详情弹层（都是底部滑出、占满全屏）
 				vipPopupVisible: false,
 				bettingWheelPopupVisible: false,
-				// 邀请宝箱：同样挂在本页当弹层，点横幅就地滑出，不跳页
-				inviteChestPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unreadMessageCount: 0,
@@ -901,7 +893,6 @@
 			$route() {
 				this.vipPopupVisible = false
 				this.bettingWheelPopupVisible = false
-				this.inviteChestPopupVisible = false
 			},
 			authSession: {
 				deep: true,
@@ -2011,9 +2002,9 @@
 					this.bettingWheelPopupVisible = true
 					return true
 				}
-				// 邀请宝箱：这一页已挂在本页当弹层，回到首页不用重新滑动
+				// 邀请宝箱：交壳层宿主就地弹层，不跳路由页
 				if (target.indexOf('/activity/invite-chest') > -1) {
-					this.inviteChestPopupVisible = true
+					openInviteChestSheet()
 					return true
 				}
 				return false
@@ -2062,7 +2053,7 @@
 					return
 				}
 				if (id === 1) {
-					this.inviteChestPopupVisible = true
+					openInviteChestSheet({ title: (item && item.title) || '' })
 					return
 				}
 				// 注册就送：首页没有弹层，带上下文进详情页

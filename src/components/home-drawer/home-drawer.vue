@@ -172,7 +172,7 @@
 			<view class="drawer-section">
 				<text class="drawer-section-title">{{ $t('drawer.sections.promotions') }}</text>
 				<view class="drawer-promo-list">
-					<view class="drawer-promo" @tap="handleSimpleAction('', '/activity/invite-chest')">
+					<view class="drawer-promo" @tap="openInviteChest">
 						<image class="drawer-promo-img" src="/static/home/huodong/jimeng-6.jpg" mode="widthFix"></image>
 					</view>
 				</view>
@@ -305,6 +305,7 @@
 	import LanguageModal from '@/components/language-modal/language-modal.vue'
 	import PwaInstallSteps from '@/components/pwa-install-steps/pwa-install-steps.vue'
 	import { showToast } from '@/utils/toast.js'
+	import { openInviteChestSheet } from '@/utils/invite-chest-sheet.js'
 
 	export default {
 		name: 'HomeDrawer',
@@ -742,6 +743,11 @@
 				const key = tab === 'favorite' ? 'favorite' : 'history'
 				this.closeDrawer()
 				navigateToWithProgress({ url: `/game-library?tab=${key}` })
+			},
+			// 邀请宝箱：就地弹层，不跳 /activity/invite-chest 路由页
+			openInviteChest() {
+				this.closeDrawer()
+				openInviteChestSheet()
 			},
 			handleSimpleAction(label, url) {
 				if (url) {

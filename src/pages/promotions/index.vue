@@ -148,6 +148,7 @@
 	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
 	import { preloadLossReliefAssets } from '@/utils/loss-relief-assets.js'
 	import { preloadBettingWheelAssets } from '@/utils/betting-wheel-assets.js'
+	import { openInviteChestSheet } from '@/utils/invite-chest-sheet.js'
 
 	/**
 	 * 活动分类表：关键词覆盖中文 / 西语 / 英语，顺序即优先级。
@@ -350,9 +351,9 @@
 					this.openJumpActivity(item)
 					return
 				}
-				// 首存奖金详情页已删除：不再单独跳转，落到下面的通用活动详情页
+				// 邀请宝箱：就地弹层（壳层 invite-chest-sheet 宿主），不跳路由页
 				if (Number(item && item.id) === 1) {
-					this.navigateToDetail(`/activity/invite-chest?id=${item.id}&title=${encodeURIComponent(item.title || '')}`)
+					openInviteChestSheet({ title: (item && item.title) || '' })
 					return
 				}
 				// VIP 活动切到活动页 VIP 页签

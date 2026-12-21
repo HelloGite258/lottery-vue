@@ -1,16 +1,16 @@
 <template>
-	<!-- 弹层模式挂到 body：宿主的 tab-panel 带 transform（页面切换滑动），
-	     会让 position: fixed 变成相对那块面板定位，弹层铺不满屏。
-	     路由页模式（popup=false）不用 teleport，保持原渲染位置 -->
-	<teleport to="body" :disabled="!popup">
-	<view :class="['ic-layer', popup && 'is-popup', popup && closing && 'is-closing']">
-		<view v-if="popup" class="ic-mask" @tap="closeSheet"></view>
-	<view :class="['invite-chest-page', popup && 'is-sheet']">
+	<!-- 只作为弹层存在：挂到 body，避开宿主的 transform（页面切换滑动），
+	     否则 position: fixed 会变成相对那块面板定位，弹层铺不满屏。
+	     路由页版本（左上角「<」返回）已整体删除，旧链接 /activity/invite-chest 一律回首页。 -->
+	<teleport to="body">
+	<view :class="['ic-layer', 'is-popup', closing && 'is-closing']">
+		<view class="ic-mask" @tap="closeSheet"></view>
+	<view class="invite-chest-page is-sheet">
 		<view class="page-bg"></view>
 
 		<view class="page-header">
-			<button class="back-btn" @tap="popup ? closeSheet() : goBack()">
-				<uni-icons :type="popup ? 'closeempty' : 'left'" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
+			<button class="back-btn" @tap="closeSheet">
+				<uni-icons type="closeempty" size="18" color="rgba(var(--th-ink-rgb), 0.92)"></uni-icons>
 			</button>
 			<text class="header-title">{{ displayTitle }}</text>
 			<button class="help-btn" @tap="scrollToRules">?</button>
@@ -220,7 +220,6 @@
 <script>
 	import { getInvite, openBox } from '@/api/invite.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
-	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import siteConfig from '@/config/site.js'
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
@@ -231,12 +230,12 @@
 	export default {
 		name: 'InviteChestActiveDetail',
 		components: { InvitePosterModal },
-		/* popup = 作为弹层使用（首页活动横幅点开）：不自带页面栈，
-		   关闭只 emit('close') 交给宿主卸载；路由页直接用地址打开时不传，关掉走返回 */
+		/* 只当弹层用：不自带页面栈，关闭只 emit('close') 交给宿主卸载。
+		   title 由宿主传入（后台下发的活动名），不传则用组件自带的多语言标题。 */
 		props: {
-			popup: {
-				type: Boolean,
-				default: false
+			title: {
+				type: String,
+				default: ''
 			}
 		},
 		data() {
@@ -377,19 +376,16 @@
 			}
 		},
 		created() {
-			this.bootInviteChest((this.$route && this.$route.query) || {})
-		},
-		onLoad(options = {}) {
-			this.bootInviteChest(options)
+			this.bootInviteChest()
 		},
 		onShow() {
 			this.userInfo = getAuthSession().userInfo || null
 		},
 		methods: {
-			bootInviteChest(options = {}) {
+			bootInviteChest() {
 				this.userInfo = getAuthSession().userInfo || null
 				this.pageUrl = this.getCurrentPageUrl()
-				const raw = options && options.title != null ? String(options.title) : ''
+				const raw = this.title != null ? String(this.title) : ''
 				let title = raw
 				try {
 					title = decodeURIComponent(raw)
@@ -571,26 +567,16 @@
 				// #endif
 			},
 			/* 关闭：先播下滑退场（200ms）再收尾。
-			   弹层模式只 emit('close')，不碰路由——关掉还停在首页原位置；
-			   路由页模式（外部链接直接打开）才返回 */
+			   只 emit('close')，不碰路由——关掉还停在原页面原位置，页面栈不动 */
 			closeSheet() {
 				if (this.closing) return
 				this.closing = true
 				clearTimeout(this._closeTimer)
 				this._closeTimer = setTimeout(() => {
 					this._closeTimer = null
-					if (this.popup) {
-						this.$emit('close')
-						this.closing = false
-						return
-					}
-					this.goBack()
+					this.$emit('close')
+					this.closing = false
 				}, 200)
-			},
-			goBack() {
-				// 活动详情约定：返回落首页
-				startDualPageSlide('back')
-				reLaunchWithProgress({ url: '/home' })
 			}
 		},
 		beforeUnmount() {
@@ -607,10 +593,10 @@
 
 <style scoped>
 	/* ══════════════════════════════════════════════════════════════════
-	   弹层模式（popup = true，首页活动横幅点开时用）
-	     - 不跳页：组件挂在首页里，transform 从底部滑出，占满整屏
+	   弹层（唯一的打开方式）：全站入口统一走 invite-chest-sheet 宿主
+	     - 不跳页：transform 从底部滑出，占满整屏
 	     - 关闭只 emit('close')，宿主卸载即回到原位置，页面栈不动
-	     - 路由页模式（外链直接打开）不加 .is-popup，保持原样
+	     - 路由页版本（左上角「<」）已删除，旧链接 /activity/invite-chest 回首页
 	   ══════════════════════════════════════════════════════════════════ */
 	.ic-layer.is-popup {
 		position: fixed;

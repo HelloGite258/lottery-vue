@@ -72,7 +72,8 @@ const stackChildren = [
   { path: 'activity/vip', name: 'ActivityVip', component: page('activity/detail/VipActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/sign-in', name: 'ActivitySignIn', component: page('activity/detail/SignInActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/register-gift', name: 'ActivityRegisterGift', component: page('activity/detail/RegisterGiftActiveDetail'), meta: { hideTabbar: true } },
-  { path: 'activity/invite-chest', name: 'ActivityInviteChest', component: page('activity/detail/InviteChestActiveDetail'), meta: { hideTabbar: true } },
+  // 邀请宝箱已整体改成壳层弹层（invite-chest-sheet 宿主），路由页版本删除；旧链接回首页
+  { path: 'activity/invite-chest', redirect: '/home' },
   // 首存奖金详情页已删除（档位接口长期返回 0 选项，页面只剩空表）；旧链接回首页
   { path: 'activity/first-deposit', redirect: '/home' },
   { path: 'activity/loss-relief', name: 'ActivityLossRelief', component: page('activity/detail/LossReliefActiveDetail'), meta: { hideTabbar: true } },
