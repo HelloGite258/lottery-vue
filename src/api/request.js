@@ -2,12 +2,11 @@ import siteConfig from '@/config/site.js'
 import { t } from '@/i18n/index.js'
 import { showLoading, hideLoading } from '@/utils/loading.js'
 import { getAuthSession, clearAuthSession } from '@/utils/auth-storage.js'
-import { getDeviceId } from '@/utils/device-id.js'
 import { navigateToLogin } from '@/utils/auth-navigation.js'
 import { classifyAuthFailure, getServiceErrorMessage } from '@/utils/service-error-code.js'
 import { showToast } from '@/utils/toast.js'
 import { APP_EVENTS, emitAppEvent } from '@/utils/app-events.js'
-import { getPromoSource } from '@/utils/invite-referral.js'
+import { getAppConfig } from '@/utils/runtime-config.js'
 
 const AUTH_ERROR_CODES = [401, 4011, 4012, 4013]
 
@@ -73,10 +72,13 @@ function handleAuthFailure(code, message, requestToken) {
 	promptLogin(t(kind === 'invalid' ? 'serviceError.ERROR4013' : 'serviceError.ERROR4012'))
 }
 
+// baseURL 取运行时配置 SERVER_ROOT（public/runtime-config.js），部署时改配置即可，不用重新打包。
+// 没配 SERVER_ROOT 时回落到 siteConfig.baseApiUrl，老配置仍然有效。
 function buildRequestUrl(url) {
-	const baseApiUrl = String(siteConfig.baseApiUrl || '').replace(/\/$/, '')
-	const requestPath = String(url || '').replace(/^\//, '')
-	return baseApiUrl ? `${baseApiUrl}/${requestPath}` : `/${requestPath}`
+	const runtimeRoot = getAppConfig().SERVER_ROOT
+	const base = String(runtimeRoot || siteConfig.baseApiUrl || '').replace(/\/+$/, '')
+	const requestPath = String(url || '').replace(/^\/+/, '')
+	return base ? `${base}/${requestPath}` : `/${requestPath}`
 }
 
 function buildAuthHeader() {
@@ -84,25 +86,21 @@ function buildAuthHeader() {
 	return token ? { Authorization: token } : {}
 }
 
-function buildDeviceHeader() {
-	const deviceId = getDeviceId()
-	return deviceId ? { 'X-Device-Id': deviceId } : {}
-}
-
-// 推广渠道头:未登录用户各渠道配置不同(如按代理下发的 gameBaseSet),后端靠它区分。
-// 取现成的单槽位推广来源(inv/ic/sc/ia,最后点击的链接覆盖旧的,30 天归因窗口),同一时刻只有一种;
-// 头名 = "x-" + 来源类型(如 x-ia / x-ic),值为编码,与后端 request.getHeader("x-ia") 口径一致。
-// 无来源(自然流量)不带头
+// 推广渠道头：与 brazil-f-f 对齐，只带 X-IA（代理）/ X-IC（业务员）两个。
+// 这两个都在后端 Access-Control-Allow-Headers 白名单里，跨域预检能过；
+// 早先的 X-Device-Id / x-inv / x-sc 不在白名单，跨域时浏览器会在 OPTIONS 阶段拦掉全部请求。
+// 来源仍用本地单槽位推广记录（inv/ic/sc/ia，最后点击的覆盖旧的，30 天归因窗口）：
+// inv / sc 不走请求头，落地打点由 /user/promo/visit 上报（见 api/promo.js）。
 function buildPromoHeader() {
+	const headers = {}
 	try {
-		const source = getPromoSource()
-		if (!source) return {}
-		const headers = {}
-		headers['x-' + source.type] = source.code
-		return headers
-	} catch (e) {
-		return {}
-	}
+		if (typeof localStorage === 'undefined') return headers
+		const ia = localStorage.getItem('ia')
+		if (ia) headers['X-IA'] = ia
+		const ic = localStorage.getItem('ic')
+		if (ic) headers['X-IC'] = ic
+	} catch (e) {}
+	return headers
 }
 
 function rejectWithServiceError(reject, code, fallbackMessage, response, result) {
@@ -139,7 +137,6 @@ export function request({ url, method = 'GET', data = {}, header = {}, loading =
 			data: payload.data,
 			header: {
 				'content-type': 'application/json',
-				...buildDeviceHeader(),
 				...buildPromoHeader(),
 				...buildAuthHeader(),
 				...header

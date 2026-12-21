@@ -242,8 +242,6 @@
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getGameBaseSet as getCachedGameBaseSet } from '@/store/app-store.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getAgentConfig, getAgentBenefit, applyAgent } from '@/api/invite.js'
-	import { queryLinkJump } from '@/api/campaigns.js'
 	import AgentTabTeam from './components/agent-tab-team.vue'
 	import AgentTabCommission from './components/agent-tab-commission.vue'
 	import InvitePosterModal from '@/components/invite-poster-modal/invite-poster-modal.vue'
@@ -302,9 +300,7 @@
 				userInfo: null,
 				pageUrl: '',
 				agentData: null,
-				agentConfig: null,
 				linkJump: null,
-				applyingAgent: false,
 				currentTab: 'overview',
 				tabTransitionName: 'tab-slide-forward',
 				tabScrollPending: false,
@@ -338,7 +334,7 @@
 			inviteLink() {
 				return this.buildInviteLink()
 			},
-			// 代理等级：以 /user/agent/benefit 返回为准
+			// 代理等级：agent/benefit 接口已下线，暂无数据源，保持 0 级占位
 			//（登录缓存 userInfo 的 agent_lever 刷新时机在外部，可能滞后，本页不使用）
 			myAgentLevel() {
 				const a = this.agentData || {}
@@ -542,11 +538,8 @@
 			},
 			// 未成为代理(agentLevel = -1)时，读取 level 0 的激活门槛。
 			agentNeedTeam() {
-				const cfg = this.agentConfig
 				const a = this.agentData || {}
-				const levels = (cfg && Array.isArray(cfg.levels) && cfg.levels.length)
-					? cfg.levels
-					: (Array.isArray(a.levels) ? a.levels : [])
+				const levels = Array.isArray(a.levels) ? a.levels : []
 				const level0 = levels.find((lv) => Number(lv.level) === 0)
 				return level0 && level0.team != null ? Number(level0.team) : null
 			},
@@ -618,11 +611,8 @@
 				const targetLevel = this.isAgent ? Number(a.nextLevel) : 0
 				if (!Number.isFinite(targetLevel) || targetLevel < 0) return null
 
-				const configLevels = this.agentConfig && Array.isArray(this.agentConfig.levels)
-					? this.agentConfig.levels
-					: []
 				const benefitLevels = Array.isArray(a.levels) ? a.levels : []
-				const levels = configLevels.length ? configLevels : benefitLevels
+				const levels = benefitLevels
 				const cfg = levels.find((lv) => Number(lv.level) === targetLevel) || {}
 				//第一条进度条已经是团队人数，这条改成另一个门槛：团队有效投注
 				const need = Number(cfg.bet)
@@ -667,9 +657,7 @@
 			// 点击前预判：未成为代理时校验 level 0 门槛，缺数据返回 null 交给后端判定。
 			agentUnlockCheck() {
 				const a = this.agentData
-				const cfg = this.agentConfig
-				const levels = cfg && Array.isArray(cfg.levels) ? cfg.levels
-					: (a && Array.isArray(a.levels) ? a.levels : [])
+				const levels = a && Array.isArray(a.levels) ? a.levels : []
 				const level0 = levels.find((lv) => Number(lv.level) === 0)
 				if (!a || !level0 || a.teamCount == null || level0.team == null) return null
 				const teamCount = Number(a.teamCount) || 0
@@ -705,7 +693,7 @@
 				}
 			},
 			stats() {
-				// 取 /user/agent/benefit，整个团队（1~3级）口径：totalTeamCount=累计邀请、teamCount=有效好友、reward=累计奖励
+				// agent/benefit 已下线：累计邀请/有效好友/累计奖励暂无数据源，全部 '--' 占位
 				const a = this.agentData || {}
 				const reward = parseFloat(a.reward)
 				const rewardText = '$' + (Number.isFinite(reward) ? reward : 0).toLocaleString('en-US', {
@@ -807,7 +795,6 @@
 				}
 				this.userInfo = getAuthSession().userInfo || null
 				this.pageUrl = this.getCurrentPageUrl()
-				this.loadLinkJump()
 				if (!isLoggedIn(getAuthSession())) {
 					this.$nextTick(() => showLoginRequiredConfirm({
 						mode: 'login',
@@ -815,7 +802,6 @@
 					}))
 					return
 				}
-				if (this.userId) this.loadAgentData()
 			},
 			//进度条内文案：未达标显示"还差N"，达标后显示 100%
 			//星级 = 等级数：1 级 1 颗，依次递增；0 级（普通会员）不给星
@@ -874,12 +860,6 @@
 			},
 			syncInviteSession() {
 				this.userInfo = getAuthSession().userInfo || null
-				if (this.userId) this.loadAgentData()
-			},
-			loadLinkJump() {
-				queryLinkJump().then((data) => {
-					this.linkJump = data || null
-				}).catch(() => {})
 			},
 			fillTpl(tpl, map) {
 				return String(tpl || '').replace(/\{(\w+)\}/g, (matched, name) => {
@@ -896,47 +876,10 @@
 				const text = Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)
 				return text + '%'
 			},
-			loadAgentData() {
-				// /user/agent/benefit 和 /user/agent/config 都没有 @PassToken
-				if (!isLoggedIn(getAuthSession())) return
-				getAgentBenefit().then((data) => {
-					this.agentData = data || {}
-				}).catch(() => {
-					// 静默失败，保持 '--' 占位
-				})
-				getAgentConfig().then((data) => {
-					this.agentConfig = data || {}
-				}).catch(() => {
-					// 静默失败，CTA 下方提示不展示
-				})
-			},
 			onAgentCtaTap() {
 				if (!this.ensureInviteReady()) return
-				//已是代理（继续邀请）或未达标（还差N人）：闪烁上方邀请链接卡引导分享
-				const check = this.agentUnlockCheck
-				if (this.isAgent || !check || !check.ok) {
-					this.flashInviteCard()
-					return
-				}
-				if (this.applyingAgent) return
-				this.applyingAgent = true
-				applyAgent().then((data) => {
-					const d = data || {}
-					if (d.success) {
-						uni.showToast({ title: this.agentContent.apply.success, icon: 'success' })
-						this.loadAgentData()
-						this.scrollPageToTop()
-					} else {
-						const msg = this.agentContent.apply.notEnough
-							.replace('{valid}', d.teamCount != null ? d.teamCount : 0)
-							.replace('{need}', d.needTeam != null ? d.needTeam : 0)
-						uni.showToast({ title: msg, icon: 'none' })
-					}
-				}).catch(() => {
-					// request 层已统一 toast
-			}).finally(() => {
-				this.applyingAgent = false
-			})
+				// 申请代理接口已下线：统一走「闪烁邀请链接卡引导分享」
+				this.flashInviteCard()
 		},
 		// 滚回顶部并闪烁邀请链接卡片，提示用户继续邀请
 			flashInviteCard() {

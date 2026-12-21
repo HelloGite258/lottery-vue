@@ -304,9 +304,10 @@
 			async fetchPlayerState() {
 				if (!isLoggedIn(getAuthSession())) return
 				try {
-					const res = await getPlayerState()
-					if (res && res.data) {
-						this.playerState = res.data
+					// getPlayerState 内部已改成 gameUser + userPersonData 拼装，失败不弹 toast
+					const state = await getPlayerState()
+					if (state) {
+						this.playerState = state
 					}
 				} catch (e) {
 					// 接口失败时保持 userInfo 兜底

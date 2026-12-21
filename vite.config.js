@@ -3,7 +3,9 @@ import { dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import viteCompression from 'vite-plugin-compression'
-import { APP_RELEASE } from './src/config/app-release.js'
+
+// 静态资源 ?v= 缓存版本号（原 src/config/app-release.js 已随 release.json 校验下线，改成常量）
+const APP_RELEASE = '4'
 
 // 项目根目录：vite.config.js 所在目录 + 盘符强制大写。
 // 盘符大小写这事很坑：Windows 下 node 给出的路径可能是小写 e:\game\...（process.cwd()、
@@ -32,22 +34,9 @@ function withReleaseQuery(code, version) {
 }
 
 function appReleasePlugin() {
-  const source = JSON.stringify({ version: APP_RELEASE })
   return {
     name: 'app-release',
     enforce: 'pre',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const url = req.url || ''
-        if (url === '/release.json' || url.startsWith('/release.json?')) {
-          res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.setHeader('Cache-Control', 'no-store')
-          res.end(source)
-          return
-        }
-        next()
-      })
-    },
     transform(code, id) {
       if (id.includes('node_modules')) return null
       const file = id.split('?')[0]
@@ -58,13 +47,6 @@ function appReleasePlugin() {
     },
     transformIndexHtml(html) {
       return withReleaseQuery(html, APP_RELEASE)
-    },
-    generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'release.json',
-        source
-      })
     }
   }
 }

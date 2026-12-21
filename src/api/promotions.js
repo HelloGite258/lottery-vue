@@ -134,15 +134,3 @@ export function getVipReward() {
 		method: 'GET'
 	}).then(unwrapProResult)
 }
-
-/**
- * 获取 VIP 等级配置列表
- * GET /user/vipList
- * @returns {Promise<LeverDto[]>}
- */
-export function getVipList() {
-	return request({
-		url: '/user/vipList',
-		method: 'GET'
-	}).then(unwrapProResult)
-}

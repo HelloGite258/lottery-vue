@@ -7,7 +7,6 @@ import { saveLastAccount } from '@/utils/saved-auth-credentials.js'
 const REGISTER_URL = '/user/login/regis'
 const LOGIN_URL = '/user/login/login'
 const LOGIN_BY_TOKEN_URL = '/user/login/loginByToken'
-const LOGOUT_URL = '/user/loginOut'
 
 function unwrapProResult(result) {
 	if (result && typeof result === 'object' && result.success === false) {
@@ -104,13 +103,6 @@ export function validMobile(mobile) {
 			mobile
 		}
 	}).then((result) => !normalizeExistsResult(result))
-}
-
-export function logoutUser() {
-	return request({
-		url: LOGOUT_URL,
-		method: 'GET'
-	}).then(unwrapProResult)
 }
 
 export function getUserInfo() {

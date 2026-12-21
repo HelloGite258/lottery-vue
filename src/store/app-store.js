@@ -1,4 +1,3 @@
-import { queryGameBetConfig } from '@/api/draw-schedule.js'
 import { getGameBaseSet as queryGameBaseSet } from '@/api/game-config.js'
 
 const GAME_BASE_SET_STORAGE_KEY = 'gameBaseSet'
@@ -109,7 +108,6 @@ export function subscribeGamePrizeConfig(listener) {
 // ─── gameBetConfig ────────────────────────────────────────
 
 const betConfigListeners = []
-let refreshingGameBetConfigPromise = null
 
 function notifyBetConfigChange() {
 	betConfigListeners.slice().forEach((listener) => {
@@ -128,16 +126,10 @@ export function getGameBetConfig(defaultValue = null) {
 	return appStore.gameBetConfig !== null ? appStore.gameBetConfig : defaultValue
 }
 
+// /drawSchedule/queryGameBetConfig 已随 drawSchedule 一并下线：
+// 这里不再发请求，直接 resolve，保留导出以免下注页等调用方报错。
 export function refreshGameBetConfig(options = {}) {
-	if (refreshingGameBetConfigPromise && !options.force) return refreshingGameBetConfigPromise
-
-	refreshingGameBetConfigPromise = queryGameBetConfig()
-		.then((data) => setGameBetConfig(data))
-		.finally(() => {
-			refreshingGameBetConfigPromise = null
-		})
-
-	return refreshingGameBetConfigPromise
+	return Promise.resolve(appStore.gameBetConfig)
 }
 
 export function subscribeGameBetConfig(listener) {

@@ -77,14 +77,12 @@
 	import siteConfig from '@/config/site.js'
 	import { homeMock } from '@/mock/home.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
-	import { getHomeLotteryDrawSchedule, getPlayableProdukList } from '@/api/draw-schedule.js'
 
 	// 站点卡片皮肤注册表(按 produk_code):图/主色/文案 key/落地页。不在表里的站点仍会显示(通用渐变卡,名称取接口字段)
 	// 彩票类站点（TRIS / CHISPAZO / 赛车 / 10 球）已全部下线，注册表只剩空表：
 	// 后台若仍返回这些 produkCode，下面的 RETIRED 会直接过滤掉，不再生成死链卡片
 	const CARD_ART = {}
 	const GENERIC_CARD_GRADIENT = 'linear-gradient(135deg, #3b2f7a 0%, #1e5b8f 100%)'
-	import { getHomeDrawScheduleCache, setHomeDrawScheduleCache } from '@/store/home-draw-cache.js'
 	import { navigateToWithProgress, redirectTabWithProgress } from '@/utils/route-progress.js'
 import { openRecharge } from '@/utils/recharge-sheet.js'
 
@@ -151,18 +149,8 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 		},
 		created() {
 			if (!this.authSession) this.localAuthSession = getAuthSession()
-			this.loadPlayableGames()
-		},
-		// keep-alive 嵌入模式下每次切回本 tab 重拉,管理端上/下架能实时反映(接口侧有 60s 缓存)
-		activated() {
-			this.loadPlayableGames()
 		},
 		methods: {
-			loadPlayableGames() {
-				getPlayableProdukList()
-					.then((list) => { this.playableProduks = Array.isArray(list) ? list : []; this.playableFailed = false })
-					.catch(() => { if (!Array.isArray(this.playableProduks)) this.playableFailed = true })
-			},
 			// 卡片副标:站点有 intervalSeconds(整分钟)就显示"Cada N min · …",否则用 i18n 默认文案(没有 key 则为空)
 			produkTag(code, fallbackKey) {
 				const p = Array.isArray(this.playableProduks)

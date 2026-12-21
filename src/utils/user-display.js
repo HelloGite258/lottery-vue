@@ -40,9 +40,21 @@ export function accountPrefix(userInfo, len = 6) {
 	const info = userInfo && typeof userInfo === 'object' ? userInfo : {}
 	for (let i = 0; i < ACCOUNT_KEYS.length; i += 1) {
 		const name = normalizeAccount(info[ACCOUNT_KEYS[i]])
-		if (name) return name.slice(0, len)
+		if (name) return len > 0 ? name.slice(0, len) : name
 	}
 	return ''
+}
+
+/**
+ * 完整账号名（不做前 6 位截断），供需要完整展示用户名的位置使用。
+ * 取值与兜底顺序同 accountPrefix。
+ */
+export function accountFullName(userInfo) {
+	const fromInfo = accountPrefix(userInfo, 0)
+	if (fromInfo) return fromInfo
+	const fromSaved = accountPrefix(readAuthCredentials(), 0)
+	if (fromSaved) return fromSaved
+	return accountPrefix({ user_name: readLastAccount() }, 0)
 }
 
 /**

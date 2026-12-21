@@ -286,7 +286,7 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
-	import { getPlayerState, getTakeCardList, getWithdrawConfig, queryProcessingWithdrawOrder, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
+	import { getBankActiveList, getPayPasswordBound, getSelectedTakeCard, getTakeCardList, queryProcessingWithdrawOrder, setTakeCardDefault, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
 
 	const TASK_TYPE_LABEL_KEYS = {
@@ -323,14 +323,7 @@
 				gameBaseSet: getGameBaseSet({}),
 				activeTab: 'withdraw',
 				accounts: [],
-				withdrawConfig: {
-					commission: 0,
-					withdrawNum: 5,
-					withdrawMaxAmountDay: 500,
-					withdrawMaxAmountOnce: 1000,
-					lastWithdrawAmount: 500,
-					lastWithdrawLimitAmount: 0
-				},
+				bankList: [],
 				selectedAccountId: null,
 				accountModalVisible: false,
 				lockedTipVisible: false,
@@ -374,20 +367,12 @@
 			maxTake() {
 				return this.toNumber(this.baseConfig.max_take)
 			},
-			// 实际生效的单笔上限：站点基础配置(base.max_take) 与 提现接口下发的
-			// withdrawMaxAmountOnce 取较小值。注意限额里的 0 = 不让提（不是不限制），
-			// 所以 0 要参与取小：任一边为 0，结果就是 0，展示 $0 即表示不可提现。
-			effectiveOnceMax() {
-				const a = this.toNumber(this.maxTake)
-				const b = this.toNumber(this.withdrawConfig.withdrawMaxAmountOnce)
-				return Math.min(a, b)
-			},
+			// 旧接口 /user/takeOrderConfig 已 404，前端不再下发单笔/今日额度和手续费：
+			// 限额只认 gameBaseSet.base 的 min_take / max_take，其余交给后端错误码。
 			balanceAmount() {
 				return this.toNumber(this.userInfo.money)
 			},
 			lockedAmount() {
-				const configLocked = this.withdrawConfig && this.withdrawConfig.lastWithdrawLimitAmount
-				if (configLocked != null && configLocked !== '') return this.toNumber(configLocked)
 				return this.toNumber(this.userInfo.withdrawLimitAmount || this.userInfo.withdrawLimit || this.userInfo.withdraw_limit_amount)
 			},
 			withdrawAmount() {
@@ -406,35 +391,16 @@
 				return this.taskTotalPages > 0 && this.taskPageNo < this.taskTotalPages
 			},
 			withdrawLimitText() {
-				const commission = this.toNumber(this.withdrawConfig.commission)
-				const items = []
-
-				// 手续费与用户类型无关，所有人都显示
-				if (commission > 0) {
-					items.push(this.$t('withdraw.feeOnly', {
-						fee: this.formatPercentValue(commission)
-					}))
-				}
-
+				// 手续费、今日剩余额度都没有接口来源了（takeOrderConfig 已 404），不再展示，
+				// 避免显示一个假的 $0 把人劝退。只展示后端真实下发的单笔区间。
 				if (this.isBlogger) {
 					// 博主(userType=3)：不限最低/最高、不限次数、不限打码，只展示专属说明
-					items.push(this.$t('withdraw.bloggerTip'))
-					return items.join(' · ')
+					return this.$t('withdraw.bloggerTip')
 				}
-
-				const amount = this.formatCurrency(this.withdrawConfig.lastWithdrawAmount)
-				items.push(this.$t('withdraw.remainingToday', { amount }))
-
-				// 单笔最低/最高，排在最前。最高取「站点配置 base.max_take」与
-				// 「接口 withdrawMaxAmountOnce」的较小值，与提交校验的实际生效值一致。
-				// 0 = 不让提，照常显示 $0，不能当成"不限"隐藏掉或显示 ∞。
-				const onceMax = this.effectiveOnceMax
-				items.unshift(this.$t('withdraw.rangeTip', {
+				return this.$t('withdraw.rangeTip', {
 					min: this.formatCurrency(this.minTake),
-					max: this.formatCurrency(onceMax)
-				}))
-
-				return items.join(' · ')
+					max: this.formatCurrency(this.maxTake)
+				})
 			}
 		},
 		created() {
@@ -464,7 +430,7 @@
 		methods: {
 			bootWithdraw(full) {
 				this.authSession = getAuthSession()
-				// 提现卡、提现配置、处理中订单、玩家状态都没有 @PassToken
+				// 提现卡、处理中订单、玩家状态都没有 @PassToken
 				if (!isLoggedIn(this.authSession)) {
 					if (!this._loginGateShown) {
 						this._loginGateShown = true
@@ -476,9 +442,8 @@
 				this._loginGateShown = false
 				if (full || !this._withdrawBooted) {
 					this._withdrawBooted = true
-					this.loadAccounts()
-					this.loadWithdrawConfig()
-					this.loadProcessingOrder()
+					// 先拿收款账户，订单弹层要靠卡号回查银行名/持卡人
+					this.loadAccounts().then(() => this.loadProcessingOrder())
 					this.loadPlayerState()
 					refreshGameBaseSet().then((data) => { if (data) this.gameBaseSet = data }).catch(() => {})
 					return
@@ -496,14 +461,6 @@
 					minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})}`
-			},
-			formatPercent(value) {
-				const percent = this.toNumber(value)
-				return `${percent % 1 === 0 ? percent.toFixed(0) : percent.toFixed(2)}%`
-			},
-			formatPercentValue(value) {
-				const percent = this.toNumber(value)
-				return percent % 1 === 0 ? percent.toFixed(0) : percent.toFixed(2)
 			},
 			formatRate(value) {
 				if (value == null || value === '') return '--'
@@ -544,12 +501,45 @@
 					}
 				})
 			},
+			// /user/getWithdrawalOrder 返回的是「最新一笔提现订单」，字段与旧接口完全不同：
+			// add_order 订单号 / card 卡号 / create_time 下单时间 / money 提现金额 /
+			// true_money 到账金额 / status(1 完成、2 拒绝、其余等待) / id。
+			// 银行名和持卡人订单里没有，只能按卡号回查已加载的收款账户。
+			mapProcessingOrder(order) {
+				if (!order || typeof order !== 'object') return null
+				// 提交接口可能只回 {code, success} 而不是订单本身：没有订单字段就交回兜底
+				const hasOrderFields = order.id != null || order.add_order != null || order.money != null
+				if (!hasOrderFields) return null
+				const card = String(order.card || '')
+				const matched = (this.accounts || []).find((item) => item && String(item.clabe) === card)
+				const orderNo = order.add_order != null && order.add_order !== '' ? order.add_order : order.id
+				return {
+					id: order.id,
+					txid: orderNo,
+					opAmount: order.money,
+					trueAmount: order.true_money,
+					orderTime: order.create_time,
+					status: order.status,
+					targetSourceBank: (matched && matched.bankName) || '',
+					targetSourceBankAccountNum: card,
+					targetSourceBankAccountName: (matched && matched.holderName) || ''
+				}
+			},
+			// 只有「等待中」的订单才算处理中：status 1 = 已完成、2 = 已拒绝，
+			// 这两种不能拦住玩家继续提现。
+			isOrderPending(order) {
+				const status = Number(order && order.status)
+				return status !== 1 && status !== 2
+			},
 			async loadProcessingOrder() {
 				try {
 					const order = await queryProcessingWithdrawOrder()
-					if (order) {
-						this.processingOrder = order
+					if (order && this.isOrderPending(order)) {
+						this.processingOrder = this.mapProcessingOrder(order)
 						this.processingOrderVisible = true
+					} else {
+						this.processingOrder = null
+						this.processingOrderVisible = false
 					}
 				} catch (error) {}
 			},
@@ -606,20 +596,53 @@
 			setAllAmount() {
 				this.amountText = String(Math.max(0, this.balanceAmount))
 			},
-			mapTakeCard(item) {
+			// 默认卡以 GET /user/takeCard/1 返回的当前选中卡为准（列表 takeCard/2 的 status 未必标记）。
+			// type 是 bankActiveList 的 id，银行名要靠列表映射，拿不到就退回 type 本身。
+			mapTakeCard(item, selected) {
 				const card = String(item && item.card ? item.card : '')
+				const typeId = String(item && item.type != null ? item.type : '')
+				const bank = (this.bankList || []).find((b) => String(b && b.id) === typeId)
 				return {
 					id: item.id,
-					bankName: item.type || '--',
+					bankName: (bank && bank.bankName) || typeId || '--',
 					clabe: card,
 					holderName: item.name || '',
-					isDefault: item.isDefault === true
+					isDefault: this.isSelectedCard(item, selected)
 				}
+			},
+			isSelectedCard(item, selected) {
+				if (selected && typeof selected === 'object') {
+					if (selected.id != null && item && item.id != null) {
+						return String(selected.id) === String(item.id)
+					}
+					if (selected.card && item && item.card) {
+						return String(selected.card) === String(item.card)
+					}
+				}
+				return Number(item && item.status) === 1
+			},
+			async loadBankList() {
+				if (this.bankList.length) return this.bankList
+				try {
+					const list = await getBankActiveList()
+					this.bankList = Array.isArray(list) ? list : []
+				} catch (error) {
+					this.bankList = []
+				}
+				return this.bankList
 			},
 			async loadAccounts() {
 				try {
+					await this.loadBankList()
 					const list = await getTakeCardList()
-					this.accounts = list.map(this.mapTakeCard)
+					// 当前选中卡单独取：列表里 status 未必标记
+					let selected = null
+					try {
+						selected = await getSelectedTakeCard()
+					} catch (error) {
+						selected = null
+					}
+					this.accounts = list.map((item) => this.mapTakeCard(item, selected))
 					if (!this.selectedAccountId && this.selectedAccount) {
 						this.selectedAccountId = this.selectedAccount.id
 					}
@@ -627,23 +650,10 @@
 					this.accounts = []
 				}
 			},
-			async loadWithdrawConfig() {
-				try {
-					const config = await getWithdrawConfig()
-					this.withdrawConfig = {
-						...this.withdrawConfig,
-						...(config || {})
-					}
-				} catch (error) {}
-			},
 			async loadPlayerState() {
 				try {
-					const res = await getPlayerState()
-					const state = res && res.data ? res.data : res
-					if (state && state.bindSafePassword != null) {
-						const flag = state.bindSafePassword
-						this.hasBoundSafePassword = flag === true || flag === 1 || flag === '1' || String(flag).toLowerCase() === 'true'
-					}
+					// 旧接口 /user/getPlayerSate 已 404，改看 gameUser.take_password
+					this.hasBoundSafePassword = await getPayPasswordBound()
 				} catch (error) {}
 				return this.hasBoundSafePassword
 			},
@@ -709,14 +719,6 @@
 						uni.showToast({ title: this.$t('withdraw.lockedToast', { amount: this.formatCurrency(this.lockedAmount) }), icon: 'none' })
 						return
 					}
-					if (this.withdrawAmount > this.toNumber(this.withdrawConfig.withdrawMaxAmountOnce)) {
-						uni.showToast({ title: this.$t('withdraw.onceLimit', { amount: this.formatCurrency(this.withdrawConfig.withdrawMaxAmountOnce) }), icon: 'none' })
-						return
-					}
-					if (this.withdrawAmount > this.toNumber(this.withdrawConfig.lastWithdrawAmount)) {
-						uni.showToast({ title: this.$t('withdraw.dayLimit', { amount: this.formatCurrency(this.withdrawConfig.lastWithdrawAmount) }), icon: 'none' })
-						return
-					}
 				}
 
 				if (this.hasBoundSafePassword == null) {
@@ -762,10 +764,10 @@
 				if (this.submitting) return
 				this.submitting = true
 				try {
+					// 后端按「当前选中卡」打款，所以不传 cardId / take_type；
+					// 换卡要先在收款账户页切默认（setTakeCardDefault）。
 					const payload = {
-						take_money: this.withdrawAmount,
-						take_type: 0,
-						cardId: this.selectedAccount && this.selectedAccount.id
+						take_money: this.withdrawAmount
 					}
 					if (this.hasBoundSafePassword !== false) {
 						payload.take_password = password
@@ -773,7 +775,7 @@
 					const order = await submitWithdrawOrder(payload)
 					this.payPwdVisible = false
 					this.payPasswordDigits = []
-					this.processingOrder = order || {
+					this.processingOrder = this.mapProcessingOrder(order) || {
 						opAmount: this.withdrawAmount,
 						orderStatus: 0,
 						targetSourceBank: this.selectedAccount && this.selectedAccount.bankName,

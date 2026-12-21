@@ -71,7 +71,6 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getAgentCommissionSummary, getAgentCommissionList } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -251,9 +250,7 @@
 				this.loadRecords(true)
 			},
 			loadSummary() {
-				getAgentCommissionSummary().then((data) => {
-					this.summary = data || {}
-				}).catch(() => {})
+				// /user/agent/commissionSummary 已下线：无数据源，汇总保持 '--'
 			},
 			loadRecords(reset) {
 				if (this.loading && !reset) return
@@ -264,23 +261,8 @@
 					this.expandedRecordKeys = []
 					this.requestId += 1
 				}
-				const requestId = this.requestId
-				this.loading = true
-				getAgentCommissionList({
-					pageNo: this.page,
-					pageSize: this.pageSize,
-					time: this.dateIndex,
-					level: this.selectedLevel
-				}).then((data) => {
-					if (requestId !== this.requestId) return
-					const rows = (data && data.records) || []
-					this.records = this.records.concat(rows)
-					this.total = (data && Number(data.total)) || this.records.length
-					this.page += 1
-				}).catch(() => {
-				}).finally(() => {
-					if (requestId === this.requestId) this.loading = false
-				})
+				// /user/agent/commissionList 已下线：无数据源，列表恒为空
+				this.loading = false
 			}
 		}
 	}

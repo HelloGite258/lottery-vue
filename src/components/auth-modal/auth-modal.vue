@@ -25,28 +25,46 @@
 			</view>
 
 			<view class="auth-form">
+				<!-- 用户名：登录与注册都要。用户名没有国码，所以不带国旗/区号前缀 -->
 				<view class="field">
-					<text class="field-label">{{ isLogin ? $t('auth.loginAccount') : $t('auth.phone') }}</text>
+					<text class="field-label">{{ $t('auth.username') }}</text>
 					<view class="phone-field">
-						<view class="phone-country-prefix">
-							<image class="phone-country-flag" src="/static/country/mx.png" mode="aspectFit"></image>
-							<text class="phone-country-code">+52</text>
-						</view>
-						<view class="phone-country-divider"></view>
-						<!--
-							登录允许手机号或老的用户名账号，所以要用 text：
-							type="number" 在 H5 下会把字母直接吞掉，用户名根本敲不进去。
-							注册不变，仍然只收 10 位手机号。
-						-->
+						<uni-icons class="field-icon" type="person" size="18" color="#989BA3"></uni-icons>
 						<c-input
 							class="phone-number-input"
-							:type="isLogin ? 'text' : 'number'"
-							v-model="form.phone"
-							:maxlength="isLogin ? 32 : 10"
-							:placeholder="isLogin ? $t('auth.loginAccountPlaceholder') : $t('auth.phonePlaceholder')"
+							type="text"
+							v-model="form.username"
+							:maxlength="USERNAME_MAX_LENGTH"
+							:has-error="!!errors.username"
+							:placeholder="$t('auth.usernamePlaceholder')"
+							@input="validateUsername"
+							@blur="validateUsername"
 						/>
 					</view>
-					<text v-if="!isLogin && form.phone && !phoneValid" class="field-error">{{ $t('auth.phoneError') }}</text>
+					<text v-if="errors.username" class="field-error">{{ errors.username }}</text>
+				</view>
+
+				<!-- 手机号：只有注册要，尼日利亚 +234 -->
+				<view v-if="!isLogin" class="field">
+					<text class="field-label">{{ $t('auth.phone') }}</text>
+					<view class="phone-field">
+						<view class="phone-country-prefix">
+							<image class="phone-country-flag" src="/static/country/ng.png" mode="aspectFit"></image>
+							<text class="phone-country-code">+234</text>
+						</view>
+						<view class="phone-country-divider"></view>
+						<c-input
+							class="phone-number-input"
+							type="number"
+							v-model="form.phone"
+							:maxlength="PHONE_MAX_LENGTH"
+							:has-error="!!errors.phone"
+							:placeholder="$t('auth.phonePlaceholder')"
+							@input="validatePhone"
+							@blur="validatePhone"
+						/>
+					</view>
+					<text v-if="errors.phone" class="field-error">{{ errors.phone }}</text>
 				</view>
 
 				<view class="field">
@@ -56,9 +74,14 @@
 						<c-input
 							type="password"
 							v-model="form.password"
+							:maxlength="PASSWORD_MAX_LENGTH"
+							:has-error="!!errors.password"
 							:placeholder="$t('auth.passwordPlaceholder')"
+							@input="validatePassword"
+							@blur="validatePassword"
 						/>
 					</view>
+					<text v-if="errors.password" class="field-error">{{ errors.password }}</text>
 					<view v-if="!isLogin && form.password" class="password-meter">
 						<view class="password-meter-track">
 							<view :class="['password-meter-fill', passwordStrengthClass]"></view>
@@ -66,7 +89,7 @@
 						<text :class="['password-meter-text', passwordStrengthClass]">{{ passwordStrengthText }}</text>
 					</view>
 					<view v-if="!isLogin" class="password-rules">
-						<text :class="['password-rule', { pass: passwordRules.length }]">{{ $t('changePwd.pwdRuleLength') }}</text>
+						<text :class="['password-rule', { pass: passwordRules.length }]">{{ $t('auth.pwdRuleLength') }}</text>
 						<!-- <text :class="['password-rule', { pass: passwordRules.upper }]">{{ $t('changePwd.pwdRuleUpper') }}</text>
 						<text :class="['password-rule', { pass: passwordRules.lower }]">{{ $t('changePwd.pwdRuleLower') }}</text>
 						<text :class="['password-rule', { pass: passwordRules.number }]">{{ $t('changePwd.pwdRuleNumber') }}</text>
@@ -114,7 +137,7 @@
 			</view>
 
 				<view class="auth-submit-wrap">
-					<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
+					<button class="auth-submit" @tap="submit">
 						{{ isLogin ? $t('auth.login') : $t('auth.register') }}
 					</button>
 				</view>
@@ -133,7 +156,7 @@
 
 				<!-- 注册：18+ 勾选 + 条款（login.html .line-reg） -->
 				<view v-if="!isLogin" class="auth-agreement">
-					<view class="agreement-row" @tap="agreedToTerms = !agreedToTerms">
+					<view class="agreement-row" @tap="toggleAgreement">
 						<view :class="['agree-checkbox', { checked: agreedToTerms }]">
 							<view v-if="agreedToTerms" class="agree-check-icon"></view>
 						</view>
@@ -144,6 +167,8 @@
 						<text class="agreement-sep">{{ $t('auth.and') }}</text>
 						<text class="agreement-link" @tap.stop="showDoc('privacy')">{{ $t('auth.privacy') }}</text>
 					</view>
+					<!-- 未勾选协议时的内联提示（参考项目 register_agreement_required） -->
+					<text v-if="errors.agreement" class="field-error agreement-error">{{ errors.agreement }}</text>
 				</view>
 				<!-- 登录：一行法务说明（login.html .legal-footer） -->
 				<view v-else class="auth-legal-line">
@@ -199,9 +224,17 @@
 	import siteConfig from '@/config/site.js'
 	import { getGiftList } from '@/api/promotions.js'
 
-	// 登录账号的最短长度。后端保留了用户名登录，早期虚拟账号是 6 位账号名，
-	// 不能用注册那套「10 位手机号」的规则去卡登录
-	const LOGIN_ACCOUNT_MIN_LENGTH = 6
+	// ── 校验限制：照搬 brazil-f-f LoginRegister.vue ──
+	// 用户名：4-16 位，只判长度、不限字符（changeUsername / changeLoginUsername）
+	const USERNAME_MIN_LENGTH = 4
+	const USERNAME_MAX_LENGTH = 16
+	// 密码：至少 6 位，无上限（changePassword / changeLoginPassword 只判 < 6；
+	// 输入框 maxlength=16 只是 UI 限制，不是校验规则）
+	const PASSWORD_MIN_LENGTH = 6
+	const PASSWORD_MAX_LENGTH = 16
+	// 注册手机号：10-11 位（尼日利亚 +234：本地 0803… 11 位，去掉前导 0 为 10 位）
+	const PHONE_MIN_LENGTH = 10
+	const PHONE_MAX_LENGTH = 11
 	// 注册就送活动固定 id（与 MobileHome / RegisterGiftActiveDetail / activity-switcher 一致）
 	const REGISTER_BONUS_ACTIVITY_ID = 12
 	const NICKNAME_LETTERS = 'abcdefghijklmnopqrstuvwxyz'
@@ -252,11 +285,19 @@
 					confirmPassword: '',
 					promoCode: ''
 				},
+				// 字段级内联错误（对齐参考项目：全部字段下方提示，不弹 toast）
+				errors: {
+					username: '',
+					phone: '',
+					password: '',
+					agreement: ''
+				},
 			promoCodeLocked: false,
 			promoCodeExpanded: false,
 			registerBonusAmount: 0,
 			rememberMe: false,
-			agreedToTerms: true,
+			// 注册必须手动勾选协议：默认不勾，未勾选时拦截提交（参考项目 submitRegister）
+			agreedToTerms: false,
 			activeDoc: null,
 			currentLocale: getLocale(),
 			offLocaleChange: null,
@@ -347,6 +388,16 @@
 			}
 		},
 		computed: {
+			// 模板里用到的长度上限（模块级常量模板访问不到）
+			USERNAME_MAX_LENGTH() {
+				return USERNAME_MAX_LENGTH
+			},
+			PHONE_MAX_LENGTH() {
+				return PHONE_MAX_LENGTH
+			},
+			PASSWORD_MAX_LENGTH() {
+				return PASSWORD_MAX_LENGTH
+			},
 			siteName() {
 				return siteConfig.name || 'OROV'
 			},
@@ -365,15 +416,14 @@
 				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
 			phoneValid() {
-				return /^\d{10}$/.test(String(this.form.phone || ''))
+				const phone = String(this.form.phone || '')
+				return new RegExp(`^\\d{${PHONE_MIN_LENGTH},${PHONE_MAX_LENGTH}}$`).test(phone)
 			},
-			// 登录放开成「≥6 位」：后端保留了用户名登录，老的虚拟账号是 6 位账号名，
-			// 不是手机号，用注册那套 10 位数字的规则会把它们挡在外面
-			loginAccountValid() {
-				return String(this.form.phone || '').trim().length >= LOGIN_ACCOUNT_MIN_LENGTH
-			},
+			// 用户名：参考项目 LoginRegister.vue 的 changeUsername / changeLoginUsername
+			// 只判长度 4-16 位，**不限制字符**（annd_mq 这种带下划线的完全合法）
 			usernameFormatValid() {
-				return /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]{6,}$/.test(String(this.form.username || ''))
+				const username = String(this.form.username || '')
+				return username.length >= USERNAME_MIN_LENGTH && username.length <= USERNAME_MAX_LENGTH
 			},
 			// 与后端 UserLeverServiceImpl.checkNickname 保持一致：
 			// 2-50 位，仅英文字母/数字/拉美重音字母，且不能是纯数字
@@ -385,45 +435,50 @@
 			passwordRules() {
 				const password = String(this.form.password || '')
 				return {
-					length: password.length >= 8,
+					// 至少 6 位，无上限（参考项目 changePassword 只判 length < 6）
+					length: password.length >= PASSWORD_MIN_LENGTH,
 					upper: /[A-ZÁÉÍÓÚÜÑ]/.test(password),
 					lower: /[a-záéíóúüñ]/.test(password),
 					number: /\d/.test(password),
 					special: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(password)
 				}
 			},
+			// 强度算法照搬参考项目 strengthScore：
+			// 纯重复字符（111111 / aaaaaa）与连续数字（123456 / 654321）一律判最弱
 			passwordScore() {
-				const rules = this.passwordRules
-				return [
-					rules.length,
-					rules.upper,
-					rules.lower,
-					rules.number,
-					rules.special
-				].filter(Boolean).length
+				const pwd = String(this.form.password || '').trim()
+				if (!pwd) return 0
+				const isRepeated = /^([a-zA-Z0-9\W_])\1*$/.test(pwd)
+				const isSequential = pwd.length >= 3 && (
+					'0123456789'.includes(pwd) || '9876543210'.includes(pwd)
+				)
+				if (isRepeated || isSequential) return 1
+
+				let score = 0
+				if (pwd.length >= PASSWORD_MIN_LENGTH) score++
+				if (/[a-z]/.test(pwd)) score++
+				if (/[A-Z]/.test(pwd)) score++
+				if (/\d/.test(pwd)) score++
+				if (/[^a-zA-Z0-9]/.test(pwd)) score++
+				return Math.min(score, 4)
 			},
 			passwordStrongValid() {
 				return this.passwordRules.length
 			},
 			passwordStrengthText() {
-				if (this.passwordScore <= 2) return this.$t('changePwd.pwdStrengthWeak')
-				if (this.passwordScore <= 4) return this.$t('changePwd.pwdStrengthMedium')
+				const score = this.passwordScore
+				if (score <= 1) return this.$t('changePwd.pwdStrengthWeak')
+				if (score <= 3) return this.$t('changePwd.pwdStrengthMedium')
 				return this.$t('changePwd.pwdStrengthStrong')
 			},
 			passwordStrengthClass() {
-				if (this.passwordScore <= 2) return 'weak'
-				if (this.passwordScore <= 4) return 'medium'
+				const score = this.passwordScore
+				if (score <= 1) return 'weak'
+				if (score <= 3) return 'medium'
 				return 'strong'
 			},
 			passwordMatched() {
 				return this.form.password && this.form.password === this.form.confirmPassword
-			},
-			canSubmit() {
-				if (!this.isLogin && !this.agreedToTerms) return false
-				if (this.isLogin) {
-					return this.loginAccountValid && Boolean(this.form.password)
-				}
-				return this.phoneValid && this.passwordStrongValid
 			},
 			currentDocContent() {
 				if (this.currentLocale === 'zh-CN') {
@@ -436,6 +491,7 @@
 		watch: {
 			mode(value) {
 				this.currentMode = value
+				this.clearErrors()
 				if (value === 'register') {
 					this.applyInviteReferralCode()
 				}
@@ -496,6 +552,7 @@
 			setMode(mode) {
 				this.currentMode = mode
 				this.$emit('update:mode', mode)
+				this.clearErrors()
 				if (mode === 'register') {
 					this.applyInviteReferralCode()
 					// 切换到注册时清掉从"记住密码"带过来的密码，避免污染注册表单
@@ -538,27 +595,102 @@
 			},
 			confirmAndClose() {
 				this.agreedToTerms = true
+				this.errors.agreement = ''
 				this.activeDoc = null
 			},
 			loadSavedCredentials() {
-				// 仅登录模式回填账号。密码不落本地，也不从本地填回。
+				// 仅登录模式回填账号（用户名）。密码不落本地，也不从本地填回。
 				if (!this.isLogin) return
 				try {
 					const saved = readAuthCredentials()
 					if (!saved || !saved.phone) return
-					this.form.phone = saved.phone
+					this.form.username = saved.phone
 					this.rememberMe = true
 				} catch (e) {}
 			},
+			// ── 字段级校验：照搬参考项目 changeUsername / changePhone / changePassword ──
+			validateUsername() {
+				const value = String(this.form.username || '').trim()
+				if (!value) {
+					this.errors.username = this.$t('auth.usernameRequired')
+					return false
+				}
+				if (!this.usernameFormatValid) {
+					this.errors.username = this.$t('auth.usernameError')
+					return false
+				}
+				this.errors.username = ''
+				return true
+			},
+			// 手机号只在注册时校验
+			validatePhone() {
+				if (this.isLogin) {
+					this.errors.phone = ''
+					return true
+				}
+				const value = String(this.form.phone || '').trim()
+				if (!value) {
+					this.errors.phone = this.$t('auth.phoneRequired')
+					return false
+				}
+				if (!this.phoneValid) {
+					this.errors.phone = this.$t('auth.phoneError')
+					return false
+				}
+				this.errors.phone = ''
+				return true
+			},
+			validatePassword() {
+				const password = String(this.form.password || '')
+				if (!password) {
+					this.errors.password = this.$t('auth.passwordRequired')
+					return false
+				}
+				// 参考项目 changePassword / changeLoginPassword：只判 < 6 位
+				if (password.length < PASSWORD_MIN_LENGTH) {
+					this.errors.password = this.$t('auth.passwordLengthError')
+					return false
+				}
+				this.errors.password = ''
+				return true
+			},
+			validateAgreement() {
+				if (this.isLogin) {
+					this.errors.agreement = ''
+					return true
+				}
+				if (!this.agreedToTerms) {
+					this.errors.agreement = this.$t('auth.agreementRequired')
+					return false
+				}
+				this.errors.agreement = ''
+				return true
+			},
+			clearErrors() {
+				this.errors.username = ''
+				this.errors.phone = ''
+				this.errors.password = ''
+				this.errors.agreement = ''
+			},
+			toggleAgreement() {
+				this.agreedToTerms = !this.agreedToTerms
+				if (this.agreedToTerms) this.errors.agreement = ''
+			},
 			submit() {
-				if (!this.canSubmit) return
+				// 逐项校验：参考项目 submitLogin / submitRegister 的做法，
+				// 任何一项不通过就停在字段下方提示，不提交
+				const usernameOk = this.validateUsername()
+				const phoneOk = this.validatePhone()
+				const passwordOk = this.validatePassword()
+				const agreementOk = this.validateAgreement()
+				if (!usernameOk || !phoneOk || !passwordOk || !agreementOk) return
+
+				const username = String(this.form.username || '').trim()
 
 				if (this.isLogin) {
 					try {
 						if (this.rememberMe) {
-							saveAuthCredentials({
-								account: String(this.form.phone || '').trim()
-							})
+							saveAuthCredentials({ account: username })
 						} else {
 							removeAuthCredentials()
 						}
@@ -566,12 +698,12 @@
 				}
 
 				const payload = {
-					phone: this.isLogin ? String(this.form.phone || '').trim() : this.form.phone,
-					user_name: String(this.form.phone || '').trim(),
+					user_name: username,
 					password: this.form.password
 				}
 
 				if (!this.isLogin) {
+					payload.phone = String(this.form.phone || '').trim()
 					payload.password2 = this.form.password
 					payload.nickname = randomNickname()
 					payload.inviteCode = this.form.promoCode
@@ -877,7 +1009,8 @@
 		box-shadow: 0 0 0 calc(6 * var(--u-rpx)) rgba(255, 255, 255, 0.05) !important;
 	}
 
-	.secret-lock {
+	.secret-lock,
+	.field-icon {
 		flex-shrink: 0;
 		margin-right: calc(22 * var(--u-rpx));
 		color: #989BA3;

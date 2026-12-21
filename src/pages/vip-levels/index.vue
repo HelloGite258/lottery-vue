@@ -357,7 +357,7 @@
 				this.loadVip()
 			},
 			loadVip() {
-				// /user/vipLever 没有 @PassToken。/user/vipList 才对游客开放，但这页用的是玩家进度。
+				// /user/vipLever 没有 @PassToken，未登录会返回 401（Not Login!），所以先本地判登录态再请求。
 				const logged = isLoggedIn(getAuthSession())
 				this._loadedLoggedIn = logged
 				if (!logged) {

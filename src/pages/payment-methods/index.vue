@@ -232,7 +232,7 @@
 </template>
 
 <script>
-	import { addTakeCard, getBankActiveList, getPlayerState, getTakeCardList, setTakeCardDefault } from '@/api/profile.js'
+	import { addTakeCard, checkTakePassword, getBankActiveList, getPayPasswordBound, getSelectedTakeCard, getTakeCardList, setTakeCardDefault } from '@/api/profile.js'
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 	import { navigateBackWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
@@ -539,27 +539,52 @@
 				}
 				reLaunchWithProgress({ url: '/account' })
 			},
-			mapTakeCard(item) {
+			// 后端「默认卡」以 GET /user/takeCard/1 返回的当前选中卡为准（列表 takeCard/2 的 status 不一定带 1）
+			mapTakeCard(item, selected) {
 				const card = String(item && item.card ? item.card : '')
 				const bankCode = card.slice(0, 3)
-				const storedType = String(item && item.type ? item.type : '')
+				const storedType = String(item && item.type != null ? item.type : '')
 				const typeParts = storedType.split('|')
 				const hasAccountType = typeParts.length > 1 && (typeParts[0] === 'CLABE' || typeParts[0] === 'DEBIT_CARD')
+				const bank = (this.bankList || []).find((b) => String(b && b.id) === storedType)
 				return {
 					id: item.id,
 					bankCode,
-					bankName: hasAccountType ? typeParts.slice(1).join(' · ') : (storedType || BANK_MAP[bankCode] || '--'),
+					bankName: hasAccountType
+						? typeParts.slice(1).join(' · ')
+						: ((bank && bank.bankName) || storedType || BANK_MAP[bankCode] || '--'),
 					accountType: hasAccountType && typeParts[0] === 'DEBIT_CARD' ? this.$t('paymentMethods.debitCard') : 'CLABE',
 					clabe: card,
 					holderName: item.name || '',
-					isDefault: item.isDefault === true
+					isDefault: this.isSelectedCard(item, selected)
 				}
+			},
+			// 当前选中卡判定：优先按 takeCard/1 返回的 id / 卡号匹配，兜底才看列表里的 status === 1
+			isSelectedCard(item, selected) {
+				if (selected && typeof selected === 'object') {
+					if (selected.id != null && item && item.id != null) {
+						return String(selected.id) === String(item.id)
+					}
+					if (selected.card && item && item.card) {
+						return String(selected.card) === String(item.card)
+					}
+				}
+				return Number(item && item.status) === 1
 			},
 			async loadAccounts() {
 				if (!isLoggedIn(getAuthSession())) return
 				try {
+					// 银行名要靠 bankActiveList 映射，先确保列表在手
+					if (!this.bankList.length) await this.loadBankList()
 					const list = await getTakeCardList()
-					this.accounts = list.map(this.mapTakeCard)
+					// 当前选中卡单独取：列表里 status 未必标记
+					let selected = null
+					try {
+						selected = await getSelectedTakeCard()
+					} catch (error) {
+						selected = null
+					}
+					this.accounts = list.map((item) => this.mapTakeCard(item, selected))
 				} catch (error) {
 					this.accounts = []
 				}
@@ -572,9 +597,8 @@
 				if (this.checkingPlayerState) return
 				this.checkingPlayerState = true
 				try {
-					const res = await getPlayerState()
-					const state = res && res.data ? res.data : res
-					this.hasBoundSafePassword = !!(state && state.bindSafePassword === true)
+					// 旧接口 /user/getPlayerSate 已 404，改看 gameUser.take_password
+					this.hasBoundSafePassword = await getPayPasswordBound()
 					if (!this.hasBoundSafePassword) {
 						uni.showModal({
 							title: this.$t('paymentMethods.bindSafeTitle'),
@@ -681,19 +705,36 @@
 					this.safePasswordFieldError = true
 					return
 				}
-				const exists = this.accounts.some((item) => item.clabe === this.normalizedAccountNumber)
+				const cardNumber = this.normalizedAccountNumber
+				const exists = this.accounts.some((item) => item.clabe === cardNumber)
 				if (exists) {
 					uni.showToast({ title: this.$t('paymentMethods.clabeInvalid'), icon: 'none' })
 					return
 				}
+				// 后端不再随添加卡一起收支付密码，改为先单独校验（PUT /user/takeCard/1）
+				if (this.hasBoundSafePassword === true) {
+					let passed = false
+					try {
+						passed = await checkTakePassword(this.safePasswordDigits.join(''))
+					} catch (error) {
+						uni.showToast({
+							title: (error && error.message) || this.$t('profile.saveFail'),
+							icon: 'none'
+						})
+						return
+					}
+					if (!passed) {
+						this.safePasswordFieldError = true
+						this.safePwdError = this.$t('withdraw.pinError')
+						this.safePasswordDigits = []
+						return
+					}
+				}
 				try {
 					await addTakeCard({
-						card: this.normalizedAccountNumber,
+						card: cardNumber,
 						name: String(this.form.holderName || '').trim(),
-						bankId: this.selectedBankId,
-						type: this.selectedBankName || 'Bank not identified',
-						isDefault: this.form.isDefault === true,
-						payPassword: this.safePasswordDigits.join('')
+						bankId: this.selectedBankId
 					})
 				} catch (error) {
 					uni.showToast({
@@ -702,12 +743,24 @@
 					})
 					return
 				}
+				const wantDefault = this.form.isDefault === true
 				this.closeAddModal()
 				await this.loadAccounts()
+				// 后端添加时不接受 isDefault，勾了「设为默认」就再切一次选中
+				if (wantDefault) {
+					const added = this.accounts.find((item) => item.clabe === cardNumber)
+					if (added && !added.isDefault) {
+						try {
+							await setTakeCardDefault(added.id)
+							await this.loadAccounts()
+						} catch (error) {}
+					}
+				}
 				uni.showToast({ title: this.$t('profile.saveSuccess'), icon: 'success' })
 			},
 			async setDefault(id) {
 				try {
+					// DELETE /user/takeCard/{id}：切换后端当前选中卡
 					await setTakeCardDefault(id)
 					await this.loadAccounts()
 					uni.showToast({ title: this.$t('paymentMethods.setDefaultSuccess'), icon: 'success' })

@@ -41,18 +41,6 @@
 					<text class="rc-rec-link" @tap="goRecords">{{ $t('recharge.recordsLink') }}</text>
 				</view>
 
-				<!-- 手续费规则：实际支付低于 50 扣 2%，扣完低于 10 不到账 -->
-				<view class="rc-fee">
-					<view class="rc-fee-ico">
-						<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-							<circle cx="12" cy="12" r="9"></circle>
-							<line x1="12" y1="7.8" x2="12" y2="13.2"></line>
-							<line x1="12" y1="16.4" x2="12" y2="16.6"></line>
-						</svg>
-					</view>
-					<text class="rc-fee-text">{{ $t('recharge.feeTip') }}</text>
-				</view>
-
 				<!-- 金额卡 -->
 				<view class="rc-card rc-amount">
 					<view class="rc-card-head">
@@ -796,34 +784,6 @@
 		flex: none;
 		color: var(--rc-gray);
 		font-size: 12px;
-	}
-
-	/* ── 手续费规则：余额条与金额卡之间的说明 ── */
-	.rc-fee {
-		display: flex;
-		align-items: flex-start;
-		gap: 7px;
-		/* 负 margin 抵掉 .rc-body 的 16px gap：这是余额条的补充说明，
-		   不该和上下两张卡各留 16px，那样看着像被拆开的一段 */
-		margin-top: -7px;
-		padding: 0 3px;
-	}
-
-	.rc-fee-ico {
-		flex: none;
-		display: flex;
-		align-items: center;
-		height: 16px;
-		color: rgba(87, 214, 255, 0.85);
-	}
-
-	.rc-fee-text {
-		flex: 1;
-		min-width: 0;
-		color: var(--rc-gray);
-		font-size: 11.5px;
-		font-weight: 500;
-		line-height: 1.45;
 	}
 
 	/* ── 金额卡 ── */

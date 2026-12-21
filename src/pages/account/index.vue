@@ -174,9 +174,8 @@
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
 	import { navigateAppTab } from '@/utils/tab-navigation.js'
-	import { logoutUser } from '@/api/auth.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
-	import { accountLabel } from '@/utils/user-display.js'
+	import { accountFullName } from '@/utils/user-display.js'
 	import { getVipLever } from '@/api/promotions.js'
 	import siteConfig from '@/config/site.js'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
@@ -261,11 +260,11 @@
 				if (this.avatarLoadFailed) return ''
 				return getUserAvatarPath(this.avatarIndex)
 			},
-			displayName() {
-				if (!this.isUserLoggedIn) return this.$t('drawer.user.guestName')
-				// 按需求不再显示昵称，改用 user_name（登录账号）前 6 位
-				return accountLabel(this.userInfo) || '--'
-			},
+		displayName() {
+			if (!this.isUserLoggedIn) return this.$t('drawer.user.guestName')
+			// 直接展示完整用户名（不再截前 6 位）
+			return accountFullName(this.userInfo) || '--'
+		},
 			userVipLevel() {
 				return this.userInfo.vip_lever ?? 0
 			},
@@ -621,12 +620,9 @@
 			},
 			confirmLogout() {
 				this.logoutModalVisible = false
-				logoutUser()
-					.catch(() => {})
-					.finally(() => {
-						clearAuthSession()
-						this.authSession = { token: '', userInfo: null }
-					})
+				// 后端没有登出接口：直接清本地会话（与参考项目一致）
+				clearAuthSession()
+				this.authSession = { token: '', userInfo: null }
 			},
 		}
 	}
@@ -827,15 +823,16 @@
 		min-width: 0;
 	}
 
+	/* 用户名完整展示：不截断、不省略，过长时在可用宽度内换行 */
 	.acct-name {
-		max-width: 340rpx;
-		overflow: hidden;
+		flex: 0 1 auto;
+		min-width: 0;
 		color: var(--acct-name-tx);
 		font-size: 32rpx;
 		font-weight: 700;
 		line-height: 1.2;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		white-space: normal;
+		word-break: break-all;
 	}
 
 	.acct-pill {

@@ -292,7 +292,6 @@
 	import { navigateToWithProgress, reLaunchWithProgress } from '@/utils/route-progress.js'
 	import { openLoginPage } from '@/utils/auth-navigation.js'
 	import { clearAuthSession, formatUserBalanceParts, getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
-	import { logoutUser } from '@/api/auth.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { ensureUserAvatarIndex, getUserAvatarPath } from '@/utils/user-avatar.js'
 	import { accountLabel } from '@/utils/user-display.js'
@@ -598,20 +597,15 @@
 				if (!this.drawerLoggedIn) return
 				this.logoutModalVisible = true
 			},
-			// 与「我的」页同一套退出流程：先请求后端登出（失败也不阻塞），再清本地会话。
+			// 与「我的」页同一套退出流程：后端没有登出接口，直接清本地会话。
 			// 清会话会广播 AUTH_CHANGED，父级收到 session-updated 后刷新 props，
 			// 抽屉里的头像/昵称/充值提现按钮会跟着回到游客态。
-			async confirmLogout() {
+			confirmLogout() {
 				if (!this.drawerLoggedIn) {
 					this.logoutModalVisible = false
 					return
 				}
 				this.logoutModalVisible = false
-				try {
-					await logoutUser()
-				} catch (error) {
-					// 网络异常也要能退出本地登录
-				}
 				clearAuthSession()
 				this.localUserInfo = {}
 				this.closeDrawer()

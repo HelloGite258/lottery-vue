@@ -26,11 +26,8 @@ import pageLifecycle from '@/compat/page-lifecycle.js'
 import { isPcIframeShell } from '@/utils/pc-shell.js'
 import { captureInviteReferralFromUrl } from '@/utils/invite-referral.js'
 import { captureAdAttribution } from '@/utils/ad-attribution.js'
-import { ensureAppRelease } from '@/utils/app-release.js'
 
-ensureAppRelease().then((proceed) => {
-  if (proceed) boot()
-})
+boot()
 
 function boot() {
 // 电脑外层只套 iframe，避免接口/业务初始化打两遍（对齐 brazil-f-f）

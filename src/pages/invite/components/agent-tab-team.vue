@@ -251,7 +251,7 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getSonDetail, getAgentTeamStats } from '@/api/invite.js'
+	import { getSonDetail } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -391,15 +391,9 @@
 				}
 			},
 			loadTeamStats() {
-				if (this.statsLoading) return
-				this.statsLoading = true
-				getAgentTeamStats(this.statsTimeIndex).then((data) => {
-					this.statsList = Array.isArray(data) ? data : []
-					this.statsLoaded = true
-				}).catch(() => {
-				}).finally(() => {
-					this.statsLoading = false
-				})
+				// /user/agent/teamStats 已下线：无数据源，分级统计恒为空
+				this.statsList = []
+				this.statsLoaded = true
 			},
 			formatMoneyShort(val) {
 				if (val === null || val === undefined || val === '') return '--'

@@ -11,6 +11,23 @@
 
 		<scroll-view scroll-y class="content-scroll" :show-scrollbar="false">
 			<view class="page-content">
+				<!-- ── 在线客服主卡：保留整张卡（原「立即对话」按钮已按要求去掉） ── -->
+				<view class="help-hero">
+					<view class="hero-head">
+						<view class="hero-badge">
+							<uni-icons type="headphones" size="20" color="currentColor"></uni-icons>
+						</view>
+						<view class="hero-copy">
+							<text class="hero-title">{{ $t('customerService.chatTitle') }}</text>
+							<text class="hero-desc">{{ $t('customerService.heroDesc') }}</text>
+						</view>
+						<view class="hero-live">
+							<view class="hero-live-dot"></view>
+							<text class="hero-live-text">{{ $t('customerService.heroOnline') }}</text>
+						</view>
+					</view>
+				</view>
+
 				<!-- ── 联系方式：后台没配联系人时整块（含标题）不渲染，不留空态 ── -->
 				<template v-if="loading || visibleSections.length">
 					<view class="section-head">

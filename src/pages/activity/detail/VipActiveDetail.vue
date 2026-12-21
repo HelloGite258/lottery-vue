@@ -132,7 +132,7 @@
 </template>
 
 <script>
-	import { getVipList } from '@/api/promotions.js'
+	import { getVipLever } from '@/api/promotions.js'
 	import { navigateToWithProgress, reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 
 	export default {
@@ -258,9 +258,11 @@
 			},
 			loadVipList() {
 				this.loading = true
-				getVipList()
+				// 等级配置改走 /user/vipLever：它返回的是玩家进度对象，等级列表在 lever_list 里
+				getVipLever()
 					.then((data) => {
-						const rows = Array.isArray(data) ? data : []
+						const source = data && typeof data === 'object' ? data.lever_list : data
+						const rows = Array.isArray(source) ? source : []
 						this.vipRows = rows.sort(
 							(a, b) => Number(a.vip_lever || 0) - Number(b.vip_lever || 0)
 						)

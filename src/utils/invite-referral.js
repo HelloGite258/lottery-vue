@@ -128,7 +128,22 @@ export function savePromoSource(type, code) {
 	if (!normalized || SOURCE_PRIORITY.indexOf(type) === -1) return null
 	const source = { type, code: normalized, ts: Date.now() }
 	writeStorage(INVITE_PROMO_SOURCE_KEY, JSON.stringify(source))
+
+	// 与 brazil-f-f 对齐：ia / ic 额外写一份裸 localStorage 键，
+	// api/request.js 的 buildPromoHeader 直接读这两个键拼 X-IA / X-IC 请求头
+	// （后端白名单只放行了这两个渠道头，inv / sc 走 /user/promo/visit 打点）。
+	syncPromoHeaderKeys(type, normalized)
 	return source
+}
+
+function syncPromoHeaderKeys(type, code) {
+	// #ifdef H5
+	try {
+		if (typeof localStorage === 'undefined') return
+		if (type === PROMO_SOURCE_IA) localStorage.setItem('ia', code)
+		else if (type === PROMO_SOURCE_IC) localStorage.setItem('ic', code)
+	} catch (error) {}
+	// #endif
 }
 
 function readVisitMarks() {
