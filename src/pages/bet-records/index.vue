@@ -5,7 +5,7 @@
 		<!-- 内嵌模式（solo 页右侧抽屉等）：宿主自带标题/关闭，不渲染整页大头部 -->
 		<view v-if="!embedded" class="rec-header">
 			<button class="rec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="rec-copy">
 				<text class="rec-title">{{ $t('account.betRecords') }}</text>
@@ -121,7 +121,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #8190A8;
+		color: #8DAEC5;
 	}
 
 	.rec-back:active {
@@ -138,7 +138,7 @@
 
 	.rec-title {
 		display: block;
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -148,7 +148,7 @@
 	.rec-sub {
 		display: block;
 		overflow: hidden;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;

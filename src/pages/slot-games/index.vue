@@ -12,7 +12,7 @@
 		<!-- ① 头部:返回 + 标题/副标题 -->
 		<view class="sg-header">
 			<view class="sg-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#9BA7BA"></uni-icons>
+				<uni-icons type="left" size="18" color="#9DD5E1"></uni-icons>
 			</view>
 			<view class="sg-header-copy">
 				<text class="sg-title">{{ $t('home.lobby.allGames') }}</text>
@@ -708,7 +708,7 @@
 		height: 68rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
-		background: #191818;
+		background: #17171A;
 	}
 
 	.sg-back:active {
@@ -752,7 +752,7 @@
 		padding: 0 24rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.07);
 		border-radius: 24rpx;
-		background: #151414;
+		background: #131316;
 	}
 
 	.sg-search-input {
@@ -843,16 +843,16 @@
 		padding: 0 20rpx 0 16rpx;
 		border: 0;
 		border-radius: 16rpx;
-		background-color: #0F1C32;
+		background-color: #131C2E;
 		background-image:
 			var(--sg-noise),
-			radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
+			radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		background-repeat: repeat, no-repeat;
 		background-size: 200px 200px, 100% 100%;
 		/* 外投影 0 4px 10px 在这个深底上本来就看不出，反而在下沿露出 2px 后被横滑视口
 		   齐齐切一刀，变成一条突兀的暗带 —— 去掉，只留 inset 内高光与 1px 渐变描边 */
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
-		color: #97A4B8;
+		color: #9CD2DC;
 		font-size: 25rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -885,10 +885,10 @@
 	.sg-pill.is-active {
 		background-image:
 			var(--sg-noise),
-			radial-gradient(130% 130% at 15% 10%, #121214 0%, #070606 100%);
+			radial-gradient(130% 130% at 15% 10%, #121214 0%, #060607 100%);
 		background-repeat: repeat, no-repeat;
 		background-size: 200px 200px, 100% 100%;
-		color: #8D9FBB;
+		color: #82DDEF;
 	}
 
 	.sg-pill.is-active::after {
@@ -923,18 +923,18 @@
 	.sg-pill.is-cat {
 		height: 56rpx;
 		padding: 0 22rpx;
-		color: rgba(151, 164, 184, 0.55);
+		color: rgba(156,210,220, 0.55);
 		font-size: 23rpx;
 		font-weight: 500;
 	}
 
 	.sg-pill.is-cat.is-active {
-		color: #8D9FBB;
+		color: #82DDEF;
 	}
 
 	/* 分类选中：在凹陷面上补一圈极淡的香槟内描边，深底上才分得出来 */
 	.sg-pill.is-cat.is-active::after {
-		background: linear-gradient(135deg, rgba(155, 167, 186, 0.42) 0%, rgba(155, 167, 186, 0.10) 50%, rgba(0, 0, 0, 0.5) 100%);
+		background: linear-gradient(135deg, rgba(157,213,225, 0.42) 0%, rgba(157,213,225, 0.10) 50%, rgba(0, 0, 0, 0.5) 100%);
 	}
 
 	/* ⑤ 网格 */
@@ -1046,7 +1046,7 @@
 		/* 与素材 256×350 完全同比例：cover 即原样满格，零裁切零变形 */
 		aspect-ratio: 256 / 350;
 		overflow: hidden;
-		background: #1F1D1D;
+		background: #1c1c20;
 	}
 
 	/* 图未加载完时的转圈：图片绝对定位铺满后会盖在上面 */
@@ -1054,8 +1054,8 @@
 		box-sizing: border-box;
 		width: 40rpx;
 		height: 40rpx;
-		border: 3rpx solid rgba(217, 42, 48, 0.24);
-		border-top-color: #D92A30;
+		border: 3rpx solid rgba(63,145,204, 0.24);
+		border-top-color: #3F91CC;
 		border-radius: 50%;
 		animation: sgCoverSpin 0.75s linear infinite;
 		pointer-events: none;
@@ -1108,7 +1108,7 @@
 		font-weight: 600;
 		line-height: 1.3;
 		text-align: center;
-		background: linear-gradient(135deg, #2a2a2f 0%, #1E1C1C 100%);
+		background: linear-gradient(135deg, #2a2a2f 0%, #1b1b1f 100%);
 	}
 
 	/* 空/加载态 */
@@ -1145,8 +1145,8 @@
 		height: 60rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
-		background: #191818;
-		color: #9BA7BA;
+		background: #17171A;
+		color: #9DD5E1;
 	}
 
 	.sg-page-btn.is-disabled {
@@ -1194,7 +1194,7 @@
 		height: 68rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.08);
 		border-radius: 50%;
-		background: #191818;
+		background: #17171A;
 		color: rgba(232, 232, 235, 0.72);
 		transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
 	}
@@ -1218,7 +1218,7 @@
 		height: 30rpx;
 		padding: 0 6rpx;
 		border-radius: 15rpx;
-		background: #F25A5F;
+		background: #ff4d78;
 		color: #FFFFFF;
 		font-size: 18rpx;
 		font-weight: 700;

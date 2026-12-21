@@ -76,7 +76,7 @@ function ensureConfirmStyle() {
 			color: #DB9799;
 		}
 		.app-confirm-title {
-			color: #E9E2D2;
+			color: #C6E8EF;
 			font-size: 17px;
 			font-weight: 800;
 			line-height: 1.3;
@@ -114,7 +114,7 @@ function ensureConfirmStyle() {
 			border-radius: 10px;
 			background: rgba(255, 255, 255, 0.04);
 			background-clip: padding-box;
-			color: #94A1B6;
+			color: #A2C9D1;
 			font-size: 14px;
 			font-weight: 600;
 			cursor: pointer;
@@ -134,7 +134,7 @@ function ensureConfirmStyle() {
 		/* 主按钮 = 首页登录/注册那颗金渐变；次按钮 = 玻璃底香槟字 */
 		.app-confirm-confirm {
 			border-color: rgba(233, 226, 210, 0.35);
-			background: linear-gradient(135deg, #93A0B5 0%, #5B697F 100%);
+			background: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
 			color: #121213;
 			font-weight: 700;
 			box-shadow: 0 2px 10px rgba(91, 105, 127, 0.25);

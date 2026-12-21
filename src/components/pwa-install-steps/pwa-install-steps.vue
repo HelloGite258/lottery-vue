@@ -64,9 +64,9 @@
 							</view>
 							<view class="mk-tool">
 								<svg class="mk-tool-svg mk-tool-dots" viewBox="0 0 24 24" aria-hidden="true">
-									<circle cx="6" cy="12" r="1.55" fill="#867B7D"></circle>
-									<circle cx="12" cy="12" r="1.55" fill="#867B7D"></circle>
-									<circle cx="18" cy="12" r="1.55" fill="#867B7D"></circle>
+									<circle cx="6" cy="12" r="1.55" fill="#76828B"></circle>
+									<circle cx="12" cy="12" r="1.55" fill="#76828B"></circle>
+									<circle cx="18" cy="12" r="1.55" fill="#76828B"></circle>
 								</svg>
 							</view>
 						</view>
@@ -405,7 +405,7 @@
 		display: block;
 		padding: 0 34px;
 		box-sizing: border-box;
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 15px;
 		font-weight: 800;
 		line-height: 1.35;
@@ -468,7 +468,7 @@
 	}
 
 	.mk-url-text {
-		color: #867B7D;
+		color: #76828B;
 		font-size: 10.5px;
 		line-height: 1;
 		max-width: 150px;
@@ -579,7 +579,7 @@
 		width: 22px;
 		height: 22px;
 		fill: none;
-		stroke: #867B7D;
+		stroke: #76828B;
 		stroke-width: 1.7;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -886,7 +886,7 @@
 	.pis-step-title {
 		display: block;
 		margin-top: 14px;
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 14.5px;
 		font-weight: 800;
 		line-height: 1.35;

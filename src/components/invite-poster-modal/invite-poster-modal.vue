@@ -62,7 +62,7 @@
 					:disabled="actionLoading || !activePosterPath"
 					@tap="savePoster"
 				>
-					<uni-icons type="download" size="18" color="#0D1624"></uni-icons>
+					<uni-icons type="download" size="18" color="#0B1426"></uni-icons>
 					<text>{{ labels.save }}</text>
 				</button>
 				<button
@@ -126,7 +126,7 @@
 						copy: {
 							titleLines: [
 								{ text: '¡TU SUERTE', color: '#ffffff', y: 30, size: 22 },
-								{ text: 'EMPIEZA AQUÍ!', color: '#E03D43', y: 52, size: 22 }
+								{ text: 'EMPIEZA AQUÍ!', color: '#59AFED', y: 52, size: 22 }
 							],
 							subtitleLines: [
 								{ text: 'Juega TRIS y gana en grande', y: 74 }
@@ -137,7 +137,7 @@
 							qrHintY: 258,
 							qrHintSize: 12,
 							qrHintMinSize: 10,
-							accentColor: '#E03D43'
+							accentColor: '#59AFED'
 						},
 						// 画布 250×450：大二维码居中落在光台上方
 						qr: { backgroundX: 76, backgroundY: 274, backgroundSize: 98, x: 81, y: 279, size: 88 },
@@ -343,7 +343,7 @@
 						Number(copy.qrHintMinSize) || 7,
 						maxWidth
 					),
-					color: copy.accentColor || '#E03D43',
+					color: copy.accentColor || '#59AFED',
 					weight: '900',
 					shadow: !copy.qrHintGlow,
 					glow: Boolean(copy.qrHintGlow)
@@ -421,7 +421,7 @@
 				context.setFillStyle(options.color || '#ffffff')
 				context.font = `${options.weight || '700'} ${size}px Arial, sans-serif`
 				if (typeof context.setShadow === 'function') {
-					if (options.glow) context.setShadow(0, 0, this.sx(4), 'rgba(229, 65, 71,0.42)')
+					if (options.glow) context.setShadow(0, 0, this.sx(4), 'rgba(87,214,255,0.42)')
 					else if (options.shadow) context.setShadow(0, this.sy(1), this.sx(2), 'rgba(0,0,0,0.78)')
 					else context.setShadow(0, 0, 0, 'transparent')
 				}
@@ -525,7 +525,7 @@
 					content: this.labels.saveFallback || this.labels.saveFail,
 					showCancel: false,
 					confirmText: this.labels.saveFallbackConfirm,
-					confirmColor: '#E54147'
+					confirmColor: '#57D6FF'
 				})
 			},
 			async sharePoster() {
@@ -617,10 +617,10 @@
 		max-width: calc(100vw - 56rpx);
 		/* 原 12px border 兼作内缩，改用等量 padding 补偿 */
 		padding: calc(22rpx + 12px) calc(20rpx + 12px) calc(20rpx + 12px);
-		border: 1px solid rgba(122, 138, 164, 0.22);
+		border: 1px solid rgba(120,171,207, 0.22);
 		border-radius: 20px;
-		background-color: #0F1C32;
-		background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 		animation: poster-panel-in 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 	}
@@ -788,9 +788,9 @@
 	}
 
 	.poster-action-btn.primary {
-		background: linear-gradient(135deg, #F2B93B, #D92A30);
-		color: #0D1624;
-		box-shadow: 0 10rpx 28rpx rgba(217, 42, 48, 0.28);
+		background: linear-gradient(135deg, #3C86B8, #1B4C77);
+		color: #FFFFFF;
+		box-shadow: 0 10rpx 28rpx rgba(27, 76, 119, 0.28);
 	}
 
 	.poster-action-btn.secondary {

@@ -601,8 +601,9 @@
 	.ic-layer.is-popup {
 		position: fixed;
 		inset: 0;
-		/* 压过首页 PWA 安装条（101）和 tabbar */
-		z-index: 300;
+		/* 压过侧边抽屉（400，退场动画期间还会盖着）、首页 PWA 安装条（101）和 tabbar；
+		   低于充值面板（900）、红包（950）、登录层（1000） */
+		z-index: 500;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;

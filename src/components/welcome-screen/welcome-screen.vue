@@ -190,10 +190,10 @@
 		/* 锁死滚动：内容由 applyFit 等比缩放到刚好一屏 */
 		overflow: hidden;
 		/* 全局午夜蓝：原绿色渐变背景图改为 CSS 蓝色渐变 + 左上圆形徽记 */
-		background-color: #090D13;
+		background-color: #080B14;
 		background-image:
-			radial-gradient(circle at 12% 8%, rgba(229, 65, 71, 0.30) 0%, rgba(229, 65, 71, 0.10) 26%, transparent 44%),
-			linear-gradient(180deg, #10203A 0%, #0D1624 48%, #06080C 100%);
+			radial-gradient(circle at 12% 8%, rgba(87,214,255, 0.30) 0%, rgba(87,214,255, 0.10) 26%, transparent 44%),
+			linear-gradient(180deg, #122038 0%, #0B1426 48%, #05070D 100%);
 		background-repeat: no-repeat;
 		background-position: top center;
 		background-size: cover;
@@ -278,7 +278,7 @@
 		/* 文案里用 
  写死断行位置，避免不同机型自动折行导致排版走样 */
 		white-space: pre-line;
-		color: #8D9FBB;
+		color: #82DDEF;
 		font-family: 'MontserratBlack', Arial, sans-serif;
 		/* 116rpx 让最长的一行占到可用宽度约 92%，接近设计稿的满幅效果 */
 		font-size: 96rpx;
@@ -367,12 +367,12 @@
 		padding: 14rpx 30rpx;
 		border-radius: 22rpx;
 		/* 全局午夜蓝：原深绿卡片改深蓝 */
-		background: rgba(14, 24, 40, 0.72);
+		background: rgba(10,24,44, 0.72);
 		box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.20);
 	}
 
 	.wc-prize-amount {
-		color: #8D9FBB;
+		color: #82DDEF;
 		font-family: 'MontserratBlack', Arial, sans-serif;
 		font-size: 64rpx;
 		font-weight: 900;
@@ -443,7 +443,7 @@
 	}
 
 	.wc-btn--primary {
-		color: #11213B;
+		color: #0A2942;
 		background: #ffffff;
 		box-shadow: 0 10rpx 24rpx rgba(0, 0, 0, 0.18);
 	}

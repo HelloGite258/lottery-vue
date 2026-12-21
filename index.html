@@ -6,7 +6,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="theme-color" content="#090D13" />
+    <meta name="theme-color" content="#080B14" />
     <!-- PWA 可安装性：没有这个 manifest + sw.js，Chrome 不会认本站「可安装」，
          beforeinstallprompt 永远不触发，点「安装」就只能弹图文步骤（2026-11 补上） -->
     <link rel="manifest" href="/static/manifest.json" />
@@ -100,7 +100,7 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #090D13;
+        background: #080B14;
       }
       #boot-loader {
         position: fixed;
@@ -117,7 +117,7 @@
         padding: 0 24px calc(48px + env(safe-area-inset-bottom));
         overflow: hidden;
         pointer-events: none;
-        background: #090D13;
+        background: #080B14;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         transition: opacity 280ms ease;
       }
@@ -145,7 +145,7 @@
         height: 240px;
         border-radius: 50%;
         transform: translate(-50%, -50%);
-        background: radial-gradient(circle, rgba(229, 65, 71, 0.14) 0%, rgba(11, 10, 10, 0) 70%);
+        background: radial-gradient(circle, rgba(87,214,255, 0.14) 0%, rgba(9,9,11, 0) 70%);
       }
 
       /* 黄金分割居中主品牌区（略偏上方） */
@@ -167,8 +167,8 @@
         width: 112px;
         height: 112px;
         border-radius: 50%;
-        border: 1px solid rgba(229, 65, 71, 0.28);
-        background: radial-gradient(circle at 35% 30%, #10203A 0%, #0D1624 75%, #090D13 100%);
+        border: 1px solid rgba(87,214,255, 0.28);
+        background: radial-gradient(circle at 35% 30%, #122038 0%, #0B1426 75%, #080B14 100%);
         box-shadow:
           0 12px 32px rgba(0, 0, 0, 0.85),
           inset 0 1px 1px rgba(255, 255, 255, 0.08);
@@ -182,8 +182,8 @@
         left: -6px;
         border-radius: 50%;
         border: 1.5px solid transparent;
-        border-top-color: rgba(229, 65, 71, 0.75);
-        border-right-color: rgba(229, 65, 71, 0.2);
+        border-top-color: rgba(87,214,255, 0.75);
+        border-right-color: rgba(87,214,255, 0.2);
         animation: boot-spin 2.8s linear infinite;
       }
       /* 极简几何线条皇冠 */
@@ -192,7 +192,7 @@
         width: 24px;
         height: 16px;
         margin-bottom: 4px;
-        color: #E54147;
+        color: #57D6FF;
       }
       /* 现代无衬线粗体品牌标识（渐变字）
          字号按「圆盘内留白」定：字标宽度不超过圆盘内径的 76%，两侧各留 ~12px 呼吸位。
@@ -207,8 +207,8 @@
         max-width: 100%;
         white-space: nowrap;
         text-align: center;
-        color: #E54147;
-        background: linear-gradient(135deg, #E6BE6A 0%, #E54147 55%, #D92A30 100%);
+        color: #57D6FF;
+        background: linear-gradient(135deg, #A6EEFF 0%, #57D6FF 55%, #3F91CC 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -216,7 +216,7 @@
       /* 克制的宽字距品牌副标题 */
       .boot-tagline {
         margin-top: 20px;
-        color: rgba(229, 65, 71, 0.72);
+        color: rgba(87,214,255, 0.72);
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 4.5px;
@@ -245,11 +245,11 @@
         width: 0%;
         height: 100%;
         border-radius: 2px;
-        background: linear-gradient(90deg, #D92A30 0%, #EBBE4C 100%);
+        background: linear-gradient(90deg, #3F91CC 0%, #8AE7FF 100%);
         transition: width 0.2s ease-out;
       }
       .boot-loading-text {
-        color: #6F7A8C;
+        color: #7C93A8;
         font-size: 11px;
         letter-spacing: 0.8px;
         font-variant-numeric: tabular-nums;

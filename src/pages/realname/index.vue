@@ -5,7 +5,7 @@
 		<!-- 顶部导航 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-copy">
 				<text class="sec-title">{{ $t('security.realName') }}</text>
@@ -125,7 +125,7 @@
 					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
 				</view>
 				<view v-if="!verified" class="privacy-note">
-					<uni-icons type="locked" size="15" color="#867B7D"></uni-icons>
+					<uni-icons type="locked" size="15" color="#76828B"></uni-icons>
 					<text class="privacy-text">{{ $t('realname.privacyNote') }}</text>
 				</view>
 
@@ -357,7 +357,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #8190A8;
+		color: #8DAEC5;
 	}
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 
@@ -368,14 +368,14 @@
 
 	.sec-title {
 		display: block;
-		color: #E8D6A8; font-size: 17px; font-weight: 700; line-height: 1.15;
+		color: #B4D6DD; font-size: 17px; font-weight: 700; line-height: 1.15;
 		letter-spacing: 0.2px;
 	}
 
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #867B7D; font-size: 11px; font-weight: 500; line-height: 1.2;
+		color: #76828B; font-size: 11px; font-weight: 500; line-height: 1.2;
 		white-space: nowrap; text-overflow: ellipsis;
 	}
 
@@ -436,7 +436,7 @@
 	}
 
 	.verified-title {
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -445,7 +445,7 @@
 
 	.verified-desc {
 		margin-top: 6px;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 12px;
 		font-weight: 500;
 		line-height: 1.5;
@@ -464,7 +464,7 @@
 		display: block;
 		margin-bottom: 8px;
 		padding-left: 4px;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 11px; font-weight: 600; line-height: 1;
 		letter-spacing: 0.4px;
 	}
@@ -535,7 +535,7 @@
 	.field-label {
 		display: block;
 		margin-bottom: 6px;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.4px;
 	}
 
@@ -581,7 +581,7 @@
 
 	.privacy-text {
 		flex: 1;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 11px; font-weight: 500; line-height: 1.6;
 	}
 

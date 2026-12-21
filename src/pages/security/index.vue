@@ -5,7 +5,7 @@
 		<!-- 顶部导航：与首页/客服页一致的纯平磨砂页头，不再用弹窗金框位图 -->
 		<view class="sec-header">
 			<button class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
+				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
 			</button>
 			<view class="sec-head-copy">
 				<text class="sec-title">{{ $t('drawer.items.security') }}</text>
@@ -426,7 +426,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #8190A8;
+		color: #8DAEC5;
 	}
 
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
@@ -438,7 +438,7 @@
 
 	.sec-title {
 		display: block;
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -448,7 +448,7 @@
 	.sec-sub {
 		display: block;
 		overflow: hidden;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;

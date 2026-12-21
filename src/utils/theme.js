@@ -16,7 +16,7 @@ const STORAGE_KEY = 'app_theme'
 
 /** 两种主题下浏览器状态栏/地址栏的着色（对应 --th-bg） */
 const META_THEME_COLOR = {
-	[THEME_DARK]: '#05070A',
+	[THEME_DARK]: '#02070d',
 	[THEME_LIGHT]: '#0A0A0A'
 }
 

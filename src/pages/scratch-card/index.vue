@@ -583,12 +583,12 @@
 	}
 
 	.scratch-page {
-		--sc-gold: #93A0B5;
-		--sc-gold-deep: #5B697F;
+		--sc-gold: #97CFDA;
+		--sc-gold-deep: #5F87A4;
 		--sc-line: rgba(255, 255, 255, 0.06);
 		--sc-card-bg: #0F1C32;
-		--sc-tx: #E9E2D2;
-		--sc-tx-sub: #867B7D;
+		--sc-tx: #C6E8EF;
+		--sc-tx-sub: #76828B;
 
 		position: relative;
 		display: flex;

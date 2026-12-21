@@ -80,7 +80,7 @@
 					</view>
 
 					<view v-if="!isBlogger && lockedAmount > 0" class="lock-tip" @tap="setActiveTab('tasks')">
-						<uni-icons type="locked" size="16" color="#8190A8"></uni-icons>
+						<uni-icons type="locked" size="16" color="#8DAEC5"></uni-icons>
 						<text>{{ $t('withdraw.unlockTip', { amount: formatCurrency(lockedAmount) }) }}</text>
 					</view>
 				</view>
@@ -141,7 +141,7 @@
 						<text class="account-modal-sub">{{ $t('withdraw.selectAccountDesc') }}</text>
 					</view>
 					<button class="account-modal-close" @tap="closeAccountModal">
-						<uni-icons type="closeempty" size="18" color="#867B7D"></uni-icons>
+						<uni-icons type="closeempty" size="18" color="#76828B"></uni-icons>
 					</button>
 				</view>
 				<view class="account-options">
@@ -165,7 +165,7 @@
 							v-if="selectedAccount && selectedAccount.id === item.id"
 							type="checkmarkempty"
 							size="20"
-							color="#93A0B5"
+							color="#97CFDA"
 						></uni-icons>
 					</view>
 				</view>
@@ -181,7 +181,7 @@
 				<view class="pin-handle"></view>
 				<view class="pin-head">
 					<view class="pin-icon">
-						<uni-icons type="locked" size="26" color="#8190A8"></uni-icons>
+						<uni-icons type="locked" size="26" color="#8DAEC5"></uni-icons>
 					</view>
 					<text class="pin-title">{{ $t('withdraw.payPwdTitle') }}</text>
 					<text class="pin-desc">{{ $t('withdraw.payPwdDesc') }}</text>
@@ -210,7 +210,7 @@
 							@tap="tapPayPwdKey(key)"
 						>
 							<text v-if="key !== '' && key !== 'del'" class="pin-key-num">{{ key }}</text>
-							<uni-icons v-else-if="key === 'del'" type="trash" size="22" color="#867B7D"></uni-icons>
+							<uni-icons v-else-if="key === 'del'" type="trash" size="22" color="#76828B"></uni-icons>
 						</view>
 					</view>
 				</view>
@@ -220,7 +220,7 @@
 		<view v-if="processingOrderVisible && processingOrder" class="processing-mask" @tap.stop>
 			<view class="processing-modal" @tap.stop>
 				<view class="processing-icon">
-					<uni-icons type="checkmarkempty" size="34" color="#93A0B5"></uni-icons>
+					<uni-icons type="checkmarkempty" size="34" color="#97CFDA"></uni-icons>
 				</view>
 				<text class="processing-title">{{ $t('withdraw.processing.title') }}</text>
 				<text class="processing-desc">{{ $t('withdraw.processing.desc') }}</text>
@@ -235,7 +235,7 @@
 								custom-prefix="iconfont"
 								type="icon-copy"
 								size="14"
-								color="#8190A8"
+								color="#8DAEC5"
 							></uni-icons>
 						</view>
 					</view>
@@ -844,8 +844,8 @@
 
 	/* ── 首页风格令牌（与「我的」/安全页/客服页同一套实测色值） ───── */
 	.withdraw-page {
-		--wd-gold: #93A0B5;
-		--wd-gold-deep: #5B697F;
+		--wd-gold: #97CFDA;
+		--wd-gold-deep: #5F87A4;
 		--wd-gold-line: rgba(122, 138, 164, 0.24);
 		--wd-gold-soft: rgba(122, 138, 164, 0.12);
 		--wd-card-bg: #0F1C32;
@@ -853,12 +853,12 @@
 		--wd-soft-bg: rgba(255, 255, 255, 0.024);
 		--wd-line: rgba(255, 255, 255, 0.06);
 		--wd-row-line: rgba(255, 255, 255, 0.04);
-		--wd-tx: #E9E2D2;
-		--wd-tx-mid: #E8D6A8;
-		--wd-tx-sub: #867B7D;
+		--wd-tx: #C6E8EF;
+		--wd-tx-mid: #B4D6DD;
+		--wd-tx-sub: #76828B;
 		--wd-tx-label: #747982;
 		--wd-tx-dim: #5F6268;
-		--wd-ico: #8190A8;
+		--wd-ico: #8DAEC5;
 
 		position: relative;
 		display: flex;
@@ -1422,7 +1422,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 18rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #94A1B6;
+		color: #A2C9D1;
 		font-size: 23rpx;
 		font-weight: 600;
 	}
@@ -1621,7 +1621,7 @@
 		border: 1px dashed rgba(255, 255, 255, 0.14);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.03);
-		color: #94A1B6;
+		color: #A2C9D1;
 		font-size: 24rpx;
 		font-weight: 600;
 	}
@@ -1954,6 +1954,6 @@
 	.wd-process-btn.secondary {
 		border-color: rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
-		color: #94A1B6;
+		color: #A2C9D1;
 	}
 </style>

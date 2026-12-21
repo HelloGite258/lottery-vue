@@ -27,7 +27,7 @@
 							<text class="vp-hero-label">{{ $t('vipActivity.heroLabel', { n: currentLevel }) }}</text>
 							<view class="vp-hero-more" @tap="goVipCenter">
 								<text class="vp-hero-more-text">{{ $t('vipActivity.heroDetails') }}</text>
-								<uni-icons type="right" size="11" color="#E91920"></uni-icons>
+								<uni-icons type="right" size="11" color="#19E978"></uni-icons>
 							</view>
 						</view>
 						<text class="vp-hero-desc">{{ $t('vipActivity.heroDesc') }}</text>
@@ -93,7 +93,7 @@
 					<view class="vp-card-foot">
 						<view :class="['vp-chip', card.primary && 'is-primary']" @tap="goVipCenter">
 							<text class="vp-chip-text">{{ card.action }}</text>
-							<uni-icons type="right" size="10" color="#E91920"></uni-icons>
+							<uni-icons type="right" size="10" color="#19E978"></uni-icons>
 						</view>
 					</view>
 				</view>
@@ -364,7 +364,7 @@
 
 <style>
 	page {
-		background: #101621;
+		background: #13181E;
 	}
 </style>
 
@@ -384,7 +384,7 @@
 
 	/* =====================================================================
 	 * VIP 活动详情（参考 AFUN「Club VIP」）
-	 *   绿系：#E91920 亮绿 / #0F1F3A 深墨绿 / 金额黄橙渐变
+	 *   绿系：#19E978 亮绿 / #0E3B2B 深墨绿 / 金额黄橙渐变
 	 *   骨架：光带主视觉 → 等级胶囊切换 → 一类奖金一张卡 → 规则
 	 * ===================================================================== */
 
@@ -393,14 +393,14 @@
 		min-height: var(--real-vh, 100%);
 		overflow: hidden;
 		color: #E8E8EB;
-		background: #101621;
-		--vp-green: #E91920;
-		--vp-green-dim: rgba(233, 25, 32, 0.16);
-		--vp-green-deep: #0F1F3A;
+		background: #13181E;
+		--vp-green: #19E978;
+		--vp-green-dim: rgba(25, 233, 120, 0.16);
+		--vp-green-deep: #0E3B2B;
 		--vp-ink: #B3B8C1;
-		--vp-card-top: #1A283D;
-		--vp-card-bottom: #131B29;
-		--vp-chip: #3E3738;
+		--vp-card-top: #252B32;
+		--vp-card-bottom: #191E23;
+		--vp-chip: #343B41;
 	}
 
 	.page-bg {
@@ -408,9 +408,9 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(120% 46% at 50% 0%, rgba(233, 25, 32, 0.07) 0%, transparent 62%),
-			radial-gradient(80% 40% at 100% 26%, rgba(233, 25, 32, 0.05) 0%, transparent 70%),
-			linear-gradient(180deg, #101824 0%, #101621 40%, #0D131C 100%);
+			radial-gradient(120% 46% at 50% 0%, rgba(25, 233, 120, 0.07) 0%, transparent 62%),
+			radial-gradient(80% 40% at 100% 26%, rgba(25, 233, 120, 0.05) 0%, transparent 70%),
+			linear-gradient(180deg, #141A20 0%, #13181E 40%, #10141A 100%);
 		pointer-events: none;
 	}
 
@@ -428,7 +428,7 @@
 		box-sizing: border-box;
 		height: calc(118rpx + env(safe-area-inset-top));
 		padding: calc(22rpx + env(safe-area-inset-top)) 24rpx 18rpx;
-		background: linear-gradient(180deg, rgba(16, 22, 33, 0.98), rgba(16, 22, 33, 0.86));
+		background: linear-gradient(180deg, rgba(19, 24, 30, 0.98), rgba(19, 24, 30, 0.86));
 		backdrop-filter: blur(14px);
 	}
 
@@ -497,8 +497,8 @@
 		border-radius: 16rpx;
 		/* pc_info_bg 是 2400×530 的深绿光带，放大裁切后仍是无接缝的抽象光，用 cover 安全 */
 		background:
-			linear-gradient(90deg, rgba(10, 13, 18, 0.72) 0%, rgba(10, 13, 18, 0.1) 58%, rgba(10, 13, 18, 0) 100%),
-			#0F0D0D url('/static/home/vip/pc_info_bg.avif') center right / cover no-repeat;
+			linear-gradient(90deg, rgba(10, 14, 18, 0.72) 0%, rgba(10, 14, 18, 0.1) 58%, rgba(10, 14, 18, 0) 100%),
+			#0B110E url('/static/home/vip/pc_info_bg.avif') center right / cover no-repeat;
 	}
 
 	.vp-hero-copy {
@@ -566,7 +566,7 @@
 		width: 250rpx;
 		height: 52rpx;
 		border-radius: 50%;
-		background: radial-gradient(50% 50% at 50% 50%, rgba(233, 25, 32, 0.42) 0%, rgba(233, 25, 32, 0.13) 54%, rgba(233, 25, 32, 0) 100%);
+		background: radial-gradient(50% 50% at 50% 50%, rgba(25, 233, 120, 0.42) 0%, rgba(25, 233, 120, 0.13) 54%, rgba(25, 233, 120, 0) 100%);
 		filter: blur(2rpx);
 	}
 
@@ -578,7 +578,7 @@
 		width: 180rpx;
 		height: 40rpx;
 		border-radius: 50%;
-		background: radial-gradient(50% 50% at 50% 50%, rgba(5, 7, 9, 0.55) 0%, rgba(5, 7, 9, 0.22) 48%, rgba(5, 7, 9, 0) 100%);
+		background: radial-gradient(50% 50% at 50% 50%, rgba(2, 12, 8, 0.55) 0%, rgba(2, 12, 8, 0.22) 48%, rgba(2, 12, 8, 0) 100%);
 	}
 
 	/* 宝箱：inviteBoxGift（绿盒 + 金丝带）原图四周留白大（左右各约 26%、下方留 25%），
@@ -604,8 +604,8 @@
 		inset: 0;
 		z-index: 3;
 		background:
-			radial-gradient(48% 54% at 67% 50%, rgba(18, 38, 70, 0.2) 0%, rgba(18, 38, 70, 0.07) 56%, rgba(18, 38, 70, 0) 82%),
-			radial-gradient(62% 56% at 57% 94%, rgba(233, 25, 32, 0.16) 0%, rgba(233, 25, 32, 0.05) 50%, rgba(233, 25, 32, 0) 82%);
+			radial-gradient(48% 54% at 67% 50%, rgba(14, 74, 50, 0.2) 0%, rgba(14, 74, 50, 0.07) 56%, rgba(14, 74, 50, 0) 82%),
+			radial-gradient(62% 56% at 57% 94%, rgba(25, 233, 120, 0.16) 0%, rgba(25, 233, 120, 0.05) 50%, rgba(25, 233, 120, 0) 82%);
 		pointer-events: none;
 	}
 
@@ -634,7 +634,7 @@
 		min-width: 100%;
 		padding: 4rpx;
 		border-radius: 38rpx;
-		background: #2A2425;
+		background: #22272C;
 	}
 
 	.vp-tab {
@@ -659,8 +659,8 @@
 	}
 
 	.vp-tab.is-active {
-		background: linear-gradient(180deg, rgba(233, 25, 32, 0.2) 0%, rgba(233, 25, 32, 0.1) 100%);
-		box-shadow: inset 0 0 0 1rpx rgba(233, 25, 32, 0.24);
+		background: linear-gradient(180deg, rgba(25, 233, 120, 0.2) 0%, rgba(25, 233, 120, 0.1) 100%);
+		box-shadow: inset 0 0 0 1rpx rgba(25, 233, 120, 0.24);
 	}
 
 	.vp-tab.is-active .vp-tab-text {
@@ -672,7 +672,7 @@
 		height: 8rpx;
 		border-radius: 50%;
 		background: var(--vp-green);
-		box-shadow: 0 0 10rpx 2rpx rgba(233, 25, 32, 0.7);
+		box-shadow: 0 0 10rpx 2rpx rgba(25, 233, 120, 0.7);
 	}
 
 	.vp-tabs-skeleton {
@@ -809,8 +809,8 @@
 	}
 
 	.vp-chip.is-primary {
-		background: linear-gradient(180deg, rgba(233, 25, 32, 0.22) 0%, rgba(233, 25, 32, 0.12) 100%);
-		box-shadow: inset 0 0 0 1rpx rgba(233, 25, 32, 0.4);
+		background: linear-gradient(180deg, rgba(25, 233, 120, 0.22) 0%, rgba(25, 233, 120, 0.12) 100%);
+		box-shadow: inset 0 0 0 1rpx rgba(25, 233, 120, 0.4);
 	}
 
 	.vp-chip.is-primary .vp-chip-text {
@@ -837,7 +837,7 @@
 		height: 8rpx;
 		margin-top: 12rpx;
 		border-radius: 50%;
-		background: rgba(233, 25, 32, 0.7);
+		background: rgba(25, 233, 120, 0.7);
 	}
 
 	.vp-rule-text {
@@ -895,7 +895,7 @@
 		width: 100%;
 		padding: 18rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
 		border-radius: 28rpx 28rpx 0 0;
-		background: linear-gradient(180deg, #19263B 0%, #131B29 100%);
+		background: linear-gradient(180deg, #232A31 0%, #191E23 100%);
 		animation: vp-slide-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
@@ -929,11 +929,11 @@
 		height: 88rpx;
 		margin-top: 32rpx;
 		border-radius: 16rpx;
-		background: linear-gradient(180deg, #EB262D 0%, #E91920 100%);
+		background: linear-gradient(180deg, #20F183 0%, #19E978 100%);
 	}
 
 	.vp-sheet-btn-text {
-		color: #0D1420;
+		color: #0B221A;
 		font-size: 29rpx;
 		font-weight: 700;
 	}

@@ -51,7 +51,7 @@
 
 				<view v-else class="empty-card">
 					<view class="empty-icon">
-						<uni-icons type="home" size="28" color="#8190A8"></uni-icons>
+						<uni-icons type="home" size="28" color="#8DAEC5"></uni-icons>
 					</view>
 					<text class="empty-title">{{ $t('paymentMethods.emptyTitle') }}</text>
 					<text class="empty-desc">{{ $t('paymentMethods.emptyDesc') }}</text>
@@ -66,7 +66,7 @@
 				</view>
 
 				<view class="notice-card">
-					<uni-icons type="info" size="22" color="#8190A8"></uni-icons>
+					<uni-icons type="info" size="22" color="#8DAEC5"></uni-icons>
 					<text>{{ $t('paymentMethods.tip') }}</text>
 				</view>
 			</view>
@@ -94,7 +94,7 @@
 							<view v-if="bankDropdownVisible" class="bank-dropdown">
 								<view v-for="item in bankList" :key="item.id" :class="['bank-option', { active: selectedBankId === item.id }]" @tap="selectBank(item)">
 									<text>{{ item.bankName }}</text>
-									<uni-icons v-if="selectedBankId === item.id" type="checkmarkempty" size="16" color="#93A0B5"></uni-icons>
+									<uni-icons v-if="selectedBankId === item.id" type="checkmarkempty" size="16" color="#97CFDA"></uni-icons>
 								</view>
 								<view v-if="!bankList.length" class="bank-option is-empty"><text>{{ $t('paymentMethods.bankEmpty') }}</text></view>
 							</view>
@@ -131,7 +131,7 @@
 				<view class="pin-handle"></view>
 				<view class="pin-head">
 					<view class="pin-icon">
-						<uni-icons type="locked" size="26" color="#93A0B5"></uni-icons>
+						<uni-icons type="locked" size="26" color="#97CFDA"></uni-icons>
 					</view>
 					<button class="pin-close" @tap="closeSafePasswordModal">
 						<uni-icons type="closeempty" size="20" color="rgba(var(--th-tx-rgb), 0.72)"></uni-icons>
@@ -482,7 +482,7 @@
 					title: this.$t('paymentMethods.deleteTitle'),
 					content: this.$t('paymentMethods.deleteContent'),
 					confirmText: this.$t('paymentMethods.deleteConfirm'),
-					confirmColor: '#F3666B',
+					confirmColor: '#ff5a5f',
 					success: (res) => {
 						if (!res.confirm) return
 						const deletedDefault = this.accounts.some((item) => item.id === id && item.isDefault)
@@ -611,8 +611,8 @@
 	.bank-card,
 	.empty-card {
 		border-radius: 20rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.28);
-		background: rgba(14, 12, 12, 0.96);
+		border: 1rpx solid rgba(63,145,204, 0.28);
+		background: rgba(8,18,18, 0.96);
 		box-shadow: none;
 	}
 
@@ -643,8 +643,8 @@
 		align-items: center;
 		justify-content: center;
 		border-radius: 16rpx;
-		background: rgba(217, 42, 48, 0.14);
-		color: #8190A8;
+		background: rgba(63,145,204, 0.14);
+		color: #8DAEC5;
 	}
 
 	.bank-icon {
@@ -765,14 +765,14 @@
 		margin-top: 18rpx;
 		font-size: 30rpx;
 		font-weight: 900;
-		color: #8190A8;
+		color: #8DAEC5;
 	}
 
 	.empty-desc {
 		margin-top: 8rpx;
 		font-size: 24rpx;
 		font-weight: 700;
-		color: #867B7D;
+		color: #76828B;
 	}
 
 	.add-card-wrap {
@@ -818,7 +818,7 @@
 
 	.card-count-chip.is-full {
 		background: rgba(var(--th-danger-3-rgb), 0.14);
-		color: #EC8D90;
+		color: #ff7a8d;
 	}
 
 	.notice-card {
@@ -852,10 +852,10 @@
 		box-sizing: border-box;
 		/* 对齐首页：去掉  图片花边，原 24rpx border 的内缩改用 padding */
 		padding: 24rpx;
-		border: 1px solid rgba(122, 138, 164, 0.22);
+		border: 1px solid rgba(120,171,207, 0.22);
 		border-radius: 20px;
-		background-color: #0F1C32;
-		background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
+		background-color: #131C2E;
+		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
 		overflow: visible;
 		animation: safeModalIn 200ms ease-out;
@@ -1147,7 +1147,7 @@
 
 	.bank-option.is-empty {
 		justify-content: center;
-		color: rgba(140, 151, 168, 0.66);
+		color: rgba(154,174,194, 0.66);
 	}
 
 	.default-switch-row {
@@ -1236,8 +1236,8 @@
 	}
 
 	.safe-password-input.is-error {
-		border-color: rgba(243, 103, 108, 0.78);
-		background: rgba(243, 103, 108, 0.07);
+		border-color: rgba(255,91,111, 0.78);
+		background: rgba(255,91,111, 0.07);
 	}
 
 	.safe-password-hint-card {

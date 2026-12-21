@@ -31,7 +31,7 @@
 				<!-- 余额条 -->
 				<view class="rc-card rc-balance">
 					<view class="rc-bal-left">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#E54147" stroke-width="2" stroke-linecap="round">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#57D6FF" stroke-width="2" stroke-linecap="round">
 							<rect x="2" y="5" width="20" height="14" rx="2"></rect>
 							<line x1="2" y1="10" x2="22" y2="10"></line>
 						</svg>
@@ -96,7 +96,7 @@
 						<view class="rc-sec-right">
 							<text class="rc-instant">{{ $t('recharge.instant') }}</text>
 							<button :class="['rc-refresh', { 'is-spinning': channelsLoading }]" @tap="loadChannels">
-								<uni-icons type="refreshempty" size="16" color="#93A5C1"></uni-icons>
+								<uni-icons type="refreshempty" size="16" color="#7DDDFF"></uni-icons>
 							</button>
 						</view>
 					</view>
@@ -631,18 +631,18 @@
 
 	/*
 	 * 充值页：午夜蓝 / 冰蓝主题
-	 * 背景 #090D13 + 右上冰蓝光斑；卡片 #162C4E→#0E1B30 磨砂渐变 + 1px 冰蓝描边 + 顶部内高光；
+	 * 背景 #080B14 + 右上冰蓝光斑；卡片 #1B2C49→#04193A 磨砂渐变 + 1px 冰蓝描边 + 顶部内高光；
 	 * 冰蓝只用在金额、选中态和主按钮上。尺寸统一 px（不随视口膨胀）。
 	 * 注意：不设 max-width，PC 端手机框（56vh）里必须铺满，否则两侧留白看似「只有半边」。
 	 */
 	.rc-page {
-		--rc-gold-light: #E6BE6A;
-		--rc-gold: #E54147;
-		--rc-gold-dark: #D92A30;
-		--rc-gold-dim: rgba(229, 65, 71, 0.16);
+		--rc-gold-light: #A6EEFF;
+		--rc-gold: #57D6FF;
+		--rc-gold-dark: #3F91CC;
+		--rc-gold-dim: rgba(87,214,255, 0.16);
 		--rc-tx: #E8F4FF;
-		--rc-gray: #9BA7BA;
-		--rc-muted: #6B7A91;
+		--rc-gray: #9DD5E1;
+		--rc-muted: #7791AE;
 		position: relative;
 		box-sizing: border-box;
 		display: flex;
@@ -653,7 +653,7 @@
 		margin: 0 auto;
 		overflow: hidden;
 		color: var(--rc-tx);
-		background: #090D13;
+		background: #080B14;
 	}
 
 	.rc-bg {
@@ -662,10 +662,10 @@
 		inset: 0;
 		z-index: 0;
 		pointer-events: none;
-		background-color: #090D13;
+		background-color: #080B14;
 		background-image:
-			radial-gradient(circle at 80% 10%, rgba(229, 65, 71, 0.16) 0%, transparent 42%),
-			linear-gradient(180deg, #0E1B30 0%, #090D13 38%);
+			radial-gradient(circle at 80% 10%, rgba(87,214,255, 0.16) 0%, transparent 42%),
+			linear-gradient(180deg, #04193A 0%, #080B14 38%);
 	}
 
 	/* ── 顶部栏 ── */
@@ -679,8 +679,8 @@
 		gap: 12px;
 		box-sizing: border-box;
 		padding: calc(var(--status-bar-height, 0px) + 12px) 16px 12px;
-		border-bottom: 1px solid rgba(147, 165, 193, 0.14);
-		background: rgba(9, 15, 25, 0.86);
+		border-bottom: 1px solid rgba(125,221,255, 0.14);
+		background: rgba(0,16,34, 0.86);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 	}
@@ -700,15 +700,15 @@
 		flex: none;
 		width: 36px;
 		height: 36px;
-		border: 1px solid rgba(147, 165, 193, 0.14);
+		border: 1px solid rgba(125,221,255, 0.14);
 		border-radius: 50%;
-		background: linear-gradient(180deg, #162C4E 0%, #0E1B30 100%);
-		box-shadow: inset 0 1px 0 rgba(230, 190, 106, 0.28);
+		background: linear-gradient(180deg, #1B2C49 0%, #04193A 100%);
+		box-shadow: inset 0 1px 0 rgba(167,239,253, 0.28);
 		color: var(--rc-tx);
 	}
 
 	.rc-circle:active {
-		background: linear-gradient(180deg, #112544 0%, #11223E 100%);
+		background: linear-gradient(180deg, #22385C 0%, #13243C 100%);
 	}
 
 	.rc-dot {
@@ -718,8 +718,8 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: #FF6B3D;
-		box-shadow: 0 0 0 2px #0E1B30;
+		background: #FF6B6B;
+		box-shadow: 0 0 0 2px #04193A;
 	}
 
 	.rc-head {
@@ -763,11 +763,11 @@
 		position: relative;
 		box-sizing: border-box;
 		overflow: hidden;
-		border: 1px solid rgba(147, 165, 193, 0.14);
-		background: linear-gradient(180deg, #162C4E 0%, #0E1B30 100%);
+		border: 1px solid rgba(125,221,255, 0.14);
+		background: linear-gradient(180deg, #1B2C49 0%, #04193A 100%);
 		box-shadow:
-			inset 0 1px 0 rgba(230, 190, 106, 0.32),
-			0 8px 20px rgba(8, 10, 14, 0.52);
+			inset 0 1px 0 rgba(167,239,253, 0.32),
+			0 8px 20px rgba(0,18,22, 0.52);
 	}
 
 	/* ── 余额条 ── */
@@ -837,14 +837,14 @@
 		box-sizing: border-box;
 		margin-bottom: 14px;
 		padding: 10px 14px;
-		border: 1px solid rgba(147, 165, 193, 0.16);
+		border: 1px solid rgba(125,221,255, 0.16);
 		border-radius: 12px;
-		background: rgba(8, 10, 14, 0.36);
+		background: rgba(0,18,22, 0.36);
 		transition: border-color 0.2s;
 	}
 
 	.rc-well:focus-within {
-		border-color: rgba(229, 65, 71, 0.7);
+		border-color: rgba(87,214,255, 0.7);
 	}
 
 	.rc-cur {
@@ -871,7 +871,7 @@
 	}
 
 	.rc-input-ph {
-		color: #657288;
+		color: #6E89A8;
 		font-weight: 800;
 	}
 
@@ -883,7 +883,7 @@
 		width: 24px;
 		height: 24px;
 		border-radius: 50%;
-		background: rgba(147, 165, 193, 0.16);
+		background: rgba(125,221,255, 0.16);
 		color: var(--rc-gray);
 	}
 
@@ -900,10 +900,10 @@
 		align-items: center;
 		justify-content: center;
 		height: 44px;
-		border: 1px solid rgba(147, 165, 193, 0.14);
+		border: 1px solid rgba(125,221,255, 0.14);
 		border-radius: 11px;
-		background: linear-gradient(180deg, #183158 0%, #11223E 100%);
-		box-shadow: inset 0 1px 0 rgba(147, 165, 193, 0.18);
+		background: linear-gradient(180deg, #1E3152 0%, #13243C 100%);
+		box-shadow: inset 0 1px 0 rgba(125,221,255, 0.18);
 		color: var(--rc-tx);
 		font-size: 14px;
 		font-weight: 700;
@@ -911,12 +911,12 @@
 	}
 
 	.rc-preset.active {
-		border-color: rgba(230, 190, 106, 0.6);
-		background: linear-gradient(180deg, #F2B93B 0%, #D92A30 100%);
+		border-color: rgba(120, 190, 225, 0.42);
+		background: linear-gradient(180deg, #3C86B8 0%, #1B4C77 100%);
 		box-shadow:
-			inset 0 1px 0 rgba(229, 220, 203, 0.75),
-			0 4px 12px rgba(229, 65, 71, 0.34);
-		color: #0B121E;
+			inset 0 1px 0 rgba(217,244,255, 0.75),
+			0 4px 12px rgba(87,214,255, 0.34);
+		color: #FFFFFF;
 	}
 
 	.rc-badge {
@@ -925,7 +925,7 @@
 		right: -1px;
 		padding: 1px 5px;
 		border-radius: 0 10px 0 7px;
-		background: rgba(229, 65, 71, 0.30);
+		background: rgba(87,214,255, 0.30);
 		color: var(--rc-gold-light);
 		font-size: 9.5px;
 		font-weight: 800;
@@ -933,8 +933,8 @@
 	}
 
 	.rc-preset.active .rc-badge {
-		background: rgba(11, 18, 30, 0.18);
-		color: #0B121E;
+		background: rgba(6,20,35, 0.18);
+		color: #FFFFFF;
 	}
 
 	/* ── 不参与充值活动（整行开关，勾选态 = 高亮描边 + 右侧对勾） ── */
@@ -947,9 +947,9 @@
 		height: 44px;
 		margin-top: 12px;
 		padding: 0 14px;
-		border: 1px solid rgba(147, 165, 193, 0.14);
+		border: 1px solid rgba(125,221,255, 0.14);
 		border-radius: 11px;
-		background: rgba(8, 10, 14, 0.36);
+		background: rgba(0,18,22, 0.36);
 		color: var(--rc-gray);
 		font-size: 13px;
 		font-weight: 600;
@@ -957,8 +957,8 @@
 	}
 
 	.rc-skip.is-on {
-		border-color: rgba(229, 65, 71, 0.6);
-		background: rgba(229, 65, 71, 0.12);
+		border-color: rgba(87,214,255, 0.6);
+		background: rgba(87,214,255, 0.12);
 		color: var(--rc-tx);
 	}
 
@@ -975,15 +975,15 @@
 
 	.rc-skip.is-on .rc-skip-box {
 		border-color: var(--rc-gold);
-		background: linear-gradient(180deg, #F2B93B 0%, #D92A30 100%);
+		background: linear-gradient(180deg, #3C86B8 0%, #1B4C77 100%);
 	}
 
 	.rc-skip-check {
 		width: 9px;
 		height: 5px;
 		margin-top: -2px;
-		border-left: 2px solid #0B121E;
-		border-bottom: 2px solid #0B121E;
+		border-left: 2px solid #FFFFFF;
+		border-bottom: 2px solid #FFFFFF;
 		transform: rotate(-45deg);
 	}
 
@@ -1048,7 +1048,7 @@
 	}
 
 	.rc-channel.selected {
-		border-color: rgba(229, 65, 71, 0.6);
+		border-color: rgba(87,214,255, 0.6);
 	}
 
 	.rc-ch-ico {
@@ -1058,9 +1058,9 @@
 		flex: none;
 		width: 40px;
 		height: 40px;
-		border: 1px solid rgba(229, 65, 71, 0.34);
+		border: 1px solid rgba(87,214,255, 0.34);
 		border-radius: 11px;
-		background: rgba(8, 10, 14, 0.32);
+		background: rgba(0,18,22, 0.32);
 		color: var(--rc-gold);
 	}
 
@@ -1142,9 +1142,9 @@
 		flex: none;
 		width: 36px;
 		height: 36px;
-		border: 1px solid rgba(229, 65, 71, 0.30);
+		border: 1px solid rgba(87,214,255, 0.30);
 		border-radius: 10px;
-		background: rgba(229, 65, 71, 0.18);
+		background: rgba(87,214,255, 0.18);
 		color: var(--rc-gold-light);
 	}
 
@@ -1174,8 +1174,8 @@
 		flex-shrink: 0;
 		box-sizing: border-box;
 		padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-		border-top: 1px solid rgba(147, 165, 193, 0.16);
-		background: rgba(9, 15, 25, 0.92);
+		border-top: 1px solid rgba(125,221,255, 0.16);
+		background: rgba(0,16,34, 0.92);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 	}
@@ -1187,13 +1187,13 @@
 		gap: 8px;
 		width: 100%;
 		height: 46px;
-		border: 1px solid rgba(230, 190, 106, 0.55);
+		border: 1px solid rgba(120, 190, 225, 0.38);
 		border-radius: 12px;
-		background: linear-gradient(180deg, #F2B93B 0%, #D92A30 100%);
+		background: linear-gradient(180deg, #3C86B8 0%, #1B4C77 100%);
 		box-shadow:
-			inset 0 1px 0 rgba(229, 220, 203, 0.7),
-			0 6px 16px rgba(8, 10, 14, 0.45);
-		color: #0B121E;
+			inset 0 1px 0 rgba(217,244,255, 0.7),
+			0 6px 16px rgba(0,18,22, 0.45);
+		color: #FFFFFF;
 		font-size: 15px;
 		font-weight: 800;
 	}
@@ -1210,8 +1210,8 @@
 	.rc-spinner {
 		width: 14px;
 		height: 14px;
-		border: 2px solid rgba(11, 18, 30, 0.25);
-		border-top-color: #0B121E;
+		border: 2px solid rgba(6,20,35, 0.25);
+		border-top-color: #FFFFFF;
 		border-radius: 50%;
 		animation: rcSpin 0.7s linear infinite;
 	}
@@ -1232,7 +1232,7 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		background: rgba(8, 10, 14, 0.72);
+		background: rgba(0,18,22, 0.72);
 	}
 
 	.rc-pay {
@@ -1244,10 +1244,10 @@
 		max-height: 86vh;
 		flex-direction: column;
 		overflow: hidden;
-		border-top: 1px solid rgba(147, 165, 193, 0.16);
+		border-top: 1px solid rgba(125,221,255, 0.16);
 		border-radius: 18px 18px 0 0;
-		background: #0E1B30;
-		box-shadow: 0 -20px 50px rgba(8, 10, 14, 0.55);
+		background: #04193A;
+		box-shadow: 0 -20px 50px rgba(0,18,22, 0.55);
 	}
 
 	.rc-pay-head {
@@ -1257,7 +1257,7 @@
 		gap: 12px;
 		flex-shrink: 0;
 		padding: 14px 16px;
-		border-bottom: 1px solid rgba(147, 165, 193, 0.14);
+		border-bottom: 1px solid rgba(125,221,255, 0.14);
 	}
 
 	.rc-pay-copy {
@@ -1286,7 +1286,7 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		background: rgba(147, 165, 193, 0.16);
+		background: rgba(125,221,255, 0.16);
 		color: var(--rc-tx);
 	}
 
@@ -1310,8 +1310,8 @@
 		gap: 10px;
 		flex-shrink: 0;
 		padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-		border-top: 1px solid rgba(147, 165, 193, 0.14);
-		background: #0E1B30;
+		border-top: 1px solid rgba(125,221,255, 0.14);
+		background: #04193A;
 	}
 
 	/* 电脑端：把「贴底整屏」换成「居中大窗」。收银台（starpago / global-payment）都是整页应用，
@@ -1327,9 +1327,9 @@
 		height: min(880px, calc(100vh - 48px));
 		max-width: 1040px;
 		max-height: calc(100vh - 48px);
-		border: 1px solid rgba(147, 165, 193, 0.16);
+		border: 1px solid rgba(125,221,255, 0.16);
 		border-radius: 16px;
-		box-shadow: 0 28px 70px rgba(8, 10, 14, 0.6);
+		box-shadow: 0 28px 70px rgba(0,18,22, 0.6);
 	}
 
 	/* 大窗里两个按钮别各拉半个屏宽：靠右排列，给固定最小宽度 */
@@ -1357,14 +1357,14 @@
 	}
 
 	.rc-pay-btn.secondary {
-		border: 1px solid rgba(230, 190, 106, 0.32);
-		color: rgba(239, 225, 191, 0.9);
+		border: 1px solid rgba(120, 190, 225, 0.24);
+		color: rgba(216,233,255, 0.9);
 	}
 
 	.rc-pay-btn.primary {
-		border: 1px solid rgba(230, 190, 106, 0.55);
-		background: linear-gradient(180deg, #F2B93B 0%, #D92A30 100%);
-		color: #0B121E;
+		border: 1px solid rgba(120, 190, 225, 0.38);
+		background: linear-gradient(180deg, #3C86B8 0%, #1B4C77 100%);
+		color: #FFFFFF;
 	}
 
 	/* ── 底部弹层模式（首页 / 我的 / 游戏内就地弹出，不跳整页） ── */
@@ -1374,10 +1374,10 @@
 		height: auto;
 		max-height: 88vh;
 		border-radius: 22px 22px 0 0;
-		background: #0D1523;
+		background: #06162A;
 		background-image:
-			radial-gradient(circle at 80% 0%, rgba(229, 65, 71, 0.14) 0%, transparent 46%),
-			linear-gradient(180deg, #142745 0%, #0D1523 30%);
+			radial-gradient(circle at 80% 0%, rgba(87,214,255, 0.14) 0%, transparent 46%),
+			linear-gradient(180deg, #152644 0%, #06162A 30%);
 	}
 
 	.rc-grab {
@@ -1392,13 +1392,13 @@
 		width: 38px;
 		height: 4px;
 		border-radius: 2px;
-		background: rgba(230, 190, 106, 0.38);
+		background: rgba(167,239,253, 0.38);
 	}
 
 	.rc-page.is-sheet .rc-topbar {
 		/* 弹层里不再需要状态栏留白，去掉吸顶磨砂，改成面板内的普通标题栏 */
 		padding: 8px 16px 12px;
-		border-bottom: 1px solid rgba(147, 165, 193, 0.12);
+		border-bottom: 1px solid rgba(125,221,255, 0.12);
 		background: transparent;
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
@@ -1412,7 +1412,7 @@
 		right: 0;
 		bottom: -14px;
 		height: 14px;
-		background: linear-gradient(180deg, rgba(20, 39, 69, 0.96) 0%, rgba(20, 39, 69, 0) 100%);
+		background: linear-gradient(180deg, rgba(21,38,68, 0.96) 0%, rgba(21,38,68, 0) 100%);
 		pointer-events: none;
 	}
 
@@ -1426,7 +1426,7 @@
 	}
 
 	.rc-page.is-sheet .rc-dock {
-		background: rgba(13, 21, 35, 0.94);
+		background: rgba(10,22,38, 0.94);
 	}
 
 </style>

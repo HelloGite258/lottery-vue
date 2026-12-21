@@ -95,20 +95,20 @@
 			     形态按参考抽屉做成「图标居中的长条」：文字删了（三格内容就写在 aria-label 里），
 			     收藏/历史的条数只在 >0 时冒角标，0 的时候保持干净的一排图标 -->
 			<!-- 三个图标共用一条钢蓝渐变：色标直接取抽屉字标 .drawer-brand-text 的那条
-			     （#D4C5AC → #8190A9 → #526179），所以图标和 OROV 字标是同一块金属 -->
+			     （#BBE6EE → #87AFCB → #5380A1），所以图标和 OROV 字标是同一块金属 -->
 			<svg class="drawer-game-grad" width="0" height="0" aria-hidden="true" focusable="false">
 				<linearGradient id="drawerGameGrad" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0%" stop-color="#D4C5AC"></stop>
-					<stop offset="45%" stop-color="#8190A9"></stop>
-					<stop offset="100%" stop-color="#526179"></stop>
+					<stop offset="0%" stop-color="#BBE6EE"></stop>
+					<stop offset="45%" stop-color="#87AFCB"></stop>
+					<stop offset="100%" stop-color="#5380A1"></stop>
 				</linearGradient>
 			</svg>
 
 			<view class="drawer-games">
 				<view
 					class="drawer-game-tile"
-					:aria-label="$t('home.lobby.catSlots')"
-					@tap="handleSimpleAction('', '/slot-games')"
+					:aria-label="$t('home.lobby.hotTab')"
+					@tap="goHotGames"
 				>
 					<svg class="drawer-game-ico" viewBox="0 0 24 24" aria-hidden="true">
 						<path fill="url(#drawerGameGrad)" d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248Z"></path>
@@ -215,7 +215,7 @@
 			     一律保留，要恢复只把下面这段的注释去掉即可。
 			<view v-if="socialChannels.length" class="drawer-social">
 				<view class="drawer-social-head">
-					<svg-icon name="handshake" :size="16" color="#D92A30" />
+					<svg-icon name="handshake" :size="16" color="#3F91CC" />
 					<text class="drawer-social-title">{{ $t('drawer.items.joinGroup') }}</text>
 				</view>
 				<view class="drawer-social-list">
@@ -440,16 +440,23 @@
 				for (let i = 0; i < candidates.length; i += 1) {
 					const info = candidates[i]
 					if (!info || typeof info !== 'object') continue
+					// 不再只看 id/playerId：后端 gameUser 回包可能缺这两个字段，
+					// 但有账号名/昵称/余额等任意资料就说明这是登录用户的资料，采纳它。
 					const id = info.id != null ? info.id : info.playerId
-					if ((id != null && id !== '') || String(info.nickname || '').trim()) return info
+					if (
+						(id != null && id !== '') ||
+						String(info.nickname || '').trim() ||
+						accountLabel(info) ||
+						Object.keys(info).length > 0
+					) return info
 				}
 				return {}
 			},
 			drawerLoggedIn() {
-				if (!(isLoggedIn(this.authSession) || isLoggedIn(getAuthSession()))) return false
-				const info = this.effectiveUserInfo
-				const id = info.id != null ? info.id : info.playerId
-				return id != null && id !== ''
+				// 与首页顶栏 isUserLoggedIn 同一口径：只看 token。
+				// 此前额外要求 effectiveUserInfo 里有 id/playerId，后端回包缺字段时
+				// 明明已登录却被判成游客，抽屉一直显示「登录/注册」。
+				return isLoggedIn(this.authSession) || isLoggedIn(getAuthSession())
 			},
 			userAvatar() {
 				return getUserAvatarPath(ensureUserAvatarIndex())
@@ -467,6 +474,8 @@
 			userSubtitle() {
 				const userInfo = this.effectiveUserInfo
 				if (this.userIdText) return `ID ${this.userIdText}`
+				// 已登录但后端没回 id 时，退到账号名，而不是再显示「登录查看账户信息」
+				if (this.drawerLoggedIn) return accountLabel(userInfo) || ''
 				return this.$t('drawer.user.guestTip')
 			},
 			userIdText() {
@@ -738,6 +747,12 @@
 					this.gameFavoriteCount = 0
 				}
 			},
+			// 火焰图标 → 全部游戏页并直接落在「热门」页签（对齐首页热门区 Ver todos）。
+			// 不带 hot=1 时 slot-games 默认选中第一个厂商，看起来像「跳到某品牌」，与图标语义不符。
+			goHotGames() {
+				this.closeDrawer()
+				navigateToWithProgress({ url: '/slot-games?hot=1' })
+			},
 			// 我的游戏库：?tab=history|favorite 决定落在哪个页签
 			goGameLibrary(tab) {
 				const key = tab === 'favorite' ? 'favorite' : 'history'
@@ -813,8 +828,8 @@
 		max-width: 550rpx;
 		padding: 36rpx 28rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(217, 42, 48, 0.26);
-		background: linear-gradient(180deg, rgba(11, 15, 22, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		border-right: 1rpx solid rgba(63,145,204, 0.26);
+		background: linear-gradient(180deg, rgba(14,16,19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
 		backdrop-filter: blur(18px);
 		-webkit-backdrop-filter: blur(18px);
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
@@ -827,7 +842,7 @@
 		z-index: auto;
 		box-sizing: border-box;
 		pointer-events: none;
-		background: radial-gradient(circle at 10% -6%, rgba(217, 42, 48, 0.14), transparent 46%);
+		background: radial-gradient(circle at 10% -6%, rgba(63,145,204, 0.14), transparent 46%);
 	}
 
 	.drawer-head,
@@ -899,7 +914,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #8190A8;
+		color: #8DAEC5;
 		font-size: 16px;
 		line-height: 1;
 	}
@@ -962,7 +977,7 @@
 		display: block;
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #747982;
+		color: #6C7E8A;
 		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: 0.5px;
@@ -975,7 +990,7 @@
 		box-sizing: border-box;
 		margin: 24rpx 0 8rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.28);
+		border: 1rpx solid rgba(63,145,204, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		backdrop-filter: blur(10px);
@@ -996,15 +1011,15 @@
 		flex-shrink: 0;
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(217, 42, 48, 0.45);
+		border: 2rpx solid rgba(63,145,204, 0.45);
 		border-radius: 50%;
-		background: rgba(217, 42, 48, 0.1);
+		background: rgba(63,145,204, 0.1);
 		overflow: hidden;
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #8E9FBB, #D92A30);
-		color: #11223E;
+		background: linear-gradient(135deg, #85DBEC, #3F91CC);
+		color: #13243C;
 		font-size: 38rpx;
 		font-weight: 900;
 	}
@@ -1041,7 +1056,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #0A111C;
+		color: #08111E;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1089,7 +1104,7 @@
 
 	.drawer-user-balance-cur {
 		margin-right: 0.18em;
-		color: #828893;
+		color: #788D9C;
 		font-size: 0.62em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1103,7 +1118,7 @@
 	}
 
 	.drawer-user-balance-dec {
-		color: #8190A8;
+		color: #8DAEC5;
 		font-size: 0.78em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1231,7 +1246,7 @@
 		margin: 0;
 		border: 0;
 		border-radius: 12rpx;
-		color: #080A0D;
+		color: #04110b;
 		font-size: 23rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1256,21 +1271,21 @@
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.5);
+		border: 1rpx solid rgba(63, 145, 204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #8D9FBB;
+		color: #82DDEF;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(223, 211, 191, 0.6);
+		border: 1rpx solid rgba(201, 245, 254, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
-		color: #11223E;
-		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
+			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
 	}
 
 	.wallet-icon {
@@ -1309,7 +1324,7 @@
 		gap: 12rpx;
 		min-height: 58rpx;
 		border-radius: 12rpx;
-		color: #D7CEBD;
+		color: #CFE9EE;
 	}
 
 	.drawer-menu-icon {
@@ -1319,7 +1334,7 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
-		color: #C56467;
+		color: #70B2E2;
 		font-size: 23rpx;
 		font-weight: 900;
 	}
@@ -1333,14 +1348,14 @@
 	}
 
 	.drawer-menu-meta {
-		color: rgba(143, 160, 188, 0.55);
+		color: rgba(130,224,242, 0.55);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
 
 	.drawer-menu-arrow {
 		flex-shrink: 0;
-		color: rgba(143, 160, 188, 0.5);
+		color: rgba(130,224,242, 0.5);
 		font-size: 34rpx;
 		line-height: 1;
 	}
@@ -1351,9 +1366,9 @@
 		max-width: 550rpx;
 		padding: 40rpx 30rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(217, 42, 48, 0.26);
-		background: linear-gradient(180deg, rgba(11, 15, 22, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
-		color: #D7CEBD;
+		border-right: 1rpx solid rgba(63,145,204, 0.26);
+		background: linear-gradient(180deg, rgba(14,16,19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		color: #CFE9EE;
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
 	}
 
@@ -1372,7 +1387,7 @@
 		height: 32px;
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #8190A8;
+		color: #8DAEC5;
 		font-size: 16px;
 	}
 
@@ -1382,7 +1397,7 @@
 		box-sizing: border-box;
 		margin: 20rpx 0 28rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.28);
+		border: 1rpx solid rgba(63,145,204, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35);
@@ -1391,13 +1406,13 @@
 	.drawer-avatar {
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(217, 42, 48, 0.45);
-		background: rgba(217, 42, 48, 0.1);
+		border: 2rpx solid rgba(63,145,204, 0.45);
+		background: rgba(63,145,204, 0.1);
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #8E9FBB, #D92A30);
-		color: #11223E;
+		background: linear-gradient(135deg, #85DBEC, #3F91CC);
+		color: #13243C;
 		font-size: 38rpx;
 	}
 
@@ -1423,7 +1438,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #0A111C;
+		color: #08111E;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1490,43 +1505,43 @@
 
 	.drawer-wallet-btn {
 		height: 64rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.5);
+		border: 1rpx solid rgba(63,145,204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #8D9FBB;
+		color: #82DDEF;
 		font-size: 23rpx;
 		font-weight: 850;
 	}
 
 	.drawer-wallet-btn.is-deposit {
-		border-color: rgba(223, 211, 191, 0.6);
-		background: linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
-		color: #11223E;
-		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
+		border-color: rgba(201,245,254, 0.6);
+		background: linear-gradient(135deg, #A6EEFF 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63,145,204, 0.35);
 	}
 
 	.drawer-wallet-btn.is-withdraw {
 		background: rgba(255, 255, 255, 0.05);
-		color: #8D9FBB;
+		color: #82DDEF;
 	}
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(217, 42, 48, 0.5);
+		border: 1rpx solid rgba(63, 145, 204, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #8D9FBB;
+		color: #82DDEF;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(223, 211, 191, 0.6);
+		border: 1rpx solid rgba(201, 245, 254, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
-		color: #11223E;
-		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
+			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
+		color: #13243C;
+		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
 	}
 
 	.drawer-section {
@@ -1538,7 +1553,7 @@
 	.drawer-section-title {
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #747982;
+		color: #6C7E8A;
 		font-size: 12px;
 		font-weight: 600;
 		text-transform: none;
@@ -1547,24 +1562,24 @@
 	.drawer-menu-row {
 		min-height: 70rpx;
 		border-radius: 12rpx;
-		color: #D7CEBD;
+		color: #CFE9EE;
 	}
 
 	.drawer-menu-icon {
 		width: 36rpx;
 		height: 36rpx;
-		color: #C56467;
+		color: #70B2E2;
 		font-size: 21rpx;
 	}
 
 	.drawer-menu-label {
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 14px;
 		font-weight: 400;
 	}
 
 	.drawer-menu-arrow {
-		color: #5F6268;
+		color: #5A656D;
 		font-size: 14px;
 	}
 
@@ -1594,7 +1609,7 @@
 		width: 17px;
 		height: 17px;
 		fill: none;
-		stroke: #8A909B;
+		stroke: #7F97A6;
 		stroke-width: 1.8;
 		stroke-linecap: round;
 	}
@@ -1602,7 +1617,7 @@
 	.drawer-search-text {
 		min-width: 0;
 		overflow: hidden;
-		color: #8A909B;
+		color: #7F97A6;
 		font-size: 13px;
 		line-height: 1;
 		text-overflow: ellipsis;
@@ -1628,7 +1643,7 @@
 		height: 40px;
 		border-radius: 11px;
 		/* 底色 / 图标色全部走主题变量，不再写死色值：
-		   之前那对 #2B2416 / #FBE3A8 是从参考截图（暖棕底的另一个站）采过来的，
+		   之前那对 #2B2416 / #EFD8B4 是从参考截图（暖棕底的另一个站）采过来的，
 		   跟本站的冰蓝主题不是同一色系；而且写死之后浅色主题切换也不会跟着变。
 		   现在用 --th-gold-rgb 通道叠层，色相与面板、VIP 徽章、按钮渐变完全同源。 */
 		background: rgba(var(--th-gold-rgb), 0.09);
@@ -1713,7 +1728,7 @@
 		height: 32px;
 		border-radius: 10px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #9FA6B1;
+		color: #99ABB7;
 	}
 
 	.drawer-entry-ico svg {
@@ -1735,7 +1750,7 @@
 	}
 
 	.drawer-entry-title {
-		color: #D7CEBD;
+		color: #CFE9EE;
 		font-size: 13px;
 		font-weight: 600;
 		line-height: 1.2;
@@ -1743,7 +1758,7 @@
 
 	.drawer-entry-sub {
 		overflow: hidden;
-		color: #747982;
+		color: #6C7E8A;
 		font-size: 11px;
 		line-height: 1.25;
 		text-overflow: ellipsis;
@@ -1753,7 +1768,7 @@
 	.drawer-entry-arrow {
 		margin-left: auto;
 		padding-left: 6px;
-		color: #5F6268;
+		color: #5A656D;
 		font-size: 17px;
 		line-height: 1;
 	}
@@ -1803,7 +1818,7 @@
 	}
 
 	.drawer-social-title {
-		color: #D92A30;
+		color: #3F91CC;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1892,7 +1907,7 @@
 	.drawer-tool-chevron {
 		width: 12px;
 		height: 12px;
-		color: #867B7D;
+		color: #76828B;
 	}
 
 	.drawer-tool-logout-ico {
@@ -1932,7 +1947,7 @@
 		padding: 26px 22px 22px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #0F1C32);
+		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #131C2E);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
 	}
 
@@ -1943,10 +1958,10 @@
 		width: 46px;
 		height: 46px;
 		margin-bottom: 14px;
-		border: 1px solid rgba(151, 165, 188, 0.28);
+		border: 1px solid rgba(201,138,138, 0.28);
 		border-radius: 50%;
-		background: rgba(151, 165, 188, 0.08);
-		color: #97A5BC;
+		background: rgba(201,138,138, 0.08);
+		color: #C98A8A;
 	}
 
 	.drawer-logout-ico svg {
@@ -1961,7 +1976,7 @@
 	}
 
 	.drawer-logout-title {
-		color: #E9E2D2;
+		color: #C6E8EF;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -1970,7 +1985,7 @@
 
 	.drawer-logout-desc {
 		margin-top: 10px;
-		color: #867B7D;
+		color: #76828B;
 		font-size: 13px;
 		font-weight: 400;
 		line-height: 1.55;
@@ -2012,12 +2027,12 @@
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-cancel {
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #E8D6A8 !important;
+		color: #B4D6DD !important;
 	}
 
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-confirm {
 		border: 0;
-		background: linear-gradient(135deg, #93A0B5, #5B697F);
+		background: linear-gradient(135deg, #97CFDA, #5F87A4);
 		color: #121213 !important;
 	}
 

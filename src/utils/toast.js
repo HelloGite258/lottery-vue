@@ -57,7 +57,7 @@ function ensureDomToastStyle() {
 			background-color: #0F1C32;
 			background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 			box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.45);
-			color: #D7CEBD;
+			color: #CFE9EE;
 			overflow: hidden;
 			animation: appToastIn 260ms cubic-bezier(0.21,1.02,0.73,1) both;
 		}
@@ -69,10 +69,10 @@ function ensureDomToastStyle() {
 			bottom: 9px;
 			width: 3px;
 			border-radius: 0 3px 3px 0;
-			background: linear-gradient(180deg, #5B697F, rgba(91, 105, 127, 0.35));
+			background: linear-gradient(180deg, #5F87A4, rgba(91, 105, 127, 0.35));
 		}
 		.app-global-toast-box.is-success::before {
-			background: linear-gradient(180deg, #8D9FBB, #5B697F);
+			background: linear-gradient(180deg, #8D9FBB, #5F87A4);
 		}
 		.app-global-toast-box.is-error::before {
 			background: linear-gradient(180deg, #DB9799, rgba(203, 87, 91, 0.45));
@@ -87,7 +87,7 @@ function ensureDomToastStyle() {
 			flex: 0 0 21px;
 			border-radius: 50%;
 			background: rgba(148, 161, 182, 0.12);
-			color: #94A1B6;
+			color: #A2C9D1;
 			font-size: 12px;
 			font-weight: 800;
 			line-height: 1;

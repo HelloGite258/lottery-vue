@@ -249,7 +249,7 @@
 		width: 11px;
 		height: 11px;
 		fill: none;
-		stroke: rgba(232, 214, 168, 0.5);
+		stroke: rgba(180, 214, 221, 0.5);
 		stroke-width: 2;
 		stroke-linecap: round;
 	}

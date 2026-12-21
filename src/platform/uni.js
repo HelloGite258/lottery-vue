@@ -177,7 +177,7 @@ function getSystemInfoSync() {
 		pixelRatio: window.devicePixelRatio || 1,
 		platform: /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : 'web',
 		system: ua,
-		language: navigator.language || 'es-MX',
+		language: navigator.language || 'en-US',
 		safeArea: {
 			left: 0,
 			right: width,
@@ -476,7 +476,7 @@ function showActionSheet(options = {}) {
 	// 同一时刻只保留一个选择层，避免连点叠加
 	if (actionSheetClose) actionSheetClose()
 
-	const itemColor = options.itemColor || '#D7CEBD'
+	const itemColor = options.itemColor || '#CFE9EE'
 	const cancelText = options.cancelText || 'Cancel'
 
 	const mask = document.createElement('div')
@@ -505,7 +505,7 @@ function showActionSheet(options = {}) {
 	const cancel = document.createElement('button')
 	cancel.type = 'button'
 	cancel.textContent = cancelText
-	cancel.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:15px 18px;border:0;border-radius:16px;background-color:#202024;color:#D7CEBD;font-size:15px;line-height:1.35;cursor:pointer;-webkit-appearance:none;'
+	cancel.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:15px 18px;border:0;border-radius:16px;background-color:#202024;color:#CFE9EE;font-size:15px;line-height:1.35;cursor:pointer;-webkit-appearance:none;'
 	cancel.addEventListener('click', (event) => {
 		event.stopPropagation()
 		finish(false)

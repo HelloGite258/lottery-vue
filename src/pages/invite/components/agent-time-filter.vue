@@ -21,7 +21,7 @@
 							v-if="value === index"
 							type="checkmarkempty"
 							size="18"
-							color="#8190A8"
+							color="#8DAEC5"
 						></uni-icons>
 					</view>
 				</view>
@@ -187,7 +187,7 @@
 
 	.tf-title {
 		display: block;
-		color: #E8D6A8;
+		color: #B4D6DD;
 		font-size: 15px;
 		font-weight: 700;
 		line-height: 1.3;

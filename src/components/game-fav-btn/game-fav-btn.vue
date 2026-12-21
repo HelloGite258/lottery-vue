@@ -3,7 +3,7 @@
 		<!-- 点收藏时的扩散圈：key 变化才会重播，所以用 burstSeq 当 key -->
 		<view v-if="bursting" :key="burstSeq" class="game-fav-burst"></view>
 		<svg v-if="active" viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
-			<path fill="#D5C5AA" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
+			<path fill="#C4DFE4" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
 		</svg>
 		<svg v-else viewBox="0 0 24 24" class="game-fav-icon" aria-hidden="true">
 			<path fill="none" stroke="#DCCFB9" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2l2.35 4.76 5.25.76-3.8 3.7.9 5.22L12 15.2l-4.7 2.44.9-5.22-3.8-3.7 5.25-.76L12 3.2z"/>
