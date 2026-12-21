@@ -7,21 +7,18 @@ import enUS from './locales/en-US.js'
 export const DEFAULT_LOCALE = 'en-US'
 export const LOCALE_STORAGE_KEY = 'app_locale'
 
-// 暂不对外提供的语言：只从选择列表里摘掉，语言包与加载器全部保留。
-// 中文只在本地开发时可见（npm run dev），打包出来的线上产物一律不提供。
-// 调试线上包时要临时看中文，把 HIDDEN_LOCALES 手动置空即可，其余代码不用动。
-const IS_PROD = process.env.NODE_ENV === 'production'
-const HIDDEN_LOCALES = IS_PROD ? ['zh-CN'] : []
+// 语言切换只保留尼日利亚市场需要的两种：英语 + 豪萨语。
+// 中文、西语从选择列表摘掉，语言包与加载器全部保留（随时可恢复），
+// 同时隐藏本地已存的选择，避免「选不到又回不去」的卡死状态。
+const HIDDEN_LOCALES = ['zh-CN', 'es-MX']
 
 function isHiddenLocale(locale) {
   return HIDDEN_LOCALES.indexOf(locale) > -1
 }
 
 export const localeOptions = [
-  { code: 'zh-CN', label: '中文' },
   { code: 'en-US', label: 'English' },
-  { code: 'ha-NG', label: 'Hausa' },
-  { code: 'es-MX', label: 'Español' }
+  { code: 'ha-NG', label: 'Hausa' }
 ].filter((option) => !isHiddenLocale(option.code))
 
 const localeLoaders = {
