@@ -38,31 +38,32 @@ export function getHomePopularGames() {
 
 /**
  * 获取品牌列表
- * GET /image/blist
+ * GET /image/blist2
  * 返回 { brandId, brandName, brandImg, brandIcon, gameCategoryList, isMaintain }
  * gameCategoryList: HomeGameViewBrandCategoryDto[] { categoryId, name, icon }
  */
 export function getGameBrandList() {
 	return request({
-		url: '/image/blist',
+		url: '/image/blist2',
 		method: 'GET',
 		silent: true
 	}).then(unwrapProResult)
 }
 
 /**
- * 根据品牌分类获取游戏列表
- * GET /image/ng2?brandId=&categoryId=
- * categoryId 可选；首页不传，全部游戏页可按分类传
- * @param {number|string} brandId
- * @param {number|string} [categoryId]
+ * 根据品牌获取游戏列表
+ * GET /image/ng?playType=
+ * 新后端：playType = 品牌名（大小写不敏感，如 pg / PP / jili / WG / askme），必填，缺失报 500。
+ * brandId、categoryId 传了也不生效（实测同 playType 下条数与内容完全一致），保留只为兼容旧调用。
+ * @param {string} playType 品牌名，取自 blist2 的 brandName
+ * @param {number|string} [categoryId] 已失效，后端忽略
  * @returns {Promise<Array>}
  */
-export function getBrandGameList(brandId, categoryId) {
-	const data = { brandId }
+export function getBrandGameList(playType, categoryId) {
+	const data = { playType: String(playType == null ? '' : playType).trim() }
 	if (categoryId != null && categoryId !== '') data.categoryId = categoryId
 	return request({
-		url: '/image/ng2',
+		url: '/image/ng',
 		method: 'GET',
 		data,
 		silent: true

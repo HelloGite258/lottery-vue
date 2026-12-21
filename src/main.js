@@ -145,42 +145,28 @@ if (!isShell) {
     .catch(() => {})
 }
 
-// ── 余额刷新 / 长连接 ────────
+// ── 余额刷新 ────────
 // 全局中奖弹窗（draw-notice）随 TRIS 投注一起下线，这里只保留与投注无关的常驻服务。
-// 聊天大厅已整体删除，长连接只服务余额刷新与在线客服会话。
 // 只在 iframe 业务窗启动，PC 外层壳不跑，避免双开
 if (!isShell) {
-  Promise.all([
-    import('@/utils/balance-refresher.js'),
-    import('@/utils/ws-client.js')
-  ]).then(([
-    { startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow },
-    { wsClient }
-  ]) => {
-    // 延后到首屏之后，避免和主包抢带宽
-    setTimeout(() => {
-      startBalanceRefresher({ immediate: true })
-    }, 800)
+  import('@/utils/balance-refresher.js')
+    .then(({ startBalanceRefresher, stopBalanceRefresher, refreshBalanceNow }) => {
+      // 延后到首屏之后，避免和主包抢带宽
+      setTimeout(() => {
+        startBalanceRefresher({ immediate: true })
+      }, 800)
 
-    wsClient.start()
-    wsClient.onStatus((st) => {
-      if (st.status === 'reconnected') {
-        refreshBalanceNow()
-      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          startBalanceRefresher({ immediate: false })
+          refreshBalanceNow()
+        } else {
+          stopBalanceRefresher()
+        }
+      })
+    }).catch((err) => {
+      console.warn('[boot] pollers failed to start', err)
     })
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        startBalanceRefresher({ immediate: false })
-        refreshBalanceNow()
-        wsClient.ensure()
-      } else {
-        stopBalanceRefresher()
-      }
-    })
-  }).catch((err) => {
-    console.warn('[boot] pollers failed to start', err)
-  })
 }
 }
 

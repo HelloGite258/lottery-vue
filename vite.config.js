@@ -170,7 +170,23 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true
+    host: true,
+    // 本地开发把 /api 转发到后端 801,请求变成同源,不再触发 CORS 预检。
+    // 后端 Access-Control-Allow-Headers 未放行 X-N / X-S / X-Device-Id / x-inv / x-sc,
+    // 直连跨域时浏览器会在 OPTIONS 阶段拦掉所有请求,故本地一律走代理。
+    // 不 rewrite:后端 context-path 就是 /api,原样透传即可。
+    proxy: {
+      '/api': {
+        target: 'http://localhost:801',
+        changeOrigin: true,
+        // 后端靠 Origin 头识别租户(代理/站点):缺 Origin 一律返回 1005 "Agent Info error!"。
+        // 走代理后是同源请求,浏览器对同源 GET 不发 Origin,必须在这里补上,
+        // 否则接口全部 1005。值 = 开发服务器地址,后端据此命中的就是原来跨域时那个租户。
+        headers: {
+          Origin: 'http://localhost:5173'
+        }
+      }
+    }
   },
   preview: {
     port: 4173,

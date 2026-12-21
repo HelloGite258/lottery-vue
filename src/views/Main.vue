@@ -23,9 +23,6 @@
       :route-enabled="true"
     />
 
-    <!-- 红包雨全局宿主：登录态 + 场次时间内 + 不在游戏/充值页 → 自动降红包雨 -->
-    <MoneyRainHost />
-
     <!-- 登录/注册就地底部弹出：首页等 tab 页点登录不再跳 /auth 整页 -->
     <AuthSheetHost />
 
@@ -39,7 +36,6 @@ import { homeMock } from '@/mock/home.js'
 import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 import { refreshGameBaseSet } from '@/store/app-store.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
-import MoneyRainHost from '@/components/money-rain/money-rain-host.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 import RechargeSheetHost from '@/components/recharge-sheet/recharge-sheet.vue'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
@@ -52,7 +48,6 @@ export default {
   name: 'MainShell',
   components: {
     AppTabbar,
-    MoneyRainHost,
     AuthSheetHost,
     RechargeSheetHost
   },

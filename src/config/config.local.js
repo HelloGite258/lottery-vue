@@ -3,17 +3,15 @@ const localConfig = {
   pageTitle: 'OROV',
   logo: '/static/logo/logo.png',
   logo_icon: '/static/logo/logo.png',
-  baseApiUrl: 'http://localhost:801/api',
-  imageBaseUrl: 'https://d3bs86mjgil1jw.cloudfront.net',
-  // WebSocket 推送服务(game-websocket)原生 WS 端点;留空 = 不启用 WS,全部走现有轮询
-  wsUrl: 'ws://localhost:803/api/ws',
+  // 走 vite 开发代理(见 vite.config.js 的 server.proxy),发同源相对路径 /api/xxx。
+  // 不能写成 http://localhost:801/api:跨域会触发 OPTIONS 预检,而后端
+  // Access-Control-Allow-Headers 没放行 X-N / X-S / X-Device-Id / x-inv / x-sc,
+  // 浏览器会直接拦掉请求(DevTools 全部红叉、无响应)。改绝对地址前先补后端白名单。
+  baseApiUrl: '/api',
+  imageBaseUrl: 'https://dk6cxmtlee9r4.cloudfront.net',
 
-  // 请求签名密钥,必须与后端 Nacos 的 sign.secret 完全一致;留空则不带签名头
-  signSecret: 'Om03FIH3/Bofi/24EcApAtYIFKDSU6IbuaeDp5UNDEpSS7B1ldDo9z1Kt+hjAnhZ',
-
-  // TRIS 官方开奖结果页（结果页顶部「Consultar」按钮跳转目标）。
-  // 放在配置里而不是写死在组件：官方站点改版换路径时只改这一处
-  officialResultsUrl: 'https://www.loterianacional.gob.mx/Tris/Resultados',
+  // 不配 signSecret:后端不校验请求签名,请求不带 X-T / X-N / X-S 头。
+  // 之后若要启用,在 siteConfig 补 signSecret 并填入与后端一致的密钥即可(sign.js 逻辑仍在)。
 }
 
 export default localConfig

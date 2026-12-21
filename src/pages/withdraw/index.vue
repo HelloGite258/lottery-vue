@@ -10,10 +10,6 @@
 				<text class="wd-title">{{ $t('withdraw.title') }}</text>
 				<text class="wd-sub">{{ $t('withdraw.desc') }}</text>
 			</view>
-			<view class="wd-support" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="20" color="#8DAEC5"></uni-icons>
-				<view v-if="customerChatUnread" class="wd-support-dot"></view>
-			</view>
 		</view>
 
 		<scroll-view scroll-y class="content-scroll" :show-scrollbar="false" @scrolltolower="handleScrollToLower">
@@ -292,7 +288,6 @@
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
 	import { getPlayerState, getTakeCardList, getWithdrawConfig, queryProcessingWithdrawOrder, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
-	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TASK_TYPE_LABEL_KEYS = {
 		1: 'withdraw.taskTypes.invite',
@@ -344,7 +339,6 @@
 				payPwdVisible: false,
 				payPasswordDigits: [],
 				payPwdError: '',
-				customerChatUnread: false,
 				submitting: false,
 				processingOrderVisible: false,
 				processingOrder: null,
@@ -454,7 +448,6 @@
 			this.bootWithdraw(false)
 		},
 		mounted() {
-			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			// 就地登录成功后重新拉提现卡/配置/余额（本页是独立路由，不会因整页跳转回来重挂载）
 			this.offAuthChanged = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
 				this.authSession = getAuthSession()
@@ -466,13 +459,9 @@
 			})
 		},
 		beforeUnmount() {
-			if (this.offCustomerUnread) this.offCustomerUnread()
 			if (this.offAuthChanged) this.offAuthChanged()
 		},
 		methods: {
-			openLiveChat() {
-				openCustomerChat()
-			},
 			bootWithdraw(full) {
 				this.authSession = getAuthSession()
 				// 提现卡、提现配置、处理中订单、玩家状态都没有 @PassToken

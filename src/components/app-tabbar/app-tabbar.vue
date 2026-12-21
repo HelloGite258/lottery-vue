@@ -24,8 +24,6 @@
 				:style="iconMaskStyle(item)"
 			></view>
 			<text class="nav-label">{{ item.labelKey ? $t(item.labelKey) : item.label }}</text>
-			<!-- 客服 tab 的未读小红点：玩家离开会话后客服回消息时亮起 -->
-			<view v-if="showBadge(item)" class="nav-badge" aria-hidden="true"></view>
 		</view>
 	</view>
 </template>
@@ -33,7 +31,6 @@
 <script>
 	import { getAppActiveTab, navigateAppTab, saveAppActiveTab } from '@/utils/tab-navigation.js'
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
-	import { bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	export default {
 		name: 'AppTabbar',
@@ -53,17 +50,8 @@
 		},
 		data() {
 			return {
-				activeKey: this.current || getAppActiveTab('home'),
-				customerChatUnread: false,
-				offChatUnread: null
+				activeKey: this.current || getAppActiveTab('home')
 			}
-		},
-		mounted() {
-			// 底栏常驻，客服未读在这里统一订阅一次
-			this.offChatUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
-		},
-		beforeUnmount() {
-			if (this.offChatUnread) this.offChatUnread()
 		},
 		watch: {
 			current: {
@@ -76,12 +64,6 @@
 			}
 		},
 		methods: {
-			showBadge(item) {
-				// 玩家正停在这个 tab 上时不亮：他已经在看这一屏了
-				if (!item || item.key !== 'support') return false
-				if (item.key === this.activeKey) return false
-				return !!this.customerChatUnread
-			},
 			getIconPath(item) {
 				return item.iconPath || item.activeIconPath
 			},

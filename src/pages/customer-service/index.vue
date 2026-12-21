@@ -11,32 +11,6 @@
 
 		<scroll-view scroll-y class="content-scroll" :show-scrollbar="false">
 			<view class="page-content">
-				<!-- ── 在线客服：主入口 ─────────────────────────── -->
-				<view class="help-hero">
-					<view class="hero-head">
-						<view class="hero-badge">
-							<uni-icons type="headphones" size="19" color="#7DDDFF"></uni-icons>
-						</view>
-						<view class="hero-copy">
-							<text class="hero-title">{{ $t('customerService.chatTitle') }}</text>
-							<text class="hero-desc">{{ $t('customerService.heroDesc') }}</text>
-						</view>
-						<view class="hero-live">
-							<text class="hero-live-dot"></text>
-							<text class="hero-live-text">{{ $t('customerService.heroOnline') }}</text>
-						</view>
-					</view>
-					<button class="hero-btn" @tap="openLiveChat">
-						<text class="hero-btn-text">{{ $t('customerService.heroCta') }}</text>
-						<!-- 自己画箭头：字体图标（uni-icons）字形在 em 框里偏底，和文字永远差半像素 -->
-						<svg class="hero-btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M9 5l7 7-7 7"></path>
-						</svg>
-						<!-- 客服有新回复：提示挂在这个按钮右上角（底栏本页 tab 不亮角标） -->
-						<view v-if="customerChatUnread" class="hero-btn-dot" aria-hidden="true"></view>
-					</button>
-				</view>
-
 				<!-- ── 联系方式：后台没配联系人时整块（含标题）不渲染，不留空态 ── -->
 				<template v-if="loading || visibleSections.length">
 					<view class="section-head">
@@ -137,7 +111,6 @@
 				<view v-else class="qa-empty">
 					<text class="qa-empty-title">{{ $t('customerService.faqEmpty') }}</text>
 					<text class="qa-empty-desc">{{ $t('customerService.faqEmptyHint') }}</text>
-					<button class="qa-empty-btn" @tap="openLiveChat">{{ $t('customerService.heroCta') }}</button>
 				</view>
 
 				<view class="bottom-pad"></view>
@@ -151,7 +124,6 @@
 	import { queryCustomerServiceList } from '@/api/customer-service.js'
 	import { getFaqPageContent, getFaqSecurityContent } from '@/mock/faq-page.js'
 	import { getLocale, onLocaleChange } from '@/i18n/index.js'
-	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 	const TYPE_ORDER = ['TELEGRAM', 'WHATSAPP', 'INS']
 	const TYPE_ALIAS = {
@@ -193,8 +165,6 @@
 				loading: false,
 				groupedContacts: {},
 				expandedType: '',
-				customerChatUnread: false,
-				offCustomerUnread: null,
 				// ── 常见问题（原 /faq 页并入本页）──
 				faqQuery: '',
 				activeKey: '',
@@ -274,7 +244,6 @@
 			// Vue Router 下 onLoad 可能不触发，客服列表要在创建时就拉
 			this.loadContacts()
 			this.openFirstFaq()
-			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			this.offLocaleChange = onLocaleChange((locale) => {
 				this.currentLocale = locale
 				this.$nextTick(() => {
@@ -287,15 +256,11 @@
 		},
 		beforeUnmount() {
 			this.removeLocaleListener()
-			if (this.offCustomerUnread) this.offCustomerUnread()
 		},
 		onLoad() {
 			this.loadContacts()
 		},
 		methods: {
-			openLiveChat() {
-				openCustomerChat()
-			},
 			removeLocaleListener() {
 				if (this.offLocaleChange) {
 					this.offLocaleChange()

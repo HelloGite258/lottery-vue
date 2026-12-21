@@ -138,7 +138,6 @@
 	import LossReliefActiveDetail from '@/pages/activity/detail/LossReliefActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import { getGiftList } from '@/api/promotions.js'
-	import { RED_MONEY_ACTIVITY_ID } from '@/utils/money-rain.js'
 	import { homeMock } from '@/mock/home.js'
 	import siteConfig from '@/config/site.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
@@ -364,12 +363,6 @@
 				if (Number(item && item.id) === 12) {
 					saveActivityDetailContext('register-gift', item)
 					this.navigateToDetail('/activity/register-gift')
-					return
-				}
-				// 红包雨活动：进活动详情页（场次/规则在详情页，场次时间直接取列表的 params.timeList，详情页不再请求接口）
-				if (Number(item && item.id) === RED_MONEY_ACTIVITY_ID) {
-					saveActivityDetailContext('red-money', item)
-					this.navigateToDetail(`/activity/red-money?title=${encodeURIComponent(item.title || '')}`)
 					return
 				}
 				const campaignUrl = campaignDetailUrl(item)

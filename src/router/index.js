@@ -74,7 +74,8 @@ const stackChildren = [
   { path: 'activity/first-deposit', redirect: '/home' },
   { path: 'activity/loss-relief', name: 'ActivityLossRelief', component: page('activity/detail/LossReliefActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/betting-wheel', name: 'ActivityBettingWheel', component: page('activity/detail/BettingWheelActiveDetail'), meta: { hideTabbar: true } },
-  { path: 'activity/red-money', name: 'ActivityRedMoney', component: page('activity/detail/RedMoneyActiveDetail'), meta: { hideTabbar: true } }
+  // 红包雨活动已整体下线；旧链接回首页
+  { path: 'activity/red-money', redirect: '/home' }
 ]
 
 const router = createRouter({

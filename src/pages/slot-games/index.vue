@@ -3,7 +3,7 @@
 	  顶部返回 + 标题/副标题 · 扁平搜索框 · 厂商胶囊标签(横向可滑) ·
 	  分类胶囊(该厂商有分类时才出现) · 3 列方块卡网格(封面 + 星标 + 名称 + 在线人数) · 底部 1 / N 翻页。
 
-	数据:GET /image/blist 取厂商 → GET /image/ng2?brandId=&categoryId= 取该厂商(某分类)的游戏;
+	数据:GET /image/blist2 取厂商 → GET /image/ng?playType=厂商名 取该厂商的游戏（brandId/categoryId 后端不生效）;
 	「热门」页签 = 所有厂商游戏合并去重(按热度人数降序),首次点开才拉,之后走缓存。
 	游戏封面比例 1:1;在线人数是纯前端稳定散列(按游戏 key),只为版面服务,不代表真实在线。
 -->
@@ -233,7 +233,7 @@
 		created() {
 			// Vue Router + KeepAlive/Transition 时 onLoad 可能晚于首屏；created 先吃路由 query 并拉品牌
 			this.applyRouteQuery((this.$route && this.$route.query) || {})
-			// 热门不依赖厂商列表（/image/blist 挂了也要能进），先起热门请求
+			// 热门不依赖厂商列表（/image/blist2 挂了也要能进），先起热门请求
 			if (this.initialHot) this.selectHot()
 			this.loadBrands()
 			// 历史 / 收藏全部读本地缓存；在别处玩了游戏、或面板里切了收藏，本页要跟着变
@@ -386,12 +386,12 @@
 				if (!brand) return
 				if (!force && !this.hotMode && brand === this.activeBrand && this.games.length) return
 				const brandCard = (this.brands || []).find((item) => item.title === brand)
-				const brandId = brandCard && brandCard.brandId
+				const playType = String((brandCard && brandCard.title) || brand || '').trim()
 				this.hotMode = false
 				this.activeBrand = brand
 				this.page = 1
 				this.resetScroll()
-				if (brandId == null) {
+				if (!playType) {
 					this.activeCategory = null
 					this.games = []
 					this.loading = false
@@ -420,13 +420,13 @@
 				return null
 			},
 			fetchBrandGames(brandCard, brand) {
-				const brandId = brandCard && brandCard.brandId
-				if (brandId == null) return
+				const playType = String((brandCard && brandCard.title) || brand || '').trim()
+				if (!playType) return
 				const serial = this.requestSerial + 1
 				this.requestSerial = serial
 				this.loading = true
 				this.games = []
-				getBrandGameList(brandId, this.activeCategory)
+				getBrandGameList(playType, this.activeCategory)
 					.then((data) => {
 						if (serial !== this.requestSerial) return
 						this.games = this.extractList(data)
@@ -570,7 +570,7 @@
 					raw: item
 				}
 			},
-			// 热门卡:与首页 normalizePopularGame 对齐 —— pg2 是推荐位数据,字段比 ng2 少;
+			// 热门卡:与首页 normalizePopularGame 对齐 —— pg2 是推荐位数据,字段比 ng 少;
 			// 有 url 可直接进 iframe,有 game_code 才走 /user/gameUrl 换链
 			normalizePopularGame(item, index) {
 				if (!item || typeof item !== 'object') return null

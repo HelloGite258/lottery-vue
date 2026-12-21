@@ -7,37 +7,28 @@ import { navigateToLogin } from '@/utils/auth-navigation.js'
 import { classifyAuthFailure, getServiceErrorMessage } from '@/utils/service-error-code.js'
 import { showToast } from '@/utils/toast.js'
 import { APP_EVENTS, emitAppEvent } from '@/utils/app-events.js'
-import { buildSignedRequest, syncServerTime } from '@/utils/sign.js'
 import { getPromoSource } from '@/utils/invite-referral.js'
 
 const AUTH_ERROR_CODES = [401, 4011, 4012, 4013]
 
-// 验签失败(后端 SignatureInterceptor 返回)
-const SIGN_ERROR_CODE = 1101
-const SIGN_REFRESH_GUARD_KEY = 'sign_refresh_guard_at'
-
-function getResponseHeader(headers, name) {
-	if (!headers) return ''
-	if (headers[name] !== undefined) return headers[name]
-	const lower = name.toLowerCase()
-	const key = Object.keys(headers).find((k) => k.toLowerCase() === lower)
-	return key ? headers[key] : ''
-}
-
-// 校准重试后仍 1101:大概率是缓存的旧版页面(如换过签名密钥),提示后整页刷新拉新包。
-// 60 秒防死循环:刷新后还失败说明不是缓存问题,刷也没用,只提示不再刷
-function handleSignatureError() {
-	showToast.error(t('serviceError.ERROR1101'))
-	let last = 0
-	try { last = Number(uni.getStorageSync(SIGN_REFRESH_GUARD_KEY)) || 0 } catch (e) {}
-	if (Date.now() - last < 60000) return
-	try { uni.setStorageSync(SIGN_REFRESH_GUARD_KEY, String(Date.now())) } catch (e) {}
-	// 给 toast 一点展示时间;整页刷新仅 H5 有效
-	setTimeout(() => {
-		if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
-			window.location.reload()
-		}
-	}, 1500)
+// query/body 序列化:
+// - GET:把 data 编码合进 url(底层 fetch 的 GET 不带 body,参数必须进 url)
+// - 非 GET:统一 stringify 成字符串,交给底层原样发送
+function serializeRequest({ url, method, data }) {
+	const m = String(method || 'GET').toUpperCase()
+	const rawUrl = String(url || '')
+	if (m !== 'GET') {
+		return { url: rawUrl, data: typeof data === 'string' ? data : JSON.stringify(data == null ? {} : data) }
+	}
+	const obj = data || {}
+	const extra = []
+	Object.keys(obj).forEach((k) => {
+		const v = obj[k]
+		if (v === null || v === undefined) return
+		extra.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)))
+	})
+	if (!extra.length) return { url: rawUrl, data: {} }
+	return { url: rawUrl + (rawUrl.indexOf('?') >= 0 ? '&' : '?') + extra.join('&'), data: {} }
 }
 
 let _redirectingToLogin = false
@@ -101,7 +92,7 @@ function buildDeviceHeader() {
 // 推广渠道头:未登录用户各渠道配置不同(如按代理下发的 gameBaseSet),后端靠它区分。
 // 取现成的单槽位推广来源(inv/ic/sc/ia,最后点击的链接覆盖旧的,30 天归因窗口),同一时刻只有一种;
 // 头名 = "x-" + 来源类型(如 x-ia / x-ic),值为编码,与后端 request.getHeader("x-ia") 口径一致。
-// 无来源(自然流量)不带头;签名(X-T/X-N/X-S)只覆盖 query/body,加头不影响验签
+// 无来源(自然流量)不带头
 function buildPromoHeader() {
 	try {
 		const source = getPromoSource()
@@ -132,26 +123,25 @@ function isAccountLockedResponse(code, message) {
 // silent：连非 2xx 和网络失败的 toast 一起吞掉。
 // toastError 只管业务码报错，网络层的两处 showToast.error 是无条件的，
 // 后台常驻轮询（开奖通知）网断时会一直弹提示打断浏览，所以需要这个开关。
-export function request({ url, method = 'GET', data = {}, header = {}, loading = false, toastError = false, silent = false, _signRetried = false }) {
+export function request({ url, method = 'GET', data = {}, header = {}, loading = false, toastError = false, silent = false }) {
 	if (loading) {
 		showLoading(t('common.loading'))
 	}
 
-	// 请求签名(X-T/X-N/X-S):query/body 的序列化统一交给 sign.js,保证签名与发送字节一致
-	const signed = buildSignedRequest({ url, method, data, secret: siteConfig.signSecret })
+	// query/body 序列化统一走 serializeRequest,保证发给后端的字节是确定的
+	const payload = serializeRequest({ url, method, data })
 	const requestToken = getAuthSession().token || ''
 
 	return new Promise((resolve, reject) => {
 		uni.request({
-			url: buildRequestUrl(signed.url),
+			url: buildRequestUrl(payload.url),
 			method,
-			data: signed.data,
+			data: payload.data,
 			header: {
 				'content-type': 'application/json',
 				...buildDeviceHeader(),
 				...buildPromoHeader(),
 				...buildAuthHeader(),
-				...signed.headers,
 				...header
 			},
 			success: (response) => {
@@ -164,19 +154,6 @@ export function request({ url, method = 'GET', data = {}, header = {}, loading =
 					const code = AUTH_ERROR_CODES.indexOf(bizCode) !== -1 ? bizCode : 401
 					handleAuthFailure(code, body && body.message, requestToken)
 					rejectWithServiceError(reject, code, body && body.message, response, body)
-					return
-				}
-
-				// 验签失败:先用响应头 X-ST 的服务器时间校准时钟偏差,静默重试一次
-				// (设备时间不准的用户由此自愈),重试仍失败才提示并刷新页面
-				if (bizCode === SIGN_ERROR_CODE) {
-					if (!_signRetried) {
-						syncServerTime(getResponseHeader(response.header, 'X-ST'))
-						resolve(request({ url, method, data, header, loading, toastError, silent, _signRetried: true }))
-						return
-					}
-					handleSignatureError()
-					rejectWithServiceError(reject, bizCode, body && body.message, response, body)
 					return
 				}
 

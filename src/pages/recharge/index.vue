@@ -24,10 +24,6 @@
 					<text class="rc-sub">{{ $t('recharge.desc') }}</text>
 				</view>
 			</view>
-			<button class="rc-circle" :aria-label="$t('customerService.chatTitle')" @tap="openLiveChat">
-				<uni-icons type="headphones" size="18" color="#7DDDFF"></uni-icons>
-				<view v-if="customerChatUnread" class="rc-dot"></view>
-			</button>
 		</view>
 
 		<scroll-view scroll-y class="rc-scroll" :show-scrollbar="false">
@@ -226,10 +222,8 @@
 	import { getGameBaseSet as fetchGameBaseSet } from '@/api/game-config.js'
 	import { getDepositChannels, submitDepositOrder } from '@/api/wallet-transaction.js'
 	import { startRechargeBalanceWatch } from '@/utils/recharge-balance-watcher.js'
-	import { setMoneyRainPaymentBlocked } from '@/utils/money-rain.js'
 	import { navigateBackWithProgress, navigateToWithProgress } from '@/utils/route-progress.js'
 	import { isDesktopBrowser, isInIframe } from '@/utils/pc-shell.js'
-	import { openCustomerChat, bindCustomerChatUnread } from '@/utils/customer-chat.js'
 
 
 	export default {
@@ -252,8 +246,7 @@
 				paymentUrl: '',
 				paymentModalVisible: false,
 				// 电脑端收银台不嵌 iframe（见模板注释），改成新标签打开
-				isDesktopPc: false,
-				customerChatUnread: false
+				isDesktopPc: false
 			}
 		},
 		computed: {
@@ -370,14 +363,7 @@
 				})
 			}
 		},
-		watch: {
-			// 支付链接弹层打开期间告诉红包雨宿主「现在别弹」；关掉弹层再放开
-			paymentModalVisible(value) {
-				setMoneyRainPaymentBlocked(value)
-			}
-		},
 		mounted() {
-			this.offCustomerUnread = bindCustomerChatUnread((unread) => { this.customerChatUnread = unread })
 			// 就地登录成功后刷新余额与渠道（本页是独立路由，不依赖整页跳转回来重挂载）
 			this.offAuthChanged = onAppEvent(APP_EVENTS.AUTH_CHANGED, () => {
 				this.authSession = getAuthSession()
@@ -391,8 +377,6 @@
 			})
 		},
 		beforeUnmount() {
-			setMoneyRainPaymentBlocked(false)
-			if (this.offCustomerUnread) this.offCustomerUnread()
 			if (this.offAuthChanged) this.offAuthChanged()
 		},
 		created() {
@@ -407,9 +391,6 @@
 			this.bootRecharge()
 		},
 		methods: {
-			openLiveChat() {
-				openCustomerChat()
-			},
 			bootRecharge() {
 				this.authSession = getAuthSession()
 				const prefillAmount = consumeRechargePrefillAmount()

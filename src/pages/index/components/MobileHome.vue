@@ -110,26 +110,30 @@
 						<!-- 公告栏移到快捷入口（活动）之上 -->
 						<home-notice-bar :beat="decorBeat" />
 
-						<!-- 活动横幅：直接展示 static/home/huodong 下的运营图（图上自带标题与文案，
-						     不叠标题）。横滑一张半：每张 82% 宽，右侧留出下一张的一角。
-						     卡片左上角浮一枚倒计时胶囊——图上的文案写的是活动名，没有开奖时间，
-						     玩家看不出「现在能不能进去抢」，所以把当前场/下一场的剩余时间挂在图上。
-						     只在红包雨这张显示：时间数据来自 queryRedMoneyTime（见 redMoneyBadge）。 -->
-						<view class="lobby-act-card">
-							<view
-								v-for="banner in lobbyActivityBanners"
-								:key="banner.id"
-								:class="['lobby-act-item', { 'is-static': !banner.to }]"
-								@tap="openActivityBanner(banner)"
+						<!-- 活动轮播：图来自后台活动列表（GET /image/gift），运营在后台换图首页就跟着变。
+						     不叠标题和角标（图文案由运营做在图上）；点击按活动 id 进对应弹层 / 详情页。 -->
+						<view v-if="activitySlides.length" class="lobby-act-wrap">
+							<swiper
+								class="lobby-act-swiper"
+								circular
+								autoplay
+								:interval="4500"
+								:duration="450"
+								:indicator-dots="false"
+								@change="onActivitySlideChange"
 							>
-								<image class="lobby-act-img" :src="banner.src" mode="aspectFill"></image>
-								<view v-if="banner.id === 'red-money' && redMoneyBadge" class="lobby-act-timer">
-									<view :class="['lobby-act-timer-dot', { 'is-live': redMoneyBadge.live }]"></view>
-									<text class="lobby-act-timer-label">{{
-										redMoneyBadge.live ? $t('redMoneyActivity.runningTag') : $t('home.lobby.rainStartsIn')
-									}}</text>
-									<text class="lobby-act-timer-num">{{ redMoneyBadge.time }}</text>
-								</view>
+								<swiper-item v-for="slide in activitySlides" :key="slide.key">
+									<view class="lobby-act-item" @tap="openActivitySlide(slide.item)">
+										<image class="lobby-act-img" :src="slide.imageUrl" mode="aspectFill"></image>
+									</view>
+								</swiper-item>
+							</swiper>
+							<view v-if="activitySlides.length > 1" class="lobby-act-dots">
+								<text
+									v-for="(slide, index) in activitySlides"
+									:key="`act-dot-${slide.key}`"
+									:class="['lobby-act-dot', { active: index === activitySlideIndex }]"
+								></text>
 							</view>
 						</view>
 
@@ -621,13 +625,6 @@
 			@close="inviteChestPopupVisible = false"
 		/>
 
-		<!-- 红包雨活动详情：同样就地弹层，不跳 /activity/red-money -->
-		<red-money-active-detail
-			v-if="redMoneyPopupVisible"
-			popup
-			@close="redMoneyPopupVisible = false"
-		/>
-
 		<!-- 注册摇奖转盘：未登录 + 注册就送开启时自动弹一次，摇奖后缓存不再弹 -->
 		<register-bonus-wheel
 			v-if="showRegisterWheel"
@@ -671,9 +668,8 @@
 	import { requireLoginForTab } from '@/utils/auth-gate.js'
 	import { navigateToWithProgress } from '@/utils/route-progress.js'
 	import { openRecharge } from '@/utils/recharge-sheet.js'
-	import { findEnabledFirstDepositActivity } from '@/utils/activity-detail-context.js'
-	import { queryRedMoneyTime } from '@/api/red-money.js'
-	import { formatHangCountdown, parseRedMoneyConfig, RED_MONEY_ACTIVITY_ID, resolveRedMoneySchedule } from '@/utils/money-rain.js'
+	import { findEnabledFirstDepositActivity, isFirstDepositActivity, saveActivityDetailContext } from '@/utils/activity-detail-context.js'
+	import { CAMPAIGN_ACTIVITY_ID } from '@/utils/campaign-activity.js'
 	import { clearPendingFirstDepositPopup, hasDismissedFirstDepositPopup, hasPendingFirstDepositPopup, markFirstDepositPopupDismissed } from '@/utils/first-deposit-popup.js'
 	import { preloadFirstDepositAssets } from '@/utils/first-deposit-assets.js'
 	import { preloadSignInAssets } from '@/utils/sign-in-assets.js'
@@ -691,7 +687,6 @@
 	import VipActiveDetail from '@/pages/activity/detail/VipActiveDetail.vue'
 	import BettingWheelActiveDetail from '@/pages/activity/detail/BettingWheelActiveDetail.vue'
 	import InviteChestActiveDetail from '@/pages/activity/detail/InviteChestActiveDetail.vue'
-	import RedMoneyActiveDetail from '@/pages/activity/detail/RedMoneyActiveDetail.vue'
 	import RegisterBonusWheel from './RegisterBonusWheel.vue'
 	const LOBBY_BRAND_POSTERS = [
 		{ key: 'jili', title: 'JILI', src: '/static/pipai/jili.avif' },
@@ -704,25 +699,6 @@
 		{ key: 'pp', title: 'PP', src: '/static/pipai/pp.avif' },
 		{ key: 'hacksaw', title: 'HACKSAW', src: '/static/pipai/hacksaw.png' },
 		{ key: 'wg', title: 'WG', src: '/static/pipai/wg.png' }
-	]
-	// 首页活动横幅：直接铺 static/home/huodong 下的运营图（888×390，图上已带文案/标题）。
-	// 不额外叠标题和角标，换素材只需替换同名文件；新增一档往数组里加一项即可，顺序即展示顺序。
-	// to 为空表示暂无对应落地页（点击无反应，靠 .is-static 关掉按压反馈）。
-	// id 必须是唯一值：模板里 :key="banner.id"，重复会让两张图互相顶掉（之前有两项都叫 rescate）。
-	const LOBBY_ACTIVITY_BANNERS = [
-		// 红包雨（LLUVIA DE EFECTIVO）：图上文案是「现金雨」，落地页是 /activity/red-money
-		{ id: 'red-money', src: '/static/home/huodong/jimeng-7.jpg', to: '/activity/red-money' },
-		// 邀请宝箱（INVITA Y GANA）：深绿底翡翠宝箱，落地页是重做后的 /activity/invite-chest。
-		// 排在红包雨之后：红包雨带实时倒计时、时效性最强占第一位，这张从入场动画就能看到半张。
-		{ id: 'invite-chest', src: '/static/home/huodong/jimeng-6.jpg', to: '/activity/invite-chest' },
-		{ id: 'vip-ascenso', src: '/static/home/huodong/jimeng-5.jpg', to: '/activity/vip' },
-		// 首存详情页已删除：横幅文案仍保留，点击直接走首充弹窗（见 openActivityBanner）；
-		// to 只作弹窗打不开时的兜底，落到充值页
-		{ id: 'first-deposit', src: '/static/home/huodong/jimeng-2.jpg', to: '/recharge' },
-		{ id: 'check-in', src: '/static/home/huodong/jimeng-3.jpg', to: '/activity/sign-in?id=5' },
-		{ id: 'betting-wheel', src: '/static/home/huodong/jimeng-4.jpg', to: '/activity/betting-wheel?id=19' },
-		// 亏损救济金（RESCATE）：和上面的红包雨是两档，图与落地页都已对上
-		{ id: 'rescate', src: '/static/home/huodong/jimeng-1.jpg', to: '/activity/loss-relief' },
 	]
 	import {
 		createNextJackpotAmount,
@@ -765,7 +741,6 @@
 			VipActiveDetail,
 			BettingWheelActiveDetail,
 			InviteChestActiveDetail,
-			RedMoneyActiveDetail,
 			RegisterBonusWheel
 		},
 		props: {
@@ -802,10 +777,12 @@
 				brandGamesLoading: false,
 				lobbyBrandCards: [],
 				lobbyBrandPosters: LOBBY_BRAND_POSTERS,
-				lobbyActivityBanners: LOBBY_ACTIVITY_BANNERS,
+				// 活动轮播：后台活动列表里配了图的那些，按 weigh 排序
+				activitySlides: [],
+				activitySlideIndex: 0,
 				lobbyBrandsLoading: false,
 				activeLobbyBrand: 'hot',
-				// 游戏分类行数据：取自品牌接口 blist 的 gameCategoryList（首个非空品牌）
+				// 游戏分类行数据：取自品牌接口 blist2 的 gameCategoryList（首个非空品牌）
 				lobbyCategories: [],
 				popularPage: 1,
 				lobbyPages: {},
@@ -851,21 +828,6 @@
 				balanceRefreshing: false,
 				topWalletOpen: false,
 				firstDepositActivity: null,
-				// 红包雨倒计时（横幅角标用）：remainSeconds > 0 距下一场、= 0 进行中、null 无场次
-				redMoneyOpen: false,
-				redMoneyRemain: null,
-				// 进行中：本场剩余秒数 + 起止时段（queryRedMoneyTime 的 endRemainSeconds/startTime/endTime）
-				redMoneySessionRemain: null,
-				redMoneySessionDeadline: 0,
-				redMoneyStartTime: '',
-				redMoneyEndTime: '',
-				redMoneyTimeList: [],
-				redMoneyServerOffset: 0,
-				redMoneyTimer: null,
-				redMoneyPollTimer: null,
-				// 红包走秒：交给主时钟，只存截止时间与模式（session=进行中场 / next=下一场）
-				redMoneyDeadline: 0,
-				redMoneyTickMode: '',
 				// 首页唯一的主时钟（1s），其余周期任务都挂在它上面
 				homeClockTimer: null,
 				homeSideAdDismissed: {
@@ -886,9 +848,8 @@
 				// VIP 活动详情弹层 / 投注转盘活动详情弹层（都是底部滑出、占满全屏）
 				vipPopupVisible: false,
 				bettingWheelPopupVisible: false,
-				// 邀请宝箱 / 红包雨：同样挂在本页当弹层，点横幅就地滑出，不跳页
+				// 邀请宝箱：同样挂在本页当弹层，点横幅就地滑出，不跳页
 				inviteChestPopupVisible: false,
-				redMoneyPopupVisible: false,
 				gameBaseSet: appStore.gameBaseSet,
 				unsubscribeGameBaseSet: null,
 				unreadMessageCount: 0,
@@ -904,7 +865,6 @@
 				this.vipPopupVisible = false
 				this.bettingWheelPopupVisible = false
 				this.inviteChestPopupVisible = false
-				this.redMoneyPopupVisible = false
 			},
 			authSession: {
 				deep: true,
@@ -945,7 +905,7 @@
 				const amount = Number(this.registerBonusAmount) || 0
 				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
-			// 「游戏分类」行：优先用 blist 的 gameCategoryList，没有则退回固定五项（跳全部游戏）
+			// 「游戏分类」行：优先用 blist2 的 gameCategoryList，没有则退回固定五项（跳全部游戏）
 			lobbyCategoryRow() {
 				if (this.lobbyCategories && this.lobbyCategories.items && this.lobbyCategories.items.length) {
 					return this.lobbyCategories.items
@@ -1031,22 +991,6 @@
 			showFirstDepositFloat() {
 				return !!this.firstDepositActivity && !this.homeSideAdDismissed.firstDeposit
 			},
-			// queryRedMoneyTime：remainSeconds > 0 = 距下一场开始；= 0 = 当前场次进行中；null = 无场次
-			redMoneyRunning() {
-				return this.redMoneyOpen && this.redMoneyRemain === 0
-			},
-			// 横幅左上角的倒计时胶囊：进行中倒数到本场结束，否则倒数到下一场开始。
-			// 走秒在 tickRedMoneyClock 里（挂在首页主时钟上），这里只做展示。
-			// 拿不到剩余秒数（无场次 / 接口失败）就返回 null —— 不显示胶囊，不留一个空胶囊在那儿。
-			redMoneyBadge() {
-				if (!this.redMoneyOpen) return null
-				const live = this.redMoneyRunning
-				const left = Number(live ? this.redMoneySessionRemain : this.redMoneyRemain)
-				if (!Number.isFinite(left) || left < 0) return null
-				// 进行中但后端没给本场剩余：只标「进行中」，不编一个假时间
-				if (live && left <= 0) return { live: true, time: '' }
-				return { live, time: formatHangCountdown(left) }
-			},
 			homeSocialFloats() {
 				// 每个渠道能被单独关掉，所以用一个 key 列表记，不走 homeSideAdDismissed
 				// 那种固定字段 —— 渠道表是可扩展的，写死字段名以后加渠道又得改这里
@@ -1107,16 +1051,14 @@
 			this.loadBrandGames()
 			this.loadLobbyBrands()
 			this.$nextTick(() => this.bindLobbyBrandSpy())
-			this.loadRedMoneyTime()
 			// 品牌分类栏 + 快捷入口都要支持 PC 滚轮/拖拽横滑
-			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
-			this.bindActCardSettle()
+			this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 			// 锁屏/切后台时 document.hidden 置真：暂停定时器与动画，回来再恢复
 			// （keep-alive 的 deactivated 只在切 tab 时触发，锁屏不会走，必须单独监听）
 			this._onVisibilityChange = this.handleVisibilityChange.bind(this)
 			if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this._onVisibilityChange)
 			// keep-alive 组件首次挂载后 activated 会紧跟着触发一次，数据在上面已经拉过，
-			// 标记一下让首次 activated 跳过，避免同一批接口（pg2/ng2/drawSchedule 等）连发两遍
+			// 标记一下让首次 activated 跳过，避免同一批接口（pg2/ng/drawSchedule 等）连发两遍
 			this._skipFirstActivate = true
 		},
 		activated() {
@@ -1131,12 +1073,10 @@
 				this._skipFirstActivate = false
 				return
 			}
-			this.loadRedMoneyTime()
 			this.loadPopularGames()
 			this.loadBrandGames()
 			this.loadLobbyBrands()
-			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card, .lobby-act-card')
-			this.bindActCardSettle()
+			if (!this._unbindBrandHScroll) this._unbindBrandHScroll = attachPcHScroll(this, '.lobby-brand-scroll, .lobby-quick-card')
 		},
 		deactivated() {
 			this._homeActive = false
@@ -1144,7 +1084,6 @@
 		},
 		beforeDestroy() {
 			this.unbindLobbyBrandSpy()
-			this.unbindActCardSettle()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1161,7 +1100,6 @@
 		},
 		beforeUnmount() {
 			this.unbindLobbyBrandSpy()
-			this.unbindActCardSettle()
 			if (this._unbindBrandHScroll) this._unbindBrandHScroll()
 			this._unbindBrandHScroll = null
 			this.stopHomeSideAdRestoreTimer()
@@ -1196,7 +1134,6 @@
 				if (this.pageVisible || !this._homeActive) return
 				this.pageVisible = true
 				this.startHomeClock()
-				this.loadRedMoneyTime()
 			},
 			/* ── 装饰动效「呼吸节奏」 ──
 			   .is-decor-beat 存在时：轮盘/签到角标/红点光圈/声波各自动一次；
@@ -1283,13 +1220,30 @@
 				// 首充弹窗素材提前下好：弹窗是 v-if 挂载的，等它可见才请求就会「先出文字后补图」。
 				// new Image() 在浏览器里是低优先级请求，不会抢首屏的 CSS/JS；素材总量 < 100KB
 				if (this.firstDepositActivity) preloadFirstDepositAssets()
-				// 红包雨场次配置跟首充活动同一份列表，顺手取出来算「进行中」的本场剩余时间
-				const redMoneyRow = this.extractActivityList(list).find((row) => (
-					Number(row && row.id) === Number(RED_MONEY_ACTIVITY_ID)
-				))
-				this.redMoneyTimeList = parseRedMoneyConfig(redMoneyRow && redMoneyRow.params).timeList
-				this.syncRedMoneySession()
+				this.buildActivitySlides(list)
 				this.$nextTick(() => this.tryOpenFirstDepositPopupAfterAuth())
+			},
+			// 活动轮播：取列表里配了图的活动，顺序跟活动页保持一致（都按接口原序）。
+			// key 里带 id + 图名：同一个 id 改图后 key 会变，swiper 不会拿旧图凑数。
+			buildActivitySlides(list) {
+				const rows = this.extractActivityList(list)
+				const slides = rows
+					.map((item, index) => {
+						const imageUrl = this.normalizeBannerImageUrl(item && item.image)
+						if (!imageUrl) return null
+						return {
+							key: `${item && item.id != null ? item.id : 'act'}-${index}-${item.image || ''}`,
+							imageUrl,
+							item
+						}
+					})
+					.filter(Boolean)
+				this.activitySlides = slides
+				this.activitySlideIndex = 0
+			},
+			onActivitySlideChange(event) {
+				const current = event && event.detail ? event.detail.current : 0
+				this.activitySlideIndex = Number(current) || 0
 			},
 			loadHomeActivities(options = {}) {
 				const requestOptions = hasPendingFirstDepositPopup()
@@ -1307,128 +1261,6 @@
 				if (Object.prototype.hasOwnProperty.call(this.homeSideAdDismissed, key)) {
 					this.homeSideAdDismissed[key] = true
 				}
-			},
-			loadRedMoneyTime() {
-				if (this._redMoneyLoading) return
-				this._redMoneyLoading = true
-				queryRedMoneyTime()
-					.then((data) => {
-						this.applyRedMoneyTime(data)
-					})
-					.catch(() => {
-						this.redMoneyOpen = false
-						this.redMoneyRemain = null
-						this.redMoneySessionRemain = null
-						this.redMoneySessionDeadline = 0
-						this.stopRedMoneyClock()
-					})
-					.finally(() => {
-						this._redMoneyLoading = false
-					})
-			},
-			applyRedMoneyTime(data) {
-				// 场次时间以服务器时钟为准，手机时间不准时也能算对场次
-				const nowText = data && data.nowTime ? String(data.nowTime).trim() : ''
-				const parsed = nowText ? new Date(nowText.replace(/-/g, '/')) : null
-				if (parsed && !Number.isNaN(parsed.getTime())) {
-					this.redMoneyServerOffset = parsed.getTime() - Date.now()
-				}
-				// 进行中场次的剩余秒数 / 时段由后端直接给（不在进行中时均为空）
-				const endRaw = data && data.endRemainSeconds
-				const endRemain = endRaw === null || endRaw === undefined || endRaw === '' ? null : Number(endRaw)
-				this.redMoneyStartTime = String((data && data.startTime) || '')
-				this.redMoneyEndTime = String((data && data.endTime) || '')
-
-				const raw = data && data.remainSeconds
-				const seconds = raw === null || raw === undefined || raw === '' ? null : Number(raw)
-				if (!Number.isFinite(seconds) || seconds < 0) {
-					// 没有场次：remainSeconds 为空
-					this.redMoneyOpen = false
-					this.redMoneyRemain = null
-					this.redMoneySessionRemain = null
-					this.redMoneySessionDeadline = 0
-					this.redMoneyStartTime = ''
-					this.redMoneyEndTime = ''
-					this.stopRedMoneyClock()
-					return
-				}
-				this.redMoneyOpen = true
-				this.redMoneyRemain = Math.floor(seconds)
-				this.stopRedMoneyClock()
-				const running = seconds <= 0
-				if (running) {
-					// 进行中：优先用接口 endRemainSeconds；后端没给时回退活动配置反算
-					let left = Number.isFinite(endRemain) && endRemain >= 0 ? Math.floor(endRemain) : null
-					if (left == null) {
-						this.syncRedMoneySession()
-						left = this.redMoneySessionRemain
-					}
-					if (!Number.isFinite(left)) {
-						// 两端都拿不到本场剩余：只显示「进行中」，定时回接口
-						this.redMoneySessionRemain = null
-						this.redMoneySessionDeadline = 0
-						this.scheduleRedMoneyRefresh(15000)
-						return
-					}
-					this.redMoneySessionRemain = left
-					this.redMoneySessionDeadline = Date.now() + left * 1000
-					// 走秒交给首页主时钟（tickRedMoneyClock），这里只记截止时间与模式
-					this.redMoneyDeadline = this.redMoneySessionDeadline
-					this.redMoneyTickMode = 'session'
-					return
-				}
-				// 非进行中：倒数到下一场开始，归零后回接口切到「进行中」
-				this.redMoneySessionRemain = null
-				this.redMoneySessionDeadline = 0
-				this.redMoneyDeadline = Date.now() + seconds * 1000
-				this.redMoneyTickMode = 'next'
-			},
-			// 用首页已有的活动配置 + 服务器时钟，算出当前场（若有）还剩多少秒。
-			// 只在接口没给本场剩余（deadline 为 0）时兜底，避免覆盖 queryRedMoneyTime 的 endRemainSeconds
-			syncRedMoneySession() {
-				if (this.redMoneySessionDeadline) return
-				const schedule = resolveRedMoneySchedule(this.redMoneyTimeList, Date.now() + this.redMoneyServerOffset)
-				const period = schedule.period
-				if (!period || !this.redMoneyOpen || this.redMoneyRemain !== 0) {
-					this.redMoneySessionRemain = null
-					this.redMoneySessionDeadline = 0
-					return
-				}
-				this.redMoneySessionRemain = period.remainSeconds
-				this.redMoneySessionDeadline = Date.now() + period.remainSeconds * 1000
-			},
-			// 红包场次走秒：主时钟每秒调一次，归零后立刻回接口拿下一场状态
-			tickRedMoneyClock() {
-				if (!this.redMoneyDeadline || !this.redMoneyTickMode) return
-				const left = Math.max(0, Math.ceil((this.redMoneyDeadline - Date.now()) / 1000))
-				if (this.redMoneyTickMode === 'session') this.redMoneySessionRemain = left
-				else this.redMoneyRemain = left
-				if (left > 0) return
-				this.stopRedMoneyClock()
-				this.loadRedMoneyTime()
-			},
-			scheduleRedMoneyRefresh(delay) {
-				if (this.redMoneyPollTimer) clearTimeout(this.redMoneyPollTimer)
-				this.redMoneyPollTimer = setTimeout(() => {
-					this.redMoneyPollTimer = null
-					this.loadRedMoneyTime()
-				}, delay)
-			},
-			stopRedMoneyClock() {
-				if (this.redMoneyTimer) {
-					clearInterval(this.redMoneyTimer)
-					this.redMoneyTimer = null
-				}
-				if (this.redMoneyPollTimer) {
-					clearTimeout(this.redMoneyPollTimer)
-					this.redMoneyPollTimer = null
-				}
-				this.redMoneyDeadline = 0
-				this.redMoneyTickMode = ''
-			},
-			openRedMoneyActivity() {
-				// 红包雨详情已挂在本页当弹层，不再跳 /activity/red-money
-				this.redMoneyPopupVisible = true
 			},
 			openFirstDepositActivity() {
 				if (!FIRST_DEPOSIT_POPUP_ENABLED) return
@@ -1981,90 +1813,6 @@
 			// ── 活动横幅横滑：原生惯性照旧，松手停下后再「柔顺对位」到最近一张 ──
 			// 不用 CSS scroll-snap: mandatory —— WebKit 会把目标点算成「相邻的下一张」，
 			// 手指只划一小段也会硬跳一整格、中途的惯性全被吃掉，这就是"滑一下切一个"的来源。
-			bindActCardSettle() {
-				if (typeof window === 'undefined') return
-				// 只给触摸设备做：PC 滚轮横滑后再自动对位会像"抢滚动"
-				if (!('ontouchstart' in window)) return
-				const root = this.$el
-				const el = root && root.querySelector ? root.querySelector('.lobby-act-card') : null
-				if (!el || this._actCardEl === el) return
-				this.unbindActCardSettle()
-				this._actCardEl = el
-				this._actCardSettleTimer = 0
-				this._actCardTween = 0
-				this._actCardAnimating = false
-				this._onActCardScroll = () => {
-					if (this._actCardAnimating) return
-					if (this._actCardSettleTimer) clearTimeout(this._actCardSettleTimer)
-					// 100ms 没有新的滚动事件 = 惯性已停，这时才对位（再长会有明显的"顿一下"）
-					this._actCardSettleTimer = setTimeout(this.settleActCard, 100)
-				}
-				// 缓动途中用户又上手，立刻把手交还给手指
-				this._onActCardTouchStart = () => {
-					this.stopActCardTween()
-				}
-				el.addEventListener('scroll', this._onActCardScroll, { passive: true })
-				el.addEventListener('touchstart', this._onActCardTouchStart, { passive: true })
-			},
-			/* 松手后缓动对到最近一张。
-			   不用 el.scrollTo({behavior:'smooth'})：老 WebView（iOS 15.4 以前）不支持 smooth，
-			   会退化成瞬移，又变成"啪一下切一格"；rAF 手动补间在任何内核上都一样顺。 */
-			settleActCard() {
-				const el = this._actCardEl
-				this._actCardSettleTimer = 0
-				if (!el) return
-				const card = el.firstElementChild
-				if (!card) return
-				const gap = parseFloat(window.getComputedStyle(el).columnGap) || 0
-				const step = card.getBoundingClientRect().width + gap
-				if (!step) return
-				const max = Math.max(0, el.scrollWidth - el.clientWidth)
-				const target = Math.min(max, Math.max(0, Math.round(el.scrollLeft / step) * step))
-				const from = el.scrollLeft
-				const delta = target - from
-				if (Math.abs(delta) < 0.5) return
-				// 位移越大补间越长，但夹在 180~420ms 之间，长距离也不会显得拖沓
-				const duration = Math.min(420, Math.max(180, Math.abs(delta) * 1.1))
-				const startAt = (window.performance && window.performance.now) ? window.performance.now() : Date.now()
-				const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3)
-				this._actCardAnimating = true
-				const stepFrame = (now) => {
-					if (this._actCardEl !== el) return
-					const p = Math.min(1, (now - startAt) / duration)
-					el.scrollLeft = from + delta * easeOutCubic(p)
-					if (p < 1) {
-						this._actCardTween = requestAnimationFrame(stepFrame)
-					} else {
-						el.scrollLeft = target
-						this._actCardTween = 0
-						this._actCardAnimating = false
-					}
-				}
-				this._actCardTween = requestAnimationFrame(stepFrame)
-			},
-			stopActCardTween() {
-				if (this._actCardTween) {
-					cancelAnimationFrame(this._actCardTween)
-					this._actCardTween = 0
-				}
-				if (this._actCardSettleTimer) {
-					clearTimeout(this._actCardSettleTimer)
-					this._actCardSettleTimer = 0
-				}
-				this._actCardAnimating = false
-			},
-			unbindActCardSettle() {
-				this.stopActCardTween()
-				if (this._actCardEl && this._onActCardScroll) {
-					this._actCardEl.removeEventListener('scroll', this._onActCardScroll)
-				}
-				if (this._actCardEl && this._onActCardTouchStart) {
-					this._actCardEl.removeEventListener('touchstart', this._onActCardTouchStart)
-				}
-				this._actCardEl = null
-				this._onActCardScroll = null
-				this._onActCardTouchStart = null
-			},
 			findHomeScroller(start) {
 				let scroller = start && start.parentElement
 				while (scroller) {
@@ -2179,45 +1927,66 @@
 					this.bettingWheelPopupVisible = true
 					return true
 				}
-				// 邀请宝箱 / 红包雨：这两页已挂在本页当弹层，回到首页不用重新滑动
+				// 邀请宝箱：这一页已挂在本页当弹层，回到首页不用重新滑动
 				if (target.indexOf('/activity/invite-chest') > -1) {
 					this.inviteChestPopupVisible = true
 					return true
 				}
-				if (target.indexOf('/activity/red-money') > -1) {
-					this.redMoneyPopupVisible = true
-					return true
-				}
 				return false
 			},
-			// 首页活动横幅：「首充」不走详情页，直接弹窗口（选中档位 → 充值一步到位）；
-			// 其余 to 为空的是「暂无落地页」的档位，不跳也不给按压反馈
-			openActivityBanner(banner) {
-				if (!banner) return
-				if (banner.id === 'first-deposit') {
-					// 判断顺序按「配置 → 登录 → 充值」：活动列表游客也能拉到，
-					// 所以拿到配置就直接弹首充窗（未登录时窗口里的 CTA 自己会引去注册）。
+			// 活动轮播点击：按活动 id 分流。
+			// 首页已经挂了一整套活动弹层（签到 / 救济金 / VIP / 转盘 / 邀请宝箱 / 首充），
+			// 命中就直接就地滑出，页面栈不动；没弹层的走通用活动详情页。
+			openActivitySlide(item) {
+				if (!item) return
+				const id = Number(item.id)
+				// 首充：不走详情页，直接弹首充窗（选中档位 → 充值一步到位）
+				if (isFirstDepositActivity(item) || id === 16) {
 					if (FIRST_DEPOSIT_POPUP_ENABLED && this.firstDepositActivity) {
 						this.openFirstDepositActivity()
 						return
 					}
-					// 拿不到配置（后台还没配首充活动 / 接口失败）：
-					//   未登录 → 就地弹登录/注册层（壳里有 AuthSheetHost，不跳整页）；
-					//   已登录 → 说明活动确实没配，这时才回落到充值页，不让点击变成「点了没反应」。
+					// 拿不到配置（后台还没配首充活动 / 接口失败）：未登录先弹登录层，
+					// 已登录说明活动确实没配，回落到充值页，不让点击变成「点了没反应」
 					if (!this.isUserLoggedIn) {
 						navigateToLogin()
 						return
 					}
-					if (banner.to) this.openQuickPage(banner.to)
+					this.openQuickPage('/recharge')
 					return
 				}
-				// 签到：就地弹全屏层从底部滑出，不跳页（页面栈不动，关掉还停在首页原位置）
-				if (banner.id === 'check-in') {
+				// 签到 / 亏损救济金 / 投注转盘 / VIP / 邀请宝箱：就地弹层，不跳页
+				if (id === CAMPAIGN_ACTIVITY_ID.SIGN_IN) {
 					this.signInPopupVisible = true
 					return
 				}
-				if (!banner.to) return
-				this.openQuickPage(banner.to)
+				if (id === CAMPAIGN_ACTIVITY_ID.LOSS_RELIEF) {
+					this.lossReliefPopupVisible = true
+					return
+				}
+				if (id === CAMPAIGN_ACTIVITY_ID.BETTING_WHEEL) {
+					this.bettingWheelPopupVisible = true
+					return
+				}
+				if (id === 6) {
+					this.vipPopupVisible = true
+					return
+				}
+				if (id === 1) {
+					this.inviteChestPopupVisible = true
+					return
+				}
+				// 注册就送：首页没有弹层，带上下文进详情页
+				if (id === REGISTER_BONUS_ACTIVITY_ID) {
+					saveActivityDetailContext('register-gift', item)
+					navigateToWithProgress({ url: '/activity/register-gift' })
+					return
+				}
+				// 其余活动：通用活动详情页
+				const image = this.normalizeBannerImageUrl(item.image) || ''
+				navigateToWithProgress({
+					url: `/promotions/detail?id=${item.id}&title=${encodeURIComponent(item.title || '')}&url=${encodeURIComponent(item.url || '')}&image=${encodeURIComponent(image)}&isHot=${item.isHot ? 'true' : 'false'}`
+				})
 			},
 			// 游戏分类：带 categoryId（及来源品牌）进 slot-games；无分类数据则进全部游戏
 			openCategory(cat) {
@@ -2252,9 +2021,10 @@
 				if (!key || !card.imageUrl) return false
 				return !this.lobbyCoverLoaded[key] && !this.lobbyCoverErrors[key]
 			},
-			// 品牌列表 /image/blist 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
+			// 品牌列表 /image/blist2 在首页有两个消费者：顶部品牌条（lobbyBrandCards）
 			// 和品牌游戏分组（brandGameSections）。两边共用同一个请求，避免一次进首页
-			// 打两遍 blist（mounted 与 activated 还会各触发一轮，叠加后更浪费）。
+			// 打两遍 blist2（mounted 与 activated 还会各触发一轮，叠加后更浪费）。
+			// 游戏列表走 /image/ng?playType=品牌名 —— 新后端只认品牌名，brandId/categoryId 都不生效。
 			fetchBrandList() {
 				if (!this._brandListPromise) {
 					this._brandListPromise = getGameBrandList().catch((error) => {
@@ -2333,14 +2103,14 @@
 					.then((data) => {
 						const brands = this.extractPopularGameList(data)
 							.map((item, index) => this.normalizeBlistBrand(item, index))
-							.filter((item) => item && item.brandId != null && item.title)
+							.filter((item) => item && item.title)
 						if (!brands.length) {
 							this.brandGameSections = []
 							return null
 						}
-						// 首页 ng2 只按品牌查，不传 categoryId
+						// 新后端 ng 按品牌名（playType）查，不认 brandId / categoryId
 						return Promise.all(brands.map((brand) => (
-							getBrandGameList(brand.brandId)
+							getBrandGameList(brand.title)
 								.then((games) => ({
 									brand: brand.title,
 									brandId: brand.brandId,
@@ -2965,14 +2735,12 @@
 					clearInterval(this.homeClockTimer)
 					this.homeClockTimer = null
 				}
-				this.stopRedMoneyClock()
 				this.stopDecorBeat()
 			},
 			onHomeClockTick() {
 				if (!this.pageVisible) return
 				const tick = (this._clockTick = (this._clockTick || 0) + 1)
 				this.currentTime = Date.now()
-				this.tickRedMoneyClock()
 				// 热门在线人数：3s 抖动一次（原来的 2.6s 不是整秒，无法并入同一时钟）
 				if (tick % 3 === 0) this.tickPopularOnlineCounts()
 				// 装饰节拍：每 7s 一拍（转盘 / 签到角标 / 红点光圈 / 中奖播报推进）
@@ -6827,37 +6595,17 @@
 	}
 
 
-	/* ── 活动横幅：直接铺运营图（888×390），横滑一张半 ── */
-	/* 卡片宽度占比放在变量里，改宽度只动 --act-w 一处，高度靠 aspect-ratio 自己跟着走 */
-	.lobby-act-card {
-		--act-w: 82%;
-		display: flex;
-		flex-wrap: nowrap;
-		align-items: flex-start;
-		gap: 12rpx;
-		overflow-x: auto;
-		overflow-y: hidden;
-		-webkit-overflow-scrolling: touch;
-		scrollbar-width: none;
-		/* 这里刻意不用 scroll-snap：
-		   mandatory 在 WebKit 里会把目标点算成「相邻的下一张」，手指只划一小段也啪地跳满一格、
-		   中途的惯性全被吃掉（"滑一下切一个"）；proximity 又会停在两张各一半的位置。
-		   改成完全交给原生惯性，松手停稳后由 settleActCard() 用 rAF 缓动对到最近一张。 */
-		overscroll-behavior-x: contain;
-	}
-
-	.lobby-act-card::-webkit-scrollbar {
-		display: none;
-		width: 0;
-		height: 0;
-	}
-
-	.lobby-act-item {
+	/* ── 活动轮播：后台活动列表的图，整屏宽一张，自动轮播 ── */
+	/* 高度不写死：靠 aspect-ratio 跟着宽度走，swiper 内部三层统一吃满父级高度 */
+	.lobby-act-wrap {
 		position: relative;
-		flex: 0 0 var(--act-w);
-		/* 原图 888×390：按原比例出高度，object-fit: cover 就不会裁掉图上左右两端的字 */
+	}
+
+	.lobby-act-swiper {
+		position: relative;
+		width: 100%;
+		/* 运营图统一按 888×390 出图；比例不一致时 object-fit: cover 居中裁切 */
 		aspect-ratio: 888 / 390;
-		box-sizing: border-box;
 		overflow: hidden;
 		border-radius: 20rpx;
 		border: 1rpx solid rgba(255, 255, 255, 0.12);
@@ -6866,73 +6614,55 @@
 		box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.45);
 	}
 
-	/* 这里刻意不做 :active 缩放：卡片在可横滑的行里，一按下去就缩一下，
-	   滑动起步时整张图跟着抖一次，观感像"被点中"而不是"被拖动"。 */
+	.lobby-act-swiper :deep(.uni-swiper),
+	.lobby-act-swiper :deep(.uni-swiper-wrapper),
+	.lobby-act-swiper :deep(.uni-swiper-item) {
+		width: 100%;
+		height: 100%;
+	}
 
-	/* 无落地页的档位：不做按压反馈，避免「按了却没反应」的错觉 */
-	.lobby-act-item.is-static {
-		pointer-events: none;
+	.lobby-act-item {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
 	}
 
 	.lobby-act-img {
 		position: absolute;
-		inset: 0;
+		left: 0;
+		top: 0;
 		display: block;
 		width: 100%;
 		height: 100%;
 	}
 
-	/* 横幅左上角的倒计时胶囊：半透深底 + 细描边，压在图左上角的留白里，不挡标题文案。
-	   间距刻意用 margin 而不是 flex 的 gap：老内核（微信 X5）flex 不支持 gap，
-	   用了会退化成三个元素贴着，数字和标签黏成一坨。 */
-	.lobby-act-timer {
+	/* 指示点压在图底部居中：只做指示，不吃点击（否则会挡住图本身的 tap） */
+	.lobby-act-dots {
 		position: absolute;
-		left: 14rpx;
-		top: 14rpx;
+		left: 0;
+		right: 0;
+		bottom: 12rpx;
 		z-index: 2;
 		display: flex;
-		align-items: center;
-		padding: 7rpx 14rpx 7rpx 12rpx;
-		border-radius: 999rpx;
-		background: rgba(4, 14, 8, 0.58);
-		border: 1rpx solid rgba(255, 255, 255, 0.14);
-		-webkit-backdrop-filter: blur(6px);
-		backdrop-filter: blur(6px);
-		/* 角标只是信息，点击穿回整张卡，不再多吃一次 tap */
+		justify-content: center;
 		pointer-events: none;
 	}
 
-	.lobby-act-timer-dot {
-		flex: none;
+	/* 间距用 margin 不用 gap：老内核（微信 X5）flex 不支持 gap，会退化成几个点贴在一起 */
+	.lobby-act-dot {
 		width: 10rpx;
 		height: 10rpx;
-		margin-right: 8rpx;
+		margin: 0 4rpx;
 		border-radius: 50%;
-		background: rgba(196, 223, 228, 0.55);
+		background: rgba(255, 255, 255, 0.45);
+		transition: width 200ms ease, border-radius 200ms ease, background-color 200ms ease;
 	}
 
-	/* 进行中：绿点（跟红包雨这张图的绿色系一致）。不用金色——这里不是主 CTA */
-	.lobby-act-timer-dot.is-live {
-		background: #7fd08a;
-		box-shadow: 0 0 10rpx rgba(127, 208, 138, 0.55);
-	}
-
-	.lobby-act-timer-label {
-		margin-right: 8rpx;
-		font-size: 19rpx;
-		line-height: 1;
-		letter-spacing: 0.4rpx;
-		color: rgba(196, 223, 228, 0.62);
-	}
-
-	.lobby-act-timer-num {
-		font-size: 21rpx;
-		line-height: 1;
-		font-weight: 600;
-		color: #C4DFE4;
-		/* 等宽数字：秒数跳变时胶囊宽度不抖 */
-		font-variant-numeric: tabular-nums;
-		font-feature-settings: 'tnum';
+	.lobby-act-dot.active {
+		width: 22rpx;
+		border-radius: 999rpx;
+		background: #3F91CC;
 	}
 
 	/* ── 快捷入口：4 张独立深色卡（参考版式），金色图标点缀 ── */

@@ -109,10 +109,9 @@
 						<view :class="['agree-checkbox', { checked: rememberMe }]">
 							<view v-if="rememberMe" class="agree-check-icon"></view>
 						</view>
-						<text class="agree-label">{{ $t('auth.remember') }}</text>
-					</view>
-					<text class="forgot-link" @tap.stop="contactSupport">{{ $t('auth.forgot') }}</text>
+					<text class="agree-label">{{ $t('auth.remember') }}</text>
 				</view>
+			</view>
 
 				<view class="auth-submit-wrap">
 					<button :class="['auth-submit', { disabled: !canSubmit }]" :disabled="!canSubmit" @tap="submit">
@@ -197,7 +196,6 @@
 	import { readAuthCredentials, removeAuthCredentials, saveAuthCredentials } from '@/utils/saved-auth-credentials.js'
 	import { getLocale, onLocaleChange } from '@/i18n/index.js'
 	import { getAuthLegalContent } from '@/utils/auth-legal-content.js'
-	import { openCustomerChat } from '@/utils/customer-chat.js'
 	import siteConfig from '@/config/site.js'
 	import { getGiftList } from '@/api/promotions.js'
 
@@ -531,10 +529,6 @@
 			},
 			handleMaskTap() {
 				if (this.closeOnMask) this.close()
-			},
-			// 忘记密码：平台没有自助找回，直接拉在线客服
-			contactSupport() {
-				openCustomerChat()
 			},
 			showDoc(type) {
 				this.activeDoc = type
