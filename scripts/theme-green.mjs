@@ -110,7 +110,7 @@ function walk(dir, out = []) {
 	return out
 }
 const targets = [...walk('src')]
-for (const extra of ['index.html', 'public/runtime-config.js']) if (fs.existsSync(extra)) targets.push(extra)
+for (const extra of ['index.html']) if (fs.existsSync(extra)) targets.push(extra)
 
 const HEX_RE = /#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g
 const TRIP_RE = /(rgba?\(\s*|--th-[a-z0-9-]*-rgb:\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})/g

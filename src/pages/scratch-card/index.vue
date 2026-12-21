@@ -137,7 +137,6 @@
 	import { navigateToLogin } from '@/utils/auth-navigation.js'
 	import { navigateBackWithProgress } from '@/utils/route-progress.js'
 	import { patchGlobalUserInfo } from '@/store/global-state.js'
-	import { getAppConfig } from '@/utils/runtime-config.js'
 	import siteConfig from '@/config/site.js'
 	import { showToast } from '@/utils/toast.js'
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
@@ -243,7 +242,7 @@
 				const path = String((item && item.img) || '').trim()
 				if (!path) return ''
 				if (/^(https?:)?\/\//.test(path) || path.charAt(0) === '/') return path
-				const root = String(getAppConfig().IMAGE_ROOT || siteConfig.imageBaseUrl || '').replace(/\/+$/, '')
+				const root = String(siteConfig.imageBaseUrl || '').replace(/\/+$/, '')
 				return root ? `${root}/${path.replace(/^\/+/, '')}` : `/${path.replace(/^\/+/, '')}`
 			},
 

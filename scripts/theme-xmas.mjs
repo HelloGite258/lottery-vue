@@ -163,7 +163,6 @@ const walk = (d) => {
 }
 walk('src')
 files.push('index.html')
-if (fs.existsSync('public/runtime-config.js')) files.push('public/runtime-config.js')
 
 const HEX_RE = /#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g
 const TRIP_RE = /(rgba?\(\s*|--th-[a-z0-9-]*-rgb:\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})/g

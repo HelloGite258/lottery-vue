@@ -6,7 +6,6 @@ import { navigateToLogin } from '@/utils/auth-navigation.js'
 import { classifyAuthFailure, getServiceErrorMessage } from '@/utils/service-error-code.js'
 import { showToast } from '@/utils/toast.js'
 import { APP_EVENTS, emitAppEvent } from '@/utils/app-events.js'
-import { getAppConfig } from '@/utils/runtime-config.js'
 
 const AUTH_ERROR_CODES = [401, 4011, 4012, 4013]
 
@@ -72,11 +71,9 @@ function handleAuthFailure(code, message, requestToken) {
 	promptLogin(t(kind === 'invalid' ? 'serviceError.ERROR4013' : 'serviceError.ERROR4012'))
 }
 
-// baseURL 取运行时配置 SERVER_ROOT（public/runtime-config.js），部署时改配置即可，不用重新打包。
-// 没配 SERVER_ROOT 时回落到 siteConfig.baseApiUrl，老配置仍然有效。
+// baseURL 取 siteConfig.baseApiUrl：dev 走 config.local.js，build 走 config.prod.js。
 function buildRequestUrl(url) {
-	const runtimeRoot = getAppConfig().SERVER_ROOT
-	const base = String(runtimeRoot || siteConfig.baseApiUrl || '').replace(/\/+$/, '')
+	const base = String(siteConfig.baseApiUrl || '').replace(/\/+$/, '')
 	const requestPath = String(url || '').replace(/^\/+/, '')
 	return base ? `${base}/${requestPath}` : `/${requestPath}`
 }

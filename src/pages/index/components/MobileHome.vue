@@ -683,7 +683,6 @@
 	import HomeDrawer from '@/components/home-drawer/home-drawer.vue'
 	import PwaInstallBanner from '@/components/pwa-install-banner/pwa-install-banner.vue'
 	import siteConfig from '@/config/site.js'
-	import { getAppConfig } from '@/utils/runtime-config.js'
 	import { CURRENCY_SYMBOL, formatUserBalance, formatUserBalanceParts, isLoggedIn } from '@/utils/auth-storage.js'
 	import { navigateToLogin, openLoginPage } from '@/utils/auth-navigation.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
@@ -1308,7 +1307,7 @@
 				const path = String((game && game.img) || '').trim()
 				if (!path) return ''
 				if (/^(https?:)?\/\//.test(path) || path.charAt(0) === '/') return path
-				const base = String(getAppConfig().IMAGE_ROOT || siteConfig.imageBaseUrl || '').replace(/\/+$/, '')
+				const base = String(siteConfig.imageBaseUrl || '').replace(/\/+$/, '')
 				const clean = path.replace(/^\/+/, '')
 				return base ? `${base}/${clean}` : `/${clean}`
 			},
