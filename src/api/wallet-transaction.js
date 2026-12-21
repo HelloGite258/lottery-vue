@@ -36,16 +36,20 @@ export function getDepositChannels() {
 
 /**
  * 提交充值订单
- * @param {{ payType: string|number, money: number|string }} data
+ * 对齐 brazil-f-f 的 create_add_money：body 带 cpf + joinDepositCarouse
+ * @param {{ payType: string|number, money: number|string, joinDepositCarouse?: boolean }} data
+ *   joinDepositCarouse true=参与充值活动（默认），false=不参与
  * @returns {Promise<string>} 支付地址
  */
-export function submitDepositOrder({ payType, money }) {
+export function submitDepositOrder({ payType, money, joinDepositCarouse = true }) {
 	return request({
 		url: '/user/addOrder',
 		method: 'PUT',
 		data: {
 			pay_type: payType,
 			money,
+			cpf: '',
+			joinDepositCarouse,
 			adAttribution: buildAdAttributionPayload()
 		},
 		loading: true

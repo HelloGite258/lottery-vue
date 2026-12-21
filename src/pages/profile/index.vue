@@ -297,7 +297,7 @@
 				}
 			},
 			async loadProfileData() {
-				// 联系方式：/user/userPersonData（后端字段 ws/fb/te/email）
+				// 联系方式：/user/userPersonData（后端字段 ws/fb/te/email，手机号字段是 phone）
 				let person = null
 				try {
 					person = await getPlayerInfo()

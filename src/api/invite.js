@@ -17,23 +17,28 @@ export function getUserSon() {
 }
 
 /**
- * 邀请宝箱活动配置（InviteChestActiveDetail 在用）
- * /user/getInviteConfig 后端不存在（404），silent 掉不再弹「请求失败」，页面走空配置兜底。
+ * 邀请宝箱列表（对齐 brazil-f-f 的 getInvite）
+ * GET /user/getInvite
+ * @returns {{data: Array<{id, open, num, prize}>, depositSum, totalSum, fcount}}
+ *   data[]   每档宝箱：open 0=未达标 1=可领取 2=已领取；num=需邀请人数；prize=奖励金额
+ *   depositSum 下级总存款门槛（-1 表示无门槛，前端显示 0）
+ *   totalSum   有效投注门槛（-1 表示无门槛，前端显示 0）
+ *   fcount     有效下级人数
  */
-export function getInviteConfig() {
-	return request({ url: '/user/getInviteConfig', method: 'GET', silent: true }).then(unwrap)
+export function getInvite() {
+	return request({ url: '/user/getInvite', method: 'GET' }).then(unwrap)
 }
 
 /**
- * 领取邀请宝箱阶梯奖励（InviteChestActiveDetail 在用）
- * /user/getInviteReward 后端不存在（404），保持导出避免页面 import 报错。
+ * 领取宝箱奖励（对齐 brazil-f-f 的 open_box）
+ * POST /user/getInvite { id }
+ * @param {number|string} id getInvite 返回的 data[].id
  */
-export function getInviteReward(id) {
+export function openBox(id) {
 	return request({
-		url: '/user/getInviteReward',
+		url: '/user/getInvite',
 		method: 'POST',
-		data: { id },
-		silent: true
+		data: { id }
 	}).then(unwrap)
 }
 

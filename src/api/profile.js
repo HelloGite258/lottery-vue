@@ -6,6 +6,7 @@ import { t } from '@/i18n/index.js'
  * GET /user/userPersonData（对齐 brazil-f-f 的 person_data）
  * 原 /user/getPlayerInfoBinding 已 404。后端字段名是 ws/fb/te（WhatsApp/Facebook/Telegram），
  * 这里转成页面在用的 facebook / telegram / whatsApp，页面不用改。
+ * 手机号后端返回的字段名是 phone（不是 mobile），这里统一转成 mobile。
  * @returns {Promise<object>} { mobile, email, facebook, instagram, telegram, whatsApp }
  */
 export function getPlayerInfo() {
@@ -15,7 +16,7 @@ export function getPlayerInfo() {
 	}).then((res) => {
 		const data = (res && res.data) || {}
 		return {
-			mobile: data.mobile || '',
+			mobile: data.phone || data.mobile || '',
 			email: data.email || '',
 			facebook: data.fb || '',
 			instagram: data.instagram || '',
@@ -50,7 +51,7 @@ export function bindingPlayerInfo(data) {
  * 原 /user/getPlayerSate 已 404，参考项目 brazil-f-f 里也没有这个接口，
  * 改为用两个已存在的接口拼出来：
  *   GET /user/gameUser        → take_password（是否已设支付密码）、上次登录时间
- *   GET /user/userPersonData  → mobile / email / realName
+ *   GET /user/userPersonData  → phone（手机号，字段名是 phone 不是 mobile）/ email / realName
  * 两个请求都 silent，接口挂了不再弹「请求失败」，页面回退到本地会话兜底。
  * @returns {Promise<{mobile, email, realName, bindMobile, bindEmail, bindRealName, bindSafePassword, lastLoginTime}>}
  */
@@ -62,7 +63,7 @@ export function getPlayerState() {
 	]).then(([userRes, personRes]) => {
 		const u = (userRes && userRes.data) || {}
 		const p = (personRes && personRes.data) || {}
-		const mobile = p.mobile || u.mobile || u.phone || ''
+		const mobile = p.phone || p.mobile || u.phone || u.mobile || ''
 		const email = p.email || u.email || ''
 		const realName = p.realName || u.realName || ''
 		return {
@@ -99,8 +100,8 @@ export function setRealInfo(data) {
 		method: 'POST',
 		data: {
 			realName: data.realName,
-			ine: data.ine,
-			curp: data.curp
+			nin: data.nin,
+			bvn: data.bvn
 		},
 		loading: true
 	})

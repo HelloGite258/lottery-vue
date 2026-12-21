@@ -174,7 +174,7 @@
 			},
 			realNameVerified() {
 				if (this.playerState) return !!this.playerState.bindRealName
-				return !!(this.userInfo && (this.userInfo.realName || this.userInfo.curp || this.userInfo.ine || this.userInfo.idCard || this.userInfo.verified))
+				return !!(this.userInfo && (this.userInfo.realName || this.userInfo.nin || this.userInfo.bvn || this.userInfo.idCard || this.userInfo.verified))
 			},
 			payPwdSet() {
 				if (this.playerState) return !!this.playerState.bindSafePassword

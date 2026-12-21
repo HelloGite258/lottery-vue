@@ -26,6 +26,7 @@ import pageLifecycle from '@/compat/page-lifecycle.js'
 import { isPcIframeShell } from '@/utils/pc-shell.js'
 import { captureInviteReferralFromUrl } from '@/utils/invite-referral.js'
 import { captureAdAttribution } from '@/utils/ad-attribution.js'
+import { captureRedPacketFromUrl } from '@/utils/red-packet-claim.js'
 
 boot()
 
@@ -37,10 +38,13 @@ if (!isShell) {
   // 必须在挂载前做。路由随后会把 /?inv= 重定向到 /home 并丢掉 query。
   captureInviteReferralFromUrl()
   captureAdAttribution()
+  // 邀请红包序列号同理：路由跳转会丢掉 query，必须在挂载前存进本地
+  captureRedPacketFromUrl()
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       captureInviteReferralFromUrl()
       captureAdAttribution()
+      captureRedPacketFromUrl()
     }
   })
   import('@/api/request.js')

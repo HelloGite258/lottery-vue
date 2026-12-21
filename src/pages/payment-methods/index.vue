@@ -186,22 +186,6 @@
 	const BANK_LIST_CACHE_KEY = 'payment_methods_bank_list_cache'
 	const BANK_LIST_CACHE_TTL = 10 * 60 * 1000
 
-	const BANK_MAP = {
-		'002': 'Citibanamex',
-		'012': 'BBVA México',
-		'014': 'Santander',
-		'021': 'HSBC México',
-		'030': 'Banco del Bajío',
-		'036': 'Inbursa',
-		'044': 'Scotiabank',
-		'058': 'Banregio',
-		'062': 'Afirme',
-		'072': 'Banorte',
-		'127': 'Azteca',
-		'137': 'Bancoppel',
-		'646': 'STP'
-	}
-
 	const MAX_CARD_COUNT = 3
 
 	export default {
@@ -341,20 +325,14 @@
 				this.bankDropdownVisible = false
 			},
 			// 后端「默认卡」以 GET /user/takeCard/1 返回的当前选中卡为准（列表 takeCard/2 的 status 不一定带 1）
+			// takeCard 返回的 type 就是银行类型名称，直接展示，不需要再查 bankActiveList 映射。
 			mapTakeCard(item, selected) {
 				const card = String(item && item.card ? item.card : '')
-				const bankCode = card.slice(0, 3)
-				const storedType = String(item && item.type != null ? item.type : '')
-				const typeParts = storedType.split('|')
-				const hasAccountType = typeParts.length > 1 && (typeParts[0] === 'CLABE' || typeParts[0] === 'DEBIT_CARD')
-				const bank = (this.bankList || []).find((b) => String(b && b.id) === storedType)
+				const storedType = String(item && item.type != null ? item.type : '').trim()
 				return {
 					id: item.id,
-					bankCode,
-					bankName: hasAccountType
-						? typeParts.slice(1).join(' · ')
-						: ((bank && bank.bankName) || storedType || BANK_MAP[bankCode] || '--'),
-					accountType: hasAccountType && typeParts[0] === 'DEBIT_CARD' ? this.$t('paymentMethods.debitCard') : 'CLABE',
+					bankName: storedType || '--',
+					accountType: 'CLABE',
 					clabe: card,
 					holderName: item.name || '',
 					isDefault: this.isSelectedCard(item, selected)
@@ -374,12 +352,8 @@
 			},
 			async loadAccounts() {
 				if (!isLoggedIn(getAuthSession())) return
-				// 银行列表只用于映射银行名，拿不到也绝不能把已绑定的卡清空
-				if (!this.bankList.length) {
-					try {
-						await this.loadBankList()
-					} catch (error) {}
-				}
+				// 银行名直接取 takeCard 的 type，这里不再需要 bankActiveList；
+				// 银行列表只在打开「添加收款账户」表单时按需拉（见 openBankFormModal）。
 				try {
 					const list = await getTakeCardList()
 					// 当前选中卡单独取：列表里 status 未必标记

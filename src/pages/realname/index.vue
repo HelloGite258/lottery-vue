@@ -42,16 +42,16 @@
 						<view class="info-row">
 							<view class="info-label-wrap">
 								<view class="info-dot"></view>
-								<text class="info-label">{{ $t('realname.ine') }}</text>
+								<text class="info-label">{{ $t('realname.nin') }}</text>
 							</view>
-							<text class="info-value">{{ maskedIne }}</text>
+							<text class="info-value">{{ maskedNin }}</text>
 						</view>
 						<view class="info-row is-last">
 							<view class="info-label-wrap">
 								<view class="info-dot"></view>
-								<text class="info-label">{{ $t('realname.curp') }}</text>
+								<text class="info-label">{{ $t('realname.bvn') }}</text>
 							</view>
-							<text class="info-value">{{ maskedCurp }}</text>
+							<text class="info-value">{{ maskedBvn }}</text>
 						</view>
 					</view>
 				</view>
@@ -76,41 +76,43 @@
 
 						<view class="field-divider"></view>
 
-						<!-- INE -->
+						<!-- NIN -->
 						<view class="field-group">
 							<view class="field-header">
-								<text class="field-label">{{ $t('realname.ine') }}</text>
-								<text class="field-badge">18 caracteres</text>
+								<text class="field-label">{{ $t('realname.nin') }}</text>
+								<text class="field-badge">{{ $t('realname.digitsBadge', { n: NIN_LENGTH }) }}</text>
 							</view>
 							<c-input
-								v-model="form.ine"
-								:placeholder="$t('realname.inePlaceholder')"
-								:maxlength="18"
-								:has-error="showErrors && !ineValid"
-								@input="onIneInput"
+								v-model="form.nin"
+								:placeholder="$t('realname.ninPlaceholder')"
+								:maxlength="NIN_LENGTH"
+								inputmode="numeric"
+								:has-error="showErrors && !ninValid"
+								@input="onDigitsInput('nin', $event)"
 							/>
-							<text v-if="showErrors && !ineValid" class="field-error">
-								{{ $t('realname.ineError') }}
+							<text v-if="showErrors && !ninValid" class="field-error">
+								{{ $t('realname.ninError', { n: NIN_LENGTH }) }}
 							</text>
 						</view>
 
 						<view class="field-divider"></view>
 
-						<!-- CURP -->
+						<!-- BVN -->
 						<view class="field-group">
 							<view class="field-header">
-								<text class="field-label">{{ $t('realname.curp') }}</text>
-								<text class="field-badge">18 caracteres</text>
+								<text class="field-label">{{ $t('realname.bvn') }}</text>
+								<text class="field-badge">{{ $t('realname.digitsBadge', { n: BVN_LENGTH }) }}</text>
 							</view>
 							<c-input
-								v-model="form.curp"
-								:placeholder="$t('realname.curpPlaceholder')"
-								:maxlength="18"
-								:has-error="showErrors && !curpValid"
-								@input="onCurpInput"
+								v-model="form.bvn"
+								:placeholder="$t('realname.bvnPlaceholder')"
+								:maxlength="BVN_LENGTH"
+								inputmode="numeric"
+								:has-error="showErrors && !bvnValid"
+								@input="onDigitsInput('bvn', $event)"
 							/>
-							<text v-if="showErrors && !curpValid" class="field-error">
-								{{ $t('realname.curpError') }}
+							<text v-if="showErrors && !bvnValid" class="field-error">
+								{{ $t('realname.bvnError', { n: BVN_LENGTH }) }}
 							</text>
 						</view>
 
@@ -150,40 +152,44 @@
 	import { getAuthSession, isLoggedIn } from '@/utils/auth-storage.js'
 	import { requireLoginOrLeave } from '@/utils/auth-navigation.js'
 
+	// 尼日利亚证件：NIN（National Identification Number）与 BVN（Bank Verification Number）
+	// 都是 11 位纯数字，与墨西哥的 INE / CURP（18 位字母数字）完全不同。
+	const NIN_LENGTH = 11
+	const BVN_LENGTH = 11
+
 	export default {
 		name: 'RealnamePage',
 		data() {
 			return {
+				NIN_LENGTH,
+				BVN_LENGTH,
 				submitting: false,
 				verified: false,
 				showErrors: false,
-				info: { realName: '', ine: '', curp: '' },
-				form: { realName: '', ine: '', curp: '' }
+				info: { realName: '', nin: '', bvn: '' },
+				form: { realName: '', nin: '', bvn: '' }
 			}
 		},
 		computed: {
 			realNameValid() {
 				const v = String(this.form.realName || '').trim()
-				return v.length >= 2 && /^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$/.test(v)
+				// 尼日利亚姓名用拉丁字母，允许连字符和撇号（Obi-Wan、O'Brien）
+				return v.length >= 2 && /^[A-Za-z][A-Za-z\s'.-]*$/.test(v)
 			},
-			ineValid() {
-				return /^[A-Z0-9]{18}$/.test(String(this.form.ine || ''))
+			ninValid() {
+				return new RegExp(`^\\d{${NIN_LENGTH}}$`).test(String(this.form.nin || ''))
 			},
-			curpValid() {
-				return /^[A-Z0-9]{18}$/.test(String(this.form.curp || ''))
+			bvnValid() {
+				return new RegExp(`^\\d{${BVN_LENGTH}}$`).test(String(this.form.bvn || ''))
 			},
 			canSubmit() {
-				return this.realNameValid && this.ineValid && this.curpValid
+				return this.realNameValid && this.ninValid && this.bvnValid
 			},
-			maskedIne() {
-				const v = this.info.ine || ''
-				if (v.length <= 6) return v
-				return v.slice(0, 6) + '****' + v.slice(-2)
+			maskedNin() {
+				return this.maskDigits(this.info.nin, 3)
 			},
-			maskedCurp() {
-				const v = this.info.curp || ''
-				if (v.length <= 8) return v
-				return v.slice(0, 8) + '****' + v.slice(-2)
+			maskedBvn() {
+				return this.maskDigits(this.info.bvn, 3)
 			}
 		},
 		created() {
@@ -196,6 +202,12 @@
 			this.enterRealname()
 		},
 		methods: {
+			// 11 位号码：前 3 后 3 保留，中间 5 位打码
+			maskDigits(value, keep) {
+				const v = String(value || '')
+				if (v.length <= keep * 2) return v
+				return v.slice(0, keep) + '*'.repeat(v.length - keep * 2) + v.slice(-keep)
+			},
 			enterRealname() {
 				// getPlayerRealInfo 没有 @PassToken
 				if (!isLoggedIn(getAuthSession())) {
@@ -217,10 +229,10 @@
 						const d = res.data
 						this.info = {
 							realName: d.realName || '',
-							ine: d.ine || '',
-							curp: d.curp || ''
+							nin: d.nin || '',
+							bvn: d.bvn || ''
 						}
-						if (d.realName && d.ine && d.curp) {
+						if (d.realName && d.nin && d.bvn) {
 							this.verified = true
 						} else {
 							this.form = { ...this.info }
@@ -230,11 +242,9 @@
 					// 加载失败时直接展示空表单
 				}
 			},
-			onIneInput(val) {
-				this.form.ine = String(val || '').toUpperCase()
-			},
-			onCurpInput(val) {
-				this.form.curp = String(val || '').toUpperCase()
+			// NIN / BVN 只收数字，粘贴进来的空格和横线直接吃掉
+			onDigitsInput(field, val) {
+				this.form[field] = String(val || '').replace(/\D/g, '')
 			},
 			async handleSubmit() {
 				this.showErrors = true
@@ -243,11 +253,11 @@
 				try {
 					await setRealInfo({
 						realName: this.form.realName.trim(),
-						ine: this.form.ine,
-						curp: this.form.curp
+						nin: this.form.nin,
+						bvn: this.form.bvn
 					})
 					uni.showToast({ title: this.$t('realname.submitSuccess'), icon: 'success', duration: 2000 })
-					this.info = { realName: this.form.realName.trim(), ine: this.form.ine, curp: this.form.curp }
+					this.info = { realName: this.form.realName.trim(), nin: this.form.nin, bvn: this.form.bvn }
 					this.verified = true
 				} catch (e) {
 					uni.showToast({ title: this.$t('realname.submitFail'), icon: 'none' })

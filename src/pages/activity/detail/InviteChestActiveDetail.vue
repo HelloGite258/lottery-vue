@@ -35,7 +35,7 @@
 					<!-- 宝箱本身就在背景图里，这里只负责把按钮顶到图下方的草地上 -->
 					<view class="hero-gap"></view>
 
-					<!-- 主按钮：可领取 → 冰蓝实心「Abrir」；否则用参考图的暗纹禁用态 -->
+					<!-- 主按钮：可领取 → 青柠实心「Abrir」；否则用参考图的暗纹禁用态 -->
 					<view :class="['open-btn', { 'is-idle': !canClaimNow }]" @tap="onOpenTap">
 						<template v-if="canClaimNow">
 							<image class="open-btn-key" src="/static/active/invite-chest/icon-keys.webp" mode="aspectFit"></image>
@@ -141,7 +141,7 @@
 					</scroll-view>
 					</view>
 					<view v-else class="milestone-empty">
-						<uni-icons type="info" size="22" color="rgba(125, 221, 255, 0.7)"></uni-icons>
+						<uni-icons type="info" size="22" color="rgba(200, 242, 77, 0.7)"></uni-icons>
 						<text class="milestone-empty-text">{{ $t('inviteChestActivity.emptyRewards') }}</text>
 					</view>
 				</view>
@@ -196,7 +196,7 @@
 			</view>
 		</scroll-view>
 
-		<!-- 底部固定 CTA：参考图那颗冰蓝胶囊，两侧箭头是「继续邀请」的暗示 -->
+		<!-- 底部固定 CTA：参考图那颗青柠胶囊，两侧箭头是「继续邀请」的暗示 -->
 		<view class="fixed-cta">
 			<view class="cta-chevron"></view>
 			<view class="cta-pill" @tap="openQrModal">
@@ -218,7 +218,7 @@
 </template>
 
 <script>
-	import { getInviteConfig, getInviteReward } from '@/api/invite.js'
+	import { getInvite, openBox } from '@/api/invite.js'
 	import { getAuthSession } from '@/utils/auth-storage.js'
 	import { reLaunchWithProgress, startDualPageSlide } from '@/utils/route-progress.js'
 	import siteConfig from '@/config/site.js'
@@ -246,7 +246,6 @@
 				activityTitle: '',
 				betNeed: 0,
 				depositNeed: 0,
-				needFirstDeposit: false,
 				milestones: [],
 				effectiveInviteCount: 0,
 				claimedCount: 0,
@@ -332,9 +331,7 @@
 				return Array.isArray(list) ? list : []
 			},
 			depositConditionLabel() {
-				return this.needFirstDeposit
-					? this.$t('inviteChestActivity.firstDepositNeed')
-					: this.$t('inviteChestActivity.depositNeed')
+				return this.$t('inviteChestActivity.depositNeed')
 			},
 			userId() {
 				const user = this.userInfo || {}
@@ -403,33 +400,39 @@
 				this.loadInviteConfig()
 			},
 			loadInviteConfig() {
-				getInviteConfig()
+				getInvite()
 					.then((data) => {
 						this.applyInviteConfig(data || {})
 					})
 					.catch(() => {})
 			},
+			// 对齐 brazil-f-f Box.vue / BoxMain.vue / Box_herder.vue：
+			// 顶层 { data[], depositSum, totalSum, fcount }，门槛为 -1 时按 0 展示
 			applyInviteConfig(config) {
-				this.betNeed = this.numberValue(config.totalSum || 0)
-				this.depositNeed = this.numberValue(config.depositSum || 0)
-				this.needFirstDeposit = Boolean(config.needFirstDeposit)
-				this.effectiveInviteCount = this.numberValue(config.validNum || 0)
-				this.claimedCount = this.numberValue(config.clickNum || 0)
+				this.betNeed = this.thresholdValue(config.totalSum)
+				this.depositNeed = this.thresholdValue(config.depositSum)
+				this.effectiveInviteCount = this.numberValue(config.fcount)
 				const list = Array.isArray(config.data) ? config.data : []
 				this.milestones = list
 					.map((item) => ({
 						id: item.id,
 						open: Number(item.open || 0),
 						inviteNum: this.numberValue(item.num),
-						rewardMoney: this.numberValue(item.prize),
-						dm: this.numberValue(item.dm)
+						rewardMoney: this.numberValue(item.prize)
 					}))
 					.filter((item) => item.inviteNum > 0)
 					.sort((a, b) => a.inviteNum - b.inviteNum)
+				// 后端不返回「已领数量」，按 open === 2 自己数
+				this.claimedCount = this.milestones.filter((item) => item.open === 2).length
 			},
 			numberValue(value) {
 				const num = Number(value)
 				return Number.isFinite(num) ? num : 0
+			},
+			// 参考项目：depositSum / totalSum 为 -1 表示无门槛，页面显示 0
+			thresholdValue(value) {
+				const num = this.numberValue(value)
+				return num < 0 ? 0 : num
 			},
 			money(value) {
 				const num = Number(value)
@@ -474,7 +477,7 @@
 			claimMilestone(item) {
 				if (!item || item.open !== 1 || this.claimingId) return
 				this.claimingId = item.id
-				getInviteReward(item.id)
+				openBox(item.id)
 					.then(() => {
 						uni.showToast({ title: this.$t('inviteChestActivity.claimSuccess'), icon: 'success' })
 						this.loadInviteConfig()
@@ -598,7 +601,7 @@
 
 <style>
 	page {
-		background: #080B14;
+		background: #04100E;
 	}
 </style>
 
@@ -667,48 +670,48 @@
 
 	/* ══════════════════════════════════════════════════════════════════
 	   邀请宝箱 · 参考 eluck 的「Caja Misteriosa de Estrellas」重做
-	   配色统一到午夜蓝 / 冰蓝：
-	     底 #080B14 / 面板 #1B2C49→#101A2E / 强调 冰蓝 #7DDDFF / 金额 亮蓝 #63E2FB
+	   配色：墨绿底 / 青柠强调：
+	     底 #04100E / 面板 #0E2B26→#081815 / 强调 青柠 #C8F14E / 金额 金 #F6C445
 	   参考图真正值得学的是信息节奏：
 	     全屏主视觉（3D 标题 + 丝带 + 宝箱 + 大按钮）→ 两行入口 → 卡牌阶梯 → 底部胶囊 CTA
 	   ══════════════════════════════════════════════════════════════════ */
 	.invite-chest-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: #080B14;
-		color: #A6EEFF;
+		background: #04100E;
+		color: #E9F5F0;
 		overflow: hidden;
-		--th-bg: #080B14;
-		--th-bg-rgb: 8, 11, 20;
-		--th-panel-rgb: 27, 44, 73;
-		--th-tx-rgb: 220, 238, 255;
-		--th-tx: #DCEEFF;
-		--th-tx-strong: #F0FAFF;
-		--th-gold-rgb: 99, 226, 251;
-		--th-gold: #63E2FB;
-		--th-accent-rgb: 125, 221, 255;
-		--th-accent: #7DDDFF;
-		--th-accent-2: #A6EEFF;
-		--ic-bg: #080B14;
-		--ic-panel-top: #1B2C49;
-		--ic-panel-bottom: #101A2E;
-		--ic-lime: #7DDDFF;
-		--ic-lime-deep: #57D6FF;
-		--ic-gold: #63E2FB;
-		--ic-text: #DCEEFF;
-		--ic-sub: #9BB8CC;
+		--th-bg: #04100E;
+		--th-bg-rgb: 4, 16, 14;
+		--th-panel-rgb: 14, 43, 38;
+		--th-tx-rgb: 233, 245, 240;
+		--th-tx: #E9F5F0;
+		--th-tx-strong: #F4FFF9;
+		--th-gold-rgb: 246, 196, 69;
+		--th-gold: #F6C445;
+		--th-accent-rgb: 200, 241, 78;
+		--th-accent: #C8F14E;
+		--th-accent-2: #C8F14E;
+		--ic-bg: #04100E;
+		--ic-panel-top: #0E2B26;
+		--ic-panel-bottom: #081815;
+		--ic-lime: #C8F14E;
+		--ic-lime-deep: #A9E22F;
+		--ic-gold: #F6C445;
+		--ic-text: #E9F5F0;
+		--ic-sub: #94AFA6;
 	}
 
 	/* 背景必须压过 theme.css 末尾那条全站兜底：
 	   html .page-bg.page-bg { …!important } 特异性 (0,2,1)，
 	   这里用 html .invite-chest-page > .page-bg.page-bg（(0,3,1) + 双写类名）才压得住。 */
 	html .invite-chest-page > .page-bg.page-bg {
-		background-color: #080B14 !important;
+		background-color: #04100E !important;
 		background-image:
-			radial-gradient(78% 30% at 50% -6%, rgba(125, 221, 255, 0.16) 0%, rgba(63, 145, 204, 0.05) 40%, rgba(0, 0, 0, 0) 72%),
-			radial-gradient(60% 26% at 96% 30%, rgba(125, 221, 255, 0.07) 0%, rgba(0, 0, 0, 0) 76%),
-			radial-gradient(90% 30% at 4% 78%, rgba(27, 44, 73, 0.16) 0%, rgba(0, 0, 0, 0) 74%),
-			linear-gradient(180deg, #101A2E 0%, #080B14 30%, #080B14 68%, #050914 100%) !important;
+			radial-gradient(78% 30% at 50% -6%, rgba(120, 226, 160, 0.16) 0%, rgba(52, 150, 120, 0.05) 40%, rgba(0, 0, 0, 0) 72%),
+			radial-gradient(60% 26% at 96% 30%, rgba(200, 241, 78, 0.07) 0%, rgba(0, 0, 0, 0) 76%),
+			radial-gradient(90% 30% at 4% 78%, rgba(30, 110, 92, 0.16) 0%, rgba(0, 0, 0, 0) 74%),
+			linear-gradient(180deg, #0A211C 0%, #061613 30%, #04100E 68%, #030B0A 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -738,7 +741,7 @@
 		padding: calc(20rpx + env(safe-area-inset-top)) 24rpx 16rpx;
 		border-width: 0 !important;
 		background-color: transparent !important;
-		background-image: linear-gradient(180deg, rgba(8, 11, 20, 0.72) 0%, rgba(8, 11, 20, 0) 100%) !important;
+		background-image: linear-gradient(180deg, rgba(4, 16, 14, 0.72) 0%, rgba(4, 16, 14, 0) 100%) !important;
 		box-shadow: none !important;
 	}
 
@@ -752,9 +755,9 @@
 		height: 64rpx;
 		margin: 0;
 		padding: 0;
-		border: 1rpx solid rgba(125, 221, 255, 0.22);
+		border: 1rpx solid rgba(200, 241, 78, 0.22);
 		border-radius: 50%;
-		background: rgba(125, 221, 255, 0.12);
+		background: rgba(120, 200, 150, 0.12);
 	}
 
 	.back-btn::after,
@@ -763,7 +766,7 @@
 	}
 
 	.help-btn {
-		color: #7DDDFF;
+		color: #C8F14E;
 		font-size: 30rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -772,7 +775,7 @@
 	html .invite-chest-page .page-header .header-title {
 		flex: 1;
 		margin: 0 16rpx;
-		color: rgba(166, 238, 255, 0.92) !important;
+		color: rgba(233, 245, 240, 0.92) !important;
 		font-size: 27rpx !important;
 		font-weight: 700 !important;
 		letter-spacing: 0.6rpx !important;
@@ -819,7 +822,7 @@
 		height: calc(966rpx + env(safe-area-inset-top));
 		padding: calc(env(safe-area-inset-top) + 140rpx) 22rpx 56rpx;
 		overflow: hidden;
-		background: #080B14;
+		background: #04100E;
 	}
 
 	.hero-scene {
@@ -840,19 +843,6 @@
 		background-size: 100% auto;
 	}
 
-	/* 场景原图是翡翠绿宝箱 + 草地，这里用 color 混合统一染成午夜蓝，保留原图明暗和金属高光 */
-	.hero-scene::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		background: #2E7FD1;
-		mix-blend-mode: color;
-		opacity: 0.72;
-	}
-
 	/* 顶部压暗：标题正好压在光束起点和飘浮卡牌上，不垫一层会花。
 	   只在最上面 420rpx 渐变到透明，别把画面整体压灰。 */
 	.hero-shade {
@@ -865,9 +855,9 @@
 		pointer-events: none;
 		background: linear-gradient(
 			180deg,
-			rgba(8, 11, 20, 0.92) 0%,
-			rgba(8, 11, 20, 0.72) 38%,
-			rgba(8, 11, 20, 0) 100%
+			rgba(4, 16, 14, 0.92) 0%,
+			rgba(4, 16, 14, 0.72) 38%,
+			rgba(4, 16, 14, 0) 100%
 		);
 	}
 
@@ -882,7 +872,7 @@
 		z-index: 1;
 		height: 118rpx;
 		pointer-events: none;
-		background: linear-gradient(180deg, rgba(8, 11, 20, 0) 0%, rgba(8, 11, 20, 0.62) 58%, #080B14 100%);
+		background: linear-gradient(180deg, rgba(4, 16, 14, 0) 0%, rgba(4, 16, 14, 0.62) 58%, #04100E 100%);
 	}
 
 	/* 把按钮顶到图上宝箱下方的草地位置（宝箱在图的竖向 31%~59%） */
@@ -901,36 +891,36 @@
 	/* 3D 标题：靠描边 + 逐级 text-shadow 堆出厚度（参考图的标题是一张渲染好的 logo 图） */
 	.hero-title-top {
 		display: block;
-		color: #B8F5FF;
+		color: #DFFF6E;
 		font-size: 78rpx;
 		font-weight: 900;
 		line-height: 1.02;
 		letter-spacing: 2rpx;
-		-webkit-text-stroke: 2rpx #101A2E;
+		-webkit-text-stroke: 2rpx #1D3A08;
 		text-shadow:
-			0 4rpx 0 #1B2C49,
-			0 8rpx 0 #101A2E,
+			0 4rpx 0 #3E6A0F,
+			0 8rpx 0 #27460A,
 			0 12rpx 22rpx rgba(0, 0, 0, 0.7),
-			0 0 40rpx rgba(125, 221, 255, 0.35);
+			0 0 40rpx rgba(190, 255, 90, 0.35);
 	}
 
 	.hero-title-bottom {
 		display: block;
 		margin-top: 2rpx;
-		color: #E8F4FF;
+		color: #F5FFF2;
 		font-size: 62rpx;
 		font-weight: 900;
 		line-height: 1.04;
 		letter-spacing: 1rpx;
-		-webkit-text-stroke: 2rpx #1B2C49;
+		-webkit-text-stroke: 2rpx #2C4A12;
 		text-shadow:
-			0 4rpx 0 #3F91CC,
-			0 8rpx 0 #1B2C49,
+			0 4rpx 0 #6E8F33,
+			0 8rpx 0 #3C5220,
 			0 12rpx 20rpx rgba(0, 0, 0, 0.66),
-			0 0 30rpx rgba(166, 238, 255, 0.22);
+			0 0 30rpx rgba(160, 240, 120, 0.22);
 	}
 
-	/* 丝带：原图是亮绿贴图，改成纯 CSS 冰蓝折角丝带，避免残留绿色素材 */
+	/* 丝带：直接复用参考站的 ribbon.png（青柠折角丝带），文字压在中间 */
 	.hero-ribbon {
 		position: relative;
 		z-index: 2;
@@ -942,13 +932,14 @@
 		min-height: 112rpx;
 		margin-top: 8rpx;
 		padding: 6rpx 84rpx;
-		background: linear-gradient(180deg, #B8F5FF 0%, #7DDDFF 46%, #3F91CC 100%);
-		clip-path: polygon(0 14%, 95% 0, 100% 50%, 95% 100%, 5% 86%, 0 50%);
-		filter: drop-shadow(0 8rpx 14rpx rgba(2, 8, 20, 0.42));
+		background-image: url('/static/active/invite-chest/ribbon.webp');
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
 	}
 
 	.ribbon-line {
-		color: #080B14;
+		color: #1C2A05;
 		font-size: 22rpx;
 		font-weight: 800;
 		line-height: 1.25;
@@ -956,7 +947,7 @@
 		text-align: center;
 	}
 
-	/* 主按钮：可领取态是冰蓝实心 + 深墨字；禁用态换成参考图的暗纹按钮贴图 */
+	/* 主按钮：可领取态是青柠实心 + 深墨字；禁用态换成参考图的暗纹按钮贴图 */
 	.open-btn {
 		position: relative;
 		z-index: 3;
@@ -968,43 +959,46 @@
 		height: 124rpx;
 		margin-top: 2rpx;
 		border-radius: 20rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.5);
-		background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 52%, #3F91CC 100%);
+		border: 1rpx solid rgba(226, 255, 190, 0.5);
+		background: linear-gradient(180deg, #DCFF6E 0%, #B8EC3C 52%, #93C61F 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.55),
-			0 12rpx 26rpx -8rpx rgba(125, 221, 255, 0.5);
+			0 12rpx 26rpx -8rpx rgba(150, 230, 60, 0.5);
 	}
 
 	.open-btn:active {
 		transform: translateY(1rpx);
 	}
 
-	/* 禁用态：原图是灰色塑料贴图，改成深蓝磨砂 + 细冰蓝描边，融进整体主题 */
+	/* 禁用态：换成参考图的暗纹按钮贴图 */
 	.open-btn.is-idle {
-		border-color: rgba(125, 221, 255, 0.28);
-		background: linear-gradient(180deg, #1B2C49 0%, #101A2E 100%);
-		box-shadow:
-			inset 0 2rpx 0 rgba(166, 238, 255, 0.08),
-			0 10rpx 22rpx -10rpx rgba(2, 8, 20, 0.8);
-		filter: none;
+		border-color: transparent;
+		background-color: transparent;
+		background-image: url('/static/active/invite-chest/btn-open-idle.webp');
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: 100% 100%;
+		box-shadow: none;
+		/* 贴图本身带一圈较亮的白描边，直接铺在近黑底上会像一块反光的塑料板；
+		   压一档亮度让它退回「半熄灭」的灰，才符合「暂时打不开」的含义 */
+		filter: brightness(0.84);
 	}
 
 	.open-btn-key {
 		width: 40rpx;
 		height: 40rpx;
 		margin-right: 14rpx;
-		filter: hue-rotate(180deg) saturate(0.9) brightness(1.05);
 	}
 
 	.open-btn-text {
-		color: #080B14;
+		color: #16240A;
 		font-size: 38rpx;
 		font-weight: 900;
 		letter-spacing: 1rpx;
 	}
 
 	.open-btn-text.is-dim {
-		color: rgba(166, 238, 255, 0.62);
+		color: rgba(228, 236, 232, 0.62);
 		font-size: 30rpx;
 		font-weight: 700;
 		letter-spacing: 0.4rpx;
@@ -1012,7 +1006,7 @@
 
 	.open-btn-amount {
 		margin-left: 14rpx;
-		color: #0C1B2F;
+		color: #3B2A00;
 		font-size: 32rpx;
 		font-weight: 900;
 		font-variant-numeric: tabular-nums;
@@ -1025,12 +1019,12 @@
 		margin-bottom: 24rpx;
 		padding: 22rpx 20rpx;
 		border-radius: 26rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.1);
+		border: 1rpx solid rgba(120, 240, 200, 0.1);
 		background: linear-gradient(180deg, var(--ic-panel-top) 0%, var(--ic-panel-bottom) 100%);
 		box-shadow:
-			0 0 0 6rpx #050914,
+			0 0 0 6rpx #03100D,
 			0 18rpx 34rpx -22rpx rgba(0, 0, 0, 0.95),
-			inset 0 1rpx 0 rgba(166, 238, 255, 0.07);
+			inset 0 1rpx 0 rgba(190, 255, 225, 0.07);
 	}
 
 	.panel-head {
@@ -1045,8 +1039,8 @@
 		height: 26rpx;
 		margin-right: 12rpx;
 		border-radius: 4rpx;
-		background: linear-gradient(180deg, #A6EEFF 0%, #3F91CC 100%);
-		box-shadow: 0 0 12rpx rgba(125, 221, 255, 0.5);
+		background: linear-gradient(180deg, #D9FF67 0%, #9BD42A 100%);
+		box-shadow: 0 0 12rpx rgba(200, 241, 78, 0.5);
 	}
 
 	.panel-title {
@@ -1056,12 +1050,12 @@
 		font-weight: 900;
 		letter-spacing: 0.4rpx;
 		line-height: 1.2;
-		text-shadow: 0 0 18rpx rgba(125, 221, 255, 0.28);
+		text-shadow: 0 0 18rpx rgba(200, 241, 78, 0.28);
 	}
 
 	.panel-link {
 		flex: none;
-		color: rgba(125, 221, 255, 0.78);
+		color: rgba(200, 241, 78, 0.78);
 		font-size: 22rpx;
 		font-weight: 600;
 	}
@@ -1074,12 +1068,12 @@
 		margin-top: 14rpx;
 		padding: 18rpx;
 		border-radius: 18rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.08);
-		background: linear-gradient(180deg, #101A2E 0%, #080B14 100%);
+		border: 1rpx solid rgba(150, 255, 220, 0.08);
+		background: linear-gradient(180deg, #13352F 0%, #0B221E 100%);
 	}
 
 	.item-row:active {
-		background: linear-gradient(180deg, #101A2E 0%, #101A2E 100%);
+		background: linear-gradient(180deg, #17403A 0%, #0D2823 100%);
 	}
 
 	.item-icon {
@@ -1091,8 +1085,8 @@
 		height: 68rpx;
 		margin-right: 18rpx;
 		border-radius: 16rpx;
-		border: 1rpx solid rgba(125, 221, 255, 0.16);
-		background: linear-gradient(180deg, #1B2C49 0%, #101A2E 100%);
+		border: 1rpx solid rgba(200, 241, 78, 0.16);
+		background: linear-gradient(180deg, #2E5730 0%, #1B3A22 100%);
 	}
 
 	.item-icon-img {
@@ -1107,7 +1101,7 @@
 
 	.item-title {
 		display: block;
-		color: #A6EEFF;
+		color: #F4FFF9;
 		font-size: 27rpx;
 		font-weight: 800;
 		line-height: 1.25;
@@ -1123,7 +1117,7 @@
 	}
 
 	.item-desc-link {
-		color: rgba(166, 238, 255, 0.82);
+		color: rgba(150, 220, 200, 0.82);
 		font-family: 'SF Mono', Menlo, Consolas, monospace;
 		overflow: hidden;
 		white-space: nowrap;
@@ -1136,8 +1130,8 @@
 		margin-left: 12rpx;
 		padding: 10rpx 14rpx;
 		border-radius: 12rpx;
-		border: 1rpx solid rgba(125, 221, 255, 0.28);
-		background: rgba(125, 221, 255, 0.12);
+		border: 1rpx solid rgba(200, 241, 78, 0.28);
+		background: rgba(200, 241, 78, 0.12);
 		color: var(--ic-lime);
 		font-size: 28rpx;
 		font-weight: 900;
@@ -1151,9 +1145,9 @@
 		margin-left: 12rpx;
 		padding: 14rpx 22rpx;
 		border-radius: 12rpx;
-		border: 1rpx solid rgba(125, 221, 255, 0.34);
-		background: linear-gradient(180deg, rgba(125, 221, 255, 0.2) 0%, rgba(63, 145, 204, 0.1) 100%);
-		color: #A6EEFF;
+		border: 1rpx solid rgba(200, 241, 78, 0.34);
+		background: linear-gradient(180deg, rgba(200, 241, 78, 0.2) 0%, rgba(150, 200, 40, 0.1) 100%);
+		color: #DFFF7E;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -1165,28 +1159,28 @@
 		width: 12rpx;
 		height: 12rpx;
 		margin-left: 16rpx;
-		border-top: 3rpx solid rgba(125, 221, 255, 0.7);
-		border-right: 3rpx solid rgba(125, 221, 255, 0.7);
+		border-top: 3rpx solid rgba(200, 241, 78, 0.7);
+		border-right: 3rpx solid rgba(200, 241, 78, 0.7);
 		transform: rotate(45deg);
 	}
 
 	.login-tip {
 		display: block;
 		padding: 14rpx 6rpx 0;
-		color: rgba(78, 171, 237, 0.86);
+		color: rgba(246, 196, 69, 0.86);
 		font-size: 21rpx;
 	}
 
 	.share-block {
 		margin-top: 20rpx;
 		padding-top: 18rpx;
-		border-top: 1rpx solid rgba(166, 238, 255, 0.08);
+		border-top: 1rpx solid rgba(150, 255, 220, 0.08);
 	}
 
 	.share-block-title {
 		display: block;
 		padding: 0 6rpx 14rpx;
-		color: rgba(166, 238, 255, 0.52);
+		color: rgba(233, 245, 240, 0.52);
 		font-size: 21rpx;
 		font-weight: 600;
 		letter-spacing: 0.4rpx;
@@ -1212,7 +1206,7 @@
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 22rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.1);
+		border: 1rpx solid rgba(150, 255, 220, 0.1);
 		background: rgba(255, 255, 255, 0.05);
 	}
 
@@ -1224,7 +1218,7 @@
 	.share-channel-label {
 		display: block;
 		margin-top: 8rpx;
-		color: rgba(166, 238, 255, 0.5);
+		color: rgba(233, 245, 240, 0.5);
 		font-size: 18rpx;
 		line-height: 1.2;
 	}
@@ -1244,7 +1238,7 @@
 
 	.ms-title {
 		display: block;
-		color: #A6EEFF;
+		color: #F4FFF9;
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
@@ -1259,7 +1253,7 @@
 		line-height: 1.1;
 		letter-spacing: 0.5rpx;
 		font-variant-numeric: tabular-nums;
-		text-shadow: 0 0 22rpx rgba(78, 171, 237, 0.3);
+		text-shadow: 0 0 22rpx rgba(246, 196, 69, 0.3);
 	}
 
 	.ms-claim {
@@ -1267,19 +1261,19 @@
 		margin-left: 16rpx;
 		padding: 18rpx 30rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.55);
-		background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 100%);
-		color: #080B14;
+		border: 1rpx solid rgba(226, 255, 190, 0.55);
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
 		font-size: 24rpx;
 		font-weight: 900;
 		line-height: 1;
-		box-shadow: 0 8rpx 20rpx -8rpx rgba(125, 221, 255, 0.62);
+		box-shadow: 0 8rpx 20rpx -8rpx rgba(150, 230, 60, 0.62);
 	}
 
 	.ms-claim.is-idle {
-		border-color: rgba(125, 221, 255, 0.16);
+		border-color: rgba(160, 190, 180, 0.16);
 		background: rgba(255, 255, 255, 0.06);
-		color: rgba(166, 238, 255, 0.34);
+		color: rgba(233, 245, 240, 0.34);
 		box-shadow: none;
 	}
 
@@ -1302,8 +1296,8 @@
 	.ms-progress-fill {
 		height: 100%;
 		border-radius: 999rpx;
-		background: linear-gradient(90deg, #3F91CC 0%, #A6EEFF 100%);
-		box-shadow: 0 0 8rpx rgba(125, 221, 255, 0.35);
+		background: linear-gradient(90deg, #7BC22A 0%, #D9FF6A 100%);
+		box-shadow: 0 0 8rpx rgba(200, 241, 78, 0.35);
 		transition: width 0.5s ease;
 	}
 
@@ -1331,7 +1325,7 @@
 		bottom: 0;
 		width: 74rpx;
 		pointer-events: none;
-		background: linear-gradient(90deg, rgba(8, 11, 20, 0) 0%, rgba(8, 11, 20, 0.5) 44%, rgba(8, 11, 20, 0.9) 100%);
+		background: linear-gradient(90deg, rgba(8, 24, 21, 0) 0%, rgba(8, 24, 21, 0.5) 44%, rgba(8, 24, 21, 0.9) 100%);
 	}
 
 	.ms-strip {
@@ -1354,8 +1348,8 @@
 		margin-right: 14rpx;
 		padding: 18rpx 10rpx 16rpx;
 		border-radius: 20rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.09);
-		background: linear-gradient(180deg, #101A2E 0%, #080B14 100%);
+		border: 1rpx solid rgba(150, 255, 220, 0.09);
+		background: linear-gradient(180deg, #12322C 0%, #0A1E1A 100%);
 	}
 
 	.ms-card:last-child {
@@ -1386,14 +1380,13 @@
 		width: 40rpx;
 		height: 40rpx;
 		border-radius: 50%;
-		background: rgba(8, 11, 20, 0.92);
-		border: 1rpx solid rgba(166, 238, 255, 0.14);
+		background: rgba(6, 24, 20, 0.92);
+		border: 1rpx solid rgba(150, 255, 220, 0.14);
 	}
 
 	.ms-card-lock-img {
 		width: 26rpx;
 		height: 26rpx;
-		filter: hue-rotate(155deg) saturate(1.1) brightness(1.08);
 	}
 
 	.ms-card-check {
@@ -1403,8 +1396,8 @@
 		width: 34rpx;
 		height: 34rpx;
 		border-radius: 50%;
-		background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 100%);
-		color: #080B14;
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
 		font-size: 22rpx;
 		font-weight: 900;
 		line-height: 34rpx;
@@ -1414,7 +1407,7 @@
 	.ms-card-need {
 		display: block;
 		margin-top: 12rpx;
-		color: rgba(166, 238, 255, 0.6);
+		color: rgba(233, 245, 240, 0.6);
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1.2;
@@ -1435,27 +1428,27 @@
 		margin-top: 12rpx;
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
-		color: rgba(166, 238, 255, 0.5);
+		color: rgba(233, 245, 240, 0.5);
 		font-size: 18rpx;
 		font-weight: 700;
 		line-height: 1.2;
 		white-space: nowrap;
 	}
 
-	/* 可领取：全场唯一被冰蓝点亮的一格 */
+	/* 可领取：全场唯一被青柠点亮的一格 */
 	.ms-card.is-claim {
-		border-color: rgba(125, 221, 255, 0.5);
-		background: linear-gradient(180deg, #1B2C49 0%, #101A2E 100%);
-		box-shadow: 0 0 22rpx rgba(125, 221, 255, 0.2);
+		border-color: rgba(200, 241, 78, 0.5);
+		background: linear-gradient(180deg, #24451A 0%, #12280F 100%);
+		box-shadow: 0 0 22rpx rgba(180, 255, 80, 0.2);
 	}
 
 	.ms-card.is-claim .ms-card-state {
-		background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 100%);
-		color: #080B14;
+		background: linear-gradient(180deg, #D9FF6A 0%, #A8DE33 100%);
+		color: #16240A;
 	}
 
 	.ms-card.is-claim .ms-card-need {
-		color: rgba(166, 238, 255, 0.78);
+		color: rgba(226, 255, 190, 0.78);
 	}
 
 	.ms-card.is-done {
@@ -1463,7 +1456,7 @@
 	}
 
 	.ms-card.is-done .ms-card-amount {
-		color: rgba(78, 171, 237, 0.8);
+		color: rgba(246, 196, 69, 0.8);
 	}
 
 	.milestone-empty {
@@ -1475,7 +1468,7 @@
 
 	.milestone-empty-text {
 		margin-left: 12rpx;
-		color: rgba(166, 238, 255, 0.45);
+		color: rgba(233, 245, 240, 0.45);
 		font-size: 22rpx;
 	}
 
@@ -1493,8 +1486,8 @@
 		box-sizing: border-box;
 		padding: 20rpx 18rpx;
 		border-radius: 18rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.08);
-		background: linear-gradient(180deg, #101A2E 0%, #080B14 100%);
+		border: 1rpx solid rgba(150, 255, 220, 0.08);
+		background: linear-gradient(180deg, #11302B 0%, #0A1E1A 100%);
 	}
 
 	.cond-box:first-child {
@@ -1509,18 +1502,18 @@
 		height: 60rpx;
 		margin-bottom: 12rpx;
 		border-radius: 16rpx;
-		background: rgba(125, 221, 255, 0.1);
+		background: rgba(200, 241, 78, 0.1);
 	}
 
 	.cond-label {
-		color: rgba(166, 238, 255, 0.56);
+		color: rgba(233, 245, 240, 0.56);
 		font-size: 21rpx;
 		line-height: 1.3;
 	}
 
 	.cond-value {
 		margin-top: 4rpx;
-		color: #A6EEFF;
+		color: #EAF6F1;
 		font-size: 27rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -1531,7 +1524,7 @@
 	.panel-toggle {
 		flex: none;
 		margin-right: 12rpx;
-		color: rgba(166, 238, 255, 0.42);
+		color: rgba(233, 245, 240, 0.42);
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -1541,8 +1534,8 @@
 		width: 12rpx;
 		height: 12rpx;
 		margin-top: -4rpx;
-		border-right: 3rpx solid rgba(166, 238, 255, 0.42);
-		border-bottom: 3rpx solid rgba(166, 238, 255, 0.42);
+		border-right: 3rpx solid rgba(233, 245, 240, 0.42);
+		border-bottom: 3rpx solid rgba(233, 245, 240, 0.42);
 		transform: rotate(45deg);
 		transition: transform 0.2s ease;
 	}
@@ -1558,7 +1551,7 @@
 
 	.rule-section {
 		padding: 14rpx 0;
-		border-bottom: 1rpx solid rgba(166, 238, 255, 0.06);
+		border-bottom: 1rpx solid rgba(150, 255, 220, 0.06);
 	}
 
 	.rule-section:last-child {
@@ -1568,7 +1561,7 @@
 
 	.rule-section-title {
 		display: block;
-		color: rgba(166, 238, 255, 0.88);
+		color: rgba(233, 245, 240, 0.88);
 		font-size: 23rpx;
 		font-weight: 700;
 		line-height: 1.45;
@@ -1597,7 +1590,7 @@
 		height: 7rpx;
 		margin: 12rpx 12rpx 0 4rpx;
 		border-radius: 50%;
-		background: rgba(125, 221, 255, 0.6);
+		background: rgba(200, 241, 78, 0.6);
 	}
 
 	.rule-text {
@@ -1623,7 +1616,7 @@
 		justify-content: center;
 		box-sizing: border-box;
 		padding: 16rpx 22rpx calc(16rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(8, 11, 20, 0) 0%, rgba(8, 11, 20, 0.86) 44%, #080B14 100%);
+		background: linear-gradient(180deg, rgba(3, 12, 10, 0) 0%, rgba(3, 12, 10, 0.86) 44%, #03100D 100%);
 	}
 
 	.cta-chevron {
@@ -1631,8 +1624,8 @@
 		width: 16rpx;
 		height: 16rpx;
 		margin-right: 10rpx;
-		border-left: 4rpx solid rgba(125, 221, 255, 0.6);
-		border-top: 4rpx solid rgba(125, 221, 255, 0.6);
+		border-left: 4rpx solid rgba(200, 241, 78, 0.6);
+		border-top: 4rpx solid rgba(200, 241, 78, 0.6);
 		transform: rotate(-45deg);
 	}
 
@@ -1650,11 +1643,11 @@
 		box-sizing: border-box;
 		height: 96rpx;
 		border-radius: 999rpx;
-		border: 1rpx solid rgba(166, 238, 255, 0.7);
-		background: linear-gradient(180deg, #A6EEFF 0%, #7DDDFF 54%, #3F91CC 100%);
+		border: 1rpx solid rgba(240, 255, 200, 0.7);
+		background: linear-gradient(180deg, #E2FF76 0%, #B8EC3C 54%, #8FC91C 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.6),
-			0 10rpx 30rpx -8rpx rgba(125, 221, 255, 0.55);
+			0 10rpx 30rpx -8rpx rgba(160, 235, 60, 0.55);
 	}
 
 	.cta-pill:active {
@@ -1665,11 +1658,10 @@
 		width: 38rpx;
 		height: 38rpx;
 		margin-right: 12rpx;
-		filter: hue-rotate(180deg) saturate(0.9) brightness(1.05);
 	}
 
 	.cta-pill-text {
-		color: #080B14;
+		color: #16240A;
 		font-size: 26rpx;
 		font-weight: 900;
 		letter-spacing: 0.3rpx;

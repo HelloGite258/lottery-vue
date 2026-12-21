@@ -75,8 +75,17 @@
 							@tap="selectAmount(item)"
 						>
 							<text>{{ formatCurrency(item.amount) }}</text>
-							<text v-if="hasQuickReward(item)" class="rc-badge">{{ quickRewardLabel(item) }}</text>
+							<text v-if="joinActivity && hasQuickReward(item)" class="rc-badge">{{ quickRewardLabel(item) }}</text>
 						</button>
+					</view>
+
+					<!-- 不参与充值活动（对齐 brazil-f-f Add_money.vue 的 skip_deposit_activity）：
+					     默认参与；勾选后金额档位角标和加赠提示整块不显示，提交带 joinDepositCarouse=false -->
+					<view :class="['rc-skip', { 'is-on': !joinActivity }]" @tap="toggleJoinActivity">
+						<text class="rc-skip-text">{{ $t('recharge.skipActivity') }}</text>
+						<view class="rc-skip-box">
+							<view v-if="!joinActivity" class="rc-skip-check"></view>
+						</view>
 					</view>
 				</view>
 
@@ -126,8 +135,8 @@
 					</view>
 				</view>
 
-				<!-- 加赠提示（后台按金额自动加赠，无「不参与」开关，这里做只读提示） -->
-				<view v-if="selectedReward > 0" class="rc-card rc-bonus-card">
+				<!-- 加赠提示：选了「不参与充值活动」时不显示 -->
+				<view v-if="joinActivity && selectedReward > 0" class="rc-card rc-bonus-card">
 					<view class="rc-gift">
 						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"></path>
@@ -227,6 +236,8 @@
 				gameBaseSet: getGameBaseSet({}),
 				rewardTiers: [],
 				amountText: '',
+				// true = 参与充值活动（参考项目 joinDepositCarouse 默认 true，每次打开弹层重置）
+				joinActivity: true,
 				channels: [],
 				channelsLoading: false,
 				selectedChannelId: '',
@@ -343,7 +354,7 @@
 			canSubmit() {
 				return this.selectedAmount > 0 && !!this.selectedChannelId && !this.submitting
 			},
-			// 加赠提示（后台按金额自动加赠，无手动开关）
+			// 加赠提示（选了「不参与充值活动」时整块不显示）
 			bonusText() {
 				return this.$t('recharge.bonusGift', {
 					reward: this.selectedRewardLabel,
@@ -381,6 +392,8 @@
 		methods: {
 			bootRecharge() {
 				this.authSession = getAuthSession()
+				// 参考项目：每次打开充值弹层都把「不参与活动」重置回未勾选
+				this.joinActivity = true
 				const prefillAmount = consumeRechargePrefillAmount()
 				if (prefillAmount > 0) this.amountText = String(prefillAmount)
 				this.ensureGameBaseSet()
@@ -452,11 +465,17 @@
 				if (!item || !item.amount) return
 				this.amountText = String(item.amount)
 			},
+			toggleJoinActivity() {
+				this.joinActivity = !this.joinActivity
+			},
 			clearAmount() {
 				this.amountText = ''
 			},
 			goRecords() {
-				navigateToWithProgress({ url: '/balance-records' })
+				// 参考项目 Add_money.vue 顶部的「Registro_de_Depósito」→ Add_money_history.vue，
+				// 走 get_order_history(time, type=1)；本项目对应 /order-history（默认就是充值记录）。
+				// 原来跳的 /balance-records 是自造页，接口 /user/queryCoinTranscationLog 后端不存在。
+				navigateToWithProgress({ url: '/order-history' })
 			},
 			selectChannel(id) {
 				this.selectedChannelId = id
@@ -533,7 +552,8 @@
 
 				submitDepositOrder({
 					payType: this.selectedChannelId,
-					money: this.selectedAmount
+					money: this.selectedAmount,
+					joinDepositCarouse: this.joinActivity
 				}).then((paymentUrl) => {
 					const safePaymentUrl = this.normalizePaymentUrl(paymentUrl)
 					if (!safePaymentUrl) {
@@ -915,6 +935,56 @@
 	.rc-preset.active .rc-badge {
 		background: rgba(6, 20, 35, 0.18);
 		color: #061423;
+	}
+
+	/* ── 不参与充值活动（整行开关，勾选态 = 高亮描边 + 右侧对勾） ── */
+	.rc-skip {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		box-sizing: border-box;
+		height: 44px;
+		margin-top: 12px;
+		padding: 0 14px;
+		border: 1px solid rgba(125, 221, 255, 0.14);
+		border-radius: 11px;
+		background: rgba(2, 8, 20, 0.36);
+		color: var(--rc-gray);
+		font-size: 13px;
+		font-weight: 600;
+		transition: all 0.15s;
+	}
+
+	.rc-skip.is-on {
+		border-color: rgba(87, 214, 255, 0.6);
+		background: rgba(87, 214, 255, 0.12);
+		color: var(--rc-tx);
+	}
+
+	.rc-skip-box {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 18px;
+		height: 18px;
+		border: 1.5px solid var(--rc-muted);
+		border-radius: 5px;
+	}
+
+	.rc-skip.is-on .rc-skip-box {
+		border-color: var(--rc-gold);
+		background: linear-gradient(180deg, #8FE6FF 0%, #3F91CC 100%);
+	}
+
+	.rc-skip-check {
+		width: 9px;
+		height: 5px;
+		margin-top: -2px;
+		border-left: 2px solid #061423;
+		border-bottom: 2px solid #061423;
+		transform: rotate(-45deg);
 	}
 
 	/* ── 渠道 ── */

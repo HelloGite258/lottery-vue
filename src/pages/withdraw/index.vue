@@ -290,7 +290,7 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 	import { getGameBaseSet, refreshGameBaseSet } from '@/store/app-store.js'
-	import { getBankActiveList, getGameUser, getSelectedTakeCard, getTakeCardList, queryProcessingWithdrawOrder, setTakeCardDefault, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
+	import { getGameUser, getSelectedTakeCard, getTakeCardList, queryProcessingWithdrawOrder, setTakeCardDefault, submitWithdrawOrder, takeGameAddHistory } from '@/api/profile.js'
 	import { navigateBackWithProgress, navigateToWithProgress, redirectToWithProgress } from '@/utils/route-progress.js'
 
 	// 对齐 brazil-f-f Take_money_view_2 的 task_name 取值
@@ -312,7 +312,6 @@
 				gameBaseSet: getGameBaseSet({}),
 				activeTab: 'withdraw',
 				accounts: [],
-				bankList: [],
 				accountModalVisible: false,
 				switchingAccountId: null,
 				lockedTipVisible: false,
@@ -443,11 +442,21 @@
 					this.loadPlayerState().then((bound) => {
 						if (bound === false) this.goSetPayPassword()
 					})
-					refreshGameBaseSet().then((data) => { if (data) this.gameBaseSet = data }).catch(() => {})
+					// 限额只需要 base.min_take / max_take，首页和 Main.vue 已经拉过 gameBaseSet 并落在 store 里；
+					// data 初始化时已同步读缓存，这里只在缓存里没有这两个字段时才补拉一次，避免每次进页都重拉全局配置。
+					this.ensureBaseLimits()
 					return
 				}
 				this.loadAccounts()
 				this.loadPlayerState()
+			},
+			// 缓存里已有 min_take / max_take 就直接用，不再请求 /user/gameBaseSet
+			ensureBaseLimits() {
+				const base = this.baseConfig
+				if (base.min_take != null && base.max_take != null) return
+				refreshGameBaseSet()
+					.then((data) => { if (data) this.gameBaseSet = data })
+					.catch(() => {})
 			},
 			// 未设置安全密码 → 跳设置页，设置成功后由 redirect 回到提现页
 			goSetPayPassword() {
@@ -597,15 +606,13 @@
 			setAllAmount() {
 				this.amountText = String(Math.max(0, this.balanceAmount))
 			},
-			// 默认卡以 GET /user/takeCard/1 返回的当前选中卡为准（列表 takeCard/2 的 status 未必标记）。
-			// type 是 bankActiveList 的 id，银行名要靠列表映射，拿不到就退回 type 本身。
+			// takeCard 返回的 type 就是银行类型名称，直接展示，不需要再查 bankActiveList。
 			mapTakeCard(item, selected) {
 				const card = String(item && item.card ? item.card : '')
-				const typeId = String(item && item.type != null ? item.type : '')
-				const bank = (this.bankList || []).find((b) => String(b && b.id) === typeId)
+				const bankName = String(item && item.type != null ? item.type : '').trim()
 				return {
 					id: item.id,
-					bankName: (bank && bank.bankName) || typeId || '--',
+					bankName: bankName || '--',
 					clabe: card,
 					holderName: item.name || '',
 					isDefault: this.isSelectedCard(item, selected)
@@ -622,21 +629,7 @@
 				}
 				return Number(item && item.status) === 1
 			},
-			async loadBankList() {
-				if (this.bankList.length) return this.bankList
-				try {
-					const list = await getBankActiveList()
-					this.bankList = Array.isArray(list) ? list : []
-				} catch (error) {
-					this.bankList = []
-				}
-				return this.bankList
-			},
 			async loadAccounts() {
-				// 银行列表只用于映射银行名，拿不到也不能把已绑定的卡清空
-				try {
-					await this.loadBankList()
-				} catch (error) {}
 				try {
 					const list = await getTakeCardList()
 					// 当前选中卡单独取：列表里 status 未必标记

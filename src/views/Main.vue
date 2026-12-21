@@ -28,6 +28,9 @@
 
     <!-- 充值就地底部弹出：各页面点「充值」不再跳 /recharge 整页 -->
     <RechargeSheetHost />
+
+    <!-- 邀请红包：分享链接带 ?hb= 落地、登录/注册成功后弹出 -->
+    <RedPacketPopup />
   </div>
 </template>
 
@@ -38,6 +41,8 @@ import { refreshGameBaseSet } from '@/store/app-store.js'
 import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
 import AuthSheetHost from '@/components/auth-sheet-host/auth-sheet-host.vue'
 import RechargeSheetHost from '@/components/recharge-sheet/recharge-sheet.vue'
+import RedPacketPopup from '@/components/red-packet-popup/red-packet-popup.vue'
+import { setRedPacketPageReady } from '@/utils/red-packet-claim.js'
 import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 
@@ -49,7 +54,8 @@ export default {
   components: {
     AppTabbar,
     AuthSheetHost,
-    RechargeSheetHost
+    RechargeSheetHost,
+    RedPacketPopup
   },
   data() {
     return {
@@ -97,6 +103,8 @@ export default {
   mounted() {
     this.bindAuthEvents()
     this.loadGameBaseSet()
+    // 壳层挂好了，红包弹层可以显示了（之前 tryShow 记下的 pendingShow 在这里放行）
+    setRedPacketPageReady()
     // TRIS / 25选5 的开奖日程、赔率配置与场次预热已全部下线，首页不再发这些请求
   },
   beforeUnmount() {
