@@ -43,7 +43,9 @@ export function getDepositChannels() {
  */
 export function submitDepositOrder({ payType, money, joinDepositCarouse = true }) {
 	return request({
-		url: '/user/addOrder',
+		// 后端 PUT 映射在 /user/addOrder/{id}（id 是路径占位符，方法体未使用，brazil 固定传 1）；
+		// 不带 /1 会匹配到只有 GET 的 /user/addOrder，报 405 Request method 'PUT' not supported。
+		url: '/user/addOrder/1',
 		method: 'PUT',
 		data: {
 			pay_type: payType,

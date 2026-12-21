@@ -105,57 +105,59 @@
 						<text class="ag-tm-modal-close" @tap="detailVisible = false">✕</text>
 					</view>
 
-					<view v-if="detailItem" class="ag-tm-modal-body">
+					<view v-if="detailLoading" class="ag-tm-modal-body ag-tm-detail-loading">...</view>
+					<view v-else-if="detailRow" class="ag-tm-modal-body">
 					<view class="ag-tm-user">
-						<text class="ag-tm-user-id">ID: {{ detailItem.sonId }}{{ memberLevelLabel(detailItem) ? ' · ' + memberLevelLabel(detailItem) : '' }}</text>
-						<text :class="['ag-tm-user-state', { 'is-on': detailItem.activeStatus }]">
-							{{ detailItem.activeStatus ? ac.team.accountActive : ac.team.accountInactive }}
-						</text>
+						<text class="ag-tm-user-id">ID: {{ detailRow.who_add_id }}{{ detailRow.who_add_lever ? ' · V' + detailRow.who_add_lever : '' }}</text>
+						<text v-if="detailRow.first_add === 1" class="ag-tm-user-state is-on">{{ ac.team.firstRecharge }}</text>
 					</view>
 
 					<text class="ag-tm-group">{{ ac.team.todayTitle }}</text>
 					<view class="ag-tm-detail-grid">
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.deposits }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.todayDeposit) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.registrationDate }}</text>
+							<text class="ag-tm-detail-value">{{ detailDate(detailRow.create_time) }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.bets }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.todayBet) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.loginDate }}</text>
+							<text class="ag-tm-detail-value">{{ detailDate(detailRow.login_time) }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.validBets }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.todayValidBet) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.yourSubordinates }}</text>
+							<text class="ag-tm-detail-value">{{ detailRow.child_count != null ? detailRow.child_count : '--' }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
 							<text class="ag-tm-detail-label">{{ ac.team.commissionLabel }}</text>
-							<text class="ag-tm-detail-value is-gold">{{ formatAmount(detailItem.todayCommission) }}</text>
+							<text class="ag-tm-detail-value is-gold">{{ formatAmount(detailRow.commission) }}</text>
 						</view>
 					</view>
 
 					<text class="ag-tm-group">{{ ac.team.totalsTitle }}</text>
 					<view class="ag-tm-detail-grid">
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.depositsTotal }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.totalin) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.directRecharge }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.son1_add_money) }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.betsTotal }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.totalBet) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.directFirstRecharge }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.son1_first_add) }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.validBets }}</text>
-							<text class="ag-tm-detail-value">{{ formatAmount(detailItem.totalValidBet) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.otherDeposit }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.son2_add_money) }}</text>
 						</view>
 						<view class="ag-tm-detail-cell">
-							<text class="ag-tm-detail-label">{{ ac.team.commissionTotal }}</text>
-							<text class="ag-tm-detail-value is-gold">{{ formatAmount(detailItem.commissionGenerated) }}</text>
+							<text class="ag-tm-detail-label">{{ ac.team.otherFirstRecharge }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.son2_first_add) }}</text>
 						</view>
-					</view>
-
-					<view class="ag-tm-last">
-						<text class="ag-tm-last-label">{{ ac.team.lastActivity }}</text>
-						<text class="ag-tm-last-value">{{ detailItem.loginTime || '--' }}</text>
+						<view class="ag-tm-detail-cell">
+							<text class="ag-tm-detail-label">{{ ac.team.totalDeposit }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.all_add) }}</text>
+						</view>
+						<view class="ag-tm-detail-cell">
+							<text class="ag-tm-detail-label">{{ ac.team.totalFirstDeposit }}</text>
+							<text class="ag-tm-detail-value">{{ formatAmount(detailTotal.first_add_all) }}</text>
+						</view>
 					</view>
 					</view>
 				</view>
@@ -168,7 +170,7 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getSonDetail, resolveTimeRange } from '@/api/invite.js'
+	import { getSonDetail, getUserSonTotal, resolveTimeRange } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -201,7 +203,10 @@
 				recordsTimeIndex: 2,
 				detailVisible: false,
 				detailItem: null,
-				detailIndex: 0
+				detailIndex: 0,
+				detailRow: null,
+				detailTotal: {},
+				detailLoading: false
 			}
 		},
 		computed: {
@@ -261,10 +266,38 @@
 					}
 				})
 			},
+			// 详情数据源：PUT /userSon/1（对齐 brazil get_user_son_total），返回 { list, total }。
+			// 用当前成员 id 从 list 里匹配对应行；total 是团队汇总，直接展示接口返回字段。
 			openDetail(item, index) {
 				this.detailItem = item
 				this.detailIndex = index
 				this.detailVisible = true
+				this.detailRow = null
+				this.detailTotal = {}
+				this.detailLoading = true
+				const { begin, end } = resolveTimeRange(this.recordsTimeIndex)
+				const sonId = item && item.sonId
+				getUserSonTotal(1, begin, end)
+					.then((data) => {
+						const body = data || {}
+						const list = Array.isArray(body.list) ? body.list : []
+						this.detailTotal = body.total || {}
+						// 优先按 sonId 精确匹配，退而取第一行
+						const matched = list.find((row) => String(row && row.who_add_id) === String(sonId)) || list[0] || null
+						this.detailRow = matched
+					})
+					.catch(() => {
+						this.detailRow = null
+						this.detailTotal = {}
+					})
+					.finally(() => {
+						this.detailLoading = false
+					})
+			},
+			// 日期字段（create_time / login_time）只取日期部分，空值显示 --
+			detailDate(value) {
+				if (!value) return '--'
+				return String(value).split(' ')[0]
 			},
 			// 后端 sonDetail 不返回层级字段：没有就留空，模板不再拼层级文案
 			memberLevelLabel(item) {
@@ -721,6 +754,15 @@
 		text-transform: uppercase;
 	}
 
+	.ag-tm-detail-loading {
+		min-height: 120px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #989192;
+		font-size: 13px;
+	}
+
 	.ag-tm-detail-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -752,28 +794,5 @@
 
 	.ag-tm-detail-value.is-gold {
 		color: #8998AF;
-	}
-
-	.ag-tm-last {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-		margin-top: 10px;
-		padding: 10px 12px;
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		border-radius: 10px;
-		background: rgba(0, 0, 0, 0.22);
-	}
-
-	.ag-tm-last-label {
-		color: #989192;
-		font-size: 11px;
-	}
-
-	.ag-tm-last-value {
-		color: #F4F5F7;
-		font-size: 12px;
-		font-weight: 600;
 	}
 </style>

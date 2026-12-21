@@ -622,6 +622,7 @@
 		<first-deposit-popup
 			:visible="firstDepositPopupVisible"
 			:activity="firstDepositActivity"
+			:base="gameBaseSet && gameBaseSet.base"
 			@close="closeFirstDepositPopup"
 		/>
 

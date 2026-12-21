@@ -52,7 +52,19 @@ export const agentCenterContentMap = {
 			depositsTotal: '累计充值',
 			betsTotal: '累计投注',
 			commissionTotal: '累计佣金',
-			lastActivity: '最近活动'
+			lastActivity: '最近活动',
+			// 详情弹窗（PUT /userSon/1）字段标题，对齐 brazil V3
+			vipLevel: 'VIP等级',
+			registrationDate: '注册日期',
+			loginDate: '登录日期',
+			yourSubordinates: '我的下级',
+			firstRecharge: '首充',
+			totalDeposit: '充值总额',
+			totalFirstDeposit: '首充总额',
+			directRecharge: '直属充值',
+			directFirstRecharge: '直属首充',
+			otherDeposit: '其他充值',
+			otherFirstRecharge: '其他首充'
 		},
 		commission: {
 			summaryToday: '今日佣金',
@@ -221,7 +233,19 @@ export const agentCenterContentMap = {
 			depositsTotal: 'Total deposits',
 			betsTotal: 'Total bets',
 			commissionTotal: 'Total commission',
-			lastActivity: 'Last activity'
+			lastActivity: 'Last activity',
+			// Detail modal (PUT /userSon/1) field titles, aligned with brazil V3
+			vipLevel: 'VIP level',
+			registrationDate: 'Registration date',
+			loginDate: 'Login date',
+			yourSubordinates: 'Your subordinates',
+			firstRecharge: 'First recharge',
+			totalDeposit: 'Total Deposit',
+			totalFirstDeposit: 'Total first deposits',
+			directRecharge: 'Direct recharge',
+			directFirstRecharge: 'Direct first recharge',
+			otherDeposit: 'Other deposit',
+			otherFirstRecharge: 'Other first recharges'
 		},
 		commission: {
 			summaryToday: 'Today',
@@ -390,7 +414,19 @@ export const agentCenterContentMap = {
 			depositsTotal: 'Depósitos totales',
 			betsTotal: 'Apuestas totales',
 			commissionTotal: 'Comisión total',
-			lastActivity: 'Última actividad'
+			lastActivity: 'Última actividad',
+			// Títulos de campos del modal de detalle (PUT /userSon/1), alineados con brazil V3
+			vipLevel: 'Nivel VIP',
+			registrationDate: 'Fecha de registro',
+			loginDate: 'Fecha de inicio de sesión',
+			yourSubordinates: 'Tus subordinados',
+			firstRecharge: 'Primera recarga',
+			totalDeposit: 'Depósito total',
+			totalFirstDeposit: 'Total de primeros depósitos',
+			directRecharge: 'Recarga directa',
+			directFirstRecharge: 'Primera recarga directa',
+			otherDeposit: 'Otro depósito',
+			otherFirstRecharge: 'Otras primeras recargas'
 		},
 		commission: {
 			summaryToday: 'Hoy',

@@ -133,7 +133,9 @@
 		components: { FirstDepositRulesSheet },
 		props: {
 			visible: { type: Boolean, default: false },
-			activity: { type: Object, default: null }
+			activity: { type: Object, default: null },
+			// gameBaseSet.base：充值页同款档位来源（add_list + add_reward_firstDepoist_list）
+			base: { type: Object, default: null }
 		},
 		data() {
 			return {
@@ -162,8 +164,33 @@
 			useSpanishArt() {
 				return isSpanishLocale()
 			},
-			/* 后端 params 每条档位：depositAmountLimit / rewardMoney / modelType(2=百分比) */
+			/* 档位来源与充值页保持一致（用户要求「参考充值这块的」）：
+			   1) 优先 gameBaseSet.base：add_list 是充值金额，add_reward_firstDepoist_list 是对应赠送，
+			      两者按下标一一配对；两个字段可能是数组 / JSON 串 / 逗号分隔串，统一走 parseNumberList。
+			   2) base 没配时回落 activity.params（depositAmountLimit / rewardMoney / modelType）。
+			   这样只要充值页能显示档位，首充弹窗就能显示同一套，不再空白。 */
 			allTiers() {
+				const base = this.base || {}
+				const amounts = this.parseNumberList(base.add_list)
+				const rewards = this.parseNumberList(base.add_reward_firstDepoist_list)
+				if (amounts.length) {
+					return amounts
+						.map((amount, index) => {
+							const bonus = Number(rewards[index] || 0)
+							return {
+								key: `base-${amount}-${index}`,
+								deposit: amount,
+								bonus,
+								total: amount + bonus,
+								/* 充值页 add_reward_firstDepoist_list 是固定金额，不是百分比 */
+								rewardMoney: bonus,
+								modelType: 1,
+								betAmountLimit: 0
+							}
+						})
+						.filter((tier) => Number.isFinite(tier.deposit) && tier.deposit > 0 && Number.isFinite(tier.bonus) && tier.bonus >= 0)
+						.sort((left, right) => left.deposit - right.deposit)
+				}
 				return parseActivityParams(this.activity && this.activity.params)
 					.map((item, index) => {
 						const deposit = Number(item && item.depositAmountLimit)
@@ -280,6 +307,19 @@
 			},
 			isSelected(tier) {
 				return !!tier && Number(tier.deposit) === Number(this.selectedTier && this.selectedTier.deposit)
+			},
+			// 与充值页 parseNumberList 同口径：数组 / JSON 串 / 逗号空格分隔串都兼容
+			parseNumberList(value) {
+				if (Array.isArray(value)) return value.map(Number).filter(Number.isFinite)
+				if (value == null || value === '') return []
+				if (typeof value === 'number') return [value]
+				const text = String(value).trim()
+				if (!text) return []
+				try {
+					const parsed = JSON.parse(text)
+					if (Array.isArray(parsed)) return parsed.map(Number).filter(Number.isFinite)
+				} catch (error) {}
+				return text.split(/[,，\s|/]+/).map(Number).filter(Number.isFinite)
 			},
 			money(value) {
 				const amount = Number(value || 0)
