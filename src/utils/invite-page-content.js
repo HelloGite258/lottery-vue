@@ -476,10 +476,12 @@ const inviteValidRuleContentMap = {
 }
 
 export function getInvitePageContent(locale) {
-	const resolvedLocale = invitePageContentMap[locale] ? locale : 'es-MX'
+	// 三份 map 各自独立兜底：新增语言（如 ha-NG）时只要主 map 有译文即可，
+	// 子 map 未补齐也不会出现 undefined。
+	const resolve = (map) => map[locale] || map['en-US']
 	return {
-		...invitePageContentMap[resolvedLocale],
-		rewardSettlement: inviteRewardSettlementContentMap[resolvedLocale],
-		validRule: inviteValidRuleContentMap[resolvedLocale]
+		...resolve(invitePageContentMap),
+		rewardSettlement: resolve(inviteRewardSettlementContentMap),
+		validRule: resolve(inviteValidRuleContentMap)
 	}
 }

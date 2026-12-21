@@ -261,18 +261,18 @@
 		justify-content: center;
 		height: 60rpx;
 		padding: 0 22rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		border-radius: 999rpx;
 		background: #0a0a0a;
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
 
 	.filter-chip.is-active {
-		border-color: #3F91CC;
-		background: #3F91CC;
-		color: #0C1016;
+		border-color: #D92A30;
+		background: #D92A30;
+		color: #0B1017;
 	}
 
 	.summary-grid {
@@ -289,7 +289,7 @@
 		min-width: 0;
 		min-height: 122rpx;
 		padding: 24rpx 26rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
 
@@ -298,7 +298,7 @@
 	}
 
 	.summary-label {
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -320,12 +320,12 @@
 	.summary-sub.is-income,
 	.summary-value.is-income,
 	.record-profit.is-income {
-		color: #82E0F2;
+		color: #8FA0BC;
 	}
 
 	.summary-value.is-expense,
 	.record-profit.is-expense {
-		color: #ff4f62;
+		color: #F25C61;
 	}
 
 	.profit-card {
@@ -366,7 +366,7 @@
 	.record-date-line {
 		flex: 1;
 		height: 1rpx;
-		background: rgba(63, 145, 204, 0.22);
+		background: rgba(217, 42, 48, 0.22);
 	}
 
 	.record-card,
@@ -375,7 +375,7 @@
 		align-items: flex-start;
 		gap: 18rpx;
 		padding: 26rpx 24rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
 
@@ -386,21 +386,21 @@
 		flex-shrink: 0;
 		width: 68rpx;
 		height: 68rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.45);
+		border: 1rpx solid rgba(217, 42, 48, 0.45);
 		border-radius: 20rpx;
-		color: #82E0F2;
+		color: #8FA0BC;
 	}
 
 	.record-icon.is-win,
 	.status-badge.is-win {
-		background: rgba(63, 145, 204, 0.18);
-		color: #82E0F2;
+		background: rgba(217, 42, 48, 0.18);
+		color: #8FA0BC;
 	}
 
 	.record-icon.is-lost,
 	.status-badge.is-lost {
-		background: rgba(255, 79, 98, 0.16);
-		color: #ff4f62;
+		background: rgba(242, 92, 97, 0.16);
+		color: #F25C61;
 	}
 
 	.record-main {
@@ -442,8 +442,8 @@
 		max-width: 280rpx;
 		padding: 4rpx 9rpx;
 		border-radius: 7rpx;
-		background: rgba(63, 145, 204, 0.12);
-		color: #82E0F2;
+		background: rgba(217, 42, 48, 0.12);
+		color: #8FA0BC;
 		font-size: 18rpx;
 		font-weight: 900;
 		overflow: hidden;
@@ -461,7 +461,7 @@
 	.record-meta,
 	.record-extra {
 		flex-wrap: wrap;
-		color: rgba(130, 224, 242, 0.72);
+		color: rgba(143, 160, 188, 0.72);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
@@ -489,19 +489,19 @@
 		justify-content: center;
 		width: 130rpx;
 		height: 130rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
 
 	.empty-svg-icon {
 		font-size: 56px;
-		color: #82E0F2;
+		color: #8FA0BC;
 		line-height: 1;
 	}
 
 	.empty-title {
 		margin-top: 24rpx;
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 30rpx;
 		font-weight: 900;
 	}
@@ -517,8 +517,8 @@
 		margin-top: 26rpx;
 		padding: 18rpx 34rpx;
 		border-radius: 999rpx;
-		background: #3F91CC;
-		color: #0C1016;
+		background: #D92A30;
+		color: #0B1017;
 		font-size: 24rpx;
 		font-weight: 900;
 	}

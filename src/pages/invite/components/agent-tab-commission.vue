@@ -303,7 +303,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
 		/* 同上：卡片不能用 backdrop-filter，否则会给 fixed 弹层创建 containing block */
-		background: rgba(30, 31, 35, 0.78);
+		background: rgba(34, 31, 31, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 	}
 
@@ -322,7 +322,7 @@
 
 	.ag-cm-metric-value {
 		max-width: 100%;
-		color: #86CCDA;
+		color: #8998AF;
 		font-size: 17px;
 		font-weight: 800;
 		line-height: 1.1;
@@ -332,7 +332,7 @@
 	}
 
 	.ag-cm-metric-label {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11.5px;
 		font-weight: 500;
 		line-height: 1.3;
@@ -349,7 +349,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
 		/* 同上：卡片不能用 backdrop-filter，否则会给 fixed 弹层创建 containing block */
-		background: rgba(30, 31, 35, 0.78);
+		background: rgba(34, 31, 31, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 	}
 
@@ -362,7 +362,7 @@
 	}
 
 	.ag-cm-kicker {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.8px;
@@ -392,7 +392,7 @@
 	}
 
 	.ag-cm-amount {
-		color: #86CCDA;
+		color: #8998AF;
 		font-size: 14px;
 		font-weight: 800;
 	}
@@ -402,7 +402,7 @@
 	}
 
 	.ag-cm-source {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 500;
 	}
@@ -416,8 +416,8 @@
 	}
 
 	.ag-cm-status.is-settled {
-		color: #86CCDA;
-		background: rgba(134, 204, 218, 0.14);
+		color: #8998AF;
+		background: rgba(137, 152, 175, 0.14);
 	}
 
 	.ag-cm-status.is-pending {
@@ -426,8 +426,8 @@
 	}
 
 	.ag-cm-status.is-rejected {
-		color: #E8909A;
-		background: rgba(232, 144, 154, 0.12);
+		color: #DC9C9E;
+		background: rgba(220, 156, 158, 0.12);
 	}
 
 	.ag-cm-row-foot {
@@ -435,13 +435,13 @@
 	}
 
 	.ag-cm-time {
-		color: #5E626B;
+		color: #686162;
 		font-size: 10.5px;
 		font-weight: 500;
 	}
 
 	.ag-cm-chevron {
-		color: rgba(142, 146, 155, 0.8);
+		color: rgba(152, 145, 146, 0.8);
 		font-size: 15px;
 		line-height: 1;
 		transition: transform 200ms ease;
@@ -479,7 +479,7 @@
 	}
 
 	.ag-cm-empty text {
-		color: #8E929B;
+		color: #989192;
 		font-size: 13px;
 		line-height: 1.4;
 	}
@@ -492,7 +492,7 @@
 		height: 44px;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #5E626B;
+		color: #686162;
 	}
 
 	.ag-empty-ico :deep(svg) {
@@ -503,7 +503,7 @@
 
 	.ag-cm-end {
 		padding: 16px 0 4px;
-		color: #5E626B;
+		color: #686162;
 		font-size: 11.5px;
 		text-align: center;
 	}

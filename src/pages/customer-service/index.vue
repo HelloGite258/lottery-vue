@@ -58,7 +58,7 @@
 									:class="['service-arrow', { 'is-open': expandedType === section.type }]"
 									type="bottom"
 									size="15"
-									color="#7DDDFF"
+									color="#93A5C1"
 								></uni-icons>
 							</view>
 
@@ -88,7 +88,7 @@
 				</view>
 
 				<view class="qa-search">
-					<uni-icons class="qa-search-ico" type="search" size="14" color="#7DDDFF"></uni-icons>
+					<uni-icons class="qa-search-ico" type="search" size="14" color="#93A5C1"></uni-icons>
 					<input
 						class="qa-search-input"
 						v-model="faqQuery"
@@ -98,7 +98,7 @@
 						confirm-type="search"
 					/>
 					<view v-if="faqQuery" class="qa-search-clear" @tap="clearFaqQuery">
-						<uni-icons type="closeempty" size="11" color="#7DDDFF"></uni-icons>
+						<uni-icons type="closeempty" size="11" color="#93A5C1"></uni-icons>
 					</view>
 				</view>
 
@@ -241,6 +241,7 @@
 			emptyAnswerText() {
 				if (this.currentLocale === 'es-MX') return 'Respuesta pendiente.'
 				if (this.currentLocale === 'en-US') return 'Answer pending.'
+				if (this.currentLocale === 'ha-NG') return 'Ba a amsa ba tukuna.'
 				return this.$t('common.empty')
 			}
 		},
@@ -437,8 +438,8 @@
 		inset: 0;
 		z-index: 0;
 		background:
-			radial-gradient(85% 32% at 50% 0%, rgba(120, 171, 207, 0.05), transparent 100%),
-			linear-gradient(180deg, #141516 0%, #0B0B0D 55%, #0B0B0D 100%);
+			radial-gradient(85% 32% at 50% 0%, rgba(122, 138, 164, 0.05), transparent 100%),
+			linear-gradient(180deg, #141516 0%, #0D0C0C 55%, #0D0C0C 100%);
 		pointer-events: none;
 	}
 
@@ -479,7 +480,7 @@
 	.header-desc {
 		font-size: 22rpx;
 		font-weight: 500;
-		color: #AECBDC;
+		color: #A3AEBF;
 		line-height: 1.3;
 	}
 
@@ -512,10 +513,10 @@
 		padding: 24rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 32rpx;
-		background-color: #131C2E;
+		background-color: #0F1C32;
 		background-image:
-			radial-gradient(120% 130% at 8% 0%, rgba(120, 171, 207, 0.07), transparent 52%),
-			radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
+			radial-gradient(120% 130% at 8% 0%, rgba(122, 138, 164, 0.07), transparent 52%),
+			radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10);
 	}
 
@@ -534,14 +535,14 @@
 		width: 64rpx;
 		height: 64rpx;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #7DDDFF 0%, #4B6E87 100%);
+		background: linear-gradient(135deg, #93A5C1 0%, #465163 100%);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 	}
 
 	.hero-badge :deep(svg),
 	.hero-badge :deep(path) {
-		fill: #7DDDFF !important;
-		color: #7DDDFF !important;
+		fill: #93A5C1 !important;
+		color: #93A5C1 !important;
 	}
 
 	.hero-copy {
@@ -560,7 +561,7 @@
 	}
 
 	.hero-desc {
-		color: #AECBDC;
+		color: #A3AEBF;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.35;
@@ -582,12 +583,12 @@
 		width: 8rpx;
 		height: 8rpx;
 		border-radius: 50%;
-		background: #4E9C79;
-		box-shadow: 0 0 0 3rpx rgba(78, 156, 121, 0.12);
+		background: #5F708B;
+		box-shadow: 0 0 0 3rpx rgba(95, 112, 139, 0.12);
 	}
 
 	.hero-live-text {
-		color: #7DDDFF;
+		color: #93A5C1;
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1;
@@ -603,9 +604,9 @@
 		width: 100%;
 		height: 72rpx;
 		margin-top: 22rpx;
-		border: 1px solid rgba(125, 221, 255, 0.36);
+		border: 1px solid rgba(147, 165, 193, 0.36);
 		border-radius: 20rpx;
-		background: rgba(125, 221, 255, 0.12);
+		background: rgba(147, 165, 193, 0.12);
 		box-shadow: none;
 	}
 
@@ -617,8 +618,8 @@
 		width: 14rpx;
 		height: 14rpx;
 		border-radius: 50%;
-		background: #ff284f;
-		box-shadow: 0 0 0 3rpx rgba(19, 28, 46, 0.92);
+		background: #F2353B;
+		box-shadow: 0 0 0 3rpx rgba(15, 28, 50, 0.92);
 		pointer-events: none;
 		animation: heroDotBreath 1.8s ease-in-out infinite;
 	}
@@ -635,11 +636,11 @@
 	}
 
 	.hero-btn:active {
-		background: rgba(125, 221, 255, 0.18);
+		background: rgba(147, 165, 193, 0.18);
 	}
 
 	.hero-btn-text {
-		color: #7DDDFF;
+		color: #93A5C1;
 		font-size: 26rpx;
 		font-weight: 700;
 		letter-spacing: 0.2px;
@@ -653,7 +654,7 @@
 		width: 26rpx;
 		height: 26rpx;
 		fill: none;
-		stroke: #7DDDFF;
+		stroke: #93A5C1;
 		stroke-width: 2.6;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -675,7 +676,7 @@
 	}
 
 	.section-title {
-		color: #AECBDC;
+		color: #A3AEBF;
 		font-size: 22rpx;
 		font-weight: 600;
 		letter-spacing: 1rpx;
@@ -684,7 +685,7 @@
 	}
 
 	.section-note {
-		color: #94BBD0;
+		color: #8C9AB0;
 		font-size: 21rpx;
 		font-weight: 500;
 	}
@@ -693,8 +694,8 @@
 
 	.service-card {
 		border: 1px solid rgba(255, 255, 255, 0.06);
-		background-color: #131C2E;
-		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
+		background-color: #0F1C32;
+		background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
@@ -781,21 +782,21 @@
 	.contact-name {
 		font-size: 28rpx;
 		font-weight: 600;
-		color: #D3EEFF;
+		color: #E3D8C6;
 	}
 
 	.service-subtitle,
 	.contact-link {
 		font-size: 21rpx;
 		font-weight: 500;
-		color: #AECBDC;
+		color: #A3AEBF;
 		line-height: 1.35;
 	}
 
 	.service-count {
 		font-size: 21rpx;
 		font-weight: 500;
-		color: #94BBD0;
+		color: #8C9AB0;
 	}
 
 	.contact-list {
@@ -834,7 +835,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: 14rpx;
 		background: rgba(255, 255, 255, 0.04);
-		color: #D3EEFF;
+		color: #E3D8C6;
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -869,16 +870,16 @@
 		border: 0;
 		outline: none;
 		background: transparent;
-		color: #90A3B1;
+		color: #969EAB;
 		font-size: 24rpx;
 		font-weight: 500;
-		caret-color: #7DDDFF;
+		caret-color: #93A5C1;
 		-webkit-appearance: none;
 		appearance: none;
 	}
 
 	.qa-search-input::placeholder {
-		color: #535D64;
+		color: #605758;
 		font-size: 24rpx;
 		font-weight: 500;
 	}
@@ -902,8 +903,8 @@
 		padding: 4rpx 28rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 28rpx;
-		background-color: #131C2E;
-		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
+		background-color: #0F1C32;
+		background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 		box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
 	}
 
@@ -932,7 +933,7 @@
 		border: 0;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #7DDDFF;
+		color: #93A5C1;
 		font-size: 24rpx;
 		font-weight: 700;
 		line-height: 1;
@@ -941,7 +942,7 @@
 	.qa-question {
 		flex: 1;
 		min-width: 0;
-		color: #D3EEFF;
+		color: #E3D8C6;
 		font-size: 26rpx;
 		font-weight: 600;
 		line-height: 1.45;
@@ -957,13 +958,13 @@
 		height: 44rpx;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #7DDDFF;
+		color: #93A5C1;
 		transition: background-color 220ms ease, color 220ms ease;
 	}
 
 	.qa-row.is-open .qa-toggle {
 		background: rgba(255, 255, 255, 0.07);
-		color: #7DDDFF;
+		color: #93A5C1;
 	}
 
 	.qa-toggle-line {
@@ -1004,7 +1005,7 @@
 	.qa-answer {
 		display: block;
 		margin: 18rpx 0 0 62rpx;
-		color: rgba(203, 228, 241, 0.9);
+		color: rgba(218, 206, 186, 0.9);
 		font-size: 24rpx;
 		font-weight: 500;
 		line-height: 1.7;
@@ -1012,7 +1013,7 @@
 
 	.qa-answer :deep(b),
 	.qa-answer :deep(strong) {
-		color: #8FA4B3;
+		color: #959EAC;
 		font-weight: 700;
 	}
 
@@ -1030,8 +1031,8 @@
 		padding: 48rpx 28rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 28rpx;
-		background-color: #131C2E;
-		background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
+		background-color: #0F1C32;
+		background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 		text-align: center;
 	}
 
@@ -1043,7 +1044,7 @@
 
 	.qa-empty-desc {
 		margin-top: 10rpx;
-		color: #AECBDC;
+		color: #A3AEBF;
 		font-size: 22rpx;
 		font-weight: 500;
 		line-height: 1.4;
@@ -1056,10 +1057,10 @@
 		height: 64rpx;
 		margin-top: 24rpx;
 		padding: 0 32rpx;
-		border: 1px solid rgba(125, 221, 255, 0.36);
+		border: 1px solid rgba(147, 165, 193, 0.36);
 		border-radius: 18rpx;
-		background: rgba(125, 221, 255, 0.12);
-		color: #7DDDFF;
+		background: rgba(147, 165, 193, 0.12);
+		color: #93A5C1;
 		font-size: 23rpx;
 		font-weight: 700;
 	}

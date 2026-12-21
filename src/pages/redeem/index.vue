@@ -8,7 +8,7 @@
 		     和设计稿的 36px 深灰圆键冲突。 -->
 		<view class="rd-header">
 			<button class="rd-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#53A4DD"></uni-icons>
+				<uni-icons type="left" size="18" color="#CE393E"></uni-icons>
 			</button>
 			<view class="rd-header-copy">
 				<text class="rd-title">{{ $t('redeem.title') }}</text>
@@ -326,7 +326,7 @@
 
 <style scoped>
 	/* =====================================================================
-	 * 参考 redeem.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #53A4DD
+	 * 参考 redeem.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #CE393E
 	 * 尺寸直接沿用设计稿 px，不用 rpx，避免在 390 屏上整体放大走形。
 	 * header 用 rd-* 命名空间，绕开 theme.css 里 html .page-header 的
 	 *  金框和 .back-btn 金环（那两条带 !important，scoped 压不过）。
@@ -381,7 +381,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 50%;
 		background-color: #1c1c1e;
-		color: #53A4DD;
+		color: #CE393E;
 	}
 
 	.rd-header-copy {
@@ -448,8 +448,8 @@
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
-		background-color: rgba(83, 164, 221, 0.14);
-		color: #53A4DD;
+		background-color: rgba(206, 57, 62, 0.14);
+		color: #CE393E;
 	}
 
 	.card-icon {
@@ -486,7 +486,7 @@
 		padding: 0 64px 0 14px;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 12px;
-		background-color: #131C2E;
+		background-color: #0F1C32;
 		color: #ffffff;
 		font-size: 14.5px;
 		font-weight: 600;
@@ -496,14 +496,14 @@
 	}
 
 	.code-input::placeholder {
-		color: #7C93A8;
+		color: #6F7A8C;
 		font-size: 14.5px;
 		font-weight: 400;
 		opacity: 1;
 	}
 
 	.code-input:focus {
-		border-color: rgba(83, 164, 221, 0.55);
+		border-color: rgba(206, 57, 62, 0.55);
 	}
 
 	.paste-btn {
@@ -514,15 +514,15 @@
 		padding: 5px 10px;
 		border: 0;
 		border-radius: 8px;
-		background-color: rgba(83, 164, 221, 0.12);
-		color: #53A4DD;
+		background-color: rgba(206, 57, 62, 0.12);
+		color: #CE393E;
 		font-size: 12px;
 		font-weight: 600;
 		line-height: 1.3;
 	}
 
 	.paste-btn:active {
-		background-color: rgba(83, 164, 221, 0.22);
+		background-color: rgba(206, 57, 62, 0.22);
 	}
 
 	/* ─── 提交按钮（全圆角渐变金 + 柔光阴影） ── */
@@ -535,8 +535,8 @@
 		height: 44px;
 		border: 0;
 		border-radius: 22px;
-		background: linear-gradient(135deg, #66D8EF 0%, #328CCC 100%);
-		box-shadow: 0 4px 14px rgba(83, 164, 221, 0.24);
+		background: linear-gradient(135deg, #D05D61 0%, #C31218 100%);
+		box-shadow: 0 4px 14px rgba(206, 57, 62, 0.24);
 		transition: opacity 180ms, transform 180ms;
 	}
 
@@ -551,7 +551,7 @@
 	}
 
 	.rd-submit-text {
-		color: #0E1014;
+		color: #121010;
 		font-size: 15px;
 		font-weight: 700;
 		line-height: 1;
@@ -595,7 +595,7 @@
 		height: 5px;
 		margin-top: 6px;
 		border-radius: 50%;
-		background-color: #53A4DD;
+		background-color: #CE393E;
 	}
 
 	.rule-text {
@@ -657,8 +657,8 @@
 		height: 52px;
 		margin-bottom: 12px;
 		border-radius: 50%;
-		background-color: rgba(83, 164, 221, 0.14);
-		color: #53A4DD;
+		background-color: rgba(206, 57, 62, 0.14);
+		color: #CE393E;
 	}
 
 	.empty-icon {
@@ -728,18 +728,18 @@
 		height: 6px;
 		border-radius: 50%;
 	}
-	.dot-green { background-color: #4CAF7D; }
-	.dot-gold  { background-color: #53A4DD; }
-	.dot-red   { background-color: #E06C6C; }
+	.dot-green { background-color: #667895; }
+	.dot-gold  { background-color: #CE393E; }
+	.dot-red   { background-color: #D77578; }
 
 	.record-status {
 		font-size: 11.5px;
 		font-weight: 600;
 		line-height: 1.3;
 	}
-	.status-green { color: #6FBF94; }
-	.status-gold  { color: #53A4DD; }
-	.status-red   { color: #E08A8A; }
+	.status-green { color: #8392AB; }
+	.status-gold  { color: #CE393E; }
+	.status-red   { color: #A1B0C9; }
 
 	.record-sep {
 		color: #636366;
@@ -755,7 +755,7 @@
 
 	.record-amount {
 		flex-shrink: 0;
-		color: #53A4DD;
+		color: #CE393E;
 		font-size: 15px;
 		font-weight: 700;
 		line-height: 1.3;

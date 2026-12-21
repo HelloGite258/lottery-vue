@@ -6,7 +6,7 @@
 		:circular="banners.length > 1"
 		:indicator-dots="banners.length > 1"
 		indicator-color="rgba(255,255,255,0.45)"
-		indicator-active-color="#10d65e"
+		indicator-active-color="#D2141A"
 		:interval="interval"
 		:duration="duration"
 		@change="handleChange"

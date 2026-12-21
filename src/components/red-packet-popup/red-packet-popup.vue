@@ -146,7 +146,7 @@
 		height: 100dvh;
 		transform: translate(-50%, -50%);
 		overflow: hidden;
-		background: rgba(3, 6, 3, 0.62);
+		background: rgba(3, 4, 6, 0.62);
 	}
 
 	.rp-wrap {
@@ -172,7 +172,7 @@
 		top: 24%;
 		left: 50%;
 		transform: translateX(-50%);
-		color: #c9a227;
+		color: #F8B612;
 		font-size: 48rpx;
 		font-weight: 700;
 		line-height: 1;

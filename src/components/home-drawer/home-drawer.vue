@@ -95,12 +95,12 @@
 			     形态按参考抽屉做成「图标居中的长条」：文字删了（三格内容就写在 aria-label 里），
 			     收藏/历史的条数只在 >0 时冒角标，0 的时候保持干净的一排图标 -->
 			<!-- 三个图标共用一条钢蓝渐变：色标直接取抽屉字标 .drawer-brand-text 的那条
-			     （#BBE6EE → #87AFCB → #5380A1），所以图标和 OROV 字标是同一块金属 -->
+			     （#D4C5AC → #8190A9 → #526179），所以图标和 OROV 字标是同一块金属 -->
 			<svg class="drawer-game-grad" width="0" height="0" aria-hidden="true" focusable="false">
 				<linearGradient id="drawerGameGrad" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0%" stop-color="#BBE6EE"></stop>
-					<stop offset="45%" stop-color="#87AFCB"></stop>
-					<stop offset="100%" stop-color="#5380A1"></stop>
+					<stop offset="0%" stop-color="#D4C5AC"></stop>
+					<stop offset="45%" stop-color="#8190A9"></stop>
+					<stop offset="100%" stop-color="#526179"></stop>
 				</linearGradient>
 			</svg>
 
@@ -215,7 +215,7 @@
 			     一律保留，要恢复只把下面这段的注释去掉即可。
 			<view v-if="socialChannels.length" class="drawer-social">
 				<view class="drawer-social-head">
-					<svg-icon name="handshake" :size="16" color="#3F91CC" />
+					<svg-icon name="handshake" :size="16" color="#D92A30" />
 					<text class="drawer-social-title">{{ $t('drawer.items.joinGroup') }}</text>
 				</view>
 				<view class="drawer-social-list">
@@ -807,8 +807,8 @@
 		max-width: 550rpx;
 		padding: 36rpx 28rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(63, 145, 204, 0.26);
-		background: linear-gradient(180deg, rgba(14, 16, 19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		border-right: 1rpx solid rgba(217, 42, 48, 0.26);
+		background: linear-gradient(180deg, rgba(11, 15, 22, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
 		backdrop-filter: blur(18px);
 		-webkit-backdrop-filter: blur(18px);
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
@@ -821,7 +821,7 @@
 		z-index: auto;
 		box-sizing: border-box;
 		pointer-events: none;
-		background: radial-gradient(circle at 10% -6%, rgba(63, 145, 204, 0.14), transparent 46%);
+		background: radial-gradient(circle at 10% -6%, rgba(217, 42, 48, 0.14), transparent 46%);
 	}
 
 	.drawer-head,
@@ -893,7 +893,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #8DAEC5;
+		color: #8190A8;
 		font-size: 16px;
 		line-height: 1;
 	}
@@ -956,7 +956,7 @@
 		display: block;
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #6C7E8A;
+		color: #747982;
 		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: 0.5px;
@@ -969,7 +969,7 @@
 		box-sizing: border-box;
 		margin: 24rpx 0 8rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.28);
+		border: 1rpx solid rgba(217, 42, 48, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		backdrop-filter: blur(10px);
@@ -990,15 +990,15 @@
 		flex-shrink: 0;
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(63, 145, 204, 0.45);
+		border: 2rpx solid rgba(217, 42, 48, 0.45);
 		border-radius: 50%;
-		background: rgba(63, 145, 204, 0.1);
+		background: rgba(217, 42, 48, 0.1);
 		overflow: hidden;
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #85DBEC, #3F91CC);
-		color: #13243C;
+		background: linear-gradient(135deg, #8E9FBB, #D92A30);
+		color: #11223E;
 		font-size: 38rpx;
 		font-weight: 900;
 	}
@@ -1035,7 +1035,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #08111E;
+		color: #0A111C;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1083,7 +1083,7 @@
 
 	.drawer-user-balance-cur {
 		margin-right: 0.18em;
-		color: #788D9C;
+		color: #828893;
 		font-size: 0.62em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1097,7 +1097,7 @@
 	}
 
 	.drawer-user-balance-dec {
-		color: #8DAEC5;
+		color: #8190A8;
 		font-size: 0.78em;
 		font-weight: 800;
 		letter-spacing: 0;
@@ -1225,7 +1225,7 @@
 		margin: 0;
 		border: 0;
 		border-radius: 12rpx;
-		color: #04110b;
+		color: #080A0D;
 		font-size: 23rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1250,21 +1250,21 @@
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.5);
+		border: 1rpx solid rgba(217, 42, 48, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #82DDEF;
+		color: #8D9FBB;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(201, 245, 254, 0.6);
+		border: 1rpx solid rgba(223, 211, 191, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
-		color: #13243C;
-		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
+			linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
+		color: #11223E;
+		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
 	}
 
 	.wallet-icon {
@@ -1303,7 +1303,7 @@
 		gap: 12rpx;
 		min-height: 58rpx;
 		border-radius: 12rpx;
-		color: #CFE9EE;
+		color: #D7CEBD;
 	}
 
 	.drawer-menu-icon {
@@ -1313,7 +1313,7 @@
 		flex-shrink: 0;
 		width: 42rpx;
 		height: 42rpx;
-		color: #70B2E2;
+		color: #C56467;
 		font-size: 23rpx;
 		font-weight: 900;
 	}
@@ -1327,14 +1327,14 @@
 	}
 
 	.drawer-menu-meta {
-		color: rgba(130, 224, 242, 0.55);
+		color: rgba(143, 160, 188, 0.55);
 		font-size: 21rpx;
 		font-weight: 700;
 	}
 
 	.drawer-menu-arrow {
 		flex-shrink: 0;
-		color: rgba(130, 224, 242, 0.5);
+		color: rgba(143, 160, 188, 0.5);
 		font-size: 34rpx;
 		line-height: 1;
 	}
@@ -1345,9 +1345,9 @@
 		max-width: 550rpx;
 		padding: 40rpx 30rpx 28rpx;
 		overflow: hidden;
-		border-right: 1rpx solid rgba(63, 145, 204, 0.26);
-		background: linear-gradient(180deg, rgba(14, 16, 19, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
-		color: #CFE9EE;
+		border-right: 1rpx solid rgba(217, 42, 48, 0.26);
+		background: linear-gradient(180deg, rgba(11, 15, 22, 0.97) 0%, rgba(8, 8, 8, 0.98) 100%);
+		color: #D7CEBD;
 		box-shadow: 12rpx 0 40rpx rgba(0, 0, 0, 0.55);
 	}
 
@@ -1366,7 +1366,7 @@
 		height: 32px;
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #8DAEC5;
+		color: #8190A8;
 		font-size: 16px;
 	}
 
@@ -1376,7 +1376,7 @@
 		box-sizing: border-box;
 		margin: 20rpx 0 28rpx;
 		padding: 28rpx 24rpx 24rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.28);
+		border: 1rpx solid rgba(217, 42, 48, 0.28);
 		border-radius: 20rpx;
 		background: rgba(255, 255, 255, 0.05);
 		box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.06), 0 10rpx 30rpx rgba(0, 0, 0, 0.35);
@@ -1385,13 +1385,13 @@
 	.drawer-avatar {
 		width: 112rpx;
 		height: 112rpx;
-		border: 2rpx solid rgba(63, 145, 204, 0.45);
-		background: rgba(63, 145, 204, 0.1);
+		border: 2rpx solid rgba(217, 42, 48, 0.45);
+		background: rgba(217, 42, 48, 0.1);
 	}
 
 	.drawer-avatar-fallback {
-		background: linear-gradient(135deg, #85DBEC, #3F91CC);
-		color: #13243C;
+		background: linear-gradient(135deg, #8E9FBB, #D92A30);
+		color: #11223E;
 		font-size: 38rpx;
 	}
 
@@ -1417,7 +1417,7 @@
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
 		background: linear-gradient(135deg, var(--th-gold-3), var(--th-amber-deep));
-		color: #08111E;
+		color: #0A111C;
 		font-size: 18rpx;
 		font-weight: 900;
 		line-height: 1;
@@ -1484,43 +1484,43 @@
 
 	.drawer-wallet-btn {
 		height: 64rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.5);
+		border: 1rpx solid rgba(217, 42, 48, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #82DDEF;
+		color: #8D9FBB;
 		font-size: 23rpx;
 		font-weight: 850;
 	}
 
 	.drawer-wallet-btn.is-deposit {
-		border-color: rgba(201, 245, 254, 0.6);
-		background: linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
-		color: #13243C;
-		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
+		border-color: rgba(223, 211, 191, 0.6);
+		background: linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
+		color: #11223E;
+		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
 	}
 
 	.drawer-wallet-btn.is-withdraw {
 		background: rgba(255, 255, 255, 0.05);
-		color: #82DDEF;
+		color: #8D9FBB;
 	}
 
 	.drawer-wallet-btn.is-login {
 		height: 64rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.5);
+		border: 1rpx solid rgba(217, 42, 48, 0.5);
 		border-radius: 999rpx;
 		background: rgba(255, 255, 255, 0.05);
-		color: #82DDEF;
+		color: #8D9FBB;
 		box-shadow: none;
 	}
 
 	.drawer-wallet-btn.is-register {
 		height: 64rpx;
-		border: 1rpx solid rgba(201, 245, 254, 0.6);
+		border: 1rpx solid rgba(223, 211, 191, 0.6);
 		border-radius: 999rpx;
 		background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-			linear-gradient(135deg, #A3EEFD 0%, #85DBEC 36%, #3F91CC 76%, #357DB1 100%);
-		color: #13243C;
-		box-shadow: 0 6rpx 16rpx rgba(63, 145, 204, 0.35);
+			linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 36%, #D92A30 76%, #A6171C 100%);
+		color: #11223E;
+		box-shadow: 0 6rpx 16rpx rgba(217, 42, 48, 0.35);
 	}
 
 	.drawer-section {
@@ -1532,7 +1532,7 @@
 	.drawer-section-title {
 		margin: 0 0 8px;
 		padding-left: 4px;
-		color: #6C7E8A;
+		color: #747982;
 		font-size: 12px;
 		font-weight: 600;
 		text-transform: none;
@@ -1541,24 +1541,24 @@
 	.drawer-menu-row {
 		min-height: 70rpx;
 		border-radius: 12rpx;
-		color: #CFE9EE;
+		color: #D7CEBD;
 	}
 
 	.drawer-menu-icon {
 		width: 36rpx;
 		height: 36rpx;
-		color: #70B2E2;
+		color: #C56467;
 		font-size: 21rpx;
 	}
 
 	.drawer-menu-label {
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 14px;
 		font-weight: 400;
 	}
 
 	.drawer-menu-arrow {
-		color: #5A656D;
+		color: #5F6268;
 		font-size: 14px;
 	}
 
@@ -1588,7 +1588,7 @@
 		width: 17px;
 		height: 17px;
 		fill: none;
-		stroke: #7F97A6;
+		stroke: #8A909B;
 		stroke-width: 1.8;
 		stroke-linecap: round;
 	}
@@ -1596,7 +1596,7 @@
 	.drawer-search-text {
 		min-width: 0;
 		overflow: hidden;
-		color: #7F97A6;
+		color: #8A909B;
 		font-size: 13px;
 		line-height: 1;
 		text-overflow: ellipsis;
@@ -1622,7 +1622,7 @@
 		height: 40px;
 		border-radius: 11px;
 		/* 底色 / 图标色全部走主题变量，不再写死色值：
-		   之前那对 #2B2416 / #EFD8B4 是从参考截图（暖棕底的另一个站）采过来的，
+		   之前那对 #2B2416 / #FBE3A8 是从参考截图（暖棕底的另一个站）采过来的，
 		   跟本站的冰蓝主题不是同一色系；而且写死之后浅色主题切换也不会跟着变。
 		   现在用 --th-gold-rgb 通道叠层，色相与面板、VIP 徽章、按钮渐变完全同源。 */
 		background: rgba(var(--th-gold-rgb), 0.09);
@@ -1707,7 +1707,7 @@
 		height: 32px;
 		border-radius: 10px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #99ABB7;
+		color: #9FA6B1;
 	}
 
 	.drawer-entry-ico svg {
@@ -1729,7 +1729,7 @@
 	}
 
 	.drawer-entry-title {
-		color: #CFE9EE;
+		color: #D7CEBD;
 		font-size: 13px;
 		font-weight: 600;
 		line-height: 1.2;
@@ -1737,7 +1737,7 @@
 
 	.drawer-entry-sub {
 		overflow: hidden;
-		color: #6C7E8A;
+		color: #747982;
 		font-size: 11px;
 		line-height: 1.25;
 		text-overflow: ellipsis;
@@ -1747,7 +1747,7 @@
 	.drawer-entry-arrow {
 		margin-left: auto;
 		padding-left: 6px;
-		color: #5A656D;
+		color: #5F6268;
 		font-size: 17px;
 		line-height: 1;
 	}
@@ -1797,7 +1797,7 @@
 	}
 
 	.drawer-social-title {
-		color: #3F91CC;
+		color: #D92A30;
 		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1886,7 +1886,7 @@
 	.drawer-tool-chevron {
 		width: 12px;
 		height: 12px;
-		color: #76828B;
+		color: #867B7D;
 	}
 
 	.drawer-tool-logout-ico {
@@ -1926,7 +1926,7 @@
 		padding: 26px 22px 22px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 16px;
-		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #131C2E);
+		background: radial-gradient(130% 130% at 15% 10%, #2A2A2E, #0F1C32);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
 	}
 
@@ -1937,10 +1937,10 @@
 		width: 46px;
 		height: 46px;
 		margin-bottom: 14px;
-		border: 1px solid rgba(201, 138, 138, 0.28);
+		border: 1px solid rgba(151, 165, 188, 0.28);
 		border-radius: 50%;
-		background: rgba(201, 138, 138, 0.08);
-		color: #C98A8A;
+		background: rgba(151, 165, 188, 0.08);
+		color: #97A5BC;
 	}
 
 	.drawer-logout-ico svg {
@@ -1955,7 +1955,7 @@
 	}
 
 	.drawer-logout-title {
-		color: #C6E8EF;
+		color: #E9E2D2;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -1964,7 +1964,7 @@
 
 	.drawer-logout-desc {
 		margin-top: 10px;
-		color: #76828B;
+		color: #867B7D;
 		font-size: 13px;
 		font-weight: 400;
 		line-height: 1.55;
@@ -2006,12 +2006,12 @@
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-cancel {
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.04);
-		color: #B4D6DD !important;
+		color: #E8D6A8 !important;
 	}
 
 	html .drawer-layer .drawer-logout-mask .drawer-logout-btn.is-confirm {
 		border: 0;
-		background: linear-gradient(135deg, #97CFDA, #5F87A4);
+		background: linear-gradient(135deg, #93A0B5, #5B697F);
 		color: #121213 !important;
 	}
 

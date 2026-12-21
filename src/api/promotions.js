@@ -52,18 +52,21 @@ export function getGameBrandList() {
 
 /**
  * 根据品牌获取游戏列表
- * GET /image/ng?playType=
- * 新后端：playType = 品牌名（大小写不敏感，如 pg / PP / jili / WG / askme），必填，缺失报 500。
- * brandId、categoryId 传了也不生效（实测同 playType 下条数与内容完全一致），保留只为兼容旧调用。
- * @param {string} playType 品牌名，取自 blist2 的 brandName
- * @param {number|string} [categoryId] 已失效，后端忽略
+ * GET /image/ng2?brandId=
+ * brandId 必填且必须是整数（后端报 500 Required Integer parameter 'brandId'）。
+ * 取自 blist2 返回的 brandId 字段。
+ * @param {number|string} brandId 品牌 id，取自 blist2 的 brandId
+ * @param {number|string} [categoryId] 游戏分类 id，可选
  * @returns {Promise<Array>}
  */
-export function getBrandGameList(playType, categoryId) {
-	const data = { playType: String(playType == null ? '' : playType).trim() }
+export function getBrandGameList(brandId, categoryId) {
+	// 后端要求 Integer：非数字一律不带，避免发出必然 500 的请求
+	const id = Number(brandId)
+	const data = {}
+	if (Number.isInteger(id)) data.brandId = id
 	if (categoryId != null && categoryId !== '') data.categoryId = categoryId
 	return request({
-		url: '/image/ng',
+		url: '/image/ng2',
 		method: 'GET',
 		data,
 		silent: true

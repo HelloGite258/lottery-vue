@@ -498,7 +498,7 @@
 					return window.location.href
 				}
 				// #endif
-				return siteConfig.name || 'OROV'
+				return siteConfig.name || 'christmas'
 			},
 			buildInviteLink() {
 				if (!this.userId) return ''
@@ -601,7 +601,7 @@
 
 <style>
 	page {
-		background: #04100E;
+		background: #07090D;
 	}
 </style>
 
@@ -671,47 +671,47 @@
 	/* ══════════════════════════════════════════════════════════════════
 	   邀请宝箱 · 参考 eluck 的「Caja Misteriosa de Estrellas」重做
 	   配色：墨绿底 / 青柠强调：
-	     底 #04100E / 面板 #0E2B26→#081815 / 强调 青柠 #C8F14E / 金额 金 #F6C445
+	     底 #07090D / 面板 #111A28→#0A0F16 / 强调 青柠 #C8F14E / 金额 金 #FCE558
 	   参考图真正值得学的是信息节奏：
 	     全屏主视觉（3D 标题 + 丝带 + 宝箱 + 大按钮）→ 两行入口 → 卡牌阶梯 → 底部胶囊 CTA
 	   ══════════════════════════════════════════════════════════════════ */
 	.invite-chest-page {
 		position: relative;
 		min-height: var(--real-vh, 100%);
-		background: #04100E;
-		color: #E9F5F0;
+		background: #07090D;
+		color: #F4F0EA;
 		overflow: hidden;
-		--th-bg: #04100E;
-		--th-bg-rgb: 4, 16, 14;
-		--th-panel-rgb: 14, 43, 38;
-		--th-tx-rgb: 233, 245, 240;
-		--th-tx: #E9F5F0;
-		--th-tx-strong: #F4FFF9;
-		--th-gold-rgb: 246, 196, 69;
-		--th-gold: #F6C445;
+		--th-bg: #07090D;
+		--th-bg-rgb: 7, 9, 13;
+		--th-panel-rgb: 17, 26, 40;
+		--th-tx-rgb: 244, 240, 234;
+		--th-tx: #F4F0EA;
+		--th-tx-strong: #FFF6DC;
+		--th-gold-rgb: 252, 229, 88;
+		--th-gold: #FCE558;
 		--th-accent-rgb: 200, 241, 78;
 		--th-accent: #C8F14E;
 		--th-accent-2: #C8F14E;
-		--ic-bg: #04100E;
-		--ic-panel-top: #0E2B26;
-		--ic-panel-bottom: #081815;
+		--ic-bg: #07090D;
+		--ic-panel-top: #111A28;
+		--ic-panel-bottom: #0A0F16;
 		--ic-lime: #C8F14E;
 		--ic-lime-deep: #A9E22F;
-		--ic-gold: #F6C445;
-		--ic-text: #E9F5F0;
-		--ic-sub: #94AFA6;
+		--ic-gold: #FCE558;
+		--ic-text: #F4F0EA;
+		--ic-sub: #99A0AA;
 	}
 
 	/* 背景必须压过 theme.css 末尾那条全站兜底：
 	   html .page-bg.page-bg { …!important } 特异性 (0,2,1)，
 	   这里用 html .invite-chest-page > .page-bg.page-bg（(0,3,1) + 双写类名）才压得住。 */
 	html .invite-chest-page > .page-bg.page-bg {
-		background-color: #04100E !important;
+		background-color: #07090D !important;
 		background-image:
-			radial-gradient(78% 30% at 50% -6%, rgba(120, 226, 160, 0.16) 0%, rgba(52, 150, 120, 0.05) 40%, rgba(0, 0, 0, 0) 72%),
+			radial-gradient(78% 30% at 50% -6%, rgba(151, 168, 195, 0.16) 0%, rgba(156, 46, 50, 0.05) 40%, rgba(0, 0, 0, 0) 72%),
 			radial-gradient(60% 26% at 96% 30%, rgba(200, 241, 78, 0.07) 0%, rgba(0, 0, 0, 0) 76%),
-			radial-gradient(90% 30% at 4% 78%, rgba(30, 110, 92, 0.16) 0%, rgba(0, 0, 0, 0) 74%),
-			linear-gradient(180deg, #0A211C 0%, #061613 30%, #04100E 68%, #030B0A 100%) !important;
+			radial-gradient(90% 30% at 4% 78%, rgba(20, 43, 79, 0.16) 0%, rgba(0, 0, 0, 0) 74%),
+			linear-gradient(180deg, #0D131E 0%, #0A0D12 30%, #07090D 68%, #050709 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -741,7 +741,7 @@
 		padding: calc(20rpx + env(safe-area-inset-top)) 24rpx 16rpx;
 		border-width: 0 !important;
 		background-color: transparent !important;
-		background-image: linear-gradient(180deg, rgba(4, 16, 14, 0.72) 0%, rgba(4, 16, 14, 0) 100%) !important;
+		background-image: linear-gradient(180deg, rgba(7, 9, 13, 0.72) 0%, rgba(7, 9, 13, 0) 100%) !important;
 		box-shadow: none !important;
 	}
 
@@ -757,7 +757,7 @@
 		padding: 0;
 		border: 1rpx solid rgba(200, 241, 78, 0.22);
 		border-radius: 50%;
-		background: rgba(120, 200, 150, 0.12);
+		background: rgba(142, 156, 178, 0.12);
 	}
 
 	.back-btn::after,
@@ -775,7 +775,7 @@
 	html .invite-chest-page .page-header .header-title {
 		flex: 1;
 		margin: 0 16rpx;
-		color: rgba(233, 245, 240, 0.92) !important;
+		color: rgba(244, 240, 234, 0.92) !important;
 		font-size: 27rpx !important;
 		font-weight: 700 !important;
 		letter-spacing: 0.6rpx !important;
@@ -822,7 +822,7 @@
 		height: calc(966rpx + env(safe-area-inset-top));
 		padding: calc(env(safe-area-inset-top) + 140rpx) 22rpx 56rpx;
 		overflow: hidden;
-		background: #04100E;
+		background: #07090D;
 	}
 
 	.hero-scene {
@@ -855,9 +855,9 @@
 		pointer-events: none;
 		background: linear-gradient(
 			180deg,
-			rgba(4, 16, 14, 0.92) 0%,
-			rgba(4, 16, 14, 0.72) 38%,
-			rgba(4, 16, 14, 0) 100%
+			rgba(7, 9, 13, 0.92) 0%,
+			rgba(7, 9, 13, 0.72) 38%,
+			rgba(7, 9, 13, 0) 100%
 		);
 	}
 
@@ -872,7 +872,7 @@
 		z-index: 1;
 		height: 118rpx;
 		pointer-events: none;
-		background: linear-gradient(180deg, rgba(4, 16, 14, 0) 0%, rgba(4, 16, 14, 0.62) 58%, #04100E 100%);
+		background: linear-gradient(180deg, rgba(7, 9, 13, 0) 0%, rgba(7, 9, 13, 0.62) 58%, #07090D 100%);
 	}
 
 	/* 把按钮顶到图上宝箱下方的草地位置（宝箱在图的竖向 31%~59%） */
@@ -907,7 +907,7 @@
 	.hero-title-bottom {
 		display: block;
 		margin-top: 2rpx;
-		color: #F5FFF2;
+		color: #FDEFCB;
 		font-size: 62rpx;
 		font-weight: 900;
 		line-height: 1.04;
@@ -917,7 +917,7 @@
 			0 4rpx 0 #6E8F33,
 			0 8rpx 0 #3C5220,
 			0 12rpx 20rpx rgba(0, 0, 0, 0.66),
-			0 0 30rpx rgba(160, 240, 120, 0.22);
+			0 0 30rpx rgba(249, 198, 70, 0.22);
 	}
 
 	/* 丝带：直接复用参考站的 ribbon.png（青柠折角丝带），文字压在中间 */
@@ -998,7 +998,7 @@
 	}
 
 	.open-btn-text.is-dim {
-		color: rgba(228, 236, 232, 0.62);
+		color: rgba(236, 233, 228, 0.62);
 		font-size: 30rpx;
 		font-weight: 700;
 		letter-spacing: 0.4rpx;
@@ -1006,7 +1006,7 @@
 
 	.open-btn-amount {
 		margin-left: 14rpx;
-		color: #3B2A00;
+		color: #2F250C;
 		font-size: 32rpx;
 		font-weight: 900;
 		font-variant-numeric: tabular-nums;
@@ -1019,12 +1019,12 @@
 		margin-bottom: 24rpx;
 		padding: 22rpx 20rpx;
 		border-radius: 26rpx;
-		border: 1rpx solid rgba(120, 240, 200, 0.1);
+		border: 1rpx solid rgba(249, 198, 70, 0.1);
 		background: linear-gradient(180deg, var(--ic-panel-top) 0%, var(--ic-panel-bottom) 100%);
 		box-shadow:
-			0 0 0 6rpx #03100D,
+			0 0 0 6rpx #07090C,
 			0 18rpx 34rpx -22rpx rgba(0, 0, 0, 0.95),
-			inset 0 1rpx 0 rgba(190, 255, 225, 0.07);
+			inset 0 1rpx 0 rgba(252, 224, 152, 0.07);
 	}
 
 	.panel-head {
@@ -1068,12 +1068,12 @@
 		margin-top: 14rpx;
 		padding: 18rpx;
 		border-radius: 18rpx;
-		border: 1rpx solid rgba(150, 255, 220, 0.08);
-		background: linear-gradient(180deg, #13352F 0%, #0B221E 100%);
+		border: 1rpx solid rgba(251, 212, 113, 0.08);
+		background: linear-gradient(180deg, #0E1F3A 0%, #0D1420 100%);
 	}
 
 	.item-row:active {
-		background: linear-gradient(180deg, #17403A 0%, #0D2823 100%);
+		background: linear-gradient(180deg, #112546 0%, #101825 100%);
 	}
 
 	.item-icon {
@@ -1086,7 +1086,7 @@
 		margin-right: 18rpx;
 		border-radius: 16rpx;
 		border: 1rpx solid rgba(200, 241, 78, 0.16);
-		background: linear-gradient(180deg, #2E5730 0%, #1B3A22 100%);
+		background: linear-gradient(180deg, #1F3A66 0%, #132542 100%);
 	}
 
 	.item-icon-img {
@@ -1101,7 +1101,7 @@
 
 	.item-title {
 		display: block;
-		color: #F4FFF9;
+		color: #FFF6DC;
 		font-size: 27rpx;
 		font-weight: 800;
 		line-height: 1.25;
@@ -1117,7 +1117,7 @@
 	}
 
 	.item-desc-link {
-		color: rgba(150, 220, 200, 0.82);
+		color: rgba(231, 193, 98, 0.82);
 		font-family: 'SF Mono', Menlo, Consolas, monospace;
 		overflow: hidden;
 		white-space: nowrap;
@@ -1167,20 +1167,20 @@
 	.login-tip {
 		display: block;
 		padding: 14rpx 6rpx 0;
-		color: rgba(246, 196, 69, 0.86);
+		color: rgba(252, 229, 88, 0.86);
 		font-size: 21rpx;
 	}
 
 	.share-block {
 		margin-top: 20rpx;
 		padding-top: 18rpx;
-		border-top: 1rpx solid rgba(150, 255, 220, 0.08);
+		border-top: 1rpx solid rgba(251, 212, 113, 0.08);
 	}
 
 	.share-block-title {
 		display: block;
 		padding: 0 6rpx 14rpx;
-		color: rgba(233, 245, 240, 0.52);
+		color: rgba(244, 240, 234, 0.52);
 		font-size: 21rpx;
 		font-weight: 600;
 		letter-spacing: 0.4rpx;
@@ -1206,7 +1206,7 @@
 		width: 76rpx;
 		height: 76rpx;
 		border-radius: 22rpx;
-		border: 1rpx solid rgba(150, 255, 220, 0.1);
+		border: 1rpx solid rgba(251, 212, 113, 0.1);
 		background: rgba(255, 255, 255, 0.05);
 	}
 
@@ -1218,7 +1218,7 @@
 	.share-channel-label {
 		display: block;
 		margin-top: 8rpx;
-		color: rgba(233, 245, 240, 0.5);
+		color: rgba(244, 240, 234, 0.5);
 		font-size: 18rpx;
 		line-height: 1.2;
 	}
@@ -1238,7 +1238,7 @@
 
 	.ms-title {
 		display: block;
-		color: #F4FFF9;
+		color: #FFF6DC;
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1.2;
@@ -1253,7 +1253,7 @@
 		line-height: 1.1;
 		letter-spacing: 0.5rpx;
 		font-variant-numeric: tabular-nums;
-		text-shadow: 0 0 22rpx rgba(246, 196, 69, 0.3);
+		text-shadow: 0 0 22rpx rgba(252, 229, 88, 0.3);
 	}
 
 	.ms-claim {
@@ -1271,9 +1271,9 @@
 	}
 
 	.ms-claim.is-idle {
-		border-color: rgba(160, 190, 180, 0.16);
+		border-color: rgba(167, 173, 184, 0.16);
 		background: rgba(255, 255, 255, 0.06);
-		color: rgba(233, 245, 240, 0.34);
+		color: rgba(244, 240, 234, 0.34);
 		box-shadow: none;
 	}
 
@@ -1325,7 +1325,7 @@
 		bottom: 0;
 		width: 74rpx;
 		pointer-events: none;
-		background: linear-gradient(90deg, rgba(8, 24, 21, 0) 0%, rgba(8, 24, 21, 0.5) 44%, rgba(8, 24, 21, 0.9) 100%);
+		background: linear-gradient(90deg, rgba(10, 15, 22, 0) 0%, rgba(10, 15, 22, 0.5) 44%, rgba(10, 15, 22, 0.9) 100%);
 	}
 
 	.ms-strip {
@@ -1348,8 +1348,8 @@
 		margin-right: 14rpx;
 		padding: 18rpx 10rpx 16rpx;
 		border-radius: 20rpx;
-		border: 1rpx solid rgba(150, 255, 220, 0.09);
-		background: linear-gradient(180deg, #12322C 0%, #0A1E1A 100%);
+		border: 1rpx solid rgba(251, 212, 113, 0.09);
+		background: linear-gradient(180deg, #0E1D36 0%, #0C121C 100%);
 	}
 
 	.ms-card:last-child {
@@ -1380,8 +1380,8 @@
 		width: 40rpx;
 		height: 40rpx;
 		border-radius: 50%;
-		background: rgba(6, 24, 20, 0.92);
-		border: 1rpx solid rgba(150, 255, 220, 0.14);
+		background: rgba(10, 14, 20, 0.92);
+		border: 1rpx solid rgba(251, 212, 113, 0.14);
 	}
 
 	.ms-card-lock-img {
@@ -1407,7 +1407,7 @@
 	.ms-card-need {
 		display: block;
 		margin-top: 12rpx;
-		color: rgba(233, 245, 240, 0.6);
+		color: rgba(244, 240, 234, 0.6);
 		font-size: 20rpx;
 		font-weight: 600;
 		line-height: 1.2;
@@ -1428,7 +1428,7 @@
 		margin-top: 12rpx;
 		padding: 7rpx 14rpx;
 		border-radius: 999rpx;
-		color: rgba(233, 245, 240, 0.5);
+		color: rgba(244, 240, 234, 0.5);
 		font-size: 18rpx;
 		font-weight: 700;
 		line-height: 1.2;
@@ -1438,7 +1438,7 @@
 	/* 可领取：全场唯一被青柠点亮的一格 */
 	.ms-card.is-claim {
 		border-color: rgba(200, 241, 78, 0.5);
-		background: linear-gradient(180deg, #24451A 0%, #12280F 100%);
+		background: linear-gradient(180deg, #13294C 0%, #111926 100%);
 		box-shadow: 0 0 22rpx rgba(180, 255, 80, 0.2);
 	}
 
@@ -1456,7 +1456,7 @@
 	}
 
 	.ms-card.is-done .ms-card-amount {
-		color: rgba(246, 196, 69, 0.8);
+		color: rgba(252, 229, 88, 0.8);
 	}
 
 	.milestone-empty {
@@ -1468,7 +1468,7 @@
 
 	.milestone-empty-text {
 		margin-left: 12rpx;
-		color: rgba(233, 245, 240, 0.45);
+		color: rgba(244, 240, 234, 0.45);
 		font-size: 22rpx;
 	}
 
@@ -1486,8 +1486,8 @@
 		box-sizing: border-box;
 		padding: 20rpx 18rpx;
 		border-radius: 18rpx;
-		border: 1rpx solid rgba(150, 255, 220, 0.08);
-		background: linear-gradient(180deg, #11302B 0%, #0A1E1A 100%);
+		border: 1rpx solid rgba(251, 212, 113, 0.08);
+		background: linear-gradient(180deg, #0D1C34 0%, #0C121C 100%);
 	}
 
 	.cond-box:first-child {
@@ -1506,14 +1506,14 @@
 	}
 
 	.cond-label {
-		color: rgba(233, 245, 240, 0.56);
+		color: rgba(244, 240, 234, 0.56);
 		font-size: 21rpx;
 		line-height: 1.3;
 	}
 
 	.cond-value {
 		margin-top: 4rpx;
-		color: #EAF6F1;
+		color: #F5F1EB;
 		font-size: 27rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -1524,7 +1524,7 @@
 	.panel-toggle {
 		flex: none;
 		margin-right: 12rpx;
-		color: rgba(233, 245, 240, 0.42);
+		color: rgba(244, 240, 234, 0.42);
 		font-size: 21rpx;
 		font-weight: 600;
 	}
@@ -1534,8 +1534,8 @@
 		width: 12rpx;
 		height: 12rpx;
 		margin-top: -4rpx;
-		border-right: 3rpx solid rgba(233, 245, 240, 0.42);
-		border-bottom: 3rpx solid rgba(233, 245, 240, 0.42);
+		border-right: 3rpx solid rgba(244, 240, 234, 0.42);
+		border-bottom: 3rpx solid rgba(244, 240, 234, 0.42);
 		transform: rotate(45deg);
 		transition: transform 0.2s ease;
 	}
@@ -1551,7 +1551,7 @@
 
 	.rule-section {
 		padding: 14rpx 0;
-		border-bottom: 1rpx solid rgba(150, 255, 220, 0.06);
+		border-bottom: 1rpx solid rgba(251, 212, 113, 0.06);
 	}
 
 	.rule-section:last-child {
@@ -1561,7 +1561,7 @@
 
 	.rule-section-title {
 		display: block;
-		color: rgba(233, 245, 240, 0.88);
+		color: rgba(244, 240, 234, 0.88);
 		font-size: 23rpx;
 		font-weight: 700;
 		line-height: 1.45;
@@ -1616,7 +1616,7 @@
 		justify-content: center;
 		box-sizing: border-box;
 		padding: 16rpx 22rpx calc(16rpx + env(safe-area-inset-bottom));
-		background: linear-gradient(180deg, rgba(3, 12, 10, 0) 0%, rgba(3, 12, 10, 0.86) 44%, #03100D 100%);
+		background: linear-gradient(180deg, rgba(5, 7, 10, 0) 0%, rgba(5, 7, 10, 0.86) 44%, #07090C 100%);
 	}
 
 	.cta-chevron {

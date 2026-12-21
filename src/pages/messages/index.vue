@@ -1,12 +1,12 @@
 <template>
 	<view class="messages-page">
-		<!-- 参考 messages.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #53A4DD。
+		<!-- 参考 messages.html：深灰平卡 / 6% 细白边 / 圆角 / 柔金 #CE393E。
 		     类名统一用 ms-* 命名空间：theme.css 里 html .page-header 会套
 		     金框、.back-btn 会刷金环，.retry-btn / .read-all-btn 会命中全站按钮皮肤，
 		     那些规则带 !important，scoped 样式压不过。 -->
 		<view class="ms-header">
 			<button class="ms-back" @tap="goBack">
-				<uni-icons type="left" size="18" color="#53A4DD"></uni-icons>
+				<uni-icons type="left" size="18" color="#CE393E"></uni-icons>
 			</button>
 			<view class="ms-header-copy">
 				<text class="ms-title">{{ $t('messages.title') }}</text>
@@ -40,7 +40,7 @@
 
 				<view v-else-if="list.length === 0" class="ms-empty">
 					<view class="ms-bell">
-						<uni-icons type="notification" size="26" color="#53A4DD"></uni-icons>
+						<uni-icons type="notification" size="26" color="#CE393E"></uni-icons>
 					</view>
 					<text class="ms-empty-title">{{ $t('messages.empty') }}</text>
 					<text class="ms-empty-desc">{{ $t('messages.emptyDesc') }}</text>
@@ -56,7 +56,7 @@
 						@tap="openNotice(item)"
 					>
 						<view class="ms-card-icon">
-							<uni-icons :type="item.icon" size="17" color="#53A4DD"></uni-icons>
+							<uni-icons :type="item.icon" size="17" color="#CE393E"></uni-icons>
 						</view>
 						<view class="ms-card-main">
 							<view class="ms-card-top">
@@ -387,7 +387,7 @@
 
 <style scoped>
 	/* =====================================================================
-	 * 参考 messages.html：#111111 底 / #1c1c1e 平卡 / 6% 细白边 / 圆角 / 柔金 #53A4DD
+	 * 参考 messages.html：#111111 底 / #1c1c1e 平卡 / 6% 细白边 / 圆角 / 柔金 #CE393E
 	 * 尺寸直接沿用设计稿 px，不用 rpx，避免在 390 屏上整体放大走形。
 	 * ms-* 命名空间绕开 theme.css 中 .page-header 金框、.back-btn 金环、
 	 * .retry-btn / .read-all-btn 全站按钮皮肤等 !important 规则。
@@ -441,7 +441,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 50%;
 		background-color: #1c1c1e;
-		color: #53A4DD;
+		color: #CE393E;
 		transition: transform 0.15s ease;
 	}
 
@@ -482,7 +482,7 @@
 		font-weight: 400;
 	}
 
-	.ms-read-all:active { color: #53A4DD; }
+	.ms-read-all:active { color: #CE393E; }
 
 	/* ─── 滚动区域 ─── */
 	.ms-scroll {
@@ -537,10 +537,10 @@
 	}
 
 	.ms-tab.active {
-		border-color: #53A4DD;
-		background: linear-gradient(180deg, #1C2127 0%, #16181B 100%);
-		color: #53A4DD;
-		box-shadow: 0 0 10px rgba(83, 164, 221, 0.14);
+		border-color: #CE393E;
+		background: linear-gradient(180deg, #141E2F 0%, #1A1718 100%);
+		color: #CE393E;
+		box-shadow: 0 0 10px rgba(206, 57, 62, 0.14);
 	}
 
 	/* ─── 骨架屏 ─── */
@@ -592,8 +592,8 @@
 		height: 60px;
 		margin-bottom: 16px;
 		border-radius: 50%;
-		background-color: rgba(83, 164, 221, 0.14);
-		color: #53A4DD;
+		background-color: rgba(206, 57, 62, 0.14);
+		color: #CE393E;
 	}
 
 	.ms-empty-title {
@@ -613,11 +613,11 @@
 		padding: 9px 28px;
 		border: 0;
 		border-radius: 20px;
-		background: linear-gradient(135deg, #66D8EF 0%, #328CCC 100%);
-		color: #0E1014;
+		background: linear-gradient(135deg, #D05D61 0%, #C31218 100%);
+		color: #121010;
 		font-size: 13.5px;
 		font-weight: 700;
-		box-shadow: 0 4px 12px rgba(83, 164, 221, 0.22);
+		box-shadow: 0 4px 12px rgba(206, 57, 62, 0.22);
 		transition: transform 0.15s ease;
 	}
 
@@ -647,8 +647,8 @@
 		width: 36px;
 		height: 36px;
 		border-radius: 50%;
-		background-color: rgba(83, 164, 221, 0.14);
-		color: #53A4DD;
+		background-color: rgba(206, 57, 62, 0.14);
+		color: #CE393E;
 	}
 
 	.ms-card-main { flex: 1; min-width: 0; }
@@ -674,7 +674,7 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background-color: #53A4DD;
+		background-color: #CE393E;
 	}
 
 	.ms-card-title {
@@ -762,7 +762,7 @@
 		font-size: 12px;
 	}
 
-	.ms-modal-type { color: #53A4DD; }
+	.ms-modal-type { color: #CE393E; }
 
 	.ms-modal-close {
 		display: flex;

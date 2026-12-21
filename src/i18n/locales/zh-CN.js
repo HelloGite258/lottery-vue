@@ -17,7 +17,7 @@ export default {
     requestFailed: '操作失败',
     copySuccess: '复制成功',
     session: '场次',
-    copyright: '版权所有 2015-2026 OROV。保留所有权利。v1.0.0'
+    copyright: '版权所有 2015-2026 christmas。保留所有权利。v1.0.0'
   },
   messages: {
     title: '消息',
@@ -2070,7 +2070,7 @@ export default {
       ballLabel: '第{n}号'
     },
     pwaInstall: {
-      title: '把 OROV 添加到主屏幕',
+      title: '把 christmas 添加到主屏幕',
       subtitle: '一键直达，下次不用再输网址。',
       iosStep1: '点击浏览器底部的「分享」按钮',
       iosStep2: '在菜单里选择「添加到主屏幕」',
@@ -2140,6 +2140,26 @@ export default {
       help: '我们的团队随时为你提供帮助。',
       safe: '你的数据和交易均受保护。',
       cup: '高额奖金和更多中奖机会。'
+    },
+    copyright: {
+      eligibility: {
+        title: '资格与司法管辖',
+        p1: '本网站仅限年满 18 周岁的人士访问和使用；若所在司法管辖区规定的法定最低年龄更高，则以该更高年龄为准。',
+        p2: '用户有责任自行确认，在其所在司法管辖区参与线上游戏活动是否合法。',
+        p3: '本公司不接受来自线上游戏被禁止或受适用法律限制的司法管辖区的玩家。'
+      },
+      responsible: {
+        title: '理性游戏',
+        p1: '本公司致力于推广理性游戏，并倡导用户理性参与。',
+        p2: '游戏仅供娱乐，不得作为获取收入的手段。'
+      },
+      risk: {
+        title: '风险提示',
+        p1: '如果您认为自己可能存在游戏相关问题，请向专业援助机构寻求帮助。',
+        p2: '参与线上游戏存在财务风险。',
+        p3: '玩家可能损失用于游戏的资金。游戏结果取决于运气或技巧，视游戏性质而定。',
+        p4: '不保证能够获得收益。'
+      }
     }
   },
   settings: {
@@ -3149,6 +3169,28 @@ export default {
       onlineSupportLabel: '在线支持：',
       onlineSupportValue: 'GamblingTherapy.org 提供多语言免费咨询与支持。'
     }
+  },
+  scratchCard: {
+    sectionTitle: '刮刮乐',
+    play: '开始',
+    navTitle: '刮刮乐',
+    heroLine: '刮开 · 配对 · 中奖',
+    ruleMatch: '刮出 3 个相同图案',
+    ruleInstant: '即刮即中！',
+    buyScratch: '购买并刮开（{money}{amount}）',
+    howTo: '玩法：在卡片上滑动手指，刮开涂层查看奖品',
+    loseTitle: '这次没中',
+    loseTip: '别灰心——下一张也许就有好运！',
+    winTitle: '恭喜中奖！',
+    winAmount: '你赢得了 {money}{amount}！',
+    winCredit: '奖金将自动发放到你的账户',
+    playBtn: '开始（{money}{amount}）',
+    reveal: '一键刮开',
+    playAgain: '再来一局（{money}{amount}）',
+    balance: '我的余额',
+    prizes: '可中奖品',
+    needDeposit: '余额低于 ₦{money}，请先充值再开始',
+    playFailed: '开局失败，请重试'
   },
   pc: {
     home: {

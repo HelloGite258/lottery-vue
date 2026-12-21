@@ -503,28 +503,28 @@
 .si-page {
 	--th-bg: #00424a;
 	--th-bg-rgb: 0, 66, 74;
-	--th-tx: #EAF7F1;
-	--th-tx-rgb: 234, 247, 241;
-	--th-gold: #FFD54A;
-	--th-gold-rgb: 255, 213, 74;
+	--th-tx: #F5F2EC;
+	--th-tx-rgb: 245, 242, 236;
+	--th-gold: #FAC94F;
+	--th-gold-rgb: 250, 201, 79;
 	--th-accent: #00C2B2;
 }
 
-/* 底色要压在 .campaign-page.is-sheet 的 #121116 之上，
+/* 底色要压在 .campaign-page.is-sheet 的 #151212 之上，
    所以选择器把三个类都写上（同元素、更高特异性） */
 .campaign-page.is-sheet.si-page {
 	background: #00424a;
 }
 
 .campaign-page.is-sheet.si-page::after {
-	background: linear-gradient(90deg, transparent, rgba(120, 255, 190, 0.32), transparent);
+	background: linear-gradient(90deg, transparent, rgba(250, 203, 84, 0.32), transparent);
 }
 
 /* 背景光：两团绿光 + 深海青底（取自参考页 .new-checkin-bg） */
 .si-page .page-bg {
 	background:
-		radial-gradient(45.45% 76.26% at 100% 102%, rgba(0, 255, 89, 0.38) 0%, rgba(0, 255, 89, 0) 100%),
-		radial-gradient(54% 33.51% at -3.47% 62.52%, rgba(0, 255, 89, 0.38) 0%, rgba(0, 255, 89, 0) 100%),
+		radial-gradient(45.45% 76.26% at 100% 102%, rgba(233, 22, 29, 0.38) 0%, rgba(233, 22, 29, 0) 100%),
+		radial-gradient(54% 33.51% at -3.47% 62.52%, rgba(233, 22, 29, 0.38) 0%, rgba(233, 22, 29, 0) 100%),
 		#00424a;
 }
 
@@ -601,10 +601,10 @@
 	background:
 		radial-gradient(
 			118% 112% at 0% 0%,
-			rgba(0, 30, 34, 0.92) 0%,
-			rgba(0, 30, 34, 0.7) 32%,
-			rgba(0, 30, 34, 0.28) 56%,
-			rgba(0, 30, 34, 0) 76%
+			rgba(9, 15, 25, 0.92) 0%,
+			rgba(9, 15, 25, 0.7) 32%,
+			rgba(9, 15, 25, 0.28) 56%,
+			rgba(9, 15, 25, 0) 76%
 		),
 		linear-gradient(
 			180deg,
@@ -638,8 +638,8 @@
 	line-height: 1.18;
 	letter-spacing: 0.5rpx;
 	text-shadow:
-		0 2rpx 8rpx rgba(0, 18, 22, 0.7),
-		0 3rpx 0 rgba(0, 40, 36, 0.55);
+		0 2rpx 8rpx rgba(8, 10, 14, 0.7),
+		0 3rpx 0 rgba(11, 18, 29, 0.55);
 }
 
 /* 「最高可得 $X」：斜切黄标签，底图用签到活动的牌匾图（边框、描边都在图里，别再叠 CSS 边） */
@@ -680,7 +680,7 @@
 
 /* 可领：黄绿描边 + 青色渐变 + 外发光（.item-act） */
 .si-day.is-today {
-	border-color: #F3D616;
+	border-color: #F8B612;
 	box-shadow: 0 0 18px rgba(201, 255, 51, 0.48);
 }
 
@@ -694,7 +694,7 @@
 }
 
 .si-day.is-today .si-day-inner {
-	background: linear-gradient(0deg, #01696F 0%, #026075 26.87%, #037F86 100%);
+	background: linear-gradient(0deg, #01696F 0%, #10223E 26.87%, #13294D 100%);
 }
 
 /* 天数条：只圆上两角，压在行的最上沿 */
@@ -729,7 +729,7 @@
 
 .si-day-flag {
 	margin-left: 8rpx;
-	color: #7BFFB0;
+	color: #FACC58;
 	font-size: 22rpx;
 	font-weight: 800;
 }
@@ -803,9 +803,9 @@
 	height: 72rpx;
 	margin-left: 16rpx;
 	border-radius: 12rpx;
-	border: 1rpx solid rgba(255, 226, 92, 0.7);
-	background: linear-gradient(180deg, #FFE45C 0%, #F0B429 100%);
-	box-shadow: 0 6rpx 16rpx -8rpx rgba(255, 196, 60, 0.9);
+	border: 1rpx solid rgba(250, 207, 97, 0.7);
+	background: linear-gradient(180deg, #FACF61 0%, #F8BB21 100%);
+	box-shadow: 0 6rpx 16rpx -8rpx rgba(249, 197, 66, 0.9);
 	transition: transform 0.14s ease;
 }
 
@@ -820,7 +820,7 @@
 }
 
 .si-claim-text {
-	color: #0E3B21;
+	color: #0F1F3A;
 	font-size: 24rpx;
 	font-weight: 900;
 	font-style: italic;
@@ -893,7 +893,7 @@
 	width: 6rpx;
 	height: 26rpx;
 	border-radius: 3rpx;
-	background: linear-gradient(180deg, #00E0B0 0%, #00998C 100%);
+	background: linear-gradient(180deg, #A71015 0%, #14305C 100%);
 }
 
 .si-card-title {
@@ -929,7 +929,7 @@
 }
 
 .si-gate-value {
-	color: #EAF7F1;
+	color: #F5F2EC;
 	font-size: 25rpx;
 	font-weight: 700;
 }
@@ -946,15 +946,15 @@
 .si-bar-fill {
 	height: 100%;
 	border-radius: 999rpx;
-	background: linear-gradient(90deg, #00A096 0%, #35E0B0 100%);
-	box-shadow: 0 0 12rpx rgba(53, 224, 176, 0.5);
+	background: linear-gradient(90deg, #153362 0%, #E53036 100%);
+	box-shadow: 0 0 12rpx rgba(229, 48, 54, 0.5);
 	transition: width 0.5s ease;
 }
 
 .si-gate-note {
 	display: block;
 	margin-top: 18rpx;
-	color: #7BFFB0;
+	color: #FACC58;
 	font-size: 22rpx;
 	text-align: center;
 }
@@ -1038,18 +1038,18 @@
 }
 
 .si-cal-check {
-	color: #02312C;
+	color: #0E1725;
 	font-size: 23rpx;
 	font-weight: 800;
 }
 
 .si-cal-day.is-today {
-	border-color: rgba(243, 214, 22, 0.7);
-	background: rgba(243, 214, 22, 0.14);
+	border-color: rgba(248, 182, 18, 0.7);
+	background: rgba(248, 182, 18, 0.14);
 }
 
 .si-cal-day.is-today .si-cal-num {
-	color: #FFF06A;
+	color: #FBD36E;
 	font-weight: 800;
 }
 
@@ -1061,7 +1061,7 @@
 .si-rule-head {
 	display: block;
 	padding-left: 14rpx;
-	border-left: 4rpx solid rgba(0, 224, 176, 0.7);
+	border-left: 4rpx solid rgba(167, 16, 21, 0.7);
 	color: #FFFFFF;
 	font-size: 25rpx;
 	font-weight: 700;
@@ -1084,7 +1084,7 @@
 
 .si-rule-no {
 	flex: none;
-	color: rgba(0, 224, 176, 0.85);
+	color: rgba(167, 16, 21, 0.85);
 	font-size: 22rpx;
 	font-weight: 700;
 	line-height: 1.66;
@@ -1093,7 +1093,7 @@
 .si-rule-copy {
 	flex: 1;
 	min-width: 0;
-	color: rgba(234, 247, 241, 0.74);
+	color: rgba(245, 242, 236, 0.74);
 	font-size: 22rpx;
 	line-height: 1.66;
 }
@@ -1102,7 +1102,7 @@
 	margin-top: 22rpx;
 	padding-top: 20rpx;
 	border-top: 1rpx solid rgba(255, 255, 255, 0.08);
-	color: rgba(234, 247, 241, 0.62);
+	color: rgba(245, 242, 236, 0.62);
 	font-size: 22rpx;
 	line-height: 1.7;
 }

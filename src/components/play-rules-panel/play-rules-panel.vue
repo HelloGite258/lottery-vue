@@ -777,7 +777,7 @@
 		position: absolute; top: 2rpx; left: 3rpx;
 		font-size: 17rpx; font-weight: 900; color: #1a1a1a; line-height: 1;
 	}
-	.rule-card-mini.red .rule-card-rank { color: #e23b3b; }
+	.rule-card-mini.red .rule-card-rank { color: #E7363C; }
 
 	.rule-mid { flex: 1; display: flex; flex-direction: column; gap: 6rpx; min-width: 0; }
 	.rule-name-row { display: flex; align-items: center; gap: 12rpx; }
@@ -852,9 +852,9 @@
 	.tip-num {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 46rpx; height: 46rpx; border-radius: 10rpx;
-		background: linear-gradient(135deg, #45A6EC, #2E9CEB);
+		background: linear-gradient(135deg, #DE2A30, #D61A20);
 	}
-	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #0D1117; }
+	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #0B1019; }
 	.tip-text { flex: 1; min-width: 0; font-size: 24rpx; font-weight: 600; color: rgba(var(--th-tx-rgb), 0.82); line-height: 1.55; }
 	.tip-body { display: flex; flex-direction: column; gap: 6rpx; flex: 1; min-width: 0; }
 	.tip-title { font-size: 24rpx; font-weight: 900; color: rgba(var(--th-tx-bright-rgb), 0.92); line-height: 1.4; }
@@ -1292,12 +1292,12 @@
 	}
 
 	.play-rules-panel--pc .odds-td.col-2 {
-		color: #53B2F6;
+		color: #4C8DFF;
 	}
 
 	.play-rules-panel--pc .odds-max {
-		border-color: rgba(83, 178, 246, 0.35);
-		background: rgba(83, 178, 246, 0.08);
+		border-color: rgba(76, 141, 255, 0.35);
+		background: rgba(76, 141, 255, 0.08);
 		border-radius: 12px;
 	}
 

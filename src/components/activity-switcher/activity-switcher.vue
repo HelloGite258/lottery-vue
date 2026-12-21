@@ -455,7 +455,7 @@
 		flex-shrink: 0;
 		padding: 5rpx 10rpx;
 		border-radius: 999rpx;
-		color: #07101C;
+		color: #0A1019;
 		background: var(--th-gold);
 		font-size: 18rpx;
 		font-weight: 900;

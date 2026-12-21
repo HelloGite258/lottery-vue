@@ -34,7 +34,7 @@
 				<!-- 空状态 -->
 				<view v-else-if="list.length === 0" class="empty-wrap">
 					<view class="empty-icon-wrap">
-						<uni-icons type="gift" size="64" color="rgba(122, 172, 207, 0.28)"></uni-icons>
+						<uni-icons type="gift" size="64" color="rgba(124, 139, 164, 0.28)"></uni-icons>
 					</view>
 					<text class="empty-title">{{ $t('promotions.empty') }}</text>
 					<text class="empty-desc">{{ $t('promotions.emptyDesc') }}</text>
@@ -82,7 +82,7 @@
 								<!-- 后台没配图的活动：不再留一块空白占位，改成紧凑标题行 -->
 								<view v-else class="card-plain">
 									<view class="card-plain-ico">
-										<svg-icon name="gift" :size="18" color="#7AACCF" />
+										<svg-icon name="gift" :size="18" color="#7C8BA4" />
 									</view>
 								</view>
 								<view class="card-footer">
@@ -92,10 +92,10 @@
 											v-if="isJumpActivity(row.item)"
 											name="link"
 											:size="16"
-											color="#7AACCF"
+											color="#7C8BA4"
 											class="card-link-icon"
 										/>
-										<uni-icons v-else type="right" size="15" color="#7AACCF"></uni-icons>
+										<uni-icons v-else type="right" size="15" color="#7C8BA4"></uni-icons>
 									</view>
 								</view>
 							</view>
@@ -514,8 +514,8 @@
 		z-index: 0;
 		/* 参考 huodong.html .app-shell：顶部香槟光晕 + 纵向深黑渐变 */
 		background:
-			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.12), transparent 45%),
-			linear-gradient(180deg, #151518 0%, #09090B 35%);
+			radial-gradient(circle at 50% 0%, rgba(124, 139, 164, 0.12), transparent 45%),
+			linear-gradient(180deg, #171616 0%, #0B0A0A 35%);
 		pointer-events: none;
 	}
 
@@ -561,7 +561,7 @@
 		padding: 4px;
 		border-radius: 12px;
 		border: 1px solid rgba(255, 255, 255, 0.05);
-		background: #0D0D0F;
+		background: #0F0E0E;
 	}
 
 	.cat-pill {
@@ -619,10 +619,10 @@
 		height: 172px;
 		border-radius: 18px;
 		overflow: hidden;
-		border: 1px solid rgba(122, 172, 207, 0.32);
-		background: linear-gradient(135deg, #202328 0%, #18181B 100%);
+		border: 1px solid rgba(124, 139, 164, 0.32);
+		background: linear-gradient(135deg, #262222 0%, #18181B 100%);
 		box-shadow:
-			inset 0 1px 0 rgba(201, 245, 254, 0.22),
+			inset 0 1px 0 rgba(223, 211, 191, 0.22),
 			0 10px 26px rgba(0, 0, 0, 0.55);
 	}
 
@@ -660,7 +660,7 @@
 		height: 12px;
 		margin-right: 7px;
 		border-radius: 2px;
-		background: linear-gradient(180deg, #AAE4EF, #7AACCF);
+		background: linear-gradient(180deg, #D0BEA0, #7C8BA4);
 		vertical-align: -1px;
 	}
 
@@ -767,13 +767,13 @@
 	.retry-btn {
 		margin-top: 8px;
 		padding: 8px 20px;
-		border: 1px solid rgba(122, 172, 207, 0.35);
+		border: 1px solid rgba(124, 139, 164, 0.35);
 		border-radius: 99px;
-		background: rgba(122, 172, 207, 0.08);
+		background: rgba(124, 139, 164, 0.08);
 	}
 
 	.retry-btn text {
-		color: #AAE4EF;
+		color: #D0BEA0;
 		font-size: 12px;
 		font-weight: 700;
 	}
@@ -808,7 +808,7 @@
 		/* 图还没到时先按常见横幅比例占位，加载后再换成原图宽高比 */
 		aspect-ratio: 750 / 340;
 		overflow: hidden;
-		background-color: #131316;
+		background-color: #151414;
 	}
 
 	.card-img,
@@ -830,7 +830,7 @@
 		right: 10px;
 		padding: 3px 9px;
 		border-radius: 6px;
-		background: linear-gradient(180deg, #AAE4EF 0%, #7AACCF 100%);
+		background: linear-gradient(180deg, #D0BEA0 0%, #7C8BA4 100%);
 		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 	}
 
@@ -841,7 +841,7 @@
 		justify-content: center;
 		height: 74px;
 		background:
-			radial-gradient(ellipse at 20% 0%, rgba(122, 172, 207, 0.16), transparent 60%),
+			radial-gradient(ellipse at 20% 0%, rgba(124, 139, 164, 0.16), transparent 60%),
 			linear-gradient(135deg, #232323 0%, #161618 100%);
 	}
 
@@ -851,13 +851,13 @@
 		justify-content: center;
 		width: 34px;
 		height: 34px;
-		border: 1px solid rgba(122, 172, 207, 0.3);
+		border: 1px solid rgba(124, 139, 164, 0.3);
 		border-radius: 10px;
-		background: rgba(122, 172, 207, 0.1);
+		background: rgba(124, 139, 164, 0.1);
 	}
 
 	.hot-text {
-		color: #0F1114;
+		color: #0B1018;
 		font-size: 10px;
 		font-weight: 800;
 		letter-spacing: 0.4px;

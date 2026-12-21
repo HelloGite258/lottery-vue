@@ -4,7 +4,7 @@
 			<!-- 背景彩屑：铺在人物和按钮后面当气氛底，不参与任何布局与交互 -->
 			<view class="rbw-confetti"></view>
 			<button class="rbw-close" @tap="handleClose">
-				<uni-icons type="closeempty" size="24" color="rgba(130, 224, 242, 0.9)"></uni-icons>
+				<uni-icons type="closeempty" size="24" color="rgba(143, 160, 188, 0.9)"></uni-icons>
 			</button>
 
 			<!-- 头部：一排彩旗 + 标语 + 最高可得金额，和参考图的三段式一致 -->
@@ -364,10 +364,10 @@
 		filter: drop-shadow(0 3rpx 4rpx rgba(0, 0, 0, 0.45));
 	}
 
-	.rbw-flag.is-c0 { background: linear-gradient(180deg, #55dd78 0%, #1f9b3f 100%); }
-	.rbw-flag.is-c1 { background: linear-gradient(180deg, #5FE1FB 0%, #2091E2 100%); }
-	.rbw-flag.is-c2 { background: linear-gradient(180deg, #ff7a6b 0%, #d52b1e 100%); }
-	.rbw-flag.is-c3 { background: linear-gradient(180deg, #79c8ff 0%, #2a72cf 100%); }
+	.rbw-flag.is-c0 { background: linear-gradient(180deg, #7D92B5 0%, #A3171C 100%); }
+	.rbw-flag.is-c1 { background: linear-gradient(180deg, #DC555A 0%, #C61319 100%); }
+	.rbw-flag.is-c2 { background: linear-gradient(180deg, #EA8083 0%, #DA191F 100%); }
+	.rbw-flag.is-c3 { background: linear-gradient(180deg, #90A2BF 0%, #BF1218 100%); }
 
 	/* 标语：金黄实心 + 深棕描边 + 底部厚投影，参考图那种「贴纸字」的立体感 */
 	.rbw-head-title {
@@ -376,11 +376,11 @@
 		font-weight: 900;
 		line-height: 1.08;
 		text-align: center;
-		color: #58B4F6;
-		-webkit-text-stroke: 3rpx #152438;
+		color: #DB4A4F;
+		-webkit-text-stroke: 3rpx #12223B;
 		paint-order: stroke fill;
 		text-shadow:
-			0 4rpx 0 #274268,
+			0 4rpx 0 #142C52,
 			0 8rpx 14rpx rgba(0, 0, 0, 0.65);
 	}
 
@@ -397,8 +397,8 @@
 		font-size: 30rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #C4F4FD;
-		-webkit-text-stroke: 2rpx rgba(17, 31, 51, 0.9);
+		color: #DDD1BB;
+		-webkit-text-stroke: 2rpx rgba(15, 30, 53, 0.9);
 		paint-order: stroke fill;
 	}
 
@@ -406,20 +406,20 @@
 		font-size: 62rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #58B4F6;
-		-webkit-text-stroke: 3.5rpx #152438;
+		color: #DB4A4F;
+		-webkit-text-stroke: 3.5rpx #12223B;
 		paint-order: stroke fill;
 		text-shadow:
-			0 4rpx 0 #274268,
-			0 0 18rpx rgba(70, 172, 245, 0.55);
+			0 4rpx 0 #142C52,
+			0 0 18rpx rgba(227, 47, 53, 0.55);
 	}
 
 	.rbw-head-amount-unit {
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1;
-		color: #ADF0FD;
-		-webkit-text-stroke: 2rpx rgba(17, 31, 51, 0.85);
+		color: #E7C672;
+		-webkit-text-stroke: 2rpx rgba(15, 30, 53, 0.85);
 		paint-order: stroke fill;
 	}
 
@@ -513,7 +513,7 @@
 		overflow: hidden;
 		border-radius: 9rpx;
 		/* 卷轴内腔底色：比透明更沉，金额才有「印刷」感 */
-		background: radial-gradient(120% 80% at 50% 40%, #3a0f08 0%, #1b0703 100%);
+		background: radial-gradient(120% 80% at 50% 40%, #0D1C35 0%, #090E15 100%);
 	}
 
 	/* 位移让 --rbw-idx 指定的那格停在窗口第二行（正中间）。
@@ -552,9 +552,9 @@
 		box-sizing: border-box;
 		border-radius: 12rpx;
 		box-shadow:
-			inset 0 0 0 3rpx #50B1F6,
-			0 0 14rpx 2rpx rgba(51, 164, 244, 0.8),
-			inset 0 0 16rpx rgba(51, 164, 244, 0.3);
+			inset 0 0 0 3rpx #E5393F,
+			0 0 14rpx 2rpx rgba(230, 24, 31, 0.8),
+			inset 0 0 16rpx rgba(230, 24, 31, 0.3);
 		pointer-events: none;
 	}
 
@@ -569,22 +569,22 @@
 		width: 100%;
 		height: 100%;
 		border-radius: 12rpx;
-		background: linear-gradient(180deg, #E7FAFE 0%, #B8F2FD 44%, #88E9FC 100%);
+		background: linear-gradient(180deg, #E7FAFE 0%, #E7C97C 44%, #E7BB4B 100%);
 		border: 1.5rpx solid rgba(255, 255, 255, 0.9);
 		box-shadow:
 			0 3rpx 6rpx rgba(0, 0, 0, 0.32),
-			inset 0 -4rpx 0 rgba(85, 156, 207, 0.22);
+			inset 0 -4rpx 0 rgba(189, 62, 67, 0.22);
 	}
 
 	/* 中奖格：金边 + 外发光，滚动过程中一眼能认出停在哪 */
 	.rbw-reel-item.is-prize .rbw-reel-card {
-		background: linear-gradient(180deg, #fffff8 0%, #C1F3FD 46%, #91EAFC 100%);
-		border: 3rpx solid #33A4F4;
+		background: linear-gradient(180deg, #fffff8 0%, #EACC82 46%, #E8BE53 100%);
+		border: 3rpx solid #E6181F;
 		box-shadow:
-			0 0 0 2rpx rgba(81, 177, 246, 0.95),
-			0 0 18rpx 4rpx rgba(72, 173, 245, 0.85),
+			0 0 0 2rpx rgba(229, 58, 64, 0.95),
+			0 0 18rpx 4rpx rgba(227, 49, 55, 0.85),
 			0 3rpx 6rpx rgba(0, 0, 0, 0.3),
-			inset 0 -4rpx 0 rgba(85, 156, 207, 0.2);
+			inset 0 -4rpx 0 rgba(189, 62, 67, 0.2);
 	}
 
 	/* 奖项图标：钞票 / 金币 逐行交替（yaojiang 下的方形小图），统一塞进固定盒子 aspectFit。
@@ -592,7 +592,7 @@
 	.rbw-reel-icon {
 		width: 46rpx;
 		height: 42rpx;
-		filter: brightness(1.04) saturate(1.05) drop-shadow(0 2rpx 3rpx rgba(22, 43, 72, 0.38));
+		filter: brightness(1.04) saturate(1.05) drop-shadow(0 2rpx 3rpx rgba(21, 41, 73, 0.38));
 	}
 
 	.rbw-reel-item.is-prize .rbw-reel-icon {
@@ -601,23 +601,23 @@
 	}
 
 	.rbw-reel-amount {
-		color: #e8431c;
+		color: #EE161D;
 		font-size: 26rpx;
 		font-weight: 900;
 		line-height: 1;
 		white-space: nowrap;
-		-webkit-text-stroke: 1.2rpx rgba(126, 32, 8, 0.55);
+		-webkit-text-stroke: 1.2rpx rgba(24, 57, 110, 0.55);
 		paint-order: stroke fill;
 		text-shadow: 0 1rpx 0 rgba(255, 255, 255, 0.7);
 	}
 
 	.rbw-reel-item.is-prize .rbw-reel-amount {
-		color: #e0320f;
+		color: #E10E15;
 		font-size: 30rpx;
-		-webkit-text-stroke: 1.2rpx rgba(110, 24, 4, 0.6);
+		-webkit-text-stroke: 1.2rpx rgba(21, 48, 93, 0.6);
 		text-shadow:
 			0 1rpx 0 rgba(255, 255, 255, 0.8),
-			0 0 10rpx rgba(70, 172, 245, 0.6);
+			0 0 10rpx rgba(227, 47, 53, 0.6);
 	}
 
 	/* 框体压在最上层，只做视觉不做交互（窗口滚动由下层承担） */
@@ -652,12 +652,12 @@
 		height: 82rpx;
 		padding: 0 24rpx;
 		border-radius: 14rpx;
-		background: linear-gradient(180deg, #5AB5F6 0%, #36A5F4 46%, #1D9AF3 100%);
-		border: 2rpx solid rgba(170, 239, 253, 0.95);
+		background: linear-gradient(180deg, #DB4C51 0%, #E71A21 46%, #D3141A 100%);
+		border: 2rpx solid rgba(231, 197, 111, 0.95);
 		box-shadow:
-			0 8rpx 18rpx rgba(17, 117, 188, 0.45),
+			0 8rpx 18rpx rgba(150, 14, 19, 0.45),
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.75),
-			inset 0 -4rpx 0 rgba(15, 112, 181, 0.28);
+			inset 0 -4rpx 0 rgba(142, 13, 18, 0.28);
 		animation: rbwGoPulse 1.8s ease-in-out infinite;
 	}
 
@@ -676,8 +676,8 @@
 		letter-spacing: 1rpx;
 		line-height: 1;
 		text-shadow:
-			0 2rpx 0 rgba(9, 102, 169, 0.85),
-			0 3rpx 6rpx rgba(24, 54, 96, 0.45);
+			0 2rpx 0 rgba(25, 58, 112, 0.85),
+			0 3rpx 6rpx rgba(16, 34, 63, 0.45);
 	}
 
 	/* 整排按钮不再缩放（缩放会顶出舞台宽度、边缘跟着抖），改成亮度呼吸 */
@@ -696,10 +696,10 @@
 		gap: 12rpx;
 		padding: 14rpx 18rpx 14rpx 28rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(135deg, #A3EEFD 0%, #85DBEC 38%, #3F91CC 78%, #357DB1 100%);
-		border: 1rpx solid rgba(201, 245, 254, 0.75);
+		background: linear-gradient(135deg, #E6BE6A 0%, #8E9FBB 38%, #D92A30 78%, #A6171C 100%);
+		border: 1rpx solid rgba(223, 211, 191, 0.75);
 		box-shadow:
-			0 8rpx 20rpx rgba(63, 145, 204, 0.42),
+			0 8rpx 20rpx rgba(217, 42, 48, 0.42),
 			inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 		animation: rbwClaimIn 300ms ease-out both;
 	}
@@ -715,7 +715,7 @@
 		min-width: 0;
 		font-size: 28rpx;
 		font-weight: 900;
-		color: #13243C;
+		color: #11223E;
 		line-height: 1.25;
 		white-space: normal;
 		text-wrap: balance;
@@ -730,14 +730,14 @@
 		max-width: 220rpx;
 		padding: 12rpx 18rpx;
 		border-radius: 999rpx;
-		background: linear-gradient(180deg, #c3281c 0%, #a01b12 100%);
-		box-shadow: 0 4rpx 10rpx rgba(120, 12, 6, 0.5);
+		background: linear-gradient(180deg, #C8171D 0%, #A40E13 100%);
+		box-shadow: 0 4rpx 10rpx rgba(23, 54, 103, 0.5);
 	}
 
 	.rbw-claim-btn-text {
 		font-size: 26rpx;
 		font-weight: 900;
-		color: #BDF3FD;
+		color: #E9CB7F;
 		/* 去掉 nowrap："Registrarse y reclamar" 在窄按钮里按空格折成两行 */
 		white-space: normal;
 		text-align: center;

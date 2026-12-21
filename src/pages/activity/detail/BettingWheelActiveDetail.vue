@@ -700,13 +700,13 @@
  * ===================================================================== */
 
 .bw-page {
-	--bw-base: #06162A;
-	--bw-teal: #1CA3AA;
-	--bw-teal-deep: #17808F;
-	--bw-window: #165774;
-	--bw-green: #12A470;
-	--bw-mint: #65E5A9;
-	--bw-slot: #0F4F52;
+	--bw-base: #0D1523;
+	--bw-teal: #900D12;
+	--bw-teal-deep: #163567;
+	--bw-window: #142A4E;
+	--bw-green: #A61015;
+	--bw-mint: #D77376;
+	--bw-slot: #1C2C45;
 	--bw-ink: #F2F7F8;
 	--bw-ink-2: rgba(242, 247, 248, 0.6);
 	--bw-line: rgba(255, 255, 255, 0.07);
@@ -730,9 +730,9 @@
 	z-index: 0;
 	pointer-events: none;
 	background:
-		radial-gradient(52% 30% at 50% 24%, rgba(72, 178, 255, 0.4) 0%, rgba(28, 104, 190, 0.16) 46%, transparent 76%),
-		radial-gradient(120% 28% at 50% 104%, rgba(30, 196, 210, 0.16) 0%, transparent 72%),
-		linear-gradient(180deg, #0B2C50 0%, #0A2440 32%, #071A30 62%, #040F20 100%);
+		radial-gradient(52% 30% at 50% 24%, rgba(229, 58, 64, 0.4) 0%, rgba(162, 15, 20, 0.16) 46%, transparent 76%),
+		radial-gradient(120% 28% at 50% 104%, rgba(182, 17, 23, 0.16) 0%, transparent 72%),
+		linear-gradient(180deg, #152846 0%, #10203A 32%, #0E1829 62%, #0A101A 100%);
 }
 
 /* ── 顶栏：两个深色方块按钮，跟参考页的 ? / × 同一尺寸 ── */
@@ -756,7 +756,7 @@
 	margin: 0;
 	border: none;
 	border-radius: 14rpx;
-	background: rgba(3, 32, 44, 0.34);
+	background: rgba(13, 21, 34, 0.34);
 	line-height: normal;
 }
 
@@ -818,14 +818,14 @@
 	line-height: 1.12;
 	letter-spacing: 2rpx;
 	text-shadow:
-		0 4rpx 0 rgba(6, 48, 82, 0.72),
-		0 12rpx 26rpx rgba(0, 16, 34, 0.55);
+		0 4rpx 0 rgba(20, 38, 68, 0.72),
+		0 12rpx 26rpx rgba(9, 15, 25, 0.55);
 }
 
 .bw-hero-sub {
 	display: block;
 	margin-top: 12rpx;
-	color: rgba(198, 232, 255, 0.82);
+	color: rgba(223, 211, 190, 0.82);
 	font-size: 21rpx;
 	line-height: 1.4;
 }
@@ -865,7 +865,7 @@
 	overflow: hidden;
 	border-radius: 50%;
 	transform-origin: 50% 88%;
-	background: radial-gradient(72% 62% at 34% 26%, #1E86AE 0%, #0E5A8E 42%, #0A3768 74%, #051C40 100%);
+	background: radial-gradient(72% 62% at 34% 26%, #950E13 0%, #15315E 42%, #0F1F3A 74%, #101E35 100%);
 }
 
 .gm-globe.is-shaking {
@@ -1010,11 +1010,11 @@
 /* 摇奖键：有次数时是实心青绿（和机身同色系，但比右侧兑换键更深一档，两个键不会看混）；
    没次数才转成灰。以前无论能不能摇都是浅灰，白字压在浅灰上，等于"看起来永远禁用"。 */
 .gm-btn-grey {
-	background: linear-gradient(180deg, #8DEBF0 0%, #34B6C2 46%, #1C8894 100%);
+	background: linear-gradient(180deg, #95A5BF 0%, #B9141A 46%, #18396F 100%);
 	box-shadow:
 		inset 0 2rpx 0 rgba(255, 255, 255, 0.72),
-		inset 0 -4rpx 0 rgba(0, 58, 66, 0.28),
-		0 8rpx 18rpx -8rpx rgba(0, 28, 34, 0.75);
+		inset 0 -4rpx 0 rgba(18, 30, 48, 0.28),
+		0 8rpx 18rpx -8rpx rgba(9, 15, 25, 0.75);
 }
 
 .gm-btn-grey.is-off {
@@ -1022,15 +1022,15 @@
 	box-shadow:
 		inset 0 2rpx 0 rgba(255, 255, 255, 0.5),
 		inset 0 -3rpx 0 rgba(0, 0, 0, 0.12),
-		0 6rpx 12rpx -6rpx rgba(0, 20, 16, 0.55);
+		0 6rpx 12rpx -6rpx rgba(7, 9, 13, 0.55);
 }
 
 .gm-btn-green {
-	background: linear-gradient(180deg, #7FEDB0 0%, #4AD98C 46%, #2CC877 100%);
+	background: linear-gradient(180deg, #F9C84A 0%, #DD464B 46%, #D22228 100%);
 	box-shadow:
 		inset 0 2rpx 0 rgba(255, 255, 255, 0.6),
-		inset 0 -4rpx 0 rgba(0, 90, 54, 0.22),
-		0 6rpx 14rpx -6rpx rgba(0, 60, 40, 0.6);
+		inset 0 -4rpx 0 rgba(18, 39, 72, 0.22),
+		0 6rpx 14rpx -6rpx rgba(17, 27, 43, 0.6);
 }
 
 .gm-btn-word {
@@ -1040,11 +1040,11 @@
 	line-height: 1.2;
 	letter-spacing: 0;
 	text-align: center;
-	text-shadow: 0 2rpx 4rpx rgba(6, 62, 70, 0.55);
+	text-shadow: 0 2rpx 4rpx rgba(21, 34, 55, 0.55);
 }
 
 .gm-btn-word-green {
-	text-shadow: 0 2rpx 4rpx rgba(10, 110, 66, 0.58);
+	text-shadow: 0 2rpx 4rpx rgba(22, 51, 98, 0.58);
 }
 
 .gm-btn-num {
@@ -1053,7 +1053,7 @@
 	font-size: 27rpx;
 	font-weight: 900;
 	line-height: 1;
-	text-shadow: 0 2rpx 4rpx rgba(6, 62, 70, 0.55);
+	text-shadow: 0 2rpx 4rpx rgba(21, 34, 55, 0.55);
 }
 
 .gm-btn.is-off {
@@ -1063,7 +1063,7 @@
 
 .gm-btn.is-off .gm-btn-word,
 .gm-btn.is-off .gm-btn-num {
-	color: #F1F5F4;
+	color: #F5F4F1;
 	text-shadow: none;
 }
 
@@ -1131,8 +1131,8 @@
 	box-sizing: border-box;
 	overflow: hidden;
 	border-radius: 24rpx;
-	background: rgba(6, 38, 50, 0.52);
-	box-shadow: inset 0 0 0 1rpx rgba(120, 240, 210, 0.14);
+	background: rgba(15, 25, 41, 0.52);
+	box-shadow: inset 0 0 0 1rpx rgba(135, 154, 184, 0.14);
 	-webkit-mask-image: linear-gradient(90deg, #000 0, #000 96%, rgba(0, 0, 0, 0.15) 100%);
 	mask-image: linear-gradient(90deg, #000 0, #000 96%, rgba(0, 0, 0, 0.15) 100%);
 }
@@ -1174,7 +1174,7 @@
 	display: -webkit-box;
 	width: 100%;
 	overflow: hidden;
-	color: #CFF3EF;
+	color: #DCD1BD;
 	font-size: 18rpx;
 	line-height: 1.16;
 	text-align: center;
@@ -1188,22 +1188,22 @@
 }
 
 .bw-prize.is-win {
-	background: linear-gradient(180deg, rgba(112, 228, 251, 0.34) 0%, rgba(51, 164, 244, 0.14) 100%);
+	background: linear-gradient(180deg, rgba(136, 155, 186, 0.34) 0%, rgba(230, 24, 31, 0.14) 100%);
 	box-shadow:
-		inset 0 0 0 2rpx rgba(89, 181, 246, 0.72),
-		0 0 22rpx -4rpx rgba(70, 172, 245, 0.6);
+		inset 0 0 0 2rpx rgba(219, 75, 80, 0.72),
+		0 0 22rpx -4rpx rgba(227, 47, 53, 0.6);
 }
 
 .bw-prize.is-win .bw-prize-name {
-	color: #9EEDFD;
+	color: #E5C166;
 }
 
-/* ── 明细面板：深色 #13181E，与参考页 dialog 底色同一个值 ── */
+/* ── 明细面板：深色 #101621，与参考页 dialog 底色同一个值 ── */
 .bw-sheet {
 	margin: 24rpx 18rpx 0;
 	padding: 0 22rpx;
 	border-radius: 26rpx;
-	background: rgba(19, 24, 30, 0.94);
+	background: rgba(16, 22, 33, 0.94);
 	box-shadow:
 		inset 0 1rpx 0 rgba(255, 255, 255, 0.07),
 		0 24rpx 50rpx -34rpx #000000;
@@ -1250,23 +1250,23 @@
 	padding: 20rpx 24rpx;
 	box-sizing: border-box;
 	border-radius: 20rpx;
-	background: rgba(6, 38, 50, 0.42);
-	box-shadow: inset 0 0 0 1rpx rgba(120, 240, 210, 0.1);
+	background: rgba(15, 25, 41, 0.42);
+	box-shadow: inset 0 0 0 1rpx rgba(135, 154, 184, 0.1);
 }
 
 .gm-meter-track {
 	height: 12rpx;
 	overflow: hidden;
 	border-radius: 999rpx;
-	background: rgba(2, 22, 30, 0.66);
+	background: rgba(8, 14, 24, 0.66);
 	box-shadow: inset 0 1rpx 3rpx rgba(0, 0, 0, 0.4);
 }
 
 .gm-meter-fill {
 	height: 100%;
 	border-radius: 999rpx;
-	background: linear-gradient(90deg, #2FCB8C 0%, #65E5A9 100%);
-	box-shadow: 0 0 12rpx rgba(101, 229, 169, 0.45);
+	background: linear-gradient(90deg, #D02A30 0%, #D77376 100%);
+	box-shadow: 0 0 12rpx rgba(215, 115, 118, 0.45);
 	transition: width 0.5s ease;
 }
 
@@ -1279,14 +1279,14 @@
 }
 
 .gm-meter-text {
-	color: rgba(198, 232, 255, 0.66);
+	color: rgba(223, 211, 190, 0.66);
 	font-size: 20rpx;
 	font-weight: 600;
 }
 
 .gm-meter-tag {
 	flex: none;
-	color: #7BEBC4;
+	color: #F9C644;
 	font-size: 20rpx;
 	font-weight: 800;
 }
@@ -1312,9 +1312,9 @@
 }
 
 .bw-tab.is-on {
-	background: linear-gradient(180deg, #2FCB8C 0%, #12A470 100%);
+	background: linear-gradient(180deg, #D02A30 0%, #A61015 100%);
 	color: #FFFFFF;
-	box-shadow: 0 6rpx 14rpx -8rpx rgba(18, 164, 112, 0.9);
+	box-shadow: 0 6rpx 14rpx -8rpx rgba(166, 16, 21, 0.9);
 }
 
 .record-list {
@@ -1338,9 +1338,9 @@
 	flex: none;
 	width: 16rpx;
 	height: 16rpx;
-	border: 3rpx solid rgba(101, 229, 169, 0.6);
+	border: 3rpx solid rgba(215, 115, 118, 0.6);
 	border-radius: 50%;
-	background: rgba(101, 229, 169, 0.3);
+	background: rgba(215, 115, 118, 0.3);
 }
 
 .record-copy {
@@ -1377,7 +1377,7 @@
 .record-points {
 	display: block;
 	margin-top: 4rpx;
-	color: rgba(101, 229, 169, 0.72);
+	color: rgba(215, 115, 118, 0.72);
 	font-size: 20rpx;
 	font-weight: 600;
 }
@@ -1408,7 +1408,7 @@
 	position: fixed;
 	inset: 0;
 	z-index: 55;
-	background: rgba(1, 8, 16, 0.62);
+	background: rgba(6, 8, 11, 0.62);
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity 0.3s ease;
@@ -1432,7 +1432,7 @@
 	padding: 0 24rpx calc(24rpx + env(safe-area-inset-bottom));
 	box-sizing: border-box;
 	border-radius: 30rpx 30rpx 0 0;
-	background: #13181E;
+	background: #101621;
 	box-shadow:
 		inset 0 1rpx 0 rgba(255, 255, 255, 0.08),
 		0 -24rpx 60rpx -22rpx rgba(0, 0, 0, 0.86);
@@ -1517,7 +1517,7 @@
 
 .rule-head {
 	padding-left: 14rpx;
-	border-left: 4rpx solid rgba(101, 229, 169, 0.66);
+	border-left: 4rpx solid rgba(215, 115, 118, 0.66);
 	color: rgba(242, 247, 248, 0.94);
 	font-size: 26rpx;
 	font-weight: 700;

@@ -31,6 +31,7 @@ const REGISTERED_PAGE_PATHS = [
 	'/change-login-pwd',
 	'/change-pay-pwd',
 	'/go-game',
+	'/scratch-card',
 	'/activity/vip',
 	'/activity/sign-in',
 	'/activity/register-gift',

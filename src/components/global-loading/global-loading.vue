@@ -77,7 +77,7 @@
 		border: 1rpx solid rgba(var(--th-gold-rgb), 0.28);
 		border-radius: 28rpx;
 		/* 实心底：浅色 token 下 ink 半透明会几乎看不见弹窗 */
-		background: rgba(10, 18, 32, 0.96);
+		background: rgba(11, 19, 31, 0.96);
 		box-shadow:
 			0 0 60rpx rgba(var(--th-gold-rgb), 0.12),
 			0 32rpx 80rpx rgba(0, 0, 0, 0.55),
@@ -100,14 +100,14 @@
 
 	.gl-orbit-outer {
 		inset: 0;
-		border-top-color: #82E0F2;
-		border-right-color: rgba(130, 224, 242, 0.35);
+		border-top-color: #8FA0BC;
+		border-right-color: rgba(143, 160, 188, 0.35);
 		animation: gl-spin-cw 1s linear infinite;
 	}
 
 	.gl-orbit-inner {
 		inset: 14rpx;
-		border-bottom-color: #e8a0a0;
+		border-bottom-color: #B4C0D4;
 		border-left-color: rgba(76, 125, 255, 0.45);
 		animation: gl-spin-ccw 0.7s linear infinite;
 	}
@@ -125,8 +125,8 @@
 		width: 16rpx;
 		height: 16rpx;
 		border-radius: 50%;
-		background: #82E0F2;
-		box-shadow: 0 0 12rpx 4rpx rgba(130, 224, 242, 0.55);
+		background: #8FA0BC;
+		box-shadow: 0 0 12rpx 4rpx rgba(143, 160, 188, 0.55);
 		animation: gl-pulse 1.4s ease-in-out infinite;
 	}
 
@@ -135,7 +135,7 @@
 		position: absolute;
 		inset: -10rpx;
 		border-radius: 50%;
-		background: radial-gradient(circle, rgba(130, 224, 242, 0.16) 0%, transparent 70%);
+		background: radial-gradient(circle, rgba(143, 160, 188, 0.16) 0%, transparent 70%);
 		animation: gl-pulse 1.4s ease-in-out infinite;
 	}
 

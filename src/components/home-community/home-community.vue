@@ -134,7 +134,7 @@
 	.hcm-label {
 		min-width: 0;
 		overflow: hidden;
-		color: #B1CDD3;
+		color: #A0AABB;
 		font-size: 24rpx;
 		font-weight: 600;
 		line-height: 1.2;

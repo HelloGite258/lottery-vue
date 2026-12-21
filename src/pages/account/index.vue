@@ -12,7 +12,7 @@
 					<view v-if="!isUserLoggedIn" class="acct-guest">
 						<view class="acct-person">
 							<view class="acct-avatar">
-								<uni-icons type="person" size="22" color="#13243C"></uni-icons>
+								<uni-icons type="person" size="22" color="#11223E"></uni-icons>
 							</view>
 							<view class="acct-person-copy">
 								<view class="acct-name-row">
@@ -49,7 +49,7 @@
 								<view class="acct-sub-row">
 									<text class="acct-sub">{{ userSubtitle }}</text>
 									<view v-if="userIdText" class="acct-copy" @tap.stop="copyUserId">
-										<uni-icons custom-prefix="iconfont" type="icon-copy" size="12" color="#8E929B"></uni-icons>
+										<uni-icons custom-prefix="iconfont" type="icon-copy" size="12" color="#989192"></uni-icons>
 									</view>
 								</view>
 							</view>
@@ -62,7 +62,7 @@
 									<text class="acct-balance-label">{{ $t('account.balance') }}</text>
 									<view class="acct-balance-tools">
 										<view :class="['acct-tool', { 'is-spinning': balanceRefreshing }]" @tap.stop="refreshUserInfo">
-											<uni-icons type="refreshempty" size="13" color="#8E929B"></uni-icons>
+											<uni-icons type="refreshempty" size="13" color="#989192"></uni-icons>
 										</view>
 										<view class="acct-tool" @tap.stop="toggleBalance">
 											<text :class="['acct-eye', { 'is-hidden': !balanceVisible }]"></text>
@@ -153,7 +153,7 @@
 			<view class="acct-sheet is-confirm" @tap.stop>
 				<view class="acct-sheet-pill"></view>
 				<view class="acct-confirm-ico">
-					<uni-icons type="close-circle" size="34" color="#FF6B6B"></uni-icons>
+					<uni-icons type="close-circle" size="34" color="#FF6B3D"></uni-icons>
 				</view>
 				<text class="acct-sheet-title">{{ $t('account.logout') }}</text>
 				<text class="acct-confirm-desc">{{ $t('account.logoutConfirm') }}</text>
@@ -221,7 +221,7 @@
 		computed: {
 			// 游客态右上角品牌胶囊（wode.html 的 "OROV PASS"）
 			brandPassLabel() {
-				const name = String(siteConfig.name || 'OROV').trim().toUpperCase()
+				const name = String(siteConfig.name || 'christmas').trim().toUpperCase()
 				return `${name} PASS`
 			},
 			localeOptions() {
@@ -310,8 +310,8 @@
 					{ key: 'wallet',
             mark: '<svg t="1779647831261" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="58117" width="200" height="200"><path d="M550.4 601.6h-12.8V480c32 0 60.8 28.8 60.8 60.8h60.8c0-67.2-54.4-121.6-121.6-121.6v-32H480v32c-67.2 0-121.6 54.4-121.6 121.6s54.4 121.6 121.6 121.6v121.6c-32 0-60.8-28.8-60.8-60.8h-60.8c0 67.2 54.4 121.6 121.6 121.6v32h60.8v-32c67.2 0 121.6-54.4 124.8-121.6 0-35.2-19.2-70.4-41.6-92.8-22.4-16-51.2-28.8-73.6-28.8z m-70.4 0c-32 0-60.8-28.8-60.8-60.8S444.8 480 480 480v121.6z m60.8 182.4v-121.6c32 0 60.8 28.8 60.8 60.8 0 35.2-28.8 60.8-60.8 60.8z m160-473.6c41.6-28.8 99.2-70.4 99.2-128 0-57.6-22.4-86.4-41.6-99.2-19.2-12.8-44.8-19.2-67.2-19.2-19.2 0-38.4 3.2-57.6 12.8C601.6 32 560 16 512 16s-89.6 16-118.4 57.6c-22.4-9.6-41.6-12.8-60.8-12.8-25.6 0-48 6.4-67.2 19.2-22.4 16-44.8 44.8-44.8 102.4 0 57.6 57.6 99.2 99.2 128-86.4 57.6-268.8 201.6-256 473.6-12.8 214.4 176 236.8 176 236.8h534.4s192-22.4 176-236.8c19.2-272-166.4-416-249.6-473.6z m192 476.8c9.6 140.8-92.8 163.2-118.4 169.6H246.4c-28.8-3.2-128-28.8-118.4-169.6v-6.4c-9.6-169.6 67.2-310.4 227.2-416 16-12.8 28.8-32 28.8-51.2 0-25.6-9.6-44.8-28.8-57.6-48-32-70.4-57.6-70.4-76.8 0-25.6 6.4-41.6 12.8-44.8 12.8-6.4 22.4-9.6 35.2-9.6 9.6 0 22.4 3.2 32 6.4 9.6 3.2 16 6.4 25.6 6.4 19.2 0 41.6-9.6 54.4-28.8 9.6-16 25.6-28.8 67.2-28.8s57.6 12.8 67.2 28.8c12.8 19.2 32 28.8 54.4 28.8 9.6 0 16-3.2 25.6-6.4 12.8-6.4 22.4-6.4 32-6.4 12.8 0 22.4 3.2 32 9.6 6.4 6.4 12.8 22.4 12.8 48 0 19.2-22.4 44.8-70.4 76.8-16 12.8-28.8 32-28.8 51.2 0 22.4 9.6 41.6 28.8 51.2 160 108.8 236.8 249.6 227.2 416v9.6z" p-id="58118"></path></svg>'
             , tone: 'cyan', label: this.$t('account.wallet'), url: '/payment-methods' },
-					{ key: 'coupons', mark: '<svg t="1779647667890" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="49406" width="200" height="200"><path d="M80 962c0 22.1 17.9 40 40 40h784c22.1 0 40-17.9 40-40V655.7c0-14-11.5-25.8-25.5-25.6-13.6 0.2-24.5 11.4-24.5 25V932c0 11-9 20-20 20H150c-11 0-20-9-20-20V565c0-13.8-11.2-25-25-25s-25 11.2-25 25v397z" fill="#5F95BB" p-id="49407"></path><path d="M984 198H40c-22.1 0-40 17.9-40 40v292c0 22.1 17.9 40 40 40h125c13.8 0 25-11.2 25-25s-11.2-25-25-25H70c-11 0-20-9-20-20V268c0-11 9-20 20-20h904v252c0 11-9 20-20 20H849c-13.8 0-25 11.2-25 25v0.1c0 13.8 11.2 25 25 25l135-0.1c22.1 0 40-17.9 40-40V238c0-22.1-17.9-40-40-40z" fill="#5F95BB" p-id="49408"></path><path d="M742.4 424.9L453.9 713.4l-145-145c-9.8-9.8-25.6-9.8-35.4 0s-9.8 25.6 0 35.4l162.6 162.6c9.8 9.8 25.6 9.8 35.4 0l306.2-306.2c9.8-9.8 9.8-25.6 0-35.4-9.7-9.7-25.5-9.7-35.3 0.1zM887 204C887 93.5 797.5 4 687 4c-75.3 0-140.9 41.6-175 103.2C477.9 45.6 412.3 4 337 4 226.5 4 137 93.5 137 204h50c0-40.1 15.6-77.7 43.9-106.1C259.2 69.6 296.9 54 337 54s77.7 15.6 106.1 43.9c28.3 28.3 43.9 66 43.9 106.1h50c0-40.1 15.6-77.7 43.9-106.1C609.3 69.6 647 54 687 54s77.7 15.6 106.1 43.9c28.3 28.3 43.9 66 43.9 106.1h50z" fill="#5F95BB" p-id="49409"></path></svg>', tone: 'pink', label: this.$t('account.coupons'), url: '/redeem' },
-					{ key: 'invite', mark: '<svg t="1779647623934" class="icon" viewBox="0 0 1072 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="48369" width="200" height="200"><path d="M605.915429 972.361143c-244.199619 0.536381-529.944381-2.681905-581.632-5.851429A27.014095 27.014095 0 0 1 0 939.641905a486.64381 486.64381 0 0 1 355.815619-468.748191 253.561905 253.561905 0 0 1-123.172571-217.283047A253.952 253.952 0 0 1 486.15619 0c139.800381 0 253.561905 113.810286 253.561905 253.610667a253.415619 253.415619 0 0 1-123.026285 217.234285 483.376762 483.376762 0 0 1 135.314285 61.342477 306.566095 306.566095 0 0 0-189.098666 283.257904c0 57.246476 15.701333 110.933333 43.056761 156.867048v0.048762z m264.143238-358.692572A202.703238 202.703238 0 0 1 1072.761905 816.37181c0 28.184381-5.315048 54.613333-15.847619 79.091809a203.190857 203.190857 0 0 1-108.007619 107.812571 198.753524 198.753524 0 0 1-78.848 15.84762 202.703238 202.703238 0 0 1-187.245715-123.660191 197.583238 197.583238 0 0 1-15.847619-79.091809 202.459429 202.459429 0 0 1 203.093334-202.752z m115.858285 230.790096a27.209143 27.209143 0 0 0 20.187429-8.484572 28.281905 28.281905 0 0 0 8.289524-20.48 27.501714 27.501714 0 0 0-8.289524-20.23619 27.501714 27.501714 0 0 0-20.187429-8.289524h-86.406095v-86.406095a27.89181 27.89181 0 0 0-8.533333-20.382476 27.89181 27.89181 0 0 0-20.431238-8.582096 27.111619 27.111619 0 0 0-20.187429 8.484572 28.281905 28.281905 0 0 0-8.289524 20.48v86.406095h-86.357333a27.209143 27.209143 0 0 0-20.284952 8.289524 27.501714 27.501714 0 0 0-8.240762 20.23619c0 7.94819 2.681905 14.726095 8.289524 20.382476a27.111619 27.111619 0 0 0 20.23619 8.582096h86.308571v85.918476c0 7.94819 2.779429 14.823619 8.338286 20.48a27.111619 27.111619 0 0 0 20.187429 8.484571 27.794286 27.794286 0 0 0 20.48-8.484571 27.89181 27.89181 0 0 0 8.484571-20.382476v-86.016h86.406095z" fill="#34688E" p-id="48370"></path></svg>', tone: 'purple', label: this.$t('drawer.items.inviteFriends'),  action: 'invite' }
+					{ key: 'coupons', mark: '<svg t="1779647667890" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="49406" width="200" height="200"><path d="M80 962c0 22.1 17.9 40 40 40h784c22.1 0 40-17.9 40-40V655.7c0-14-11.5-25.8-25.5-25.6-13.6 0.2-24.5 11.4-24.5 25V932c0 11-9 20-20 20H150c-11 0-20-9-20-20V565c0-13.8-11.2-25-25-25s-25 11.2-25 25v397z" fill="#62738F" p-id="49407"></path><path d="M984 198H40c-22.1 0-40 17.9-40 40v292c0 22.1 17.9 40 40 40h125c13.8 0 25-11.2 25-25s-11.2-25-25-25H70c-11 0-20-9-20-20V268c0-11 9-20 20-20h904v252c0 11-9 20-20 20H849c-13.8 0-25 11.2-25 25v0.1c0 13.8 11.2 25 25 25l135-0.1c22.1 0 40-17.9 40-40V238c0-22.1-17.9-40-40-40z" fill="#62738F" p-id="49408"></path><path d="M742.4 424.9L453.9 713.4l-145-145c-9.8-9.8-25.6-9.8-35.4 0s-9.8 25.6 0 35.4l162.6 162.6c9.8 9.8 25.6 9.8 35.4 0l306.2-306.2c9.8-9.8 9.8-25.6 0-35.4-9.7-9.7-25.5-9.7-35.3 0.1zM887 204C887 93.5 797.5 4 687 4c-75.3 0-140.9 41.6-175 103.2C477.9 45.6 412.3 4 337 4 226.5 4 137 93.5 137 204h50c0-40.1 15.6-77.7 43.9-106.1C259.2 69.6 296.9 54 337 54s77.7 15.6 106.1 43.9c28.3 28.3 43.9 66 43.9 106.1h50c0-40.1 15.6-77.7 43.9-106.1C609.3 69.6 647 54 687 54s77.7 15.6 106.1 43.9c28.3 28.3 43.9 66 43.9 106.1h50z" fill="#62738F" p-id="49409"></path></svg>', tone: 'pink', label: this.$t('account.coupons'), url: '/redeem' },
+					{ key: 'invite', mark: '<svg t="1779647623934" class="icon" viewBox="0 0 1072 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="48369" width="200" height="200"><path d="M605.915429 972.361143c-244.199619 0.536381-529.944381-2.681905-581.632-5.851429A27.014095 27.014095 0 0 1 0 939.641905a486.64381 486.64381 0 0 1 355.815619-468.748191 253.561905 253.561905 0 0 1-123.172571-217.283047A253.952 253.952 0 0 1 486.15619 0c139.800381 0 253.561905 113.810286 253.561905 253.610667a253.415619 253.415619 0 0 1-123.026285 217.234285 483.376762 483.376762 0 0 1 135.314285 61.342477 306.566095 306.566095 0 0 0-189.098666 283.257904c0 57.246476 15.701333 110.933333 43.056761 156.867048v0.048762z m264.143238-358.692572A202.703238 202.703238 0 0 1 1072.761905 816.37181c0 28.184381-5.315048 54.613333-15.847619 79.091809a203.190857 203.190857 0 0 1-108.007619 107.812571 198.753524 198.753524 0 0 1-78.848 15.84762 202.703238 202.703238 0 0 1-187.245715-123.660191 197.583238 197.583238 0 0 1-15.847619-79.091809 202.459429 202.459429 0 0 1 203.093334-202.752z m115.858285 230.790096a27.209143 27.209143 0 0 0 20.187429-8.484572 28.281905 28.281905 0 0 0 8.289524-20.48 27.501714 27.501714 0 0 0-8.289524-20.23619 27.501714 27.501714 0 0 0-20.187429-8.289524h-86.406095v-86.406095a27.89181 27.89181 0 0 0-8.533333-20.382476 27.89181 27.89181 0 0 0-20.431238-8.582096 27.111619 27.111619 0 0 0-20.187429 8.484572 28.281905 28.281905 0 0 0-8.289524 20.48v86.406095h-86.357333a27.209143 27.209143 0 0 0-20.284952 8.289524 27.501714 27.501714 0 0 0-8.240762 20.23619c0 7.94819 2.681905 14.726095 8.289524 20.382476a27.111619 27.111619 0 0 0 20.23619 8.582096h86.308571v85.918476c0 7.94819 2.779429 14.823619 8.338286 20.48a27.111619 27.111619 0 0 0 20.187429 8.484571 27.794286 27.794286 0 0 0 20.48-8.484571 27.89181 27.89181 0 0 0 8.484571-20.382476v-86.016h86.406095z" fill="#7F1B1F" p-id="48370"></path></svg>', tone: 'purple', label: this.$t('drawer.items.inviteFriends'),  action: 'invite' }
 				]
 			},
 			recordItems() {
@@ -653,33 +653,33 @@
 	/* ── 设计变量（wode.html :root） ───────────────────────── */
 	.account-page {
 		--acct-hover: rgba(255, 255, 255, 0.09);
-		--acct-gold: #86CCDA;
-		--acct-gold-dim: rgba(134, 204, 218, 0.11);
+		--acct-gold: #8998AF;
+		--acct-gold-dim: rgba(137, 152, 175, 0.11);
 		/* ── 以下全部取自「首页抽屉」的实测算子值（CDP 读 computed，非源码抄写）── */
 		/* 抽屉用户卡：实心面 + 左上径向高光，描边暖金 22% */
-		--acct-card-bg: #131C2E;
-		--acct-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #131C2E 100%);
-		--acct-card-line: rgba(120, 171, 207, 0.22);
+		--acct-card-bg: #0F1C32;
+		--acct-card-grad: radial-gradient(130% 130% at 15% 10%, #2A2A2E 0%, #0F1C32 100%);
+		--acct-card-line: rgba(122, 138, 164, 0.22);
 		/* 抽屉菜单卡：2.4% 白面 + 6% 白线 */
 		--acct-menu-bg: rgba(255, 255, 255, 0.024);
 		--acct-menu-line: rgba(255, 255, 255, 0.06);
-		/* 文字四阶（抽屉实测）：面板字 #CFE9EE / 菜单行 #B4D6DD / 用户名 #C6E8EF / 副标 #76828B */
-		--acct-panel-tx: #CFE9EE;
-		--acct-label: #B4D6DD;
-		--acct-name-tx: #C6E8EF;
-		--acct-sub-tx: #76828B;
-		--acct-cap-tx: #6C7E8A;
-		--acct-dim: #5A656D;
-		/* 图标（抽屉 .drawer-menu-icon 实测 #8DAEC5，不是亮金） */
-		--acct-ico: #8DAEC5;
-		/* 抽屉按钮：次按钮 4% 白面 + 12% 白线 + #A2C9D1 字；主按钮香槟渐变 + #121213 深字 */
+		/* 文字四阶（抽屉实测）：面板字 #D7CEBD / 菜单行 #E8D6A8 / 用户名 #E9E2D2 / 副标 #867B7D */
+		--acct-panel-tx: #D7CEBD;
+		--acct-label: #E8D6A8;
+		--acct-name-tx: #E9E2D2;
+		--acct-sub-tx: #867B7D;
+		--acct-cap-tx: #747982;
+		--acct-dim: #5F6268;
+		/* 图标（抽屉 .drawer-menu-icon 实测 #8190A8，不是亮金） */
+		--acct-ico: #8190A8;
+		/* 抽屉按钮：次按钮 4% 白面 + 12% 白线 + #94A1B6 字；主按钮香槟渐变 + #121213 深字 */
 		--acct-btn-ghost-bg: rgba(255, 255, 255, 0.04);
 		--acct-btn-ghost-line: rgba(255, 255, 255, 0.12);
-		--acct-btn-ghost-tx: #A2C9D1;
-		--acct-btn-gold-grad: linear-gradient(135deg, #97CFDA 0%, #5F87A4 100%);
-		--acct-btn-gold-line: rgba(198, 232, 239, 0.35);
+		--acct-btn-ghost-tx: #94A1B6;
+		--acct-btn-gold-grad: linear-gradient(135deg, #93A0B5 0%, #5B697F 100%);
+		--acct-btn-gold-line: rgba(233, 226, 210, 0.35);
 		--acct-btn-gold-tx: #121213;
-		--acct-btn-gold-shadow: 0 2px 10px rgba(95, 135, 164, 0.25);
+		--acct-btn-gold-shadow: 0 2px 10px rgba(91, 105, 127, 0.25);
 		/* 圆角/阴影直接用抽屉的 px 值（抽屉不随 rpx 缩放，转 rpx 会差 0.5~0.6px） */
 		--acct-radius-card: 16px;
 		--acct-radius-menu: 14px;
@@ -687,14 +687,14 @@
 		/* 文字三阶：标题强 / 正文 / 次要，全部走灰白，避免整页“白到顶” */
 		--acct-strong: #F2F2F4;
 		--acct-white: #E7E8EB;
-		--acct-gray: #8E929B;
-		--acct-muted: #5E626B;
+		--acct-gray: #989192;
+		--acct-muted: #686162;
 
 		position: relative;
 		height: 100%;
 		min-height: 0;
 		color: var(--acct-white);
-		background-color: #111214;
+		background-color: #131212;
 		overflow: hidden;
 	}
 
@@ -716,11 +716,11 @@
 		top: 0;
 		bottom: 0;
 		z-index: 0;
-		background-color: #111214;
+		background-color: #131212;
 		background-image:
-			radial-gradient(circle at 80% 12%, rgba(134, 204, 218, 0.09) 0%, transparent 45%),
-			radial-gradient(circle at 15% 40%, rgba(110, 125, 155, 0.10) 0%, transparent 50%),
-			linear-gradient(180deg, #16171A 0%, #0E0F11 100%);
+			radial-gradient(circle at 80% 12%, rgba(137, 152, 175, 0.09) 0%, transparent 45%),
+			radial-gradient(circle at 15% 40%, rgba(122, 130, 143, 0.10) 0%, transparent 50%),
+			linear-gradient(180deg, #191717 0%, #100F0F 100%);
 		pointer-events: none;
 	}
 
@@ -752,7 +752,7 @@
 		gap: 28rpx;
 	}
 
-	/* ── 通用卡片：对齐抽屉 .drawer-user-card（实心 #131C2E + 左上径向高光）───── */
+	/* ── 通用卡片：对齐抽屉 .drawer-user-card（实心 #0F1C32 + 左上径向高光）───── */
 	.acct-card {
 		position: relative;
 		box-sizing: border-box;
@@ -789,8 +789,8 @@
 		overflow: hidden;
 		border: 0;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #C6E8EF 0%, #5F829B 100%);
-		color: #13243C;
+		background: linear-gradient(135deg, #E9E2D2 0%, #5A6577 100%);
+		color: #11223E;
 	}
 
 	.acct-avatar:active {
@@ -805,7 +805,7 @@
 	}
 
 	.acct-avatar-initial {
-		color: #13243C;
+		color: #11223E;
 		font-size: 40rpx;
 		font-weight: 800;
 		line-height: 1;
@@ -838,7 +838,7 @@
 	.acct-pill {
 		flex: 0 0 auto;
 		padding: 4rpx 14rpx;
-		border: 1rpx solid rgba(134, 204, 218, 0.3);
+		border: 1rpx solid rgba(137, 152, 175, 0.3);
 		border-radius: 10rpx;
 		background: var(--acct-gold-dim);
 		color: var(--acct-gold);
@@ -916,9 +916,9 @@
 	}
 
 	.acct-btn-danger {
-		border: 1rpx solid rgba(255, 107, 107, 0.32);
-		background: rgba(255, 60, 60, 0.14);
-		color: #FF6B6B;
+		border: 1rpx solid rgba(255, 107, 61, 0.32);
+		background: rgba(240, 75, 80, 0.14);
+		color: #FF6B3D;
 	}
 
 	.acct-btn-glass:active,
@@ -998,7 +998,7 @@
 
 	.acct-balance-cur {
 		margin-right: 0.18em;
-		color: #788D9C;
+		color: #828893;
 		font-size: 0.62em;
 		font-weight: 700;
 		letter-spacing: 0;
@@ -1012,7 +1012,7 @@
 	}
 
 	.acct-balance-dec {
-		color: #8DAEC5;
+		color: #8190A8;
 		font-size: 0.78em;
 		font-weight: 700;
 		letter-spacing: 0;
@@ -1136,7 +1136,7 @@
 	.acct-vip-fill {
 		height: 100%;
 		border-radius: 6rpx;
-		background: linear-gradient(90deg, #77A7CA, #B5E6EF);
+		background: linear-gradient(90deg, #7787A2, #D4C3A7);
 	}
 
 	/* ── 快捷入口 ───────────────────────────────────────── */
@@ -1171,7 +1171,7 @@
 		height: 72rpx;
 		border-radius: 0;
 		background: transparent;
-		/* 抽屉 .drawer-menu-icon 实测 #8DAEC5（暖灰金），配 #B4D6DD 菜单文字 */
+		/* 抽屉 .drawer-menu-icon 实测 #8190A8（暖灰金），配 #E8D6A8 菜单文字 */
 		color: var(--acct-ico);
 	}
 
@@ -1207,7 +1207,7 @@
 	.acct-cap {
 		display: block;
 		padding-left: 8rpx;
-		/* 抽屉 .drawer-section-title 实测 #6C7E8A */
+		/* 抽屉 .drawer-section-title 实测 #747982 */
 		color: var(--acct-cap-tx);
 		font-size: 22rpx;
 		font-weight: 600;
@@ -1270,7 +1270,7 @@
 		flex: 1;
 		min-width: 0;
 		overflow: hidden;
-		/* 抽屉 .drawer-menu-label 实测 #B4D6DD */
+		/* 抽屉 .drawer-menu-label 实测 #E8D6A8 */
 		color: var(--acct-label);
 		font-size: 28rpx;
 		font-weight: 400;
@@ -1281,7 +1281,7 @@
 
 	.acct-row-meta {
 		flex: 0 0 auto;
-		/* 抽屉里没有 meta，取抽屉"次要文字"色（.drawer-user-id 实测 #76828B） */
+		/* 抽屉里没有 meta，取抽屉"次要文字"色（.drawer-user-id 实测 #867B7D） */
 		color: var(--acct-sub-tx);
 		font-size: 25rpx;
 		line-height: 1.3;
@@ -1289,7 +1289,7 @@
 
 	.acct-chev {
 		flex: 0 0 auto;
-		/* 抽屉 .drawer-menu-arrow 实测 #5A656D */
+		/* 抽屉 .drawer-menu-arrow 实测 #5F6268 */
 		color: var(--acct-dim);
 		font-size: 32rpx;
 		line-height: 1;
@@ -1347,7 +1347,7 @@
 		padding: 24rpx 40rpx calc(56rpx + env(safe-area-inset-bottom));
 		border-top: 1rpx solid rgba(255, 255, 255, 0.16);
 		border-radius: 44rpx 44rpx 0 0;
-		background: rgba(34, 35, 40, 0.86);
+		background: rgba(39, 35, 36, 0.86);
 		backdrop-filter: blur(28px);
 		-webkit-backdrop-filter: blur(28px);
 		animation: acctSheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;

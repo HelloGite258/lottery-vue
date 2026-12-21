@@ -5,7 +5,7 @@
 		<!-- 顶部导航栏 -->
 		<view class="sec-header">
 			<view class="sec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
+				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
 			</view>
 			<view class="sec-copy">
 				<text class="sec-title">{{ content.title }}</text>
@@ -565,7 +565,7 @@
 		pointer-events: none;
 	}
 
-	/* 顶部导航栏：与首页 topbar 同规格（58px + 安全区、#0B0B0D + 金线） */
+	/* 顶部导航栏：与首页 topbar 同规格（58px + 安全区、#0D0C0C + 金线） */
 	.sec-header {
 		position: absolute; left: 0; right: 0; top: 0; z-index: 13;
 		display: flex; align-items: center; gap: 12px;
@@ -573,11 +573,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
-		background-color: #0B0B0D;
+		border-bottom: 1px solid rgba(122, 138, 164, 0.12);
+		background-color: #0D0C0C;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(122, 138, 164, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0D0C0C 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -588,14 +588,14 @@
 		width: 28px; height: 28px; padding: 4px;
 		border: 0; border-radius: 10px;
 		background: transparent;
-		color: #8DAEC5;
+		color: #8190A8;
 	}
 	.sec-back:active { background: rgba(255, 255, 255, 0.06); }
 	.sec-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-	.sec-title { display: block; color: #B4D6DD; font-size: 17px; font-weight: 700; line-height: 1.15; letter-spacing: 0.2px; }
-	.sec-sub { display: block; overflow: hidden; color: #76828B; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
-	.guide-badge { display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; height: 24px; padding: 0 9px; border-radius: 999rpx; border: 1px solid rgba(120, 171, 207, 0.28); background: #09090B; }
-	.guide-badge-text { color: #8DAEC5; font-size: 11px; font-weight: 700; line-height: 1; }
+	.sec-title { display: block; color: #E8D6A8; font-size: 17px; font-weight: 700; line-height: 1.15; letter-spacing: 0.2px; }
+	.sec-sub { display: block; overflow: hidden; color: #867B7D; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+	.guide-badge { display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; height: 24px; padding: 0 9px; border-radius: 999rpx; border: 1px solid rgba(122, 138, 164, 0.28); background: #0B0A0A; }
+	.guide-badge-text { color: #8190A8; font-size: 11px; font-weight: 700; line-height: 1; }
 
 	.rules-scroll { position: relative; z-index: 1; height: 100%; background: transparent; }
 	.rules-shell {
@@ -608,7 +608,7 @@
 		display: flex; align-items: center; gap: 12rpx;
 		padding: 0 24rpx; height: 76rpx;
 		border-radius: 16rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 		margin-bottom: 20rpx;
 	}
@@ -627,24 +627,24 @@
 	.cat-chip {
 		display: flex; align-items: center; gap: 8rpx; flex-shrink: 0;
 		padding: 10rpx 22rpx; border-radius: 999rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
-	.cat-chip-text { font-size: 24rpx; font-weight: 700; color: #82E0F2; }
+	.cat-chip-text { font-size: 24rpx; font-weight: 700; color: #8FA0BC; }
 	.cat-chip-num {
 		min-width: 28rpx; height: 28rpx; line-height: 28rpx; text-align: center;
 		padding: 0 6rpx; border-radius: 999rpx;
 		background: rgba(var(--th-ink-rgb), 0.08);
-		font-size: 18rpx; font-weight: 800; color: #82E0F2;
+		font-size: 18rpx; font-weight: 800; color: #8FA0BC;
 	}
 
 	/* 选中态：分类色实心（背景由模板内联）+ 白字 */
 	/* 激活态配色从内联 :style 提取到 class，统一冰蓝 */
 	.cat-chip.active,
-	.sub-chip.active { border-color: #57D6FF !important; background: #57D6FF !important; }
-	.odds-digit-chip.active { border-color: #57D6FF !important; color: #82E0F2 !important; }
-	.cat-chip.active .cat-chip-text { color: #0C1016; font-weight: 800; }
-	.cat-chip.active .cat-chip-num { background: rgba(12, 16, 22, 0.16); color: #0C1016; }
+	.sub-chip.active { border-color: #E54147 !important; background: #E54147 !important; }
+	.odds-digit-chip.active { border-color: #E54147 !important; color: #8FA0BC !important; }
+	.cat-chip.active .cat-chip-text { color: #0B1017; font-weight: 800; }
+	.cat-chip.active .cat-chip-num { background: rgba(11, 16, 23, 0.16); color: #0B1017; }
 
 	.count-line { display: flex; align-items: center; gap: 8rpx; margin: 4rpx 0 18rpx; }
 	.count-text { font-size: 21rpx; font-weight: 700; color: rgba(var(--th-tx-rgb), 0.5); }
@@ -653,13 +653,13 @@
 	.rule-list { display: flex; flex-direction: column; gap: 16rpx; }
 	.rule-card {
 		box-sizing: border-box;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 		overflow: hidden;
 		transition: border-color 200ms ease;
 	}
-	.rule-card.is-open { border-color: rgba(63, 145, 204, 0.75); }
+	.rule-card.is-open { border-color: rgba(217, 42, 48, 0.75); }
 
 	.rule-top { display: flex; align-items: center; gap: 16rpx; padding: 24rpx; }
 
@@ -667,7 +667,7 @@
 	.rule-ico {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 64rpx; height: 64rpx; border-radius: 16rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #111111;
 	}
 	.rule-ico-img { width: 44rpx; height: 44rpx; }
@@ -689,16 +689,16 @@
 		position: absolute; top: 2rpx; left: 3rpx;
 		font-size: 17rpx; font-weight: 900; color: #1a1a1a; line-height: 1;
 	}
-	.rule-card-mini.red .rule-card-rank { color: #e23b3b; }
+	.rule-card-mini.red .rule-card-rank { color: #E7363C; }
 
 	.rule-mid { flex: 1; display: flex; flex-direction: column; gap: 6rpx; min-width: 0; }
 	.rule-name-row { display: flex; align-items: center; gap: 12rpx; }
 	.rule-cat-badge {
 		flex-shrink: 0; padding: 3rpx 12rpx; border-radius: 8rpx;
 		font-size: 18rpx; font-weight: 800;
-		color: #82E0F2;
+		color: #8FA0BC;
 		background: #111111;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 	}
 	.rule-name { color: #ffffff; font-size: 28rpx; font-weight: 900; }
 	.rule-tagline { color: rgba(255, 255, 255, 0.78); font-size: 22rpx; font-weight: 700; line-height: 1.3; }
@@ -712,17 +712,17 @@
 		display: flex; align-items: center; gap: 16rpx;
 		padding: 18rpx 20rpx; border-radius: 0;
 		background: #111111;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		margin-bottom: 18rpx;
 	}
 	.win-box-ico {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 72rpx; height: 72rpx; border-radius: 20rpx;
 		background: #0a0a0a;
-		color: #82E0F2;
+		color: #8FA0BC;
 	}
 	.win-box-copy { display: flex; flex-direction: column; gap: 8rpx; min-width: 0; }
-	.win-box-label { font-size: 20rpx; font-weight: 800; color: #82E0F2; }
+	.win-box-label { font-size: 20rpx; font-weight: 800; color: #8FA0BC; }
 	.win-box-text { font-size: 25rpx; font-weight: 800; color: #ffffff; line-height: 1.5; }
 
 	/* 子 tab */
@@ -730,14 +730,14 @@
 	.sub-chip {
 		display: flex; align-items: center; gap: 6rpx;
 		padding: 8rpx 18rpx; border-radius: 999rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
-	.sub-chip-text { font-size: 22rpx; font-weight: 800; color: #82E0F2; }
-	.sub-chip.active .sub-chip-text { color: #0C1016; font-weight: 800; }
+	.sub-chip-text { font-size: 22rpx; font-weight: 800; color: #8FA0BC; }
+	.sub-chip.active .sub-chip-text { color: #0B1017; font-weight: 800; }
 
 	.sub-content { display: flex; flex-direction: column; gap: 10rpx; }
-	.sub-sec-title { font-size: 22rpx; font-weight: 900; color: #82E0F2; }
+	.sub-sec-title { font-size: 22rpx; font-weight: 900; color: #8FA0BC; }
 	.sub-sec-gap { margin-top: 10rpx; }
 	.sub-desc { font-size: 25rpx; font-weight: 600; color: #ffffff; line-height: 1.7; white-space: pre-line; }
 
@@ -746,9 +746,9 @@
 	.step-num {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 38rpx; height: 38rpx; border-radius: 50%;
-		border: 1px solid rgba(63, 145, 204, 0.45); background: #0a0a0a;
+		border: 1px solid rgba(217, 42, 48, 0.45); background: #0a0a0a;
 	}
-	.step-num-text { font-size: 21rpx; font-weight: 900; color: #82E0F2; }
+	.step-num-text { font-size: 21rpx; font-weight: 900; color: #8FA0BC; }
 	.step-text { flex: 1; min-width: 0; font-size: 24rpx; font-weight: 600; color: #ffffff; line-height: 1.5; }
 
 	/* 技巧：序号徽章列表 */
@@ -762,9 +762,9 @@
 	.tip-num {
 		display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 46rpx; height: 46rpx; border-radius: 10rpx;
-		background: linear-gradient(135deg, #45A6EC, #2E9CEB);
+		background: linear-gradient(135deg, #DE2A30, #D61A20);
 	}
-	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #0D1117; }
+	.tip-num-text { font-size: 21rpx; font-weight: 900; color: #0B1019; }
 	.tip-text { flex: 1; min-width: 0; font-size: 24rpx; font-weight: 600; color: rgba(var(--th-tx-rgb), 0.82); line-height: 1.55; }
 	.tip-body { display: flex; flex-direction: column; gap: 6rpx; flex: 1; min-width: 0; }
 	.tip-title { font-size: 24rpx; font-weight: 900; color: rgba(var(--th-tx-bright-rgb), 0.92); line-height: 1.4; }
@@ -823,7 +823,7 @@
 
 	/* 赔率表 */
 	.odds-block { display: flex; flex-direction: column; gap: 10rpx; margin-top: 12rpx; }
-	.odds-block-title { font-size: 22rpx; font-weight: 900; color: #82E0F2; }
+	.odds-block-title { font-size: 22rpx; font-weight: 900; color: #8FA0BC; }
 	.odds-digits { display: flex; gap: 10rpx; flex-wrap: wrap; }
 	.odds-digit-chip {
 		padding: 6rpx 18rpx; border-radius: 999rpx;
@@ -849,7 +849,7 @@
 	.col-0 { flex: 1.5; }
 	.col-1 { flex: 1; text-align: right; }
 	.col-2 { flex: 1; text-align: right; }
-	.odds-td.col-1 { color: #82E0F2; font-weight: 800; }
+	.odds-td.col-1 { color: #8FA0BC; font-weight: 800; }
 	.odds-td.col-2 { color: var(--th-gold-deep); font-weight: 800; }
 	.odds-empty { color: rgba(var(--th-tx-rgb), 0.4); }
 

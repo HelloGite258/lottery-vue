@@ -25,7 +25,7 @@ const SHELL = 0.9
 const FLOOR = 0.32
 
 /** 贴图没解码完时顶一两帧的纯色，取球体主色 */
-const FALLBACK = ['#F0503C', '#38A0EB', '#E8465F', '#2F9DE8', '#E8559B', '#2FBF78', '#7C5CF6']
+const FALLBACK = ['#F23A40', '#D92127', '#ED4147', '#DA141B', '#E8559B', '#C8262C', '#7C5CF6']
 
 /**
  * 真球贴图：static/home/touzhu/jiqi/6-9.webp
@@ -84,8 +84,8 @@ function drawBall(ctx, b, R, ox, oy) {
 
 	// 落影：压暗身下那颗球，堆叠关系才出来
 	const shadow = ctx.createRadialGradient(px, py + rad * 0.32, rad * 0.42, px, py + rad * 0.32, rad * 1.16)
-	shadow.addColorStop(0, 'rgba(3,10,26,0.5)')
-	shadow.addColorStop(1, 'rgba(3,10,26,0)')
+	shadow.addColorStop(0, 'rgba(9, 13, 20,0.5)')
+	shadow.addColorStop(1, 'rgba(9, 13, 20,0)')
 	ctx.fillStyle = shadow
 	ctx.beginPath()
 	ctx.arc(px, py + rad * 0.32, rad * 1.16, 0, TAU)
@@ -531,10 +531,10 @@ class GachaGlobe {
 		ctx.clip()
 
 		const inner = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.44, R * 0.06, cx, cy, R * 1.16)
-		inner.addColorStop(0, '#1A7BA2')
-		inner.addColorStop(0.32, '#0C5488')
-		inner.addColorStop(0.7, '#093463')
-		inner.addColorStop(1, '#04193A')
+		inner.addColorStop(0, '#1B3F79')
+		inner.addColorStop(0.32, '#132E58')
+		inner.addColorStop(0.7, '#172F55')
+		inner.addColorStop(1, '#0E1B30')
 		ctx.fillStyle = inner
 		ctx.fillRect(cx - R, cy - R, R * 2, R * 2)
 
@@ -544,23 +544,23 @@ class GachaGlobe {
 
 		// 球底透上来的青绿光：机器在下面，光是往上打的
 		const caustic = ctx.createRadialGradient(cx, cy + R * 0.88, R * 0.04, cx, cy + R * 0.88, R * 0.76)
-		caustic.addColorStop(0, 'rgba(112,248,228,0.4)')
-		caustic.addColorStop(0.5, 'rgba(64,208,224,0.15)')
-		caustic.addColorStop(1, 'rgba(64,208,224,0)')
+		caustic.addColorStop(0, 'rgba(134, 154, 185,0.4)')
+		caustic.addColorStop(0.5, 'rgba(204, 43, 49,0.15)')
+		caustic.addColorStop(1, 'rgba(204, 43, 49,0)')
 		ctx.fillStyle = caustic
 		ctx.fillRect(cx - R, cy - R, R * 2, R * 2)
 
 		// 顶部压暗 + 整体色调：球壁得有厚度
 		const top = ctx.createLinearGradient(0, cy - R, 0, cy)
-		top.addColorStop(0, 'rgba(2,14,34,0.6)')
-		top.addColorStop(1, 'rgba(2,14,34,0)')
+		top.addColorStop(0, 'rgba(10, 16, 26,0.6)')
+		top.addColorStop(1, 'rgba(10, 16, 26,0)')
 		ctx.fillStyle = top
 		ctx.fillRect(cx - R, cy - R, R * 2, R)
 
 		const tint = ctx.createLinearGradient(0, cy - R, 0, cy + R)
-		tint.addColorStop(0, 'rgba(190,252,255,0.14)')
-		tint.addColorStop(0.5, 'rgba(120,220,255,0.05)')
-		tint.addColorStop(1, 'rgba(6,30,66,0.24)')
+		tint.addColorStop(0, 'rgba(233, 204, 130,0.14)')
+		tint.addColorStop(0.5, 'rgba(144, 162, 191,0.05)')
+		tint.addColorStop(1, 'rgba(16, 31, 56,0.24)')
 		ctx.fillStyle = tint
 		ctx.fillRect(cx - R, cy - R, R * 2, R * 2)
 		ctx.restore()
@@ -569,9 +569,9 @@ class GachaGlobe {
 		ctx.save()
 		const ring = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.8, cy + R)
 		ring.addColorStop(0, 'rgba(255,255,255,0.95)')
-		ring.addColorStop(0.34, 'rgba(196,250,255,0.5)')
-		ring.addColorStop(0.66, 'rgba(118,214,255,0.32)')
-		ring.addColorStop(1, 'rgba(206,255,255,0.55)')
+		ring.addColorStop(0.34, 'rgba(222, 210, 188,0.5)')
+		ring.addColorStop(0.66, 'rgba(142, 160, 190,0.32)')
+		ring.addColorStop(1, 'rgba(225, 214, 195,0.55)')
 		ctx.strokeStyle = ring
 		ctx.lineWidth = Math.max(1.5, R * 0.022)
 		ctx.beginPath()
@@ -580,9 +580,9 @@ class GachaGlobe {
 
 		ctx.beginPath()
 		ctx.arc(cx, cy, R * 0.99, 0, TAU)
-		ctx.strokeStyle = 'rgba(150,250,255,0.22)'
+		ctx.strokeStyle = 'rgba(236, 194, 87,0.22)'
 		ctx.lineWidth = R * 0.03
-		ctx.shadowColor = 'rgba(88,226,255,0.5)'
+		ctx.shadowColor = 'rgba(222, 80, 85,0.5)'
 		ctx.shadowBlur = R * 0.1
 		ctx.stroke()
 		ctx.restore()
@@ -597,8 +597,8 @@ class GachaGlobe {
 			const conic = ctx.createConicGradient(-Math.PI * 0.78, cx, cy)
 			conic.addColorStop(0, 'rgba(170,92,255,0)')
 			conic.addColorStop(0.1, 'rgba(170,92,255,0.52)')
-			conic.addColorStop(0.28, 'rgba(120,140,255,0.1)')
-			conic.addColorStop(0.52, 'rgba(120,242,255,0.26)')
+			conic.addColorStop(0.28, 'rgba(144, 162, 191,0.1)')
+			conic.addColorStop(0.52, 'rgba(144, 162, 191,0.26)')
 			conic.addColorStop(0.78, 'rgba(170,92,255,0.24)')
 			conic.addColorStop(1, 'rgba(170,92,255,0)')
 			ctx.fillStyle = conic
@@ -632,14 +632,14 @@ class GachaGlobe {
 		const arcG = ctx.createLinearGradient(cx - R * 0.9, cy - R * 0.4, cx - R * 0.15, cy - R * 0.95)
 		arcG.addColorStop(0, 'rgba(255,255,255,0)')
 		arcG.addColorStop(0.5, 'rgba(255,255,255,0.16)')
-		arcG.addColorStop(0.85, 'rgba(214,252,255,0.1)')
+		arcG.addColorStop(0.85, 'rgba(228, 218, 201,0.1)')
 		arcG.addColorStop(1, 'rgba(255,255,255,0)')
 		ctx.strokeStyle = arcG
 		ctx.stroke()
 		ctx.restore()
 
 		// 左下一道细反光弧，球才有"圆"的感觉
-		ctx.strokeStyle = 'rgba(206,255,255,0.34)'
+		ctx.strokeStyle = 'rgba(225, 214, 195,0.34)'
 		ctx.lineWidth = R * 0.018
 		ctx.beginPath()
 		ctx.arc(cx, cy, R * 0.87, Math.PI * 0.6, Math.PI * 0.95)

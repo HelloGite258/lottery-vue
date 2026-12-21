@@ -17,7 +17,7 @@ export default {
     requestFailed: 'Operación fallida',
     copySuccess: 'Copiado',
     session: 'Sorteo',
-    copyright: 'Copyright 2015-2026 OROV. Todos los derechos reservados. v1.0.0'
+    copyright: 'Copyright 2015-2026 christmas. Todos los derechos reservados. v1.0.0'
   },
   messages: {
     title: 'Mensajes',
@@ -2073,7 +2073,7 @@ export default {
       ballLabel: 'N.º {n}'
     },
     pwaInstall: {
-      title: 'Agrega OROV a tu pantalla de inicio',
+      title: 'Agrega christmas a tu pantalla de inicio',
       subtitle: 'Entra con un toque, sin volver a escribir la dirección.',
       iosStep1: 'Toca el botón Compartir en la parte inferior del navegador',
       iosStep2: 'Elige "Agregar a inicio"',
@@ -2143,6 +2143,26 @@ export default {
       help: 'Nuestro equipo siempre disponible para ayudarte.',
       safe: 'Tus datos y transacciones estan protegidos.',
       cup: 'Premios altos y más oportunidades de ganar.'
+    },
+    copyright: {
+      eligibility: {
+        title: 'Elegibilidad y Jurisdicción',
+        p1: 'El acceso a este sitio web y su uso están restringidos a personas de 18 años de edad o más, o a quienes tengan la edad legal mínima exigida en su jurisdicción, si esta fuera superior.',
+        p2: 'Es responsabilidad del usuario asegurarse de que su participación en actividades de juegos en línea sea legal en la jurisdicción donde se encuentre.',
+        p3: 'La Empresa no acepta jugadores de jurisdicciones en las que los juegos en línea estén prohibidos o sujetos a restricciones conforme a la legislación aplicable.'
+      },
+      responsible: {
+        title: 'Juego Responsable',
+        p1: 'La Empresa está comprometida con la promoción del juego responsable e invita a los usuarios a jugar de manera responsable.',
+        p2: 'Los juegos deben realizarse exclusivamente con fines de entretenimiento y no como un medio para generar ingresos.'
+      },
+      risk: {
+        title: 'Divulgación de Riesgos',
+        p1: 'Si considera que podría tener un problema relacionado con el juego, busque ayuda en organizaciones de apoyo especializadas.',
+        p2: 'La participación en juegos en línea implica riesgos financieros.',
+        p3: 'Los jugadores pueden perder los fondos que utilicen para jugar. Los resultados dependen del azar o de la habilidad, según la naturaleza del juego.',
+        p4: 'No se garantiza la obtención de ganancias.'
+      }
     }
   },
   settings: {
@@ -3152,6 +3172,28 @@ export default {
       onlineSupportLabel: 'Apoyo en línea: ',
       onlineSupportValue: 'GamblingTherapy.org ofrece asesoramiento y soporte gratuito en varios idiomas.'
     }
+  },
+  scratchCard: {
+    sectionTitle: 'Raspadillas',
+    play: 'Jugar',
+    navTitle: 'Raspadilla',
+    heroLine: 'RASPA · ENCUENTRA · GANA',
+    ruleMatch: 'Encuentra 3 iguales',
+    ruleInstant: '¡Gana al instante!',
+    buyScratch: 'Comprar y raspar ({money}{amount})',
+    howTo: 'Cómo jugar: arrastra el dedo sobre la tarjeta para revelar los premios',
+    loseTitle: 'Esta vez no fue',
+    loseTip: '¡No te desanimes — la suerte puede estar en la próxima raspadilla!',
+    winTitle: '¡Felicitaciones!',
+    winAmount: '¡Ganaste {money}{amount}!',
+    winCredit: 'El monto se acreditará automáticamente en tu cuenta',
+    playBtn: 'Jugar ({money}{amount})',
+    reveal: 'Revelar',
+    playAgain: 'Jugar de nuevo ({money}{amount})',
+    balance: 'Tu saldo',
+    prizes: 'Premios disponibles',
+    needDeposit: 'Tu saldo es menor que ₦{money}. Recarga antes de jugar',
+    playFailed: 'No se pudo iniciar la partida. Intenta de nuevo'
   },
   pc: {
     home: {

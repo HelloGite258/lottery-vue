@@ -1,10 +1,10 @@
-// 语言包按需加载：只有默认语言（西语）随主包打包，中/英在启动时动态加载各自的 chunk。
-// 三份全量静态引入时主包凭空多出 ~500K 源码（gz 后也有上百 K），而每个用户实际只用一份。
-// 动态 chunk 未就绪前 t() 自动回退西语文案；首屏有 OROV 加载层遮着，绝大多数情况无感知。
+// 语言包按需加载：只有默认语言（英语）随主包打包，其余在启动时动态加载各自的 chunk。
+// 全量静态引入时主包凭空多出 ~600K 源码（gz 后也有上百 K），而每个用户实际只用一份。
+// 动态 chunk 未就绪前 t() 自动回退英文文案；首屏有 OROV 加载层遮着，绝大多数情况无感知。
 import { reactive } from 'vue'
-import esMX from './locales/es-MX.js'
+import enUS from './locales/en-US.js'
 
-export const DEFAULT_LOCALE = 'es-MX'
+export const DEFAULT_LOCALE = 'en-US'
 export const LOCALE_STORAGE_KEY = 'app_locale'
 
 // 暂不对外提供的语言：只从选择列表里摘掉，语言包与加载器全部保留。
@@ -20,17 +20,19 @@ function isHiddenLocale(locale) {
 export const localeOptions = [
   { code: 'zh-CN', label: '中文' },
   { code: 'en-US', label: 'English' },
+  { code: 'ha-NG', label: 'Hausa' },
   { code: 'es-MX', label: 'Español' }
 ].filter((option) => !isHiddenLocale(option.code))
 
 const localeLoaders = {
   'zh-CN': () => import('./locales/zh-CN.js'),
-  'en-US': () => import('./locales/en-US.js'),
-  'es-MX': () => Promise.resolve({ default: esMX })
+  'en-US': () => Promise.resolve({ default: enUS }),
+  'ha-NG': () => import('./locales/ha-NG.js'),
+  'es-MX': () => import('./locales/es-MX.js')
 }
 
 const messages = {
-  'es-MX': esMX
+  'en-US': enUS
 }
 
 const loadingLocales = {}
@@ -91,7 +93,7 @@ function readStoredLocale() {
       return locale
     }
   } catch (error) {}
-  // 未手动选择过语言时，一律用默认语言（西班牙语），不跟随浏览器语言
+  // 未手动选择过语言时，一律用默认语言（英语），不跟随浏览器语言
   return DEFAULT_LOCALE
 }
 

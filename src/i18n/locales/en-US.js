@@ -17,7 +17,7 @@ export default {
     requestFailed: 'Operation failed',
     copySuccess: 'Copied',
     session: 'Session',
-    copyright: 'Copyright 2015-2026 OROV. All rights reserved. v1.0.0'
+    copyright: 'Copyright 2015-2026 christmas. All rights reserved. v1.0.0'
   },
   messages: {
     title: 'Messages',
@@ -2073,7 +2073,7 @@ export default {
       ballLabel: 'No. {n}'
     },
     pwaInstall: {
-      title: 'Add OROV to your home screen',
+      title: 'Add christmas to your home screen',
       subtitle: 'One tap to open — no need to type the address again.',
       iosStep1: 'Tap the Share button at the bottom of your browser',
       iosStep2: 'Choose "Add to Home Screen"',
@@ -2143,6 +2143,26 @@ export default {
       help: 'Our team is always available to help you.',
       safe: 'Your data and transactions are protected.',
       cup: 'High prizes and more chances to win.'
+    },
+    copyright: {
+      eligibility: {
+        title: 'Eligibility and Jurisdiction',
+        p1: 'Access to and use of this website are restricted to persons aged 18 or over, or to those who meet the higher minimum legal age required in their jurisdiction.',
+        p2: 'It is the user’s responsibility to ensure that taking part in online gaming activities is legal in the jurisdiction where they are located.',
+        p3: 'The Company does not accept players from jurisdictions where online gaming is prohibited or restricted under applicable law.'
+      },
+      responsible: {
+        title: 'Responsible Gaming',
+        p1: 'The Company is committed to promoting responsible gaming and invites users to play responsibly.',
+        p2: 'Games must be played solely for entertainment purposes and not as a means of generating income.'
+      },
+      risk: {
+        title: 'Risk Disclosure',
+        p1: 'If you believe you may have a gambling-related problem, seek help from specialized support organizations.',
+        p2: 'Taking part in online gaming involves financial risks.',
+        p3: 'Players may lose the funds they use to play. Results depend on chance or skill, depending on the nature of the game.',
+        p4: 'No winnings are guaranteed.'
+      }
     }
   },
   settings: {
@@ -3152,6 +3172,28 @@ export default {
       onlineSupportLabel: 'Online support: ',
       onlineSupportValue: 'GamblingTherapy.org offers free advice and support in several languages.'
     }
+  },
+  scratchCard: {
+    sectionTitle: 'Scratch cards',
+    play: 'Play',
+    navTitle: 'Scratch Card',
+    heroLine: 'SCRATCH · MATCH · WIN',
+    ruleMatch: 'Match 3 alike',
+    ruleInstant: 'Win instantly!',
+    buyScratch: 'Buy & scratch ({money}{amount})',
+    howTo: 'How to play: drag your finger over the card to reveal prizes',
+    loseTitle: 'Not this time',
+    loseTip: "Don't give up — luck may be in the next card!",
+    winTitle: 'Congratulations!',
+    winAmount: 'You won {money}{amount}!',
+    winCredit: 'The amount will be credited to your account automatically',
+    playBtn: 'Play ({money}{amount})',
+    reveal: 'Reveal',
+    playAgain: 'Play again ({money}{amount})',
+    balance: 'Your balance',
+    prizes: 'Available prizes',
+    needDeposit: 'Your balance is less than ₦{money}. Please recharge before playing',
+    playFailed: 'Could not start the round. Please try again'
   },
   pc: {
     home: {

@@ -328,7 +328,7 @@
 		transform: translate(-50%, -50%);
 		overflow: hidden;
 		padding: 0;
-		background: rgba(3, 6, 3, 0.62);
+		background: rgba(3, 4, 6, 0.62);
 	}
 
 	/* 缩放层：只负等比缩放，不改内部任何坐标 */
@@ -550,7 +550,7 @@
 
 	/* 选中提示：只加一圈极细的绿描边，参考图里四行同色 */
 	.fdp-row-bg.is-selected {
-		box-shadow: inset 0 0 0 3rpx rgba(120, 214, 78, 0.85);
+		box-shadow: inset 0 0 0 3rpx rgba(218, 74, 79, 0.85);
 	}
 
 	.fdp-row-inner {
@@ -581,7 +581,7 @@
 	}
 
 	.fdp-label {
-		color: #5F8F74;
+		color: #697485;
 		font-size: 21rpx;
 		line-height: 25rpx;
 		font-weight: 600;
@@ -683,6 +683,6 @@
 		font-size: 41rpx;
 		line-height: 49rpx;
 		font-weight: 800;
-		text-shadow: 0 2rpx 2rpx #0F2A1E;
+		text-shadow: 0 2rpx 2rpx #121A27;
 	}
 </style>

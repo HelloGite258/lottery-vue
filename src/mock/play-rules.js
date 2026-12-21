@@ -56,9 +56,9 @@ function alignedWin(key, fallback) {
 
 // 分类（顶部 tab）→ 颜色
 const CAT_COLOR = {
-	zhix: '#267a3d',     // 直选（基础玩法）：站内主绿
+	zhix: '#802023',     // 直选（基础玩法）：站内主绿
 	zuxuan: '#7c4dcc',   // 组选：紫
-	special: '#1A7EC5'   // 特殊玩法：金
+	special: '#A61015'   // 特殊玩法：金
 }
 const CAT_ORDER = ['zhix', 'zuxuan', 'special']
 

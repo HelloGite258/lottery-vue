@@ -345,7 +345,7 @@
 		/* 熔砂感不能放在卡片本身：backdrop-filter 会给 position: fixed 的后代
 		   （日期筛选弹层 .tf-mask）创建 containing block，弹层会被裁进这张卡片里。
 		   改用半透明面 + 描边承担质感，弹层才能正常铺满全屏。 */
-		background: rgba(30, 31, 35, 0.78);
+		background: rgba(34, 31, 31, 0.78);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 	}
 
@@ -358,7 +358,7 @@
 	}
 
 	.ag-tm-kicker {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.8px;
@@ -393,7 +393,7 @@
 	}
 
 	.ag-tm-metric-value.is-gold {
-		color: #86CCDA;
+		color: #8998AF;
 	}
 
 	.ag-tm-metric-label {
@@ -405,7 +405,7 @@
 	}
 
 	.ag-tm-metric-sub {
-		color: #5E626B;
+		color: #686162;
 		font-size: 10.5px;
 		font-weight: 500;
 		line-height: 1.3;
@@ -430,7 +430,7 @@
 		height: 32px;
 		border-radius: 10px;
 		background: rgba(255, 255, 255, 0.05);
-		color: #8E929B;
+		color: #989192;
 		font-size: 12px;
 		font-weight: 600;
 	}
@@ -468,19 +468,19 @@
 	}
 
 	.ag-tm-copy {
-		color: rgba(134, 204, 218, 0.85);
+		color: rgba(137, 152, 175, 0.85);
 		font-size: 12px;
 		font-weight: 600;
 	}
 
 	.ag-tm-amount {
-		color: #8E929B;
+		color: #989192;
 		font-size: 14px;
 		font-weight: 800;
 	}
 
 	.ag-tm-amount.is-on {
-		color: #86CCDA;
+		color: #8998AF;
 	}
 
 	.ag-tm-row-sub {
@@ -489,7 +489,7 @@
 
 	.ag-tm-meta,
 	.ag-tm-amount-label {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 500;
 	}
@@ -507,8 +507,8 @@
 	}
 
 	.ag-tm-tag.is-valid {
-		color: #86CCDA;
-		background: rgba(134, 204, 218, 0.14);
+		color: #8998AF;
+		background: rgba(137, 152, 175, 0.14);
 	}
 
 	.ag-tm-tag.is-pending {
@@ -517,20 +517,20 @@
 	}
 
 	.ag-tm-tag.is-invalid {
-		color: #E8909A;
-		background: rgba(232, 144, 154, 0.12);
+		color: #DC9C9E;
+		background: rgba(220, 156, 158, 0.12);
 	}
 
 	.ag-tm-reg {
 		flex: 1;
-		color: #5E626B;
+		color: #686162;
 		font-size: 10.5px;
 		font-weight: 500;
 		text-align: right;
 	}
 
 	.ag-tm-chevron {
-		color: rgba(142, 146, 155, 0.8);
+		color: rgba(152, 145, 146, 0.8);
 		font-size: 15px;
 		line-height: 1;
 	}
@@ -546,7 +546,7 @@
 	}
 
 	.ag-tm-today-item {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 500;
 	}
@@ -564,7 +564,7 @@
 
 	.ag-tm-empty text,
 	.ag-cm-empty text {
-		color: #8E929B;
+		color: #989192;
 		font-size: 13px;
 		line-height: 1.4;
 	}
@@ -577,7 +577,7 @@
 		height: 44px;
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.04);
-		color: #5E626B;
+		color: #686162;
 	}
 
 	.ag-empty-ico :deep(svg) {
@@ -588,7 +588,7 @@
 
 	.ag-tm-end {
 		padding: 16px 0 4px;
-		color: #5E626B;
+		color: #686162;
 		font-size: 11.5px;
 		text-align: center;
 	}
@@ -630,7 +630,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-bottom: 0 none;
 		border-radius: 18px 18px 0 0;
-		background: rgba(30, 31, 35, 0.94);
+		background: rgba(34, 31, 31, 0.94);
 		box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
 		backdrop-filter: blur(24px) saturate(140%);
 		-webkit-backdrop-filter: blur(24px) saturate(140%);
@@ -705,8 +705,8 @@
 	}
 
 	.ag-tm-user-state.is-on {
-		background: rgba(134, 204, 218, 0.14);
-		color: #86CCDA;
+		background: rgba(137, 152, 175, 0.14);
+		color: #8998AF;
 	}
 
 	.ag-tm-group {
@@ -714,7 +714,7 @@
 		align-items: center;
 		gap: 6px;
 		margin: 16px 0 8px;
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.8px;
@@ -737,7 +737,7 @@
 	.ag-tm-detail-label {
 		display: block;
 		margin-bottom: 4px;
-		color: #8E929B;
+		color: #989192;
 		font-size: 10.5px;
 		line-height: 1.3;
 	}
@@ -751,7 +751,7 @@
 	}
 
 	.ag-tm-detail-value.is-gold {
-		color: #86CCDA;
+		color: #8998AF;
 	}
 
 	.ag-tm-last {
@@ -767,7 +767,7 @@
 	}
 
 	.ag-tm-last-label {
-		color: #8E929B;
+		color: #989192;
 		font-size: 11px;
 	}
 

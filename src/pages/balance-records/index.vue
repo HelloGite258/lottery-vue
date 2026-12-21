@@ -7,7 +7,7 @@
 		     那几条带 !important，scoped 样式压不过，换类名是最稳的隔离方式。 -->
 		<view class="rec-header">
 			<button class="rec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
+				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
 			</button>
 			<view class="rec-copy">
 				<text class="rec-title">{{ $t('balanceRecords.title') }}</text>
@@ -358,11 +358,11 @@
 		height: calc(58px + env(safe-area-inset-top));
 		margin: 0 auto;
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
-		background-color: #0B0B0D;
+		border-bottom: 1px solid rgba(122, 138, 164, 0.12);
+		background-color: #0D0C0C;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(122, 138, 164, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0D0C0C 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -380,7 +380,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #8DAEC5;
+		color: #8190A8;
 	}
 
 	.rec-back:active {
@@ -397,7 +397,7 @@
 
 	.rec-title {
 		display: block;
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -407,7 +407,7 @@
 	.rec-sub {
 		display: block;
 		overflow: hidden;
-		color: #76828B;
+		color: #867B7D;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;
@@ -457,18 +457,18 @@
 		justify-content: center;
 		height: 60rpx;
 		padding: 0 22rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		border-radius: 999rpx;
 		background: #0a0a0a;
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 22rpx;
 		font-weight: 900;
 	}
 
 	.filter-chip.is-active {
-		border-color: #3F91CC;
-		background: #3F91CC;
-		color: #0C1016;
+		border-color: #D92A30;
+		background: #D92A30;
+		color: #0B1017;
 	}
 
 	.summary-grid {
@@ -484,14 +484,14 @@
 		gap: 10rpx;
 		min-width: 0;
 		padding: 22rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 	}
 
 	.summary-card.is-income,
 	.summary-card.is-expense {
-		border-color: rgba(63, 145, 204, 0.45);
+		border-color: rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
 
@@ -500,7 +500,7 @@
 	}
 
 	.summary-label {
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 21rpx;
 		font-weight: 800;
 		line-height: 1.2;
@@ -515,11 +515,11 @@
 	}
 
 	.summary-value.is-income {
-		color: #82E0F2;
+		color: #8FA0BC;
 	}
 
 	.summary-value.is-expense {
-		color: #ff4f62;
+		color: #F25C61;
 	}
 
 	.summary-value.is-neutral {
@@ -554,7 +554,7 @@
 		align-items: center;
 		gap: 18rpx;
 		padding: 22rpx;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		border-radius: 0;
 		background: #0a0a0a;
 		opacity: 0;
@@ -694,19 +694,19 @@
 		width: 130rpx;
 		height: 130rpx;
 		border-radius: 0;
-		border: 1px solid rgba(63, 145, 204, 0.45);
+		border: 1px solid rgba(217, 42, 48, 0.45);
 		background: #0a0a0a;
 	}
 
 	.empty-svg-icon {
 		font-size: 56px;
-		color: #82E0F2;
+		color: #8FA0BC;
 		line-height: 1;
 	}
 
 	.empty-title {
 		margin-top: 24rpx;
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 30rpx;
 		font-weight: 900;
 	}
@@ -722,8 +722,8 @@
 		margin-top: 26rpx;
 		padding: 18rpx 34rpx;
 		border-radius: 999rpx;
-		background: #3F91CC;
-		color: #0C1016;
+		background: #D92A30;
+		color: #0B1017;
 		font-size: 24rpx;
 		font-weight: 900;
 	}

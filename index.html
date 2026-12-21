@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="theme-color" content="#080B14" />
+    <meta name="theme-color" content="#090D13" />
     <!-- PWA 可安装性：没有这个 manifest + sw.js，Chrome 不会认本站「可安装」，
          beforeinstallprompt 永远不触发，点「安装」就只能弹图文步骤（2026-11 补上） -->
     <link rel="manifest" href="/static/manifest.json" />
     <link rel="apple-touch-icon" href="/static/logo/logo-192.png" />
-    <meta name="apple-mobile-web-app-title" content="OROV" />
-    <title>OROV</title>
+    <meta name="apple-mobile-web-app-title" content="christmas" />
+    <title>christmas</title>
     <meta name="description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
     <!-- Open Graph：Facebook / WhatsApp / Telegram 分享卡片（爬虫不执行 JS，必须写在原始 HTML）
          og:image 必须是公网可访问的绝对 HTTPS 地址，建议 1200x630 jpg/png。
@@ -21,16 +21,16 @@
          必要时用 https://developers.facebook.com/tools/debug/ 强制重抓。
          不写 og:url：写死后平台会把卡片跳转指回该域名，换域名/被墙时反而有害。 -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="OROV" />
-    <meta property="og:locale" content="es_MX" />
-    <meta property="og:title" content="OROV | Máquinas tragamonedas, retiro rápido" />
+    <meta property="og:site_name" content="christmas" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="christmas | Máquinas tragamonedas, retiro rápido" />
     <meta property="og:description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
     <meta property="og:image" content="https://d3bs86mjgil1jw.cloudfront.net/66bb2a8563f54727bf893caef88996a7.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="800" />
     <!-- X (Twitter) 卡片 -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="OROV | Máquinas tragamonedas, retiro rápido" />
+    <meta name="twitter:title" content="christmas | Máquinas tragamonedas, retiro rápido" />
     <meta name="twitter:description" content="¡Te esperan premios increíbles, con retiros al instante y recargas rápidas!" />
     <meta name="twitter:image" content="https://d3bs86mjgil1jw.cloudfront.net/66bb2a8563f54727bf893caef88996a7.webp" />
     <link rel="icon" href="/static/logo/logo.png" />
@@ -100,7 +100,7 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #080B14;
+        background: #090D13;
       }
       #boot-loader {
         position: fixed;
@@ -117,7 +117,7 @@
         padding: 0 24px calc(48px + env(safe-area-inset-bottom));
         overflow: hidden;
         pointer-events: none;
-        background: #080B14;
+        background: #090D13;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         transition: opacity 280ms ease;
       }
@@ -145,7 +145,7 @@
         height: 240px;
         border-radius: 50%;
         transform: translate(-50%, -50%);
-        background: radial-gradient(circle, rgba(87, 214, 255, 0.14) 0%, rgba(9, 9, 11, 0) 70%);
+        background: radial-gradient(circle, rgba(229, 65, 71, 0.14) 0%, rgba(11, 10, 10, 0) 70%);
       }
 
       /* 黄金分割居中主品牌区（略偏上方） */
@@ -167,8 +167,8 @@
         width: 112px;
         height: 112px;
         border-radius: 50%;
-        border: 1px solid rgba(87, 214, 255, 0.28);
-        background: radial-gradient(circle at 35% 30%, #122038 0%, #0B1426 75%, #080B14 100%);
+        border: 1px solid rgba(229, 65, 71, 0.28);
+        background: radial-gradient(circle at 35% 30%, #10203A 0%, #0D1624 75%, #090D13 100%);
         box-shadow:
           0 12px 32px rgba(0, 0, 0, 0.85),
           inset 0 1px 1px rgba(255, 255, 255, 0.08);
@@ -182,8 +182,8 @@
         left: -6px;
         border-radius: 50%;
         border: 1.5px solid transparent;
-        border-top-color: rgba(87, 214, 255, 0.75);
-        border-right-color: rgba(87, 214, 255, 0.2);
+        border-top-color: rgba(229, 65, 71, 0.75);
+        border-right-color: rgba(229, 65, 71, 0.2);
         animation: boot-spin 2.8s linear infinite;
       }
       /* 极简几何线条皇冠 */
@@ -192,22 +192,23 @@
         width: 24px;
         height: 16px;
         margin-bottom: 4px;
-        color: #57D6FF;
+        color: #E54147;
       }
-      /* 现代无衬线粗体 OROV 标识（渐变字）
-         字号按「圆盘内留白」定：字标宽度不超过圆盘内径的 76%，两侧各留 ~12px 呼吸位，
-         原来 32px 时字宽 93px、离圆环只剩 7px，挤到贴边。OROV 是单个词，不拆行。 */
+      /* 现代无衬线粗体品牌标识（渐变字）
+         字号按「圆盘内留白」定：字标宽度不超过圆盘内径的 76%，两侧各留 ~12px 呼吸位。
+         品牌名 9 字符（christmas），27px 时字宽约 155px 会溢出 112px 圆盘，
+         降到 14px 约 80px，两侧各留 ~16px。单词不拆行。 */
       .boot-mark {
-        font-size: 27px;
+        font-size: 14px;
         font-weight: 800;
         line-height: 1;
         letter-spacing: 0.5px;
-        padding: 0 12px;
+        padding: 0 6px;
         max-width: 100%;
         white-space: nowrap;
         text-align: center;
-        color: #57D6FF;
-        background: linear-gradient(135deg, #A6EEFF 0%, #57D6FF 55%, #3F91CC 100%);
+        color: #E54147;
+        background: linear-gradient(135deg, #E6BE6A 0%, #E54147 55%, #D92A30 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -215,7 +216,7 @@
       /* 克制的宽字距品牌副标题 */
       .boot-tagline {
         margin-top: 20px;
-        color: rgba(87, 214, 255, 0.72);
+        color: rgba(229, 65, 71, 0.72);
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 4.5px;
@@ -244,11 +245,11 @@
         width: 0%;
         height: 100%;
         border-radius: 2px;
-        background: linear-gradient(90deg, #3F91CC 0%, #8AE7FF 100%);
+        background: linear-gradient(90deg, #D92A30 0%, #EBBE4C 100%);
         transition: width 0.2s ease-out;
       }
       .boot-loading-text {
-        color: #7C93A8;
+        color: #6F7A8C;
         font-size: 11px;
         letter-spacing: 0.8px;
         font-variant-numeric: tabular-nums;
@@ -474,7 +475,7 @@
             <path d="M2 13L4 4L9 8.5L12 2.5L15 8.5L20 4L22 13H2Z"></path>
             <line x1="3" y1="15" x2="21" y2="15"></line>
           </svg>
-          <div class="boot-mark">OROV</div>
+          <div class="boot-mark">christmas</div>
         </div>
         <div class="boot-tagline">Official platform</div>
       </div>

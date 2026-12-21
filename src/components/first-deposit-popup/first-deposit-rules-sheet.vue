@@ -1,7 +1,7 @@
 <template>
 	<!-- 规则面板：点弹窗右上角「?」后从底部滑出，就地展示领取/提现规则，
 	     不再跳转活动详情页（用户要求：规则就地看着更顺，跳页会丢掉当前选中的档位）
-	     配色跟随首充卡主题：卡底墨绿（h5-bg 实测 22,35,6 ~ 45,67,6）+ 标题金 #F6B253
+	     配色跟随首充卡主题：卡底墨绿（h5-bg 实测 22,35,6 ~ 45,67,6）+ 标题金 #FAC94F
 	     + Total 块绿 28,71,40，不再用中性灰/暖棕，避免和弹窗两块视觉割裂。 -->
 	<transition name="fdrs-fade">
 		<view v-if="visible" class="fdrs-layer" @tap.stop>
@@ -133,7 +133,7 @@
 	.fdrs-mask {
 		position: absolute;
 		inset: 0;
-		background: rgba(3, 8, 2, 0.72);
+		background: rgba(3, 5, 7, 0.72);
 	}
 
 	/* 面板本体：卡底的墨绿做底（h5-bg 实测 #162306 / #2D4306 / #26330D），
@@ -146,7 +146,7 @@
 		max-height: 86vh;
 		max-height: 86dvh;
 		border-radius: 22px 22px 0 0;
-		border-top: 1px solid rgba(246, 178, 83, 0.2);
+		border-top: 1px solid rgba(250, 201, 79, 0.2);
 		background: linear-gradient(180deg, #1E330A 0%, #1A2C08 34%, #152405 66%, #101A04 100%);
 		box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.62);
 		animation: fdrsUp 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -179,7 +179,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 12px 14px 12px 16px;
-		border-bottom: 1px solid rgba(246, 178, 83, 0.12);
+		border-bottom: 1px solid rgba(250, 201, 79, 0.12);
 		background: rgba(0, 0, 0, 0.12);
 	}
 
@@ -218,9 +218,9 @@
 		justify-content: center;
 		margin-right: 9px;
 		border-radius: 9px;
-		border: 1px solid rgba(246, 178, 83, 0.2);
-		background: rgba(246, 178, 83, 0.07);
-		color: rgba(232, 168, 78, 0.95);
+		border: 1px solid rgba(250, 201, 79, 0.2);
+		background: rgba(250, 201, 79, 0.07);
+		color: rgba(249, 196, 61, 0.95);
 	}
 
 	/* 图标同理：不允许收缩，比例由 preserveAspectRatio 兜底，绝不横向压扁 */
@@ -242,8 +242,8 @@
 		font-weight: 900;
 		line-height: 1.32;
 		letter-spacing: 0.2px;
-		color: #E7A74E;
-		text-shadow: 0 1px 0 rgba(10, 22, 38, 0.6);
+		color: #F9C33C;
+		text-shadow: 0 1px 0 rgba(13, 21, 35, 0.6);
 	}
 
 	/* 关闭键：跟弹窗右上那两个按钮同款（半透明白底 + 小圆角方块） */
@@ -297,7 +297,7 @@
 
 	/* 规则之间用极淡的金色分隔，代替灰卡片分块 */
 	.fdrs-rule + .fdrs-rule {
-		border-top: 1px solid rgba(246, 178, 83, 0.09);
+		border-top: 1px solid rgba(250, 201, 79, 0.09);
 	}
 
 	.fdrs-no {
@@ -308,7 +308,7 @@
 		font-weight: 900;
 		line-height: 1.22;
 		letter-spacing: 0.5px;
-		color: #DF9E43;
+		color: #F8BE2A;
 		text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
 	}
 
@@ -317,7 +317,7 @@
 		width: 1px;
 		margin: 2px 12px 2px 0;
 		border-radius: 1px;
-		background: linear-gradient(180deg, rgba(223, 158, 67, 0.6) 0%, rgba(223, 158, 67, 0.26) 48%, rgba(223, 158, 67, 0.04) 100%);
+		background: linear-gradient(180deg, rgba(248, 190, 42, 0.6) 0%, rgba(248, 190, 42, 0.26) 48%, rgba(248, 190, 42, 0.04) 100%);
 	}
 
 	.fdrs-rule-main {
@@ -342,11 +342,11 @@
 	}
 
 	/* 第 3 条下的三个子块（本金 / 赠金 / 合计）：
-	   左侧线用亮绿（= 档位行的选中描边 #78D64E），不加暗底 */
+	   左侧线用亮绿（= 档位行的选中描边 #DA4A4F），不加暗底 */
 	.fdrs-sub {
 		margin-top: 9px;
 		padding: 1px 0 1px 10px;
-		border-left: 2px solid rgba(120, 214, 78, 0.4);
+		border-left: 2px solid rgba(218, 74, 79, 0.4);
 	}
 
 	.fdrs-sub-title {
@@ -357,20 +357,20 @@
 		color: #8FC94F;
 	}
 
-	/* 示例块：直接用 Total Recibido 那块绿（bg-total-n 实测 28,71,40）+ 黄字 #F6B04F */
+	/* 示例块：直接用 Total Recibido 那块绿（bg-total-n 实测 28,71,40）+ 黄字 #F9C84C */
 	.fdrs-example {
 		margin: 12px 0 2px;
 		padding: 10px 12px;
 		border-radius: 10px;
-		border: 1px solid rgba(120, 214, 78, 0.2);
-		background: rgba(30, 74, 40, 0.45);
+		border: 1px solid rgba(218, 74, 79, 0.2);
+		background: rgba(24, 45, 80, 0.45);
 	}
 
 	.fdrs-example-title {
 		display: block;
 		font-size: 13px;
 		font-weight: 700;
-		color: #DC9D44;
+		color: #F8BD28;
 	}
 
 	.fdrs-example-body {
@@ -395,7 +395,7 @@
 		height: 14px;
 		margin-right: 8px;
 		border-radius: 2px;
-		background: linear-gradient(180deg, #DF9E43 0%, #CC8C33 100%);
+		background: linear-gradient(180deg, #F8BE2A 0%, #EBB11E 100%);
 	}
 
 	.fdrs-card-title {
@@ -424,7 +424,7 @@
 		margin-top: 8px;
 		margin-right: 9px;
 		border-radius: 50%;
-		background: #C1893A;
+		background: #E1AD28;
 	}
 
 	.fdrs-note-text {

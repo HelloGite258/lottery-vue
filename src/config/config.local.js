@@ -1,6 +1,6 @@
 const localConfig = {
-  name: 'OROV',
-  pageTitle: 'OROV',
+  name: 'christmas',
+  pageTitle: 'christmas',
   logo: '/static/logo/logo.png',
   logo_icon: '/static/logo/logo.png',
   // 走 vite 开发代理(见 vite.config.js 的 server.proxy),发同源相对路径 /api/xxx。

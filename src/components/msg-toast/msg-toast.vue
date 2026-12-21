@@ -122,11 +122,11 @@ export default {
 		bottom: 16rpx;
 		width: 6rpx;
 		border-radius: 0 4rpx 4rpx 0;
-		background: #187BC2;
+		background: #C96A12;
 	}
 
 	.msg-toast--success::before { background: var(--th-accent); }
-	.msg-toast--error::before   { background: #ff5a5f; }
+	.msg-toast--error::before   { background: #F3666B; }
 
 	.msg-toast-icon {
 		display: flex;
@@ -136,8 +136,8 @@ export default {
 		width: 38rpx;
 		height: 38rpx;
 		border-radius: 50%;
-		background: rgba(24, 123, 194, 0.14);
-		color: #55AEEE;
+		background: rgba(201, 106, 18, 0.14);
+		color: #E1393F;
 	}
 
 	.msg-toast--success .msg-toast-icon {
@@ -146,8 +146,8 @@ export default {
 	}
 
 	.msg-toast--error .msg-toast-icon {
-		background: rgba(255, 90, 95, 0.14);
-		color: #ff5a5f;
+		background: rgba(243, 102, 107, 0.14);
+		color: #F3666B;
 	}
 
 	.msg-toast-text {

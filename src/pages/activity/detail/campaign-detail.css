@@ -17,37 +17,37 @@
 	background: var(--th-bg);
 	color: var(--th-tx);
 	/* 局部令牌：把旧的「深海军蓝 + 亮金 + 绿 accent」拉齐到活动中心的
-	   黑金磨砂体系（#09090B 底 / 香槟金 #AAE4EF→#7AACCF）。只在本页生效，
+	   黑金磨砂体系（#0B0A0A 底 / 香槟金 #D0BEA0→#7C8BA4）。只在本页生效，
 	   不影响其它页面还在用的 --th-* 全局值。 */
 	--th-bg-rgb: 10, 10, 11;
-	--th-bg: #080B14;
-	--th-bg-top: #131316;
-	--th-panel-rgb: 21, 21, 24;
+	--th-bg: #090D13;
+	--th-bg-top: #151414;
+	--th-panel-rgb: 23, 22, 22;
 	/* 正文不用纯白：纯白在纯黑底上会「发亮」刺眼，用 #E8E8EB 更接近首页的观感 */
 	--th-tx-rgb: 232, 232, 235;
 	--th-tx: #E8E8EB;
 	/* 全局 --th-tx-strong 是纯白 #fff，在这几页会显得刺眼，就近压成 #F2F2F4 */
 	--th-tx-strong: #F2F2F4;
-	--th-gold-rgb: 122, 172, 207;
-	--th-gold: #7AACCF;
-	--th-gold-deep: #6D9ABB;
-	--th-amber-rgb: 122, 172, 207;
-	--th-accent-rgb: 122, 172, 207;
-	--th-accent: #7AACCF;
+	--th-gold-rgb: 124, 139, 164;
+	--th-gold: #7C8BA4;
+	--th-gold-deep: #677A98;
+	--th-amber-rgb: 124, 139, 164;
+	--th-accent-rgb: 124, 139, 164;
+	--th-accent: #7C8BA4;
 }
 
 /* 背景：近黑底 + 四处极淡暖光落点（顶部香槟主光 / 右上琥珀 / 左中 / 底部收敛）。
    只提氛围、不抢内容，避免整页变成「一块死黑」。
    2026-11-20：整体再压一档——原值在真机上看顶部像「开了顶灯」，暖光叠加后
-   卡片边缘发灰。所有光斑强度下调约 45%，起始色 #16141A → #121014。 */
+   卡片边缘发灰。所有光斑强度下调约 45%，起始色 #181516 → #121014。 */
 .page-bg {
 	position: fixed;
 	inset: 0;
 	background:
-		radial-gradient(120% 52% at 50% -6%, rgba(116, 204, 221, 0.085) 0%, rgba(122, 172, 207, 0.028) 38%, transparent 66%),
-		radial-gradient(70% 34% at 96% 18%, rgba(80, 144, 190, 0.055) 0%, transparent 72%),
-		radial-gradient(90% 40% at 4% 62%, rgba(67, 118, 155, 0.038) 0%, transparent 74%),
-		radial-gradient(110% 34% at 50% 104%, rgba(84, 142, 184, 0.045) 0%, transparent 70%),
+		radial-gradient(120% 52% at 50% -6%, rgba(129, 144, 168, 0.085) 0%, rgba(124, 139, 164, 0.028) 38%, transparent 66%),
+		radial-gradient(70% 34% at 96% 18%, rgba(188, 41, 46, 0.055) 0%, transparent 72%),
+		radial-gradient(90% 40% at 4% 62%, rgba(72, 87, 110, 0.038) 0%, transparent 74%),
+		radial-gradient(110% 34% at 50% 104%, rgba(91, 109, 137, 0.045) 0%, transparent 70%),
 		linear-gradient(180deg, #121014 0%, #0B0A0C 34%, #09090A 100%);
 	pointer-events: none;
 }
@@ -213,7 +213,7 @@
 	padding: 30rpx 28rpx;
 	border: 1rpx solid rgba(255, 255, 255, 0.06);
 	border-radius: 16px;
-	background: linear-gradient(180deg, #151519 0%, #101013 100%);
+	background: linear-gradient(180deg, #181616 0%, #121111 100%);
 	animation: rise-in 0.45s ease both;
 	box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
 }
@@ -222,12 +222,12 @@
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	border-color: rgba(116, 204, 221, 0.22);
+	border-color: rgba(129, 144, 168, 0.22);
 	background:
-		radial-gradient(96% 84% at 92% 4%, rgba(103, 175, 226, 0.085) 0%, transparent 62%),
-		linear-gradient(158deg, #14171C 0%, #171415 44%, #111013 100%);
+		radial-gradient(96% 84% at 92% 4%, rgba(212, 76, 81, 0.085) 0%, transparent 62%),
+		linear-gradient(158deg, #101620 0%, #171415 44%, #121111 100%);
 	box-shadow:
-		inset 0 1rpx 0 rgba(175, 240, 253, 0.1),
+		inset 0 1rpx 0 rgba(230, 198, 116, 0.1),
 		0 18rpx 44rpx -24rpx rgba(0, 0, 0, 0.9);
 }
 
@@ -239,7 +239,7 @@
 	left: 12%;
 	right: 12%;
 	height: 2rpx;
-	background: linear-gradient(90deg, transparent, rgba(158, 237, 253, 0.4), transparent);
+	background: linear-gradient(90deg, transparent, rgba(229, 193, 102, 0.4), transparent);
 }
 
 .hero-card::after {
@@ -249,7 +249,7 @@
 	bottom: 0;
 	left: 0;
 	height: 2rpx;
-	background: linear-gradient(90deg, rgba(116, 181, 227, 0.5), rgba(116, 181, 227, 0.1) 58%, transparent);
+	background: linear-gradient(90deg, rgba(198, 104, 107, 0.5), rgba(198, 104, 107, 0.1) 58%, transparent);
 }
 
 /* 进场节奏：英雄卡 → 按钮 → 规则卡依次浮现 */
@@ -289,10 +289,10 @@
 	align-items: center;
 	align-self: flex-start;
 	padding: 7rpx 18rpx;
-	border: 1rpx solid rgba(116, 204, 221, 0.24);
+	border: 1rpx solid rgba(129, 144, 168, 0.24);
 	border-radius: 999rpx;
-	background: rgba(116, 204, 221, 0.12);
-	color: #85D5E5;
+	background: rgba(129, 144, 168, 0.12);
+	color: #8F9CB2;
 	font-size: 22rpx;
 	font-weight: 600;
 	letter-spacing: 1rpx;
@@ -302,12 +302,12 @@
 .hero-amount {
 	display: block;
 	margin-top: 18rpx;
-	color: #8DDFEF;
+	color: #95A5BF;
 	font-size: 62rpx;
 	font-weight: 800;
 	line-height: 1.1;
 	letter-spacing: 1rpx;
-	text-shadow: 0 0 26rpx rgba(104, 214, 236, 0.16);
+	text-shadow: 0 0 26rpx rgba(205, 94, 98, 0.16);
 }
 
 .stat-row {
@@ -320,10 +320,10 @@
 	flex: 1;
 	min-width: 0;
 	padding: 18rpx;
-	border: 1rpx solid rgba(116, 204, 221, 0.14);
+	border: 1rpx solid rgba(129, 144, 168, 0.14);
 	border-radius: 12rpx;
-	background: linear-gradient(180deg, rgba(116, 204, 221, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
-	box-shadow: inset 0 1rpx 0 rgba(184, 242, 253, 0.07);
+	background: linear-gradient(180deg, rgba(129, 144, 168, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+	box-shadow: inset 0 1rpx 0 rgba(231, 201, 124, 0.07);
 }
 
 .stat-label,
@@ -366,8 +366,8 @@
 .progress-fill {
 	height: 100%;
 	border-radius: 999rpx;
-	background: linear-gradient(90deg, #5F91B4 0%, #84D4E4 70%, #A9EFFD 100%);
-	box-shadow: 0 0 12rpx rgba(116, 210, 229, 0.5);
+	background: linear-gradient(90deg, #5F708B 0%, #8D9BB2 70%, #E7C56F 100%);
+	box-shadow: 0 0 12rpx rgba(200, 104, 107, 0.5);
 	transition: width 0.5s ease;
 }
 
@@ -392,7 +392,7 @@
 	width: 4rpx;
 	height: 24rpx;
 	border-radius: 4rpx;
-	background: rgba(122, 172, 207, 0.7);
+	background: rgba(124, 139, 164, 0.7);
 	transform: translateY(-50%);
 }
 
@@ -413,8 +413,8 @@
 
 .level-row.is-hit,
 .day-card.is-today {
-	border-color: rgba(122, 172, 207, 0.32);
-	background: rgba(122, 172, 207, 0.06);
+	border-color: rgba(124, 139, 164, 0.32);
+	background: rgba(124, 139, 164, 0.06);
 }
 
 .level-main,
@@ -445,15 +445,15 @@
 	padding: 6rpx 16rpx;
 	border-radius: 999rpx;
 	background: rgba(255, 255, 255, 0.05);
-	color: rgba(122, 172, 207, 0.95);
+	color: rgba(124, 139, 164, 0.95);
 	font-size: 26rpx;
 	font-weight: 600;
 }
 
 .is-hit .level-money,
 .is-today .day-money {
-	background: rgba(122, 172, 207, 0.16);
-	color: #9DD5E1;
+	background: rgba(124, 139, 164, 0.16);
+	color: #9BA7BA;
 }
 
 /* ── 主按钮：香槟金实色 + 顶部内高光 + 一层暖金投影，压住页面底部 ──── */
@@ -464,17 +464,17 @@
 	justify-content: center;
 	height: 92rpx;
 	margin-top: 8rpx;
-	border: 1rpx solid rgba(184, 242, 253, 0.38);
+	border: 1rpx solid rgba(231, 201, 124, 0.38);
 	border-radius: 14rpx;
-	background: linear-gradient(180deg, #9FE2EF 0%, #7FB1D4 52%, #689EC4 100%);
+	background: linear-gradient(180deg, #CDBA99 0%, #8190A9 52%, #6A7C9A 100%);
 	color: #0B111A;
 	font-size: 30rpx;
 	font-weight: 800;
 	letter-spacing: 1rpx;
 	overflow: hidden;
 	box-shadow:
-		inset 0 1rpx 0 rgba(222, 249, 254, 0.6),
-		0 10rpx 26rpx -8rpx rgba(112, 209, 228, 0.45);
+		inset 0 1rpx 0 rgba(230, 221, 205, 0.6),
+		0 10rpx 26rpx -8rpx rgba(199, 100, 103, 0.45);
 	transition: transform 0.15s ease, opacity 0.2s ease;
 }
 
@@ -531,8 +531,8 @@
 	width: 7rpx;
 	height: 7rpx;
 	border-radius: 50%;
-	background: rgba(116, 204, 221, 0.75);
-	box-shadow: 0 0 8rpx rgba(116, 204, 221, 0.35);
+	background: rgba(129, 144, 168, 0.75);
+	box-shadow: 0 0 8rpx rgba(129, 144, 168, 0.35);
 }
 
 .desc-line + .desc-line {
@@ -542,9 +542,9 @@
 .html-desc {
 	margin-top: 16rpx;
 	padding: 18rpx 20rpx;
-	border-left: 2rpx solid rgba(122, 172, 207, 0.22);
+	border-left: 2rpx solid rgba(124, 139, 164, 0.22);
 	border-radius: 0 12rpx 12rpx 0;
-	background: linear-gradient(90deg, rgba(116, 204, 221, 0.07) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 100%);
+	background: linear-gradient(90deg, rgba(129, 144, 168, 0.07) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .html-desc::before {
@@ -612,7 +612,7 @@
 	gap: 6rpx;
 	padding: 0 10rpx;
 	box-sizing: border-box;
-	color: #9CDFEC;
+	color: #A1ACBE;
 	font-size: 26rpx;
 	font-weight: 700;
 	text-align: center;
@@ -627,7 +627,7 @@
 
 /* 中奖格：停稳后轻微提亮，不做呼吸动画 */
 .roller-cell.is-win {
-	color: #C2F3FD;
+	color: #EACD83;
 	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
@@ -653,8 +653,8 @@
 }
 
 .prize-chip.is-win {
-	border-color: rgba(122, 172, 207, 0.4);
-	background: rgba(122, 172, 207, 0.1);
-	color: #9DD5E1;
+	border-color: rgba(124, 139, 164, 0.4);
+	background: rgba(124, 139, 164, 0.1);
+	color: #9BA7BA;
 	font-weight: 600;
 }

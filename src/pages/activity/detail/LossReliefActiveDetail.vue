@@ -362,11 +362,11 @@ export default {
  * ===================================================================== */
 
 .rl-layer {
-  --rl-gold: #53B2F6;
-  --rl-gold-light: #9EEDFD;
-  --rl-gold-deep: #3687C1;
-  --rl-ink: #8F310F;
-  --rl-green: #2DEE88;
+  --rl-gold: #4C8DFF;
+  --rl-gold-light: #E5C166;
+  --rl-gold-deep: #B8161C;
+  --rl-ink: #930B10;
+  --rl-green: #EB3036;
 
   /* 整层固定铺满：弹层模式要压过首页 PWA 安装条(101)与 tabbar；
      路由页直接打开时同样当弹窗呈现，视觉和入口点开完全一致 */
@@ -516,7 +516,7 @@ export default {
   /* 背景不模糊（用户要求背后页面原样清晰），所以给弹窗内容垫一层
      **中心浓、边缘完全淡出的椭圆暗雾**：既托住标题/文案/提示，
      又不会像实色卡片那样在图上画出一个矩形边界 */
-  background: radial-gradient(120% 62% at 50% 78%, rgba(70, 172, 245, 0.1) 0%, rgba(70, 172, 245, 0) 62%) no-repeat,
+  background: radial-gradient(120% 62% at 50% 78%, rgba(227, 47, 53, 0.1) 0%, rgba(227, 47, 53, 0) 62%) no-repeat,
   url('/static/home/kuisun/contact.avif') top center / contain no-repeat
 }
 
@@ -611,9 +611,9 @@ export default {
   flex-direction: column;
   max-height: 86%;
   overflow: hidden;
-  border-top: 1rpx solid rgba(83, 178, 246, 0.18);
+  border-top: 1rpx solid rgba(76, 141, 255, 0.18);
   border-radius: 24rpx 24rpx 0 0;
-  background: linear-gradient(180deg, #13171D 0%, #0E1012 100%);
+  background: linear-gradient(180deg, #0F1520 0%, #110F0F 100%);
   box-shadow: 0 -18rpx 60rpx rgba(0, 0, 0, 0.62);
   transform: translateY(100%);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -690,8 +690,8 @@ export default {
   width: 220px;
   height: 40px;
   border-radius: 8px;
-  background: linear-gradient(180deg, #FFF7BC 0%, #FFE766 48.08%, #FFB932 53.37%, #FFCF54 96.15%, #FFEBB9 100%);
-  box-shadow: 0 6px 14px rgba(180, 92, 10, 0.32);
+  background: linear-gradient(180deg, #FDEBBE 0%, #FAD26B 48.08%, #F9C238 53.37%, #FACC59 96.15%, #FDEABB 100%);
+  box-shadow: 0 6px 14px rgba(248, 182, 18, 0.32);
   transform: translateX(-50%);
 }
 
@@ -731,12 +731,12 @@ export default {
   width: 18px;
   height: 18px;
   margin-top: 10px;
-  color: #F3DF00;
+  color: #F8B612;
 }
 
 
 .rl-tip-text {
-  color: #F3DF00;
+  color: #F8B612;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
@@ -747,11 +747,11 @@ export default {
   position: relative;
   margin-top: 22rpx;
   padding: 26rpx 26rpx 28rpx;
-  border: 1rpx solid rgba(86, 223, 251, 0.16);
+  border: 1rpx solid rgba(217, 79, 84, 0.16);
   border-radius: 20rpx;
-  background: radial-gradient(120% 70% at 92% 0%, rgba(85, 179, 246, 0.09) 0%, rgba(85, 179, 246, 0) 62%),
-  linear-gradient(180deg, rgba(20, 25, 33, 0.94) 0%, rgba(14, 16, 18, 0.96) 100%);
-  box-shadow: inset 0 1rpx 0 rgba(160, 237, 253, 0.1),
+  background: radial-gradient(120% 70% at 92% 0%, rgba(229, 61, 67, 0.09) 0%, rgba(229, 61, 67, 0) 62%),
+  linear-gradient(180deg, rgba(16, 24, 37, 0.94) 0%, rgba(17, 15, 15, 0.96) 100%);
+  box-shadow: inset 0 1rpx 0 rgba(228, 192, 103, 0.1),
   0 18rpx 40rpx -26rpx rgba(0, 0, 0, 0.95);
 }
 
@@ -777,7 +777,7 @@ export default {
 .rl-card-line {
   flex: 1;
   height: 1rpx;
-  background: linear-gradient(90deg, rgba(83, 178, 246, 0.42), rgba(83, 178, 246, 0));
+  background: linear-gradient(90deg, rgba(76, 141, 255, 0.42), rgba(76, 141, 255, 0));
 }
 
 /* 档位行 */
@@ -787,9 +787,9 @@ export default {
   gap: 16rpx;
   margin-top: 16rpx;
   padding: 20rpx 22rpx;
-  border: 1rpx solid rgba(86, 223, 251, 0.12);
+  border: 1rpx solid rgba(217, 79, 84, 0.12);
   border-radius: 14rpx;
-  background: linear-gradient(180deg, rgba(86, 223, 251, 0.075) 0%, rgba(86, 223, 251, 0.02) 100%);
+  background: linear-gradient(180deg, rgba(217, 79, 84, 0.075) 0%, rgba(217, 79, 84, 0.02) 100%);
 }
 
 .rl-tier-left {
@@ -821,7 +821,7 @@ export default {
   flex: 0 0 auto;
   width: 1rpx;
   height: 44rpx;
-  background: linear-gradient(180deg, rgba(83, 178, 246, 0) 0%, rgba(83, 178, 246, 0.34) 50%, rgba(83, 178, 246, 0) 100%);
+  background: linear-gradient(180deg, rgba(76, 141, 255, 0) 0%, rgba(76, 141, 255, 0.34) 50%, rgba(76, 141, 255, 0) 100%);
 }
 
 .rl-tier-right {
@@ -844,7 +844,7 @@ export default {
   font-weight: 800;
   font-style: italic;
   line-height: 1;
-  text-shadow: 0 0 18rpx rgba(70, 172, 245, 0.28);
+  text-shadow: 0 0 18rpx rgba(227, 47, 53, 0.28);
 }
 
 .rl-tier-rate-unit {
@@ -862,10 +862,10 @@ export default {
 
 .rl-tag {
   padding: 3rpx 12rpx;
-  border: 1rpx solid rgba(86, 223, 251, 0.22);
+  border: 1rpx solid rgba(217, 79, 84, 0.22);
   border-radius: 999rpx;
-  background: rgba(86, 223, 251, 0.1);
-  color: rgba(158, 237, 253, 0.88);
+  background: rgba(217, 79, 84, 0.1);
+  color: rgba(229, 193, 102, 0.88);
   font-size: 20rpx;
   white-space: nowrap;
 }
@@ -882,7 +882,7 @@ export default {
   display: block;
   margin-top: 16rpx;
   padding-bottom: 14rpx;
-  border-bottom: 1rpx solid rgba(86, 223, 251, 0.14);
+  border-bottom: 1rpx solid rgba(217, 79, 84, 0.14);
   color: var(--rl-gold-light);
   font-size: 25rpx;
   font-weight: 700;
@@ -898,7 +898,7 @@ export default {
 
 .rl-rule-head {
   padding-left: 14rpx;
-  border-left: 4rpx solid rgba(83, 178, 246, 0.72);
+  border-left: 4rpx solid rgba(76, 141, 255, 0.72);
   color: rgba(255, 255, 255, 0.94);
   font-size: 26rpx;
   font-weight: 700;

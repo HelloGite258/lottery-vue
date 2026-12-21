@@ -539,7 +539,7 @@
 		box-sizing: border-box;
 		height: 100vh;
 		height: var(--real-vh, 100lvh);
-		background: #09090B;
+		background: #0B0A0A;
 		overflow: hidden;
 	}
 
@@ -605,9 +605,9 @@
 	}
 
 	.vip-page {
-		--vip-gold-light: #AAE4EF;
-		--vip-gold: #7AACCF;
-		--vip-gold-dark: #497CA1;
+		--vip-gold-light: #D0BEA0;
+		--vip-gold: #7C8BA4;
+		--vip-gold-dark: #4D5C74;
 		--vip-tx: #F5F5F7;
 		--vip-gray: #8E8E93;
 		--vip-muted: #5C5C62;
@@ -623,10 +623,10 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #09090B;
+		background-color: #0B0A0A;
 		background-image:
-			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.12) 0%, transparent 45%),
-			linear-gradient(180deg, #151518 0%, #09090B 35%);
+			radial-gradient(circle at 50% 0%, rgba(124, 139, 164, 0.12) 0%, transparent 45%),
+			linear-gradient(180deg, #171616 0%, #0B0A0A 35%);
 		pointer-events: none;
 	}
 
@@ -713,9 +713,9 @@
 
 	.vip-current-label {
 		padding: 4rpx 14rpx;
-		border: 2rpx solid rgba(122, 172, 207, 0.3);
+		border: 2rpx solid rgba(124, 139, 164, 0.3);
 		border-radius: 10rpx;
-		background: rgba(122, 172, 207, 0.12);
+		background: rgba(124, 139, 164, 0.12);
 		color: var(--vip-gold-light);
 		font-size: 23rpx;
 		font-weight: 700;
@@ -771,12 +771,12 @@
 		display: block;
 		height: 100%;
 		border-radius: 6rpx;
-		background: linear-gradient(90deg, #70A0C2 0%, #9BD8E4 100%);
+		background: linear-gradient(90deg, #6E7F9B 0%, #9CA8BB 100%);
 		transition: width 0.3s ease;
 	}
 
 	.hero-progress-fill.gold {
-		background: linear-gradient(90deg, #497CA1 0%, #7AACCF 100%);
+		background: linear-gradient(90deg, #4D5C74 0%, #7C8BA4 100%);
 	}
 
 	.hero-next-level {
@@ -801,9 +801,9 @@
 		justify-content: space-between;
 		gap: 20rpx;
 		padding: 18rpx 20rpx;
-		border: 2rpx solid rgba(122, 172, 207, 0.24);
+		border: 2rpx solid rgba(124, 139, 164, 0.24);
 		border-radius: 20rpx;
-		background: rgba(122, 172, 207, 0.08);
+		background: rgba(124, 139, 164, 0.08);
 	}
 
 	.hero-upgrade-copy,
@@ -844,11 +844,11 @@
 		height: 60rpx;
 		padding: 0 28rpx;
 		border-radius: 999px;
-		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
+		background: linear-gradient(180deg, #9CA8BB 0%, #6E7F9B 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.5),
 			0 6rpx 20rpx rgba(0, 0, 0, 0.4);
-		color: #0F1114;
+		color: #0B1018;
 		font-size: 26rpx;
 		font-weight: 800;
 	}
@@ -886,7 +886,7 @@
 		width: 6rpx;
 		height: 26rpx;
 		border-radius: 4rpx;
-		background: linear-gradient(180deg, #AAE4EF, #70A0C2);
+		background: linear-gradient(180deg, #D0BEA0, #6E7F9B);
 		transform: translateY(-50%);
 	}
 
@@ -911,7 +911,7 @@
 		padding: 6rpx;
 		border: 2rpx solid rgba(255, 255, 255, 0.07);
 		border-radius: 24rpx;
-		background: #0D0D0F;
+		background: #0F0E0E;
 	}
 
 	.vip-panel-tab {
@@ -930,14 +930,14 @@
 	}
 
 	.vip-panel-tab.active {
-		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
+		background: linear-gradient(180deg, #9CA8BB 0%, #6E7F9B 100%);
 		box-shadow:
 			inset 0 2rpx 0 rgba(255, 255, 255, 0.55),
 			0 6rpx 20rpx rgba(0, 0, 0, 0.4);
 	}
 
 	.vip-panel-tab.active text {
-		color: #0F1114;
+		color: #0B1018;
 		font-weight: 800;
 	}
 
@@ -1105,8 +1105,8 @@
 	}
 
 	.condition-met-card {
-		border-color: rgba(122, 172, 207, 0.28);
-		background: rgba(122, 172, 207, 0.1);
+		border-color: rgba(124, 139, 164, 0.28);
+		background: rgba(124, 139, 164, 0.1);
 	}
 
 	.condition-met-card .condition-value {
@@ -1121,9 +1121,9 @@
 		justify-content: center;
 		height: 48rpx;
 		padding: 0 20rpx;
-		border: 2rpx solid rgba(122, 172, 207, 0.32);
+		border: 2rpx solid rgba(124, 139, 164, 0.32);
 		border-radius: 999px;
-		background: rgba(122, 172, 207, 0.1);
+		background: rgba(124, 139, 164, 0.1);
 	}
 
 	.condition-action text {
@@ -1133,7 +1133,7 @@
 	}
 
 	.condition-action:active {
-		background: rgba(122, 172, 207, 0.18);
+		background: rgba(124, 139, 164, 0.18);
 	}
 
 	.privilege-grid {
@@ -1210,7 +1210,7 @@
 		width: 34rpx;
 		height: 34rpx;
 		border-radius: 10rpx;
-		background: rgba(122, 172, 207, 0.12);
+		background: rgba(124, 139, 164, 0.12);
 		color: var(--vip-gold);
 		font-size: 23rpx;
 		font-weight: 800;
@@ -1241,9 +1241,9 @@
 
 	.retry-btn {
 		padding: 14rpx 36rpx;
-		border: 2rpx solid rgba(122, 172, 207, 0.32);
+		border: 2rpx solid rgba(124, 139, 164, 0.32);
 		border-radius: 999px;
-		background: rgba(122, 172, 207, 0.1);
+		background: rgba(124, 139, 164, 0.1);
 	}
 
 	.retry-btn text {

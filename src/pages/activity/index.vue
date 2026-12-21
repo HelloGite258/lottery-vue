@@ -109,11 +109,11 @@
 		position: fixed;
 		inset: 0;
 		z-index: 0;
-		background-color: #09090B;
+		background-color: #0B0A0A;
 		/* 参考 huodong.html .app-shell：顶部香槟光晕 + 纵向深黑渐变，不再铺 mxg 位图 */
 		background-image:
-			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.12) 0%, transparent 45%),
-			linear-gradient(180deg, #151518 0%, #09090B 35%);
+			radial-gradient(circle at 50% 0%, rgba(124, 139, 164, 0.12) 0%, transparent 45%),
+			linear-gradient(180deg, #171616 0%, #0B0A0A 35%);
 		pointer-events: none;
 	}
 
@@ -122,7 +122,7 @@
 		flex-shrink: 0;
 		box-sizing: border-box;
 		padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-		background: rgba(16, 16, 19, 0.86);
+		background: rgba(18, 17, 17, 0.86);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -138,7 +138,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.07);
 		border-radius: 12px;
 		overflow: hidden;
-		background-color: #0D0D0F !important;
+		background-color: #0F0E0E !important;
 		background-image: none !important;
 	}
 
@@ -149,7 +149,7 @@
 		left: 3px;
 		width: calc(50% - 3px);
 		border-radius: 9px;
-		background: linear-gradient(180deg, #9BD8E4 0%, #70A0C2 100%);
+		background: linear-gradient(180deg, #9CA8BB 0%, #6E7F9B 100%);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.55),
 			0 3px 10px rgba(0, 0, 0, 0.4);
@@ -180,7 +180,7 @@
 	}
 
 	.tab-text-on {
-		color: #0F1114;
+		color: #0B1018;
 		font-weight: 800;
 	}
 

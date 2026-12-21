@@ -1,6 +1,6 @@
 const prodConfig = {
-  name: 'OROV',
-  pageTitle: 'OROV',
+  name: 'christmas',
+  pageTitle: 'christmas',
   logo: '/static/logo/logo.png',
   logo_icon: '/static/logo/logo.png',
 

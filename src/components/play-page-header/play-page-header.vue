@@ -8,7 +8,7 @@
 		<view class="header-row">
 			<!-- 独立落地页(solo)无处可返回:整钮去掉,标题贴左自然排,不留空占位 -->
 			<view v-if="!noBack" class="back-btn" @tap="$emit('back')">
-				<uni-icons type="left" size="18" color="#82E0F2"></uni-icons>
+				<uni-icons type="left" size="18" color="#8FA0BC"></uni-icons>
 			</view>
 			<view class="game-title-block">
 				<view class="game-title-row">
@@ -18,7 +18,7 @@
 			</view>
 			<slot name="right">
 				<view v-if="!noRecords" class="header-record-btn" @tap="$emit('records')">
-					<uni-icons type="calendar" size="15" color="#82E0F2"></uni-icons>
+					<uni-icons type="calendar" size="15" color="#8FA0BC"></uni-icons>
 					<text class="header-record-text">{{ recordLabel }}</text>
 				</view>
 			</slot>
@@ -90,9 +90,9 @@
 		flex-shrink: 0;
 		width: 68rpx;
 		height: 68rpx;
-		border: 1rpx solid rgba(63, 145, 204, 0.72);
+		border: 1rpx solid rgba(217, 42, 48, 0.72);
 		border-radius: 50%;
-		background: rgba(63, 145, 204, 0.12);
+		background: rgba(217, 42, 48, 0.12);
 		padding: 0;
 		margin: 0;
 	}
@@ -124,14 +124,14 @@
 
 	/* 倒计时/封盘状态色:换成亮琥珀/亮红,绿底与深色底上都够醒目(原橙红系在绿底上发闷) */
 	.game-name--countdown {
-		color: #0B81D5;
+		color: #A71015;
 		font-size: 28rpx;
 		font-weight: 950;
 		letter-spacing: 1rpx;
 	}
 
 	.game-name--urgent {
-		color: #ff4b7d;
+		color: #F2585E;
 		animation: countdownPulse 1s ease-in-out infinite;
 	}
 
@@ -153,7 +153,7 @@
 	}
 
 	.game-schedule--closed {
-		color: #ff4b7d;
+		color: #F2585E;
 		font-size: 20rpx;
 		font-weight: 850;
 	}
@@ -168,7 +168,7 @@
 	}
 
 	.header-record-text {
-		color: #82E0F2;
+		color: #8FA0BC;
 		font-size: 22rpx;
 		line-height: 1;
 		white-space: nowrap;

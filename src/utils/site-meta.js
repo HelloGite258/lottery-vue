@@ -1,6 +1,6 @@
 import siteConfig from '@/config/site.js'
 
-const DEFAULT_SITE_TITLE = 'OROV'
+const DEFAULT_SITE_TITLE = 'christmas'
 
 let titleObserver = null
 let installed = false

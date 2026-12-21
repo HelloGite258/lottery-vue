@@ -155,7 +155,7 @@
 		width: 56rpx;
 		height: 44rpx;
 		border-radius: 10rpx;
-		color: #10d65e;
+		color: #D2141A;
 	}
 
 	.home-notice-wrap.is-pc .notice-sound {
@@ -214,7 +214,7 @@
 	.home-notice-line {
 		flex-shrink: 0;
 		padding-right: 48px;
-		color: #9CD2DC;
+		color: #97A4B8;
 		font-size: 12px;
 		font-weight: 600;
 		line-height: 64rpx;

@@ -66,6 +66,9 @@ const stackChildren = [
   { path: 'change-login-pwd', name: 'ChangeLoginPwd', component: page('change-login-pwd/index'), meta: { hideTabbar: true } },
   { path: 'change-pay-pwd', name: 'ChangePayPwd', component: page('change-pay-pwd/index'), meta: { hideTabbar: true } },
   { path: 'go-game', name: 'GoGame', component: page('go-game/index'), meta: { hideTabbar: true } },
+  // 刮刮乐：独立页。选中的游戏（gameId / betAmount / rewardList）走 scratch-card-store，
+  // 不塞进 query —— rewardList 是整张奖品表，塞 URL 会很长且刷新时容易丢
+  { path: 'scratch-card', name: 'ScratchCard', component: page('scratch-card/index'), meta: { hideTabbar: true } },
   { path: 'activity/vip', name: 'ActivityVip', component: page('activity/detail/VipActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/sign-in', name: 'ActivitySignIn', component: page('activity/detail/SignInActiveDetail'), meta: { hideTabbar: true } },
   { path: 'activity/register-gift', name: 'ActivityRegisterGift', component: page('activity/detail/RegisterGiftActiveDetail'), meta: { hideTabbar: true } },

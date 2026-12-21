@@ -165,7 +165,7 @@
 		width: 100%;
 		height: var(--real-vh, 100lvh);
 		/* login.html body 同款深色光影（实际值由 theme.css !important 提供） */
-		background-color: #18191C;
+		background-color: #1B1919;
 		pointer-events: none;
 	}
 

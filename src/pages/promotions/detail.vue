@@ -42,7 +42,7 @@
 				<view v-if="detailUrl" class="action-area">
 					<view class="join-btn" @tap="handleOpen">
 						<text class="join-btn-text">{{ $t('promotions.joinNow') }}</text>
-						<uni-icons type="right" size="16" color="#0E141C"></uni-icons>
+						<uni-icons type="right" size="16" color="#0C131D"></uni-icons>
 					</view>
 					<text class="join-hint">{{ $t('promotions.joinHint') }}</text>
 				</view>
@@ -134,7 +134,7 @@
 
 <style>
 	page {
-		background: #080B14;
+		background: #090D13;
 	}
 </style>
 
@@ -160,21 +160,21 @@
 		position: relative;
 		min-height: 100vh;
 		min-height: var(--real-vh, 100lvh);
-		background: #080B14;
+		background: #090D13;
 		color: var(--th-tx-strong);
 		overflow: hidden;
 		/* 局部令牌：与首页一致（近黑底 + 灰白字，金色只做点缀） */
-		--th-bg: #080B14;
-		--th-bg-top: #131316;
+		--th-bg: #090D13;
+		--th-bg-top: #151414;
 		--th-bg-rgb: 10, 10, 11;
-		--th-panel-rgb: 21, 21, 24;
+		--th-panel-rgb: 23, 22, 22;
 		--th-tx-rgb: 232, 232, 235;
 		--th-tx: #E8E8EB;
 		--th-tx-strong: #F2F2F4;
-		--th-gold-rgb: 122, 172, 207;
-		--th-gold: #7AACCF;
-		--th-accent-rgb: 122, 172, 207;
-		--th-accent: #7AACCF;
+		--th-gold-rgb: 124, 139, 164;
+		--th-gold: #7C8BA4;
+		--th-accent-rgb: 124, 139, 164;
+		--th-accent: #7C8BA4;
 	}
 
 	.page-bg {
@@ -185,8 +185,8 @@
 		bottom: 0;
 		z-index: 0;
 		background:
-			radial-gradient(circle at 50% 0%, rgba(122, 172, 207, 0.07) 0%, transparent 42%),
-			linear-gradient(180deg, #131316 0%, #080B14 32%);
+			radial-gradient(circle at 50% 0%, rgba(124, 139, 164, 0.07) 0%, transparent 42%),
+			linear-gradient(180deg, #151414 0%, #090D13 32%);
 		pointer-events: none;
 	}
 
@@ -289,7 +289,7 @@
 		padding: 32rpx;
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 16px;
-		background: linear-gradient(180deg, #17171A 0%, #121214 100%);
+		background: linear-gradient(180deg, #191818 0%, #121214 100%);
 	}
 
 	.info-title-row {
@@ -311,12 +311,12 @@
 		flex-shrink: 0;
 		padding: 6rpx 14rpx;
 		border-radius: 999rpx;
-		background: rgba(122, 172, 207, 0.16);
+		background: rgba(124, 139, 164, 0.16);
 		margin-top: 4rpx;
 	}
 
 	.hot-chip-text {
-		color: #9DD5E1;
+		color: #9BA7BA;
 		font-size: 21rpx;
 		font-weight: 600;
 		letter-spacing: 0.5rpx;
@@ -353,7 +353,7 @@
 		width: 100%;
 		height: 96rpx;
 		border-radius: 14rpx;
-		background: linear-gradient(180deg, #8FD1DF 0%, #7AACCF 100%);
+		background: linear-gradient(180deg, #929FB4 0%, #7C8BA4 100%);
 	}
 
 	.join-btn:active {

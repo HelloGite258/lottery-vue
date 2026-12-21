@@ -5,7 +5,7 @@
 		<!-- 内嵌模式（solo 页右侧抽屉等）：宿主自带标题/关闭，不渲染整页大头部 -->
 		<view v-if="!embedded" class="rec-header">
 			<button class="rec-back" @tap="goBack">
-				<uni-icons type="left" size="20" color="#8DAEC5"></uni-icons>
+				<uni-icons type="left" size="20" color="#8190A8"></uni-icons>
 			</button>
 			<view class="rec-copy">
 				<text class="rec-title">{{ $t('account.betRecords') }}</text>
@@ -99,11 +99,11 @@
 		width: 100%;
 		height: calc(58px + env(safe-area-inset-top));
 		padding: env(safe-area-inset-top) 16px 0;
-		border-bottom: 1px solid rgba(120, 171, 207, 0.12);
-		background-color: #0B0B0D;
+		border-bottom: 1px solid rgba(122, 138, 164, 0.12);
+		background-color: #0D0C0C;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%);
+			radial-gradient(85% 35% at 50% 0%, rgba(122, 138, 164, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0D0C0C 100%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -121,7 +121,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: #8DAEC5;
+		color: #8190A8;
 	}
 
 	.rec-back:active {
@@ -138,7 +138,7 @@
 
 	.rec-title {
 		display: block;
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 17px;
 		font-weight: 700;
 		line-height: 1.15;
@@ -148,7 +148,7 @@
 	.rec-sub {
 		display: block;
 		overflow: hidden;
-		color: #76828B;
+		color: #867B7D;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1.2;

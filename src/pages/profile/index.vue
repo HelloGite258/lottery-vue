@@ -33,7 +33,7 @@
 					<view class="avatar-info">
 						<text class="avatar-name">{{ displayName }}</text>
 						<view class="locked-row">
-              <uni-icons type="locked" size="13" color="#5A656D"></uni-icons>
+              <uni-icons type="locked" size="13" color="#5F6268"></uni-icons>
 							<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 						</view>
 					</view>
@@ -48,7 +48,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-blue">
-									<uni-icons type="phone-filled" size="20" color="#718B9E"></uni-icons>
+									<uni-icons type="phone-filled" size="20" color="#7D8592"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.mobile') }}</text>
 							</view>
@@ -62,7 +62,7 @@
 								:disabled="true"
 							/>
 							<view class="locked-row">
-								<uni-icons type="locked" size="13" color="#5A656D"></uni-icons>
+								<uni-icons type="locked" size="13" color="#5F6268"></uni-icons>
 								<text class="locked-hint">{{ $t('profile.mobileLockedHint') }}</text>
 							</view>
 						</view>
@@ -73,7 +73,7 @@
 						<view class="form-field">
 							<view class="field-head">
 								<view class="field-icon is-gold">
-									<uni-icons type="email-filled" size="20" color="#718B9E"></uni-icons>
+									<uni-icons type="email-filled" size="20" color="#7D8592"></uni-icons>
 								</view>
 								<text class="field-name">{{ $t('profile.email') }}</text>
 							</view>
@@ -260,10 +260,10 @@
 			 */
 			coloredMark(item) {
 				const colorMap = {
-					facebook:  '#6ba4ff',
+					facebook:  '#889BBA',
 					instagram: '#f47aaa',
-					telegram:  '#62ccf0',
-					whatsapp:  '#4dda88'
+					telegram:  '#D0595D',
+					whatsapp:  '#DE494E'
 				}
 				const color = colorMap[item.tone] || '#ffffff'
 				const svg = item.mark
@@ -365,10 +365,10 @@
 	html .profile-page.profile-page .page-bg,
 	html[data-theme='light'] .profile-page.profile-page,
 	html[data-theme='light'] .profile-page.profile-page .page-bg {
-		background-color: #0B0B0D !important;
+		background-color: #0D0C0C !important;
 		background-image:
-			radial-gradient(85% 35% at 50% 0%, rgba(120, 171, 207, 0.06) 0%, transparent 100%),
-			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0B0B0D 100%) !important;
+			radial-gradient(85% 35% at 50% 0%, rgba(122, 138, 164, 0.06) 0%, transparent 100%),
+			radial-gradient(100% 70% at 50% 25%, #141516 0%, #0D0C0C 100%) !important;
 		background-repeat: no-repeat !important;
 		background-position: center center !important;
 		background-size: 100% 100% !important;
@@ -411,8 +411,8 @@
 		z-index: 0;
 		background-color: #0a0a0a;
 		background-image:
-			radial-gradient(ellipse at 50% 0%, rgba(63, 145, 204, 0.16), transparent 46%),
-			radial-gradient(ellipse at 100% 100%, rgba(63, 145, 204, 0.08), transparent 38%);
+			radial-gradient(ellipse at 50% 0%, rgba(217, 42, 48, 0.16), transparent 46%),
+			radial-gradient(ellipse at 100% 100%, rgba(217, 42, 48, 0.08), transparent 38%);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 100% 100%;
@@ -688,10 +688,10 @@
 
 	.is-blue      { background: rgba(var(--th-blue-rgb), 0.16); color: var(--th-blue); }
 	.is-gold      { background: rgba(var(--th-amber-rgb), 0.16);  color: var(--th-gold); }
-	.is-facebook  { background: rgba(24, 119, 242, 0.18);  color: #6ba4ff; }
-	.is-instagram { background: rgba(225, 48, 108, 0.16);  color: #f47aaa; }
-	.is-telegram  { background: rgba(38, 166, 222, 0.18);  color: #62ccf0; }
-	.is-whatsapp  { background: rgba(37, 211, 102, 0.16);  color: #4dda88; }
+	.is-facebook  { background: rgba(205, 20, 26, 0.18);  color: #889BBA; }
+	.is-instagram { background: rgba(230, 43, 49, 0.16);  color: #f47aaa; }
+	.is-telegram  { background: rgba(201, 19, 25, 0.18);  color: #D0595D; }
+	.is-whatsapp  { background: rgba(216, 32, 38, 0.16);  color: #DE494E; }
 
 	/* ── 保存按钮 ─────────────────────────────── */
 

@@ -1,7 +1,7 @@
 <template>
   <!-- 电脑端外层：两侧铺背景，中间手机比例 iframe（对齐 brazil-f-f） -->
   <div v-if="isPcShell" class="div-iframe">
-    <iframe class="iframe1" :src="iframeSrc" title="OROV"></iframe>
+    <iframe class="iframe1" :src="iframeSrc" :title="siteName"></iframe>
   </div>
   <div v-else class="route">
     <RouterView />
@@ -14,9 +14,11 @@
 import { RouterView } from 'vue-router'
 import { isPcIframeShell, buildPcIframeSrc } from '@/utils/pc-shell.js'
 import GlobalLoading from '@/components/global-loading/global-loading.vue'
+import siteConfig from '@/config/site.js'
 
 const isPcShell = isPcIframeShell()
 const iframeSrc = isPcShell ? buildPcIframeSrc() : ''
+const siteName = siteConfig.name || 'christmas'
 
 // iframe 已经拷走带 loginToken 的地址。外层地址栏去掉票据，登录只在 iframe 里做一次。
 if (isPcShell) {

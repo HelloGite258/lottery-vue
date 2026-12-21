@@ -120,11 +120,11 @@
 		box-sizing: border-box;
 		height: 52px;
 		padding: 0 12px;
-		border-bottom: 1px solid rgba(120, 171, 207, 0.2);
+		border-bottom: 1px solid rgba(122, 138, 164, 0.2);
 		/* 与首页顶栏 / 页面底色同一套：纯黑打底，只在左侧留一丝金色反光，
-		   不再用原来的棕色渐变（#161A20→#101014，偏脏且和顶栏不衔接） */
-		background-color: #0B0B0D;
-		background-image: linear-gradient(100deg, rgba(77, 149, 200, 0.05) 0%, rgba(77, 149, 200, 0) 44%);
+		   不再用原来的棕色渐变（#111925→#131111，偏脏且和顶栏不衔接） */
+		background-color: #0D0C0C;
+		background-image: linear-gradient(100deg, rgba(205, 31, 37, 0.05) 0%, rgba(205, 31, 37, 0) 44%);
 	}
 
 	.pib-main {
@@ -142,17 +142,17 @@
 		justify-content: center;
 		width: 34px;
 		height: 34px;
-		border: 1px solid rgba(77, 149, 200, 0.3);
+		border: 1px solid rgba(205, 31, 37, 0.3);
 		border-radius: 10px;
-		background: linear-gradient(180deg, rgba(77, 149, 200, 0.16) 0%, rgba(77, 149, 200, 0.06) 100%);
-		box-shadow: inset 0 1px 0 rgba(173, 240, 253, 0.12);
+		background: linear-gradient(180deg, rgba(205, 31, 37, 0.16) 0%, rgba(205, 31, 37, 0.06) 100%);
+		box-shadow: inset 0 1px 0 rgba(231, 198, 114, 0.12);
 	}
 
 	.pib-icon-svg {
 		width: 18px;
 		height: 18px;
 		fill: none;
-		stroke: #79D4E7;
+		stroke: #8496B3;
 		stroke-width: 1.9;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -168,7 +168,7 @@
 	}
 
 	.pib-title {
-		color: #CAEBF1;
+		color: #D9CDB9;
 		font-size: 13px;
 		font-weight: 800;
 		line-height: 1.2;
@@ -177,7 +177,7 @@
 
 	.pib-sub {
 		overflow: hidden;
-		color: #8C9BA6;
+		color: #9197A2;
 		font-size: 11px;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -185,7 +185,7 @@
 	}
 
 	.pib-sub.is-hint {
-		color: #78D2E5;
+		color: #8294B2;
 		font-weight: 700;
 	}
 
@@ -198,10 +198,10 @@
 		margin-left: 8px;
 		padding: 0 13px;
 		border-radius: 99px;
-		background: linear-gradient(180deg, #73D5E9 0%, #4C98CF 52%, #337AAC 100%);
+		background: linear-gradient(180deg, #8194B2 0%, #BD363B 52%, #A0161B 100%);
 		box-shadow:
-			inset 0 1px 0 rgba(193, 243, 253, 0.5),
-			0 4px 12px rgba(76, 152, 207, 0.22);
+			inset 0 1px 0 rgba(234, 204, 130, 0.5),
+			0 4px 12px rgba(189, 54, 59, 0.22);
 	}
 
 	.pib-cta:active {
@@ -209,7 +209,7 @@
 	}
 
 	.pib-cta-text {
-		color: #0D1014;
+		color: #0B0F16;
 		font-size: 12px;
 		font-weight: 800;
 		line-height: 1;
@@ -249,7 +249,7 @@
 		width: 11px;
 		height: 11px;
 		fill: none;
-		stroke: rgba(180, 214, 221, 0.5);
+		stroke: rgba(232, 214, 168, 0.5);
 		stroke-width: 2;
 		stroke-linecap: round;
 	}

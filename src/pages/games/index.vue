@@ -82,7 +82,7 @@
 	// 彩票类站点（TRIS / CHISPAZO / 赛车 / 10 球）已全部下线，注册表只剩空表：
 	// 后台若仍返回这些 produkCode，下面的 RETIRED 会直接过滤掉，不再生成死链卡片
 	const CARD_ART = {}
-	const GENERIC_CARD_GRADIENT = 'linear-gradient(135deg, #3b2f7a 0%, #1e5b8f 100%)'
+	const GENERIC_CARD_GRADIENT = 'linear-gradient(135deg, #1D3864 0%, #18396D 100%)'
 	import { navigateToWithProgress, redirectTabWithProgress } from '@/utils/route-progress.js'
 import { openRecharge } from '@/utils/recharge-sheet.js'
 
@@ -129,7 +129,7 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 						raw: p,
 						bg: art.bg || '',
 						gradient: GENERIC_CARD_GRADIENT,
-						accent: art.accent || '#2f7d5a',
+						accent: art.accent || '#812B2D',
 						playColor: art.playColor || '',
 						// 主标题:后台配置的站点名优先(后台可随时改),i18n 只兜底;副标:注册表有 tagKey 就用固定文案,
 						// 没有的站点才显示接口 intervalSeconds 推出的"Cada N min"
@@ -328,7 +328,7 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 		z-index: 2;
 	}
 	/* TRIS 卡左侧强调条：原内联 background:#a6e23c，提取到 class 统一冰蓝 */
-	.card-accent.tris-accent { background: #57D6FF; }
+	.card-accent.tris-accent { background: #E54147; }
 
 	.card-copy {
 		display: flex;
@@ -355,7 +355,7 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 
 	/* ── TRIS 卡:深绿横幅(白字可读),布局同艺术卡 ── */
 	.game-card.tris {
-		background: linear-gradient(105deg, #0a5c33 0%, #12854a 48%, #2aa562 100%);
+		background: linear-gradient(105deg, #142C52 0%, #1B407C 48%, #AD2227 100%);
 	}
 
 	/* TRIS logo 当背景底图:占位同原水印(右侧偏出血 + 微旋转),JUGAR 浮在其上层 */
@@ -371,8 +371,8 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 	}
 
 	.tris-play {
-		border-color: #17903f;
-		color: #0e7a33;
+		border-color: #980F14;
+		color: #183A70;
 	}
 
 	/* ── 艺术横幅卡(飞机/赛车/数字球):整卡背景图 + 左暗渐变保文字可读 ── */
@@ -386,7 +386,7 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 	.card-shade {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(90deg, rgba(6, 14, 34, 0.62) 0%, rgba(6, 14, 34, 0.28) 42%, rgba(6, 14, 34, 0) 68%);
+		background: linear-gradient(90deg, rgba(11, 18, 29, 0.62) 0%, rgba(11, 18, 29, 0.28) 42%, rgba(11, 18, 29, 0) 68%);
 	}
 
 	.art-body {
@@ -418,8 +418,8 @@ import { openRecharge } from '@/utils/recharge-sheet.js'
 	}
 
 	.art-play {
-		border-color: #1668c9;
-		color: #1257a8;
+		border-color: #A61015;
+		color: #1A3E77;
 	}
 
 	/* 即将上线:玻璃感胶囊,替代 JUGAR */

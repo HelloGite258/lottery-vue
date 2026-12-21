@@ -399,11 +399,11 @@
 				return PASSWORD_MAX_LENGTH
 			},
 			siteName() {
-				return siteConfig.name || 'OROV'
+				return siteConfig.name || 'christmas'
 			},
 			brandTitle() {
-				// login.html 品牌标记就是站点名本身（OROV），不再自动补 .MX
-				return String(this.siteName || 'OROV').trim().toUpperCase()
+				// login.html 品牌标记就是站点名本身，不再自动补 .MX
+				return String(this.siteName || 'christmas').trim().toUpperCase()
 			},
 			isLogin() {
 				return this.currentMode === 'login'
@@ -513,7 +513,7 @@
 		},
 		methods: {
 			withSiteName(sections) {
-				const brandName = String(siteConfig.name || 'OROV')
+				const brandName = String(siteConfig.name || 'christmas')
 				return sections.map((section) => ({
 					...section,
 					title: replaceBrandName(section.title, brandName),
@@ -742,7 +742,7 @@
 		-webkit-overflow-scrolling: touch;
 		/* 背景模糊只在这一层做一次：卡片自身保持半透明即可透出磨砂底，
 		   避免「页面 + 卡片」两层 backdrop-filter 叠在 iOS 上合成黑屏 */
-		background: rgba(4, 4, 6, 0.30);
+		background: rgba(5, 5, 5, 0.30);
 		backdrop-filter: blur(24px) saturate(135%);
 		-webkit-backdrop-filter: blur(24px) saturate(135%);
 		animation: authLayerFade 220ms ease both;
@@ -776,22 +776,22 @@
 		border-style: solid !important;
 		border-width: 1px 1px 0 1px !important;
 		/* 半透明磨砂：透出遮罩模糊后的页面光影，金色描边点亮轮廓（对齐首页卡片语言） */
-		border-color: rgba(63, 145, 204, 0.30) !important;
+		border-color: rgba(217, 42, 48, 0.30) !important;
 		border-radius: calc(52 * var(--u-rpx)) calc(52 * var(--u-rpx)) 0 0 !important;
 		border-image: none !important;
 		/* 顶部透、底部实：上缘透出被模糊的页面光影（玻璃感），
 		   内容密集的下半段保持足够不透明度保证可读性 */
 		background-color: transparent !important;
 		background-image:
-			radial-gradient(120% 58% at 50% -12%, rgba(63, 145, 204, 0.085) 0%, rgba(63, 145, 204, 0) 60%),
-			linear-gradient(180deg, rgba(24, 24, 28, 0.50) 0%, rgba(8, 8, 10, 0.76) 55%, rgba(5, 5, 7, 0.88) 100%) !important;
+			radial-gradient(120% 58% at 50% -12%, rgba(217, 42, 48, 0.085) 0%, rgba(217, 42, 48, 0) 60%),
+			linear-gradient(180deg, rgba(27, 25, 25, 0.50) 0%, rgba(10, 9, 9, 0.76) 55%, rgba(7, 6, 6, 0.88) 100%) !important;
 		/* 模糊在 .auth-layer 上做了一层，这里不再叠 backdrop-filter（iOS 双层会黑屏） */
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		box-shadow:
 			0 -24px 60px rgba(0, 0, 0, 0.5),
 			inset 0 1px 0 rgba(255, 255, 255, 0.14),
-			inset 0 0 0 1px rgba(63, 145, 204, 0.05) !important;
+			inset 0 0 0 1px rgba(217, 42, 48, 0.05) !important;
 		animation: authSheetUp 280ms cubic-bezier(0.2, 0.82, 0.25, 1) both;
 	}
 
@@ -867,12 +867,12 @@
 	}
 
 	.auth-brand-name {
-		color: #D5F7FE;
+		color: #E3D9C7;
 		font-size: calc(72 * var(--u-rpx));
 		font-weight: 900;
 		letter-spacing: calc(2 * var(--u-rpx));
 		line-height: 1.05;
-		text-shadow: 0 0 calc(24 * var(--u-rpx)) rgba(63, 145, 204, 0.28);
+		text-shadow: 0 0 calc(24 * var(--u-rpx)) rgba(217, 42, 48, 0.28);
 		background-image: none;
 		-webkit-background-clip: initial;
 		background-clip: initial;
@@ -894,7 +894,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: calc(12 * var(--u-rpx));
 		background: rgba(255, 255, 255, 0.07);
-		color: #ABD8E0;
+		color: #A5AEBD;
 		font-size: calc(20 * var(--u-rpx));
 		font-weight: 700;
 		letter-spacing: calc(2 * var(--u-rpx));
@@ -1094,7 +1094,7 @@
 	.auth-dialog .ci-native:-webkit-autofill:hover,
 	.auth-dialog .ci-native:-webkit-autofill:focus,
 	.auth-dialog .ci-native:-webkit-autofill:active {
-		-webkit-box-shadow: 0 0 0 1000px rgba(36, 37, 42, 1) inset !important;
+		-webkit-box-shadow: 0 0 0 1000px rgba(41, 37, 38, 1) inset !important;
 		-webkit-text-fill-color: #F5F6F8 !important;
 		caret-color: #F5F6F8;
 		transition: background-color 99999s ease-in-out 0s;
@@ -1297,7 +1297,7 @@
 		border-image: none !important;
 		background: linear-gradient(180deg, #FFFFFF 0%, #E6E8EC 100%) !important;
 		background-image: linear-gradient(180deg, #FFFFFF 0%, #E6E8EC 100%) !important;
-		color: #16171A !important;
+		color: #191717 !important;
 		font-size: calc(30 * var(--u-rpx));
 		font-weight: 700;
 		letter-spacing: calc(0.4 * var(--u-rpx));
@@ -1337,7 +1337,7 @@
 	}
 
 	.auth-switch-link {
-		color: #67E2FB;
+		color: #8196B8;
 		font-size: calc(24 * var(--u-rpx));
 		font-weight: 700;
 		line-height: 1.4;
@@ -1358,8 +1358,8 @@
 		width: calc(12 * var(--u-rpx));
 		height: calc(12 * var(--u-rpx));
 		border-radius: 50%;
-		background: rgba(104, 216, 152, 0.85);
-		box-shadow: 0 0 calc(12 * var(--u-rpx)) rgba(104, 216, 152, 0.45);
+		background: rgba(135, 154, 185, 0.85);
+		box-shadow: 0 0 calc(12 * var(--u-rpx)) rgba(135, 154, 185, 0.45);
 	}
 
 	.auth-secure-text {
@@ -1375,8 +1375,8 @@
 		margin-left: calc(10 * var(--u-rpx));
 		padding: calc(2 * var(--u-rpx)) calc(10 * var(--u-rpx));
 		border-radius: calc(8 * var(--u-rpx));
-		background: #ABD8E0;
-		color: #1A1B1E;
+		background: #A5AEBD;
+		color: #1D1B1B;
 		font-size: calc(22 * var(--u-rpx));
 		font-weight: 700;
 		line-height: 1.35;
@@ -1420,8 +1420,8 @@
 	.agree-check-icon {
 		width: calc(14 * var(--u-rpx));
 		height: calc(8 * var(--u-rpx));
-		border-left: calc(3 * var(--u-rpx)) solid #16171A;
-		border-bottom: calc(3 * var(--u-rpx)) solid #16171A;
+		border-left: calc(3 * var(--u-rpx)) solid #191717;
+		border-bottom: calc(3 * var(--u-rpx)) solid #191717;
 		transform: rotate(-45deg) translate(calc(1 * var(--u-rpx)), calc(-2 * var(--u-rpx)));
 	}
 
@@ -1500,13 +1500,13 @@
 		/* 与登录卡同一套玻璃皮肤：半透明磨砂面 + 香槟金描边，去掉  图片花边。
 		   原来 24rpx 的 border 兼作内缩，改用等量 padding 保持内容位置不变 */
 		padding: calc(24 * var(--u-rpx));
-		border: 1px solid rgba(63, 145, 204, 0.30);
+		border: 1px solid rgba(217, 42, 48, 0.30);
 		border-top-left-radius: 20px;
 		border-top-right-radius: 20px;
 		background-color: transparent;
 		background-image:
-			radial-gradient(120% 58% at 50% -12%, rgba(63, 145, 204, 0.085) 0%, rgba(63, 145, 204, 0) 60%),
-			linear-gradient(180deg, rgba(22, 22, 26, 0.72) 0%, rgba(7, 7, 9, 0.90) 60%, rgba(4, 4, 6, 0.95) 100%);
+			radial-gradient(120% 58% at 50% -12%, rgba(217, 42, 48, 0.085) 0%, rgba(217, 42, 48, 0) 60%),
+			linear-gradient(180deg, rgba(25, 23, 23, 0.72) 0%, rgba(9, 8, 8, 0.90) 60%, rgba(5, 5, 5, 0.95) 100%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -24px 60px rgba(0, 0, 0, 0.5);
 	}
 

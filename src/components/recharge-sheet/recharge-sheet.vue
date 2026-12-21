@@ -97,7 +97,7 @@
 		display: flex;
 		flex-direction: column;
 		border-radius: 22px 22px 0 0;
-		background: #131316;
+		background: #151414;
 		box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.6);
 		/* 注意：不能用 fill-mode both —— 终态 transform 会一直留着，
 		   把面板里 position:fixed 的支付弹层变成相对面板定位（被裁在面板里） */

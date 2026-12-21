@@ -64,9 +64,9 @@
 							</view>
 							<view class="mk-tool">
 								<svg class="mk-tool-svg mk-tool-dots" viewBox="0 0 24 24" aria-hidden="true">
-									<circle cx="6" cy="12" r="1.55" fill="#76828B"></circle>
-									<circle cx="12" cy="12" r="1.55" fill="#76828B"></circle>
-									<circle cx="18" cy="12" r="1.55" fill="#76828B"></circle>
+									<circle cx="6" cy="12" r="1.55" fill="#867B7D"></circle>
+									<circle cx="12" cy="12" r="1.55" fill="#867B7D"></circle>
+									<circle cx="18" cy="12" r="1.55" fill="#867B7D"></circle>
 								</svg>
 							</view>
 						</view>
@@ -257,7 +257,7 @@
 		},
 		computed: {
 			siteName() {
-				return siteConfig.name || 'OROV'
+				return siteConfig.name || 'christmas'
 			},
 			siteLogo() {
 				return siteConfig.logo || siteConfig.logo_icon
@@ -354,7 +354,7 @@
 		justify-content: center;
 		box-sizing: border-box;
 		padding: 18px;
-		background: rgba(6, 6, 8, 0.78);
+		background: rgba(8, 7, 7, 0.78);
 		animation: pisMaskIn 180ms ease both;
 	}
 
@@ -366,10 +366,10 @@
 		overflow-y: auto;
 		box-sizing: border-box;
 		padding: 20px 16px 16px;
-		border: 1px solid rgba(120, 171, 207, 0.18);
+		border: 1px solid rgba(122, 138, 164, 0.18);
 		border-radius: 20px;
 		background-color: #141416;
-		background-image: radial-gradient(120% 90% at 50% 0%, #181B1F 0%, #141416 58%);
+		background-image: radial-gradient(120% 90% at 50% 0%, #1D1A1A 0%, #141416 58%);
 		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 		animation: pisPanelIn 220ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
 	}
@@ -396,7 +396,7 @@
 		width: 13px;
 		height: 13px;
 		fill: none;
-		stroke: rgba(219, 232, 235, 0.8);
+		stroke: rgba(219, 210, 194, 0.8);
 		stroke-width: 2;
 		stroke-linecap: round;
 	}
@@ -405,7 +405,7 @@
 		display: block;
 		padding: 0 34px;
 		box-sizing: border-box;
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 15px;
 		font-weight: 800;
 		line-height: 1.35;
@@ -415,7 +415,7 @@
 	.pis-step-label {
 		display: block;
 		margin-top: 6px;
-		color: #4F85AB;
+		color: #53637E;
 		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: 0.2px;
@@ -429,7 +429,7 @@
 		box-sizing: border-box;
 		border: 1px solid rgba(255, 255, 255, 0.05);
 		border-radius: 14px;
-		background: #0E0E10;
+		background: #0F0E0F;
 	}
 
 	.mk-safari {
@@ -462,13 +462,13 @@
 		width: 11px;
 		height: 11px;
 		fill: none;
-		stroke: rgba(201, 227, 232, 0.5);
+		stroke: rgba(216, 201, 176, 0.5);
 		stroke-width: 1.6;
 		stroke-linejoin: round;
 	}
 
 	.mk-url-text {
-		color: #76828B;
+		color: #867B7D;
 		font-size: 10.5px;
 		line-height: 1;
 		max-width: 150px;
@@ -488,7 +488,7 @@
 		width: 3px;
 		height: 3px;
 		border-radius: 50%;
-		background: rgba(201, 227, 232, 0.55);
+		background: rgba(216, 201, 176, 0.55);
 	}
 
 	.mk-install-badge {
@@ -499,15 +499,15 @@
 		width: 22px;
 		height: 22px;
 		border-radius: 7px;
-		border: 1px solid rgba(77, 149, 200, 0.5);
-		background: rgba(77, 149, 200, 0.14);
+		border: 1px solid rgba(205, 31, 37, 0.5);
+		background: rgba(205, 31, 37, 0.14);
 	}
 
 	.mk-install-svg {
 		width: 13px;
 		height: 13px;
 		fill: none;
-		stroke: #78D2E5;
+		stroke: #8294B2;
 		stroke-width: 1.8;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -543,7 +543,7 @@
 	}
 
 	.mk-app-name {
-		color: #C9E3E8;
+		color: #D8C9B0;
 		font-size: 10.5px;
 		font-weight: 600;
 		line-height: 1;
@@ -579,7 +579,7 @@
 		width: 22px;
 		height: 22px;
 		fill: none;
-		stroke: #76828B;
+		stroke: #867B7D;
 		stroke-width: 1.7;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -591,13 +591,13 @@
 	}
 
 	.mk-tool.is-hot {
-		border: 1.5px solid rgba(77, 149, 200, 0.7);
-		background: rgba(77, 149, 200, 0.16);
-		box-shadow: 0 0 0 4px rgba(77, 149, 200, 0.09), 0 6px 14px rgba(0, 0, 0, 0.35);
+		border: 1.5px solid rgba(205, 31, 37, 0.7);
+		background: rgba(205, 31, 37, 0.16);
+		box-shadow: 0 0 0 4px rgba(205, 31, 37, 0.09), 0 6px 14px rgba(0, 0, 0, 0.35);
 	}
 
 	.mk-tool.is-hot .mk-tool-svg {
-		stroke: #78D2E5;
+		stroke: #8294B2;
 		stroke-width: 1.9;
 	}
 
@@ -636,16 +636,16 @@
 	}
 
 	.mk-launch-tile.is-hot {
-		border-color: rgba(77, 149, 200, 0.55);
-		background: rgba(77, 149, 200, 0.14);
-		box-shadow: 0 6px 16px rgba(77, 149, 200, 0.14);
+		border-color: rgba(205, 31, 37, 0.55);
+		background: rgba(205, 31, 37, 0.14);
+		box-shadow: 0 6px 16px rgba(205, 31, 37, 0.14);
 	}
 
 	.mk-launch-svg {
 		width: 19px;
 		height: 19px;
 		fill: none;
-		stroke: rgba(201, 227, 232, 0.42);
+		stroke: rgba(216, 201, 176, 0.42);
 		stroke-width: 1.6;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -669,15 +669,15 @@
 		width: 16px;
 		height: 16px;
 		border-radius: 50%;
-		background: linear-gradient(135deg, #5BA4D8, #357CAE);
-		box-shadow: 0 0 0 2px #0E0E10;
+		background: linear-gradient(135deg, #C94146, #A3181D);
+		box-shadow: 0 0 0 2px #0F0E0F;
 	}
 
 	.mk-launch-check {
 		width: 9px;
 		height: 9px;
 		fill: none;
-		stroke: #0D1014;
+		stroke: #0B0F16;
 		stroke-width: 3;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -703,8 +703,8 @@
 	}
 
 	.mk-menu-row.is-hot {
-		border: 1px solid rgba(77, 149, 200, 0.42);
-		background: rgba(77, 149, 200, 0.1);
+		border: 1px solid rgba(205, 31, 37, 0.42);
+		background: rgba(205, 31, 37, 0.1);
 	}
 
 	.mk-menu-sq {
@@ -728,7 +728,7 @@
 		width: 22px;
 		height: 22px;
 		border-radius: 6px;
-		border: 1.5px solid rgba(77, 149, 200, 0.66);
+		border: 1.5px solid rgba(205, 31, 37, 0.66);
 		box-sizing: border-box;
 	}
 
@@ -736,13 +736,13 @@
 		width: 13px;
 		height: 13px;
 		fill: none;
-		stroke: #78D2E5;
+		stroke: #8294B2;
 		stroke-width: 2;
 		stroke-linecap: round;
 	}
 
 	.mk-menu-text {
-		color: #C9E3E8;
+		color: #D8C9B0;
 		font-size: 11.5px;
 		font-weight: 600;
 		line-height: 1;
@@ -767,7 +767,7 @@
 	}
 
 	.mk-sheet-name {
-		color: #C9E3E8;
+		color: #D8C9B0;
 		font-size: 11.5px;
 		font-weight: 600;
 		line-height: 1;
@@ -794,9 +794,9 @@
 		height: 42px;
 		padding: 0 11px;
 		border-radius: 11px;
-		border: 1.5px solid rgba(77, 149, 200, 0.62);
-		background: rgba(77, 149, 200, 0.13);
-		box-shadow: 0 4px 12px rgba(77, 149, 200, 0.08);
+		border: 1.5px solid rgba(205, 31, 37, 0.62);
+		background: rgba(205, 31, 37, 0.13);
+		box-shadow: 0 4px 12px rgba(205, 31, 37, 0.08);
 	}
 
 	.mk-sheet-more {
@@ -826,7 +826,7 @@
 	}
 
 	.mk-confirm-title {
-		color: #C9E3E8;
+		color: #D8C9B0;
 		font-size: 11px;
 		font-weight: 600;
 		line-height: 1;
@@ -835,11 +835,11 @@
 	.mk-confirm-action {
 		padding: 5px 10px;
 		border-radius: 8px;
-		color: #0D1014;
+		color: #0B0F16;
 		font-size: 11.5px;
 		font-weight: 800;
 		line-height: 1;
-		background: linear-gradient(135deg, #5BA4D8, #357CAE);
+		background: linear-gradient(135deg, #C94146, #A3181D);
 	}
 
 	.mk-confirm-body {
@@ -860,7 +860,7 @@
 	}
 
 	.mk-confirm-text {
-		color: #9AAAB5;
+		color: #9FA5B0;
 		font-size: 11px;
 		line-height: 1;
 	}
@@ -870,7 +870,7 @@
 		width: 32px;
 		height: 19px;
 		border-radius: 99px;
-		background: linear-gradient(135deg, #5BA4D8, #357CAE);
+		background: linear-gradient(135deg, #C94146, #A3181D);
 	}
 
 	.mk-switch-knob {
@@ -880,13 +880,13 @@
 		width: 15px;
 		height: 15px;
 		border-radius: 50%;
-		background: #DEF9FE;
+		background: #E6DDCD;
 	}
 
 	.pis-step-title {
 		display: block;
 		margin-top: 14px;
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 14.5px;
 		font-weight: 800;
 		line-height: 1.35;
@@ -897,7 +897,7 @@
 		display: block;
 		margin-top: 6px;
 		padding: 0 4px;
-		color: #839099;
+		color: #898D93;
 		font-size: 12px;
 		line-height: 1.6;
 		text-align: center;
@@ -922,14 +922,14 @@
 	.pis-dot.is-active {
 		width: 14px;
 		border-radius: 3px;
-		background: #4D95C8;
+		background: #CD1F25;
 	}
 
 	.pis-note {
 		display: block;
 		margin-top: 12px;
 		padding: 0 2px;
-		color: #67747D;
+		color: #6D7177;
 		font-size: 11px;
 		line-height: 1.65;
 		text-align: center;
@@ -963,13 +963,13 @@
 	.pis-btn.is-primary {
 		flex: 1;
 		min-width: 0;
-		background: linear-gradient(135deg, #5BA4D8 0%, #357CAE 100%);
-		box-shadow: 0 10px 24px rgba(91, 164, 216, 0.18);
-		color: #0C0E12;
+		background: linear-gradient(135deg, #C94146 0%, #A3181D 100%);
+		box-shadow: 0 10px 24px rgba(201, 65, 70, 0.18);
+		color: #0B0E12;
 	}
 
 	.pis-btn.is-primary text {
-		color: #0C0E12;
+		color: #0B0E12;
 	}
 
 	.pis-btn.is-ghost {
@@ -979,7 +979,7 @@
 	}
 
 	.pis-btn.is-ghost text {
-		color: #9FBEC4;
+		color: #8F9AAB;
 	}
 
 	.pis-btn.is-full {
@@ -999,8 +999,8 @@
 		margin-top: 16px;
 		padding: 18px 14px;
 		border-radius: 14px;
-		border: 1px solid rgba(77, 149, 200, 0.24);
-		background: rgba(77, 149, 200, 0.08);
+		border: 1px solid rgba(205, 31, 37, 0.24);
+		background: rgba(205, 31, 37, 0.08);
 	}
 
 	.pis-blocked-icon {
@@ -1010,20 +1010,20 @@
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		background: rgba(77, 149, 200, 0.14);
+		background: rgba(205, 31, 37, 0.14);
 	}
 
 	.pis-blocked-svg {
 		width: 20px;
 		height: 20px;
 		fill: none;
-		stroke: #78D2E5;
+		stroke: #8294B2;
 		stroke-width: 1.8;
 		stroke-linecap: round;
 	}
 
 	.pis-blocked-text {
-		color: #A3BEC4;
+		color: #929CAC;
 		font-size: 12.5px;
 		line-height: 1.6;
 		text-align: center;

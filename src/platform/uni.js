@@ -476,7 +476,7 @@ function showActionSheet(options = {}) {
 	// 同一时刻只保留一个选择层，避免连点叠加
 	if (actionSheetClose) actionSheetClose()
 
-	const itemColor = options.itemColor || '#CFE9EE'
+	const itemColor = options.itemColor || '#D7CEBD'
 	const cancelText = options.cancelText || 'Cancel'
 
 	const mask = document.createElement('div')
@@ -486,7 +486,7 @@ function showActionSheet(options = {}) {
 	panel.style.cssText = 'padding:0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);'
 
 	const sheet = document.createElement('div')
-	sheet.style.cssText = 'overflow:hidden;border-radius:16px;background-color:#17171A;background-image:radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #17171A 100%);box-shadow:0 12px 32px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.08);'
+	sheet.style.cssText = 'overflow:hidden;border-radius:16px;background-color:#191818;background-image:radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #191818 100%);box-shadow:0 12px 32px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.08);'
 
 	const listBox = document.createElement('div')
 	listBox.style.cssText = 'max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;'
@@ -505,7 +505,7 @@ function showActionSheet(options = {}) {
 	const cancel = document.createElement('button')
 	cancel.type = 'button'
 	cancel.textContent = cancelText
-	cancel.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:15px 18px;border:0;border-radius:16px;background-color:#202024;color:#CFE9EE;font-size:15px;line-height:1.35;cursor:pointer;-webkit-appearance:none;'
+	cancel.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:15px 18px;border:0;border-radius:16px;background-color:#202024;color:#D7CEBD;font-size:15px;line-height:1.35;cursor:pointer;-webkit-appearance:none;'
 	cancel.addEventListener('click', (event) => {
 		event.stopPropagation()
 		finish(false)

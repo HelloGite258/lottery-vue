@@ -43,7 +43,7 @@ function ensureDomToastStyle() {
 			pointer-events: none;
 			transform: translateZ(0);
 		}
-		/* 全局午夜蓝：实心磨砂面 #131C2E + 冰蓝描边，不用 backdrop-filter */
+		/* 全局午夜蓝：实心磨砂面 #0F1C32 + 冰蓝描边，不用 backdrop-filter */
 		.app-global-toast-box {
 			position: relative;
 			display: flex;
@@ -52,12 +52,12 @@ function ensureDomToastStyle() {
 			max-width: 82vw;
 			min-height: 40px;
 			padding: 9px 15px 9px 13px;
-			border: 1px solid rgba(120, 171, 207, 0.22);
+			border: 1px solid rgba(122, 138, 164, 0.22);
 			border-radius: 14px;
-			background-color: #131C2E;
-			background-image: radial-gradient(130% 130% at 15% 10%, #1E2C47 0%, #131C2E 100%);
+			background-color: #0F1C32;
+			background-image: radial-gradient(130% 130% at 15% 10%, #182C4D 0%, #0F1C32 100%);
 			box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.45);
-			color: #CFE9EE;
+			color: #D7CEBD;
 			overflow: hidden;
 			animation: appToastIn 260ms cubic-bezier(0.21,1.02,0.73,1) both;
 		}
@@ -69,13 +69,13 @@ function ensureDomToastStyle() {
 			bottom: 9px;
 			width: 3px;
 			border-radius: 0 3px 3px 0;
-			background: linear-gradient(180deg, #5F87A4, rgba(95, 135, 164, 0.35));
+			background: linear-gradient(180deg, #5B697F, rgba(91, 105, 127, 0.35));
 		}
 		.app-global-toast-box.is-success::before {
-			background: linear-gradient(180deg, #82DDEF, #5F87A4);
+			background: linear-gradient(180deg, #8D9FBB, #5B697F);
 		}
 		.app-global-toast-box.is-error::before {
-			background: linear-gradient(180deg, #E88A8A, rgba(200, 90, 90, 0.45));
+			background: linear-gradient(180deg, #DB9799, rgba(203, 87, 91, 0.45));
 		}
 		.app-global-toast-box.is-leaving { animation: appToastOut 220ms ease-in both; }
 		.app-global-toast-icon {
@@ -86,19 +86,19 @@ function ensureDomToastStyle() {
 			height: 21px;
 			flex: 0 0 21px;
 			border-radius: 50%;
-			background: rgba(162, 201, 209, 0.12);
-			color: #A2C9D1;
+			background: rgba(148, 161, 182, 0.12);
+			color: #94A1B6;
 			font-size: 12px;
 			font-weight: 800;
 			line-height: 1;
 		}
 		.app-global-toast-box.is-success .app-global-toast-icon {
-			background: rgba(112, 178, 226, 0.14);
-			color: #82DDEF;
+			background: rgba(197, 100, 103, 0.14);
+			color: #8D9FBB;
 		}
 		.app-global-toast-box.is-error .app-global-toast-icon {
-			background: rgba(232, 106, 106, 0.14);
-			color: #E88A8A;
+			background: rgba(223, 115, 119, 0.14);
+			color: #DB9799;
 		}
 		.app-global-toast-text {
 			font-size: 13px;

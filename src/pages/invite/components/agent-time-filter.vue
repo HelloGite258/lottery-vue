@@ -21,7 +21,7 @@
 							v-if="value === index"
 							type="checkmarkempty"
 							size="18"
-							color="#8DAEC5"
+							color="#8190A8"
 						></uni-icons>
 					</view>
 				</view>
@@ -122,7 +122,7 @@
 	}
 
 	.time-picker-label {
-		color: #9BAFBE;
+		color: #8B95A5;
 		font-size: 11.5px;
 		font-weight: 600;
 		line-height: 1;
@@ -130,7 +130,7 @@
 	}
 
 	.time-picker-arrow {
-		color: #5A656D;
+		color: #5F6268;
 		font-size: 9px;
 		line-height: 1;
 	}
@@ -162,11 +162,11 @@
 		width: 100%;
 		max-width: 480px;
 		padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
-		border: 1px solid rgba(120, 171, 207, 0.18);
+		border: 1px solid rgba(122, 138, 164, 0.18);
 		border-bottom: 0 none;
 		border-radius: 22px 22px 0 0;
-		background-color: #131C2E;
-		background-image: radial-gradient(120% 90% at 50% 0%, rgba(120, 171, 207, 0.07) 0%, transparent 70%);
+		background-color: #0F1C32;
+		background-image: radial-gradient(120% 90% at 50% 0%, rgba(122, 138, 164, 0.07) 0%, transparent 70%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 -18px 48px rgba(0, 0, 0, 0.55);
 		animation: tfSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
@@ -187,7 +187,7 @@
 
 	.tf-title {
 		display: block;
-		color: #B4D6DD;
+		color: #E8D6A8;
 		font-size: 15px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -221,7 +221,7 @@
 	}
 
 	.tf-item-label {
-		color: #9BAFBE;
+		color: #8B95A5;
 		font-size: 13.5px;
 		font-weight: 500;
 		line-height: 1;
@@ -229,11 +229,11 @@
 
 	/* 选中态：安静的一层香槟底 + 香槟字，不再是实心亮金长条 */
 	.tf-item.is-active {
-		background: rgba(120, 171, 207, 0.14);
+		background: rgba(122, 138, 164, 0.14);
 	}
 
 	.tf-item.is-active .tf-item-label {
-		color: #B4DCE4;
+		color: #C9BCA6;
 		font-weight: 700;
 	}
 
@@ -248,7 +248,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 12px;
 		background: rgba(255, 255, 255, 0.04);
-		color: #8193A0;
+		color: #898F98;
 		font-size: 13px;
 		font-weight: 600;
 		line-height: 1;

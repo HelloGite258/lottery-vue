@@ -67,8 +67,8 @@ function withSiteName(sections, siteName) {
 }
 
 export function getAuthLegalContent(locale, siteName) {
-	const brandName = String(siteName || 'OROV')
-	const document = documents[locale] || documents['es-MX']
+	const brandName = String(siteName || 'christmas')
+	const document = documents[locale] || documents['en-US']
 	return {
 		terms: withSiteName(document.terms, brandName),
 		privacy: withSiteName(document.privacy, brandName)

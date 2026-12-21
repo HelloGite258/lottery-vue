@@ -511,5 +511,5 @@ export const agentCenterContentMap = {
 }
 
 export function getAgentCenterContent(locale) {
-	return agentCenterContentMap[locale] || agentCenterContentMap['es-MX']
+	return agentCenterContentMap[locale] || agentCenterContentMap['en-US']
 }
