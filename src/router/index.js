@@ -16,7 +16,8 @@ const tabChildren = [
   { path: 'home', name: 'Home', component: () => import('@/views/Home.vue'), meta: { tab: 'home' } },
   { path: 'agent', name: 'Agent', component: () => import('@/views/Agent.vue'), meta: { tab: 'agent' } },
   { path: 'account', name: 'Account', component: () => import('@/views/Account.vue'), meta: { tab: 'account' } },
-  { path: 'promotions', name: 'Promotions', component: () => import('@/views/Promotions.vue'), meta: { tab: 'promotions' } },
+  // 活动中心页已整体删除（promotions tab + VIP tab 一并下线）；旧链接 /promotions 回首页
+  { path: 'promotions', redirect: '/home' },
   // 聊天大厅已撤出底栏，退为普通页（抽屉/旧链接仍可进）；第四格改由「客服与帮助」承担
   { path: 'customer-service', name: 'CustomerService', component: page('customer-service/index'), meta: { tab: 'support' } }
 ]
@@ -54,7 +55,8 @@ const stackChildren = [
   { path: 'order-history', name: 'OrderHistory', component: page('order-history/index'), meta: { hideTabbar: true } },
   { path: 'payment-methods', name: 'PaymentMethods', component: page('payment-methods/index'), meta: { hideTabbar: true } },
   { path: 'play-rules', name: 'PlayRules', component: page('play-rules/index'), meta: { hideTabbar: true } },
-  { path: 'promotions/detail', name: 'PromotionsDetail', component: page('promotions/detail'), meta: { hideTabbar: true } },
+  // 通用活动详情页已删除；旧链接 /promotions/detail 回首页
+  { path: 'promotions/detail', redirect: '/home' },
   // 常见问题已并入「客服与帮助」页，旧路径保留重定向，避免历史链接 404
   { path: 'faq', name: 'Faq', redirect: '/customer-service', meta: { hideTabbar: true } },
   { path: 'avatar', name: 'Avatar', component: page('avatar/index'), meta: { hideTabbar: true } },

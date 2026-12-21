@@ -1,10 +1,7 @@
-import { reportPromoVisit } from '@/api/promo.js'
-
 // 推广来源单槽位：一次只保留最后点击的那个链接。
 // 四种来源共用一个槽位是刻意的——用户先点短信链接、又点业务员链接时，
 // 分开存会让"哪个更新"这个信息丢失，注册时只能靠固定优先级瞎猜。
 export const INVITE_PROMO_SOURCE_KEY = 'invite_promo_source'
-export const PROMO_VISIT_MARK_KEY = 'promo_visit_marks'
 
 // 兼容老版本：三个独立 key，首次读取时迁移进单槽位
 export const INVITE_REFERRAL_KEY = 'invite_referral_code'
@@ -21,11 +18,6 @@ const SOURCE_PRIORITY = [PROMO_SOURCE_INV, PROMO_SOURCE_IC, PROMO_SOURCE_SC, PRO
 
 // 归因窗口 30 天，避免几个月前点过的链接一直压着新的
 const SOURCE_TTL = 30 * 24 * 60 * 60 * 1000
-
-const MAX_VISIT_MARKS = 50
-
-// 打点请求在途标记，防止同一次启动里多个入口并发上报
-const pendingVisits = {}
 
 function normalizeCode(value) {
 	// 不能让追加的追踪参数混进邀请码，例如：inv=5?utm_source=facebook
@@ -131,7 +123,7 @@ export function savePromoSource(type, code) {
 
 	// 与 brazil-f-f 对齐：ia / ic 额外写一份裸 localStorage 键，
 	// api/request.js 的 buildPromoHeader 直接读这两个键拼 X-IA / X-IC 请求头
-	// （后端白名单只放行了这两个渠道头，inv / sc 走 /user/promo/visit 打点）。
+	// （后端白名单只放行了这两个渠道头）。
 	syncPromoHeaderKeys(type, normalized)
 	return source
 }
@@ -144,46 +136,6 @@ function syncPromoHeaderKeys(type, code) {
 		else if (type === PROMO_SOURCE_IC) localStorage.setItem('ic', code)
 	} catch (error) {}
 	// #endif
-}
-
-function readVisitMarks() {
-	const raw = readStorage(PROMO_VISIT_MARK_KEY)
-	if (!raw) return []
-	try {
-		const marks = typeof raw === 'string' ? JSON.parse(raw) : raw
-		return Array.isArray(marks) ? marks : []
-	} catch (error) {
-		return []
-	}
-}
-
-/**
- * 打点。同一个 type:code 在本设备只上报一次，换了码就再报一次——
- * 与后端 ip+设备号 的去重口径一致。上报失败不落标记，下次进来会自动补
- */
-function reportVisitOnce(source) {
-	if (!source) return
-	const mark = `${source.type}:${source.code}`
-	if (pendingVisits[mark]) return
-	const marks = readVisitMarks()
-	if (marks.indexOf(mark) !== -1) return
-
-	pendingVisits[mark] = true
-	const payload = {}
-	payload[source.type] = source.code
-	Promise.resolve()
-		.then(() => reportPromoVisit(payload))
-		.then(() => {
-			const latest = readVisitMarks()
-			if (latest.indexOf(mark) === -1) {
-				latest.push(mark)
-				writeStorage(PROMO_VISIT_MARK_KEY, JSON.stringify(latest.slice(-MAX_VISIT_MARKS)))
-			}
-		})
-		.catch(() => {})
-		.then(() => {
-			delete pendingVisits[mark]
-		})
 }
 
 function captureFromParams(params) {
@@ -203,7 +155,7 @@ function captureFromParams(params) {
 }
 
 /**
- * 从启动参数和 url 捕获推广来源，捕获到新来源时顺带打点。
+ * 从启动参数和 url 捕获推广来源。
  * @returns {string} 玩家转介码（inv），供注册页预填邀请码用；其它来源返回空串
  */
 export function captureInviteReferralFromUrl(options = {}) {
@@ -223,8 +175,6 @@ export function captureInviteReferralFromUrl(options = {}) {
 		}
 	}
 	// #endif
-
-	if (captured) reportVisitOnce(captured)
 
 	const source = captured || getPromoSource()
 	return source && source.type === PROMO_SOURCE_INV ? source.code : ''

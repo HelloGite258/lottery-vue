@@ -86,8 +86,8 @@ function buildAuthHeader() {
 // 推广渠道头：与 brazil-f-f 对齐，只带 X-IA（代理）/ X-IC（业务员）两个。
 // 这两个都在后端 Access-Control-Allow-Headers 白名单里，跨域预检能过；
 // 早先的 X-Device-Id / x-inv / x-sc 不在白名单，跨域时浏览器会在 OPTIONS 阶段拦掉全部请求。
-// 来源仍用本地单槽位推广记录（inv/ic/sc/ia，最后点击的覆盖旧的，30 天归因窗口）：
-// inv / sc 不走请求头，落地打点由 /user/promo/visit 上报（见 api/promo.js）。
+// 来源仍用本地单槽位推广记录（inv/ic/sc/ia，最后点击的覆盖旧的，30 天归因窗口）。
+// 只带 X-IA / X-IC 两个白名单渠道头；inv / sc 不通过请求头传递。
 function buildPromoHeader() {
 	const headers = {}
 	try {

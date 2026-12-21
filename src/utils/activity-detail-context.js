@@ -36,7 +36,8 @@ export function parseActivityParams(params) {
 	}
 }
 
-export function isFirstDepositActivity(activity) {
+// 老判据：活动项自带的 params 里带首充档位字段（depositAmountLimit / rewardMoney / modelType）
+function hasFirstDepositParams(activity) {
 	return parseActivityParams(activity && activity.params).some((item) => (
 		item && Object.prototype.hasOwnProperty.call(item, 'depositAmountLimit') &&
 		Object.prototype.hasOwnProperty.call(item, 'rewardMoney') &&
@@ -44,12 +45,37 @@ export function isFirstDepositActivity(activity) {
 	))
 }
 
+/**
+ * 首充赠送活动的判据。
+ * 后台活动列表（GET /image/gift）里「首充赠送」这条的 type = 0 —— 这是首选判据；
+ * id=16 是 brazil-f-f 里的首充活动 id，params 结构是老后台把档位直接挂在活动项上的写法，
+ * 两者都保留做兼容，避免后台字段调整后弹窗直接失效。
+ */
+// 首充赠送到后台的「活动类型」就是 gift 列表的 id（见 campaign-activity.js 注释：
+// gift 列表 id = 后台 activityType）。宝箱=1、VIP=6 都是靠 id 识别的，首充同理：
+// 本项目首充活动类型 id=0；type=0 是老后台写在活动项 type 字段的写法，一并兼容。
+function isZeroActivityType(activity) {
+	if (!activity || typeof activity !== 'object') return false
+	const id = activity.id
+	const type = activity.type
+	return (id != null && Number(id) === 0) || (type != null && Number(type) === 0)
+}
+
+export function isFirstDepositActivity(activity) {
+	if (!activity || typeof activity !== 'object') return false
+	if (isZeroActivityType(activity)) return true
+	return hasFirstDepositParams(activity)
+}
+
 // The activity-list API contains the currently enabled activities. Validate the
 // live first-deposit parameters here so PC and mobile share the same decision.
+// 优先取 id=0/type=0 里自带档位的那条，保证充值页等只用列表数据的消费者也能拿到档位。
 export function findEnabledFirstDepositActivity(list) {
 	const activities = Array.isArray(list) ? list : []
-	return activities.find((item) => Number(item && item.id) === 16 && isFirstDepositActivity(item)) ||
-		activities.find(isFirstDepositActivity) ||
+	const typedActivities = activities.filter(isZeroActivityType)
+	return typedActivities.find(hasFirstDepositParams) ||
+		typedActivities[0] ||
+		activities.find(hasFirstDepositParams) ||
 		null
 }
 

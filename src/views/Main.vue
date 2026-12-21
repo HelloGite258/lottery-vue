@@ -52,7 +52,7 @@ import { tabFromRoute, SHELL_PATH_TO_TAB } from '@/utils/route-map.js'
 import { saveAppActiveTab } from '@/utils/tab-navigation.js'
 
 // 底栏 tab 常驻缓存；第四格是客服页（组件 name 是 CustomerServicePage）
-const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Promotions', 'Results', 'Tris', 'CustomerServicePage']
+const KEEP_ALIVE_VIEWS = ['Home', 'Agent', 'Account', 'Results', 'Tris', 'CustomerServicePage']
 
 export default {
   name: 'MainShell',

@@ -22,16 +22,6 @@
 					@session-updated="refreshAuthSession"
 					@back-home="switchMobileTab('home')"
 				/>
-				<ActivityPage
-					v-else-if="activeMobileTab === 'promotions'"
-					key="promotions"
-					class="mobile-tab-surface"
-					embedded
-					:activity-tab="activityInnerTab"
-					:auth-session="authSession"
-					@session-updated="refreshAuthSession"
-					@back-home="switchMobileTab('home')"
-				/>
 				<AccountPage
 					v-else
 					key="account"
@@ -60,7 +50,6 @@
 	import { APP_EVENTS, onAppEvent } from '@/utils/app-events.js'
 	import { refreshGameBaseSet } from '@/store/app-store.js'
 	import MobileHome from './components/MobileHome.vue'
-	import ActivityPage from '@/pages/activity/index.vue'
 	import AccountPage from '@/pages/account/index.vue'
 	import InvitePage from '@/pages/invite/index.vue'
 	import AppTabbar from '@/components/app-tabbar/app-tabbar.vue'
@@ -73,7 +62,6 @@
 	export default {
 		components: {
 			MobileHome,
-			ActivityPage,
 			AccountPage,
 			InvitePage,
 			AppTabbar
@@ -86,9 +74,8 @@
 					userInfo: null
 				},
 				// 首页容器每次创建都从首页 tab 开始，不恢复上次底部导航位置。
-				activeMobileTab: 'home',
-				activityInnerTab: '',
-				mobileTabTransitionName: '',
+			activeMobileTab: 'home',
+			mobileTabTransitionName: '',
 				quickSheetOpen: false
 			}
 		},
@@ -98,16 +85,10 @@
 				handler() {
 					this.syncTabFromRoute()
 				}
-			},
-			'$route.query.activityTab'(value) {
-				if (value != null && value !== '') this.activityInnerTab = String(value)
 			}
 		},
 		onLoad(options) {
 			this.syncTabFromRoute()
-			if (options && options.activityTab != null && options.activityTab !== '') {
-				this.activityInnerTab = String(options.activityTab)
-			}
 			if (options && (options.auth === 'login' || options.auth === 'register')) {
 				if (isLoggedIn(getAuthSession())) {
 					clearPcAuthPendingMode()
@@ -190,7 +171,7 @@
 				}
 			},
 			getMobileTabDirection(previousKey, nextKey) {
-				const order = ['home', 'agent', 'promotions', 'account']
+				const order = ['home', 'agent', 'account']
 				const previousIndex = order.indexOf(previousKey)
 				const nextIndex = order.indexOf(nextKey)
 				if (previousIndex === -1 || nextIndex === -1) return 'right'

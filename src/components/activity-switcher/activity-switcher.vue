@@ -162,11 +162,11 @@
 					openInviteChestSheet({ title: item.title || '' })
 					return
 				}
-				// VIP 活动直接进活动页 VIP 页签，不再走 VipActiveDetail
+				// VIP 活动进独立 VIP 等级页（活动中心页已删除）
 				if (Number(item.id) === Number(this.vipActivityId)) {
 					this.$nextTick(() => {
 						startDualPageSlide('forward')
-						reLaunchWithProgress({ url: '/promotions?activityTab=1' })
+						reLaunchWithProgress({ url: '/vip-levels' })
 					})
 					return
 				}
@@ -185,7 +185,8 @@
 					this.openJumpActivity(item)
 					return
 				}
-				this.navigateToActivityDetail(`/promotions/detail?id=${item.id}&title=${encodeURIComponent(item.title || '')}&url=${encodeURIComponent(item.url || '')}&image=${encodeURIComponent(this.buildImageUrl(item.image) || '')}&isHot=${item.isHot ? 'true' : 'false'}`)
+				// 通用活动详情页已删除，兜底回首页
+			this.navigateToActivityDetail('/home')
 			},
 			isJumpActivity(item) {
 				return [998, 999].includes(Number(item && item.id))

@@ -296,8 +296,8 @@
 			promoCodeExpanded: false,
 			registerBonusAmount: 0,
 			rememberMe: false,
-			// 注册必须手动勾选协议：默认不勾，未勾选时拦截提交（参考项目 submitRegister）
-			agreedToTerms: false,
+			// 注册协议默认勾选（18+ 同意条款），用户可自行取消；取消时仍拦截提交
+			agreedToTerms: true,
 			activeDoc: null,
 			currentLocale: getLocale(),
 			offLocaleChange: null,

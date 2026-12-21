@@ -703,14 +703,6 @@
 				this.closeDrawer()
 				navigateToWithProgress({ url: '/vip-levels' })
 			},
-			goPromotions() {
-				this.closeDrawer()
-				if (!this.routeEnabled) {
-					this.$emit('tab-change', 'promotions')
-					return
-				}
-				navigateAppTab('promotions')
-			},
 			// 客服已是底栏 tab：抽屉里点它按 tab 切换走，不再 push 一个「无返回键的 tab 页」
 			goCustomerService() {
 				this.closeDrawer()

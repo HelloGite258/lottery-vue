@@ -115,6 +115,7 @@
 						<view v-if="activitySlides.length" class="lobby-act-wrap">
 							<swiper
 								class="lobby-act-swiper"
+								:style="activitySwiperStyle"
 								circular
 								autoplay
 								:interval="4500"
@@ -122,9 +123,14 @@
 								:indicator-dots="false"
 								@change="onActivitySlideChange"
 							>
-								<swiper-item v-for="slide in activitySlides" :key="slide.key">
+								<swiper-item v-for="(slide, slideIndex) in activitySlides" :key="slide.key">
 									<view class="lobby-act-item" @tap="openActivitySlide(slide.item)">
-										<image class="lobby-act-img" :src="slide.imageUrl" mode="aspectFill"></image>
+										<image
+											class="lobby-act-img"
+											:src="slide.imageUrl"
+											mode="widthFix"
+											@load="onActivityImageLoad($event, slideIndex)"
+										></image>
 									</view>
 								</swiper-item>
 							</swiper>
@@ -687,7 +693,7 @@
 	import { navigateToLogin, openLoginPage } from '@/utils/auth-navigation.js'
 	import { refreshGlobalUserInfo } from '@/store/global-state.js'
 	import { getPlayNotReadEmailNum } from '@/api/announcement.js'
-	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames, getGiftList } from '@/api/promotions.js'
+	import { getBrandGameList, getGameBrandList, getGameLaunchUrl, getHomePopularGames, getGiftList, getGiftDetail } from '@/api/promotions.js'
 	import { openLobbyGameFrame } from '@/utils/lobby-game-launch.js'
 	import { loadHomeActivities as loadSharedHomeActivities } from '@/utils/home-activities.js'
 	import { loadScratchGames } from '@/utils/scratch-card.js'
@@ -805,8 +811,11 @@
 				lobbyBrandCards: [],
 				lobbyBrandPosters: LOBBY_BRAND_POSTERS,
 				// 活动轮播：后台活动列表里配了图的那些，按 weigh 排序
-				activitySlides: [],
-				// 刮刮乐卡片栏（GET /gglGame/gameList）
+			activitySlides: [],
+			// 活动轮播高度：按当前图实际宽高比动态算，运营图比例不固定时也能完整展示
+			activitySwiperHeight: 0,
+			activityImageRatios: {},
+			// 刮刮乐卡片栏（GET /gglGame/gameList）
 				scratchGames: [],
 				currencySymbol: CURRENCY_SYMBOL,
 				activitySlideIndex: 0,
@@ -914,6 +923,11 @@
 		computed: {
 			siteName() {
 				return siteConfig.name
+			},
+			// 活动轮播高度跟着当前图宽高比走；图没加载出来时由 CSS 的 aspect-ratio 兜底
+			activitySwiperStyle() {
+				if (!this.activitySwiperHeight) return {}
+				return { height: `${this.activitySwiperHeight}px` }
 			},
 			// .ics 文件名 / UID / PRODID 用：品牌名转成 URL 与文件名安全的小写 slug
 			icsBrandSlug() {
@@ -1255,9 +1269,42 @@
 				this.firstDepositActivity = findEnabledFirstDepositActivity(list)
 				// 首充弹窗素材提前下好：弹窗是 v-if 挂载的，等它可见才请求就会「先出文字后补图」。
 				// new Image() 在浏览器里是低优先级请求，不会抢首屏的 CSS/JS；素材总量 < 100KB
-				if (this.firstDepositActivity) preloadFirstDepositAssets()
+				if (this.firstDepositActivity) {
+					preloadFirstDepositAssets()
+					// 对齐 brazil-f-f：首充档位参数走 GET /image/gift/{id} 单独取，
+					// 列表项里的 params 只作为兜底（列表接口未必下发完整档位）
+					this.loadFirstDepositDetail(this.firstDepositActivity)
+				}
 				this.buildActivitySlides(list)
 				this.$nextTick(() => this.tryOpenFirstDepositPopupAfterAuth())
+			},
+			// 参照 brazil 的 gift_params(id)：单独拉首充活动详情，拿到的档位覆盖列表 params。
+			// 首充优惠 id=0，参数直接走 GET /image/gift/0；用活动自身 id，不写死 16。
+			// 请求失败 / 返回空都保留列表自带 params，不让弹窗变成空档位。
+			loadFirstDepositDetail(activity) {
+				const id = activity && activity.id
+				if (id == null) return
+				getGiftDetail(id)
+					.then((data) => {
+						const params = this.extractGiftParams(data)
+						if (!params.length) return
+						// 只替换当前仍是同一条活动的情况，避免竞态覆盖
+						if (!this.firstDepositActivity || Number(this.firstDepositActivity.id) !== Number(id)) return
+						this.firstDepositActivity = { ...activity, params }
+					})
+					.catch(() => {})
+			},
+			// 兼容两种返回：首充详情直接是档位数组；其它活动是 data[0].paramConfigDtoList
+			extractGiftParams(data) {
+				if (Array.isArray(data)) {
+					if (data.length && data[0] && Array.isArray(data[0].paramConfigDtoList)) return data[0].paramConfigDtoList
+					return data
+				}
+				if (data && typeof data === 'object') {
+					if (Array.isArray(data.params)) return data.params
+					if (data.data != null) return this.extractGiftParams(data.data)
+				}
+				return []
 			},
 			// 活动轮播：取列表里配了图的活动，顺序跟活动页保持一致（都按接口原序）。
 			// key 里带 id + 图名：同一个 id 改图后 key 会变，swiper 不会拿旧图凑数。
@@ -1276,10 +1323,33 @@
 					.filter(Boolean)
 				this.activitySlides = slides
 				this.activitySlideIndex = 0
+				this.activitySwiperHeight = 0
+				this.activityImageRatios = {}
 			},
 			onActivitySlideChange(event) {
 				const current = event && event.detail ? event.detail.current : 0
 				this.activitySlideIndex = Number(current) || 0
+				this.updateActivitySwiperHeight()
+			},
+			// 图加载回来记下宽高比，再按容器宽度算高度，保证整张图完整显示不被裁
+			onActivityImageLoad(event, index) {
+				const detail = (event && event.detail) || {}
+				const imgWidth = Number(detail.width)
+				const imgHeight = Number(detail.height)
+				if (!imgWidth || !imgHeight) return
+				this.$set(this.activityImageRatios, index, imgHeight / imgWidth)
+				if (Number(index) === this.activitySlideIndex) this.updateActivitySwiperHeight()
+			},
+			updateActivitySwiperHeight() {
+				const ratio = this.activityImageRatios[this.activitySlideIndex]
+				if (!ratio) return
+				this.$nextTick(() => {
+					const query = uni.createSelectorQuery().in(this)
+					query.select('.lobby-act-swiper').boundingClientRect((rect) => {
+						if (!rect || !rect.width) return
+						this.activitySwiperHeight = Math.round(rect.width * ratio)
+					}).exec()
+				})
 			},
 			loadHomeActivities(options = {}) {
 				const requestOptions = hasPendingFirstDepositPopup()
@@ -1552,7 +1622,7 @@
 			handleLobbyHero(slide) {
 				if (!slide) return
 				if (slide.action === 'promos') {
-					this.handleDrawerTabChange('promotions')
+					// 活动中心页已删除，promos 入口不再切 tab
 					return
 				}
 				if (slide.action === 'link') {
@@ -2015,7 +2085,8 @@
 				if (!item) return
 				const id = Number(item.id)
 				// 首充：不走详情页，直接弹首充窗（选中档位 → 充值一步到位）
-				if (isFirstDepositActivity(item) || id === 16) {
+				// 首充优惠活动 id=0
+				if (isFirstDepositActivity(item) || id === 0) {
 					if (FIRST_DEPOSIT_POPUP_ENABLED && this.firstDepositActivity) {
 						this.openFirstDepositActivity()
 						return
@@ -2061,11 +2132,8 @@
 					navigateToWithProgress({ url: '/activity/register-gift' })
 					return
 				}
-				// 其余活动：通用活动详情页
-				const image = this.normalizeBannerImageUrl(item.image) || ''
-				navigateToWithProgress({
-					url: `/promotions/detail?id=${item.id}&title=${encodeURIComponent(item.title || '')}&url=${encodeURIComponent(item.url || '')}&image=${encodeURIComponent(image)}&isHot=${item.isHot ? 'true' : 'false'}`
-				})
+				// 通用活动详情页已删除，兜底回首页
+				navigateToWithProgress({ url: '/home' })
 			},
 			// 游戏分类：带 categoryId（及来源品牌）进 slot-games；无分类数据则进全部游戏
 			openCategory(cat) {
@@ -6679,7 +6747,7 @@
 
 
 	/* ── 活动轮播：后台活动列表的图，整屏宽一张，自动轮播 ── */
-	/* 高度不写死：靠 aspect-ratio 跟着宽度走，swiper 内部三层统一吃满父级高度 */
+	/* 高度由图自身比例撑开（JS 算出写到 style）；aspect-ratio 只在图加载前兜底 */
 	.lobby-act-wrap {
 		position: relative;
 	}
@@ -6687,7 +6755,7 @@
 	.lobby-act-swiper {
 		position: relative;
 		width: 100%;
-		/* 运营图统一按 888×390 出图；比例不一致时 object-fit: cover 居中裁切 */
+		/* 图片加载前的兜底比例；加载完由 activitySwiperStyle 按真实宽高比覆盖 */
 		aspect-ratio: 888 / 390;
 		overflow: hidden;
 		border-radius: 20rpx;
@@ -6712,12 +6780,10 @@
 	}
 
 	.lobby-act-img {
-		position: absolute;
-		left: 0;
-		top: 0;
+		/* widthFix：按图自身比例撑高，整张图完整显示不被裁 */
 		display: block;
 		width: 100%;
-		height: 100%;
+		height: auto;
 	}
 
 	/* 指示点压在图底部居中：只做指示，不吃点击（否则会挡住图本身的 tap） */

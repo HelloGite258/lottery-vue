@@ -7,13 +7,12 @@ export const APP_ACTIVE_TAB_KEY = 'appActiveTab'
 
 const HOME_TAB_KEYS = ['home']
 const APP_TAB_ORDER = ['home', 'agent', 'recharge', 'support', 'account']
-// promotions 保留在壳内 tab 表中：底栏没有它的格子，但抽屉/活动入口仍可能跳 /promotions
-const SHELL_TABS = ['home', 'agent', 'promotions', 'support', 'account']
+// 活动中心页（promotions）已整体删除，底栏/壳层 tab 表不再保留它
+const SHELL_TABS = ['home', 'agent', 'support', 'account']
 
 export const APP_TAB_ROUTES = {
 	home: '/home',
 	agent: '/agent',
-	promotions: '/promotions',
 	support: '/customer-service',
 	account: '/account',
 	recharge: '/recharge'
@@ -76,12 +75,7 @@ export function navigateAppTab(key, currentKey = '', query = '') {
 
 	const params = []
 	String(query || '').replace(/^\?/, '').split('&').forEach((part) => {
-		if (!part) return
-		if (part.indexOf('tab=') === 0) {
-			params.push('activityTab=' + encodeURIComponent(part.slice(4)))
-			return
-		}
-		params.push(part)
+		if (part) params.push(part)
 	})
 
 	const base = SHELL_TAB_PATHS[key] || '/home'
