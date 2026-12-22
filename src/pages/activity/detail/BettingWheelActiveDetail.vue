@@ -415,7 +415,7 @@
 			money(v) {
 				const n = Number(v)
 				const safe = Number.isFinite(n) ? n : 0
-				return '$' + safe.toLocaleString('en-US', {
+				return '₦' + safe.toLocaleString('en-US', {
 					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})

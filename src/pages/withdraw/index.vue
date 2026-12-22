@@ -40,7 +40,7 @@
 							<text class="all-btn" @tap="setAllAmount">{{ $t('withdraw.all') }}</text>
 						</view>
 						<view class="amount-input-row">
-							<text class="currency-symbol">$</text>
+							<text class="currency-symbol">₦</text>
 							<input
 								class="amount-input"
 								type="digit"
@@ -375,7 +375,7 @@
 				return this.accounts.find((item) => item.isDefault) || null
 			},
 			submitAmountText() {
-				return this.withdrawAmount > 0 ? this.formatCurrency(this.withdrawAmount) : '$0'
+				return this.withdrawAmount > 0 ? this.formatCurrency(this.withdrawAmount) : '₦0'
 			},
 			canSubmit() {
 				return !this.submitting && this.withdrawAmount > 0 && !!this.selectedAccount
@@ -385,7 +385,7 @@
 			},
 			withdrawLimitText() {
 				// 手续费、今日剩余额度都没有接口来源了（takeOrderConfig 已 404），不再展示，
-				// 避免显示一个假的 $0 把人劝退。只展示后端真实下发的单笔区间。
+				// 避免显示一个假的 ₦0 把人劝退。只展示后端真实下发的单笔区间。
 				if (this.isBlogger) {
 					// 博主(userType=3)：不限最低/最高、不限次数、不限打码，只展示专属说明
 					return this.$t('withdraw.bloggerTip')
@@ -468,7 +468,7 @@
 			},
 			formatCurrency(value) {
 				const amount = this.toNumber(value)
-				return `$${amount.toLocaleString('en-US', {
+				return `₦${amount.toLocaleString('en-US', {
 					minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})}`

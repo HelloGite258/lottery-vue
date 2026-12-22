@@ -111,7 +111,7 @@ export default {
     availableBalance: '可提现余额',
     lockedAmount: '未完成投注 {amount}',
     lockedHelp: '剩余需要完成的投注额度',
-    amountLabel: '提现金额 (MXN)',
+    amountLabel: '提现金额 (NGN)',
     amountPlaceholder: '请输入提现金额',
     all: '全部',
     accountLabel: '收款账户',
@@ -200,7 +200,7 @@ export default {
     title: '充值',
     desc: '选择金额，快速为账户充值',
     currentBalance: '当前余额',
-    amountLabel: '充值金额 (MXN)',
+    amountLabel: '充值金额 (NGN)',
     limitTip: '最低 {min} · 最高 {max}',
     amountTooLow: '最低充值 {min}',
     amountTooHigh: '最高充值 {max}',
@@ -414,12 +414,12 @@ export default {
       refreshMeta: '每日 00:00 刷新 · 共 {count} 项活动',
       tickerLabel: '实时动态',
       tickerItems: [
-        '用户 ****2891 连续签到 30 天，领取 $150 奖励',
-        '用户 ****7720 轮盘抽中 $88 奖金',
-        '用户 ****1044 开启神秘宝箱获得 $320',
-        '用户 ****5563 使用奖金券兑换 $50 彩金',
-        '用户 ****3312 邀请好友双方各得 $80 奖励',
-        '用户 ****9087 注册即领 $20 免费彩金'
+        '用户 ****2891 连续签到 30 天，领取 ₦150 奖励',
+        '用户 ****7720 轮盘抽中 ₦88 奖金',
+        '用户 ****1044 开启神秘宝箱获得 ₦320',
+        '用户 ****5563 使用奖金券兑换 ₦50 彩金',
+        '用户 ****3312 邀请好友双方各得 ₦80 奖励',
+        '用户 ****9087 注册即领 ₦20 免费彩金'
       ],
       stats: {
         available: '可参与活动',
@@ -438,8 +438,8 @@ export default {
           title: '每日签到',
           subtitle: '连续签到奖励翻倍',
           status: '今日可签',
-          desc: '每日登录即可领取奖励，连续签到 7 天额外赠送 $20 彩金。',
-          rewardMain: '+$5 今日奖励',
+          desc: '每日登录即可领取奖励，连续签到 7 天额外赠送 ₦20 彩金。',
+          rewardMain: '+₦5 今日奖励',
           rewardSub: '已连签 7 天',
           rule: '每日 00:00 刷新 · 断签后重新累计'
         },
@@ -457,7 +457,7 @@ export default {
           subtitle: '开箱赢惊喜大奖',
           status: '可开 2 个',
           desc: '完成充值或投注任务获得宝箱钥匙，铜/银/金宝箱奖励递增。',
-          rewardMain: '$10~$500 开箱奖励',
+          rewardMain: '₦10~₦500 开箱奖励',
           rewardSub: '铜箱 x2 待开',
           rule: '宝箱 72 小时内有效 · 过期自动失效'
         },
@@ -476,15 +476,15 @@ export default {
           subtitle: '面值券兑换彩金',
           status: '持有 3 张',
           desc: '通过活动和任务获得奖金券，可在指定游戏中兑换等额彩金。',
-          rewardMain: '$50 面值总计',
+          rewardMain: '₦50 面值总计',
           rewardSub: '有效期 7 天 / 3 张可用',
           rule: '每张券仅可使用一次 · 不可转让'
         },
         blindbox: {
           title: '神秘盲盒',
           subtitle: '充值解锁限定盲盒',
-          status: '充值 $200 解锁',
-          desc: '累计充值满 $200 即可解锁盲盒活动，随机获得限定奖励。',
+          status: '充值 ₦200 解锁',
+          desc: '累计充值满 ₦200 即可解锁盲盒活动，随机获得限定奖励。',
           rewardMain: '惊喜奖励',
           rewardSub: '本周剩余 128 个',
           rule: '解锁后 7 天内有效 · 每周限量供应'
@@ -495,8 +495,8 @@ export default {
           status: '年化 12%',
           desc: '将余额存入利息宝，每日计息，随时可取，稳定收益无风险。',
           rewardMain: '12% 年化利率',
-          rewardSub: '当前存入 $0.00 / 稳定收益',
-          rule: '每日 00:00 结算 · 最低存入 $10'
+          rewardSub: '当前存入 ₦0.00 / 稳定收益',
+          rule: '每日 00:00 结算 · 最低存入 ₦10'
         },
         invite: {
           title: '邀请奖励',
@@ -579,10 +579,10 @@ export default {
         },
         newcomer: {
           title: '新人奖励',
-          subtitle: '成长解锁 · 最高 $60',
+          subtitle: '成长解锁 · 最高 ₦60',
           status: '限新人',
-          desc: '注册后每日解锁更高等级奖励，逐级领取彩金，最高 $60。',
-          rewardMain: '最高 $60',
+          desc: '注册后每日解锁更高等级奖励，逐级领取彩金，最高 ₦60。',
+          rewardMain: '最高 ₦60',
           rewardSub: '5 级成长奖励',
           rule: '注册 7 天内有效 · 逐级解锁',
           dynamic: {
@@ -988,7 +988,7 @@ export default {
     kicker: '新人专属',
     limitedTag: '限时 7 天',
     heroTitle: '注册即领取奖金',
-    heroSubAmount: '$25',
+    heroSubAmount: '₦25',
     heroSubSuffix: '新人注册彩金',
     chipRollover: '流水倍数 5x',
     dynamic: {
@@ -1005,7 +1005,7 @@ export default {
     chipValidity: '领取有效期 7天',
     registerCta: '立即注册领取',
     viewOtherActivities: '查看其他活动',
-    heroBubbleFree: '免费 $25',
+    heroBubbleFree: '免费 ₦25',
     stepsTitle: '领取方式',
     stepsMeta: '简单 4 步，奖励到手',
     rulesTitle: '活动规则',
@@ -1013,11 +1013,11 @@ export default {
     collapseRules: '收起规则',
     faqTitle: '常见问题',
     sidebarHighlights: '活动亮点',
-    sidebarRegisterCard: '$25 免费',
+    sidebarRegisterCard: '₦25 免费',
     sidebarRegisterDesc: '注册即领 · 限时 7 天',
     sidebarOtherActivities: '其他热门活动',
     bottomTitle: '准备好了吗？',
-    bottomDesc: '新用户专享 · 限时 7 天 · 注册即领 $25',
+    bottomDesc: '新用户专享 · 限时 7 天 · 注册即领 ₦25',
     bottomRegister: '立即注册',
     bottomBack: '返回活动',
     footerDisclaimer: '本活动最终解释权归平台所有 · 请理性参与 · 18+',
@@ -1032,7 +1032,7 @@ export default {
     rules: {
       items: [
         '本活动仅限新用户参与，重复注册无效。',
-        '奖励金额 $25，需完成有效投注流水：5 倍（即 $125）方可申请提现。',
+        '奖励金额 ₦25，需完成有效投注流水：5 倍（即 ₦125）方可申请提现。',
         '异常注册、重复账号或恶意套利将取消奖励资格，账号封禁。',
         '奖励有效期为 7 天，逾期自动失效，已过期奖金不予补发。',
         '仅限在 TRIS 彩票游戏内进行有效投注，其他游戏类型不计入流水。',
@@ -1046,7 +1046,7 @@ export default {
           a: '本活动仅限新注册用户参与，每个账号仅可领取一次。若您已完成注册但未领取，请在 7 天有效期内登录账户查看；重复注册无效。'
         },
         {
-          q: '$25 奖金什么时候到账？',
+          q: '₦25 奖金什么时候到账？',
           a: '注册成功后系统自动发放，通常在 1 分钟内到账至您的奖励钱包，如有延迟请联系客服。'
         },
         {
@@ -1061,7 +1061,7 @@ export default {
     },
     highlights: {
       items: [
-        { label: '注册即送', value: '$25', tone: 'purple' },
+        { label: '注册即送', value: '₦25', tone: 'purple' },
         { label: '流水倍数', value: '5x', tone: 'green' },
         { label: '有效期', value: '7天', tone: 'cyan' }
       ]
@@ -1083,7 +1083,7 @@ export default {
     growthKicker: '新人成长奖励',
     growthValidity: '注册后 7 天有效',
     growthTitle: '新人奖励 · 成长解锁',
-    growthSubtitle: '注册后每多坚持一天，解锁更高等级奖励，最高领取 $60',
+    growthSubtitle: '注册后每多坚持一天，解锁更高等级奖励，最高领取 ₦60',
     levelDetailsTitle: '奖励等级详情',
     conditionsTitle: '领取条件',
     rewardContentTitle: '奖励内容',
@@ -1091,7 +1091,7 @@ export default {
     sidebarRewardLabel: '{amount} 奖励彩金',
     sidebarOverview: '奖励一览',
     sidebarTotal: '合计最高',
-    maxReward: '$60',
+    maxReward: '₦60',
     dynamic: {
       dayCondition: '注册满 {day} 天',
       betCondition: '有效投注流水 {amount}',
@@ -1114,7 +1114,7 @@ export default {
     faqTitle: '常见问题',
     sidebarOtherActivities: '其他热门活动',
     bottomTitle: '准备好解锁你的奖励了吗？',
-    bottomDesc: '坚持每日活跃，逐级解锁更高奖励，最高 $60 等你领取',
+    bottomDesc: '坚持每日活跃，逐级解锁更高奖励，最高 ₦60 等你领取',
     bottomRegister: '立即注册',
     bottomBack: '返回活动',
     levels: {
@@ -1124,7 +1124,7 @@ export default {
           name: '新星',
           emoji: '⭐',
           tone: 'cyan',
-          reward: '$10',
+          reward: '₦10',
           dayLabel: '注册第 1 天',
           statusReady: '立即可领',
           statusLocked: '待解锁',
@@ -1132,7 +1132,7 @@ export default {
           rewardNote: '完成条件后自动发放，无需投注流水即可领取。',
           conditions: [
             { icon: 'calendar', text: '注册满 1 天' },
-            { icon: 'coin', text: '充值 $10' },
+            { icon: 'coin', text: '充值 ₦10' },
             { icon: 'check', text: '无需投注流水' }
           ]
         },
@@ -1141,7 +1141,7 @@ export default {
           name: '勇士',
           emoji: '🛡',
           tone: 'purple',
-          reward: '$20',
+          reward: '₦20',
           dayLabel: '注册第 2 天',
           statusReady: '可领取',
           statusLocked: '注册第 2 天解锁',
@@ -1149,8 +1149,8 @@ export default {
           rewardNote: '需完成有效投注流水与充值要求后领取。',
           conditions: [
             { icon: 'calendar', text: '注册满 2 天' },
-            { icon: 'bet', text: '有效投注流水 $20' },
-            { icon: 'coin', text: '充值 $20' }
+            { icon: 'bet', text: '有效投注流水 ₦20' },
+            { icon: 'coin', text: '充值 ₦20' }
           ]
         },
         {
@@ -1158,7 +1158,7 @@ export default {
           name: '王者',
           emoji: '👑',
           tone: 'gold',
-          reward: '$30',
+          reward: '₦30',
           dayLabel: '注册第 3 天',
           statusReady: '可领取',
           statusLocked: '注册第 3 天解锁',
@@ -1166,8 +1166,8 @@ export default {
           rewardNote: '满足流水与充值条件后解锁提现。',
           conditions: [
             { icon: 'calendar', text: '注册满 3 天' },
-            { icon: 'bet', text: '有效投注流水 $50' },
-            { icon: 'coin', text: '充值 $30' }
+            { icon: 'bet', text: '有效投注流水 ₦50' },
+            { icon: 'coin', text: '充值 ₦30' }
           ]
         },
         {
@@ -1175,7 +1175,7 @@ export default {
           name: '传说',
           emoji: '🔥',
           tone: 'green',
-          reward: '$45',
+          reward: '₦45',
           dayLabel: '注册第 4 天',
           statusReady: '可领取',
           statusLocked: '注册第 4 天解锁',
@@ -1183,8 +1183,8 @@ export default {
           rewardNote: '满足流水与充值条件后解锁提现。',
           conditions: [
             { icon: 'calendar', text: '注册满 4 天' },
-            { icon: 'bet', text: '有效投注流水 $100' },
-            { icon: 'coin', text: '充值 $45' }
+            { icon: 'bet', text: '有效投注流水 ₦100' },
+            { icon: 'coin', text: '充值 ₦45' }
           ]
         },
         {
@@ -1192,7 +1192,7 @@ export default {
           name: '巅峰',
           emoji: '💎',
           tone: 'gold',
-          reward: '$60',
+          reward: '₦60',
           dayLabel: '注册第 5 天',
           statusReady: '可领取',
           statusLocked: '注册第 5 天解锁',
@@ -1200,8 +1200,8 @@ export default {
           rewardNote: '最高等级奖励，满足全部条件后领取。',
           conditions: [
             { icon: 'calendar', text: '注册满 5 天' },
-            { icon: 'bet', text: '有效投注流水 $100' },
-            { icon: 'coin', text: '充值 $60' }
+            { icon: 'bet', text: '有效投注流水 ₦100' },
+            { icon: 'coin', text: '充值 ₦60' }
           ]
         }
       ]
@@ -1377,7 +1377,7 @@ export default {
       shareFriend: '分享给好友',
       makePoster: '生成海报',
       wechatShare: '微信分享',
-      shareNote: '好友需在 7 天内注册并完成首存 ≥ $50，方可计入有效邀请。',
+      shareNote: '好友需在 7 天内注册并完成首存 ≥ ₦50，方可计入有效邀请。',
       shareNoteDynamic: '被邀请好友需满足 {depositLabel} ≥ {deposit}，{betLabel} ≥ {bet}，方可计为有效邀请。',
       ruleInviteCondition: '被邀请人需通过专属链接/邀请码注册',
       ruleChestUnlock: '被邀请玩家需完成任务 充值≥{deposit}、有效投注≥{bet}',
@@ -1396,49 +1396,49 @@ export default {
       shareCopied: '邀请内容已复制',
       chestTiers: {
         items: [
-          { count: 1, name: '铜箱', emoji: '🥉', reward: '$50' },
-          { count: 3, name: '银箱', emoji: '🥈', reward: '$150' },
-          { count: 5, name: '金箱', emoji: '🥇', reward: '$350' },
-          { count: 10, name: '钻石箱', emoji: '💎', reward: '$800' },
-          { count: 20, name: '传说宝箱', emoji: '🏆', reward: '$2000' }
+          { count: 1, name: '铜箱', emoji: '🥉', reward: '₦50' },
+          { count: 3, name: '银箱', emoji: '🥈', reward: '₦150' },
+          { count: 5, name: '金箱', emoji: '🥇', reward: '₦350' },
+          { count: 10, name: '钻石箱', emoji: '💎', reward: '₦800' },
+          { count: 20, name: '传说宝箱', emoji: '🏆', reward: '₦2000' }
         ]
       },
       stageRewards: {
         items: [
-          { index: 1, reward: '$10' },
-          { index: 2, reward: '$10' },
-          { index: 3, reward: '$10' },
-          { index: 4, reward: '$10' },
-          { index: 5, reward: '$20' },
-          { index: 6, reward: '$20' },
-          { index: 7, reward: '$30' },
-          { index: 8, reward: '$30' },
-          { index: 9, reward: '$50' },
-          { index: 10, reward: '$50' }
+          { index: 1, reward: '₦10' },
+          { index: 2, reward: '₦10' },
+          { index: 3, reward: '₦10' },
+          { index: 4, reward: '₦10' },
+          { index: 5, reward: '₦20' },
+          { index: 6, reward: '₦20' },
+          { index: 7, reward: '₦30' },
+          { index: 8, reward: '₦30' },
+          { index: 9, reward: '₦50' },
+          { index: 10, reward: '₦50' }
         ]
       },
       feed: {
         items: [
-          { user: '****6821', text: '邀请好友成功，获得 $10' },
-          { user: '****9034', text: '解锁银箱，领取 $150' },
-          { user: '****1188', text: '邀请好友成功，获得 $10' },
-          { user: '****5520', text: '解锁金箱，领取 $350' }
+          { user: '****6821', text: '邀请好友成功，获得 ₦10' },
+          { user: '****9034', text: '解锁银箱，领取 ₦150' },
+          { user: '****1188', text: '邀请好友成功，获得 ₦10' },
+          { user: '****5520', text: '解锁金箱，领取 ₦350' }
         ]
       },
       leaderboard: {
         podium: [
-          { rank: 2, user: '****7310', count: 38, reward: '$980' },
-          { rank: 1, user: '****8821', count: 47, reward: '$1,860' },
-          { rank: 3, user: '****4092', count: 31, reward: '$720' }
+          { rank: 2, user: '****7310', count: 38, reward: '₦980' },
+          { rank: 1, user: '****8821', count: 47, reward: '₦1,860' },
+          { rank: 3, user: '****4092', count: 31, reward: '₦720' }
         ],
         list: [
-          { rank: 4, user: '****6612', count: 28, reward: '$640' },
-          { rank: 5, user: '****2298', count: 24, reward: '$520' },
-          { rank: 6, user: '****7744', count: 21, reward: '$430' },
-          { rank: 7, user: '****9055', count: 18, reward: '$360' },
-          { rank: 8, user: '****1533', count: 15, reward: '$280' }
+          { rank: 4, user: '****6612', count: 28, reward: '₦640' },
+          { rank: 5, user: '****2298', count: 24, reward: '₦520' },
+          { rank: 6, user: '****7744', count: 21, reward: '₦430' },
+          { rank: 7, user: '****9055', count: 18, reward: '₦360' },
+          { rank: 8, user: '****1533', count: 15, reward: '₦280' }
         ],
-        me: { rank: 18, user: '****3201', count: 3, reward: '$200' }
+        me: { rank: 18, user: '****3201', count: 3, reward: '₦200' }
       },
       inviteStageLabel: '邀请第 {index} 位好友',
       backToCenter: '返回活动中心',
@@ -1457,7 +1457,7 @@ export default {
             icon: 'gift',
             wide: false,
             title: '宝箱解锁',
-            text: '被邀请玩家需完成任务 充值≥$10、有效投注≥$10'
+            text: '被邀请玩家需完成任务 充值≥₦10、有效投注≥₦10'
           },
           {
             tone: 'cyan',
@@ -2540,8 +2540,8 @@ export default {
       hideCombination: '收起组合',
       showCombination: '展开组合',
       chooseNumbersNext: '请在下一步选择号码。',
-      baseAmount: '每注 Tris 金额 $',
-      mpPerBet: '每注金额 $',
+      baseAmount: '每注 Tris 金额 ₦',
+      mpPerBet: '每注金额 ₦',
       basePrize: 'Tris 奖金',
       mpPrize: '倍增奖金',
       winUpTo: '最高可中',
@@ -2550,8 +2550,8 @@ export default {
       maxPrize: '最高奖金',
       breakdownPlays: '查看玩法明细',
       breakdownCount: '查看明细 x{count}',
-      balance: '余额 $',
-      amount: '金额 $',
+      balance: '余额 ₦',
+      amount: '金额 ₦',
       play: '投注',
       modesTitle: '玩法模式',
       pcModesTitle: '选择一个玩法',
@@ -2714,24 +2714,24 @@ export default {
     confirm: '确认',
     confirmBetContent: '共 {count} 注，总金额 ${amount}，确认提交？',
     betSuccess: '投注成功！',
-    mpInfoTitle: '仅需 $1，最高可赢 {maxPrize}',
+    mpInfoTitle: '仅需 ₦1，最高可赢 {maxPrize}',
     mpInfoSec1Title: '什么是 Tris 乘法 (MP)？',
     mpInfoSec1Desc: 'Tris 附加游戏，奖金最高可达到投注金额的 {maxRate} 倍。\n\n奖金倍数从 {minRate} 倍到 {maxRate} 倍不等，具体取决于所选 Tris 游戏模式。',
     mpInfoSec2Title: '关键规则',
-    mpInfoSec2Desc: '- 必须先进行 Tris 投注才能激活乘法。\n\n- 乘法投注金额须小于或等于 Tris 投注金额。\n\n- 乘法最低投注为 $1.00。\n\n- Tris 与乘法投注总和不得超过 $100.00。',
+    mpInfoSec2Desc: '- 必须先进行 Tris 投注才能激活乘法。\n\n- 乘法投注金额须小于或等于 Tris 投注金额。\n\n- 乘法最低投注为 ₦1.00。\n\n- Tris 与乘法投注总和不得超过 ₦100.00。',
     mpInfoSec3Title: '如何赢得乘法奖金',
     mpInfoSec3Desc: '<b>第一步：</b>必须猜中 Tris 中奖号码。<br><br><b>第二步：</b>开奖后额外抽取一个彩球。抽到绿球（概率 1/3）乘法奖金才生效。<br><br>若猜中号码但抽到白球，则乘法奖金不适用，仅领取 Tris 奖金。',
     mpInfoSec4Title: 'Tris 含乘法的奖金',
-    mpInfoSec4Desc: '总奖金 = Tris 奖金 + MP 奖金。<br><br>示例：投注 {baseStake} 于 Tris 直选，另投注 {mpStake} 于 MP：<br><br>- 直选 每 $1 奖金为 {baseRate}，投注 {baseStake} 可赢 <b>{basePrize}</b>。<br><br>- MP 直选 每 $1 奖金为 {mpRate}，投注 {mpStake} 可赢 <b>{mpPrize}</b>。<br><br>- 总奖金：<b>{totalPrize}</b>。',
+    mpInfoSec4Desc: '总奖金 = Tris 奖金 + MP 奖金。<br><br>示例：投注 {baseStake} 于 Tris 直选，另投注 {mpStake} 于 MP：<br><br>- 直选 每 ₦1 奖金为 {baseRate}，投注 {baseStake} 可赢 <b>{basePrize}</b>。<br><br>- MP 直选 每 ₦1 奖金为 {mpRate}，投注 {mpStake} 可赢 <b>{mpPrize}</b>。<br><br>- 总奖金：<b>{totalPrize}</b>。',
     mpInfoSec5Title: '奖金表',
-    mpInfoSec5Legend: '*每增加 $1 投注，奖金按比例增加。示例：直选 投注 {stake}，Tris 奖金为 {prize}。',
+    mpInfoSec5Legend: '*每增加 ₦1 投注，奖金按比例增加。示例：直选 投注 {stake}，Tris 奖金为 {prize}。',
     mpInfoSec6Title: '自动与手动模式区别',
     mpInfoSec6Desc: '<b>自动模式：</b>乘法配置对所有投注统一生效。<br><br><b>手动模式：</b>每注可设置不同乘法。',
-    mpInfoFooter: '以上计算仅供参考，均为税后净额。若含税奖金超过 $9,999.99，须通过银行或指定机构领取。',
+    mpInfoFooter: '以上计算仅供参考，均为税后净额。若含税奖金超过 ₦9,999.99，须通过银行或指定机构领取。',
     mpTableMode: '游戏模式',
-    mpTableTris: 'Tris 奖金 ($1*)',
-    mpTableMp: 'MP 奖金 ($1*)',
-    mpTableTotal: '合计 ($1+$1)',
+    mpTableTris: 'Tris 奖金 (₦1*)',
+    mpTableMp: 'MP 奖金 (₦1*)',
+    mpTableTotal: '合计 (₦1+₦1)',
     packsTitle: '组合数量',
     packsColDirecta: '直选',
     packsColOther: '其他',
@@ -3354,7 +3354,7 @@ export default {
       noAccountTitle: '暂无收款账户',
       noAccountDesc: '点击添加收款账户后即可提现',
       withdrawTip: '提现将打款到所选本人实名账户，预计 5-30 分钟到账',
-      amountLabel: '金额 (MXN)',
+      amountLabel: '金额 (NGN)',
       submitting: '提交中...',
       depositLimitHint: '最低 {min} · 最高 {max}',
       depositDesc: '选择充值渠道和金额，快速到账',
@@ -3666,13 +3666,13 @@ export default {
         tipsTitle: '温馨提示',
         tableMode: '玩法',
         tableMatch: '匹配',
-        tablePrize: '奖金 ($1)',
+        tablePrize: '奖金 (₦1)',
         tablePlays: '参与玩法',
         tableFormat: '格式',
         tableCount: '注数',
-        prizeTableTitle: '包含玩法及奖金（每 $1）',
+        prizeTableTitle: '包含玩法及奖金（每 ₦1）',
         playsTableTitle: '玩法与注数对照表',
-        prizeLegendScale: '*奖金随投注金额等比增加，例：投 $2 奖金翻倍。',
+        prizeLegendScale: '*奖金随投注金额等比增加，例：投 ₦2 奖金翻倍。',
         prizeLegendLinear: '*每注奖金随投注金额等比增加。',
         maxPrizePrefix: '🎉全部命中最高可获得'
       },

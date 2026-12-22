@@ -21,7 +21,7 @@
 				<view class="rbw-head-amount">
 					<text class="rbw-head-amount-word">{{ $t('registerWheel.upTo') }}</text>
 					<text class="rbw-head-amount-value">{{ headAmountLabel }}</text>
-					<text class="rbw-head-amount-unit">MXN</text>
+					<text class="rbw-head-amount-unit">NGN</text>
 				</view>
 			</view>
 
@@ -108,7 +108,7 @@
 				type: Number,
 				default: 0
 			},
-			// 顶部「Hasta $X」的展示口径：营销上限，可与真实奖励不同。
+			// 顶部「Hasta ₦X」的展示口径：营销上限，可与真实奖励不同。
 			// 传 0 时退回 rewardAmount；卷轴真奖格与「¡Ganaste!」始终用 rewardAmount。
 			headAmount: {
 				type: Number,
@@ -178,7 +178,7 @@
 			prizeLabel() {
 				return this.formatAmount(this.rewardAmount)
 			},
-			// 顶部「Hasta $X」的展示值：优先 headAmount，没传就用真实奖励
+			// 顶部「Hasta ₦X」的展示值：优先 headAmount，没传就用真实奖励
 			headAmountLabel() {
 				const display = Number(this.headAmount) || Number(this.rewardAmount) || 0
 				return this.formatAmount(display)
@@ -234,7 +234,7 @@
 			},
 			formatAmount(value) {
 				const num = Number(value) || 0
-				return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 2 })
+				return '₦' + num.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
 			// 冲底：从当前格直接过渡到奖励格，过渡时长单独指定（idle 的每步过渡只有几百毫秒）
 			startReelSpin() {

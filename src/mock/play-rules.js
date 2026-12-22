@@ -813,16 +813,16 @@ export function buildPlayOdds(cfg, key, t, L) {
 		const b = base[k] || base[String(k || '').replace(/D$/, '')]
 		return b ? b.prizeRate : null
 	}
-	const SINGLE_BET = 1 // 单注奖金 = 赔率 × $1 单注
+	const SINGLE_BET = 1 // 单注奖金 = 赔率 × ₦1 单注
 	const fmt = (n) => Number(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 	const digitN = (n) => L.digit.replace('{n}', n)
 	// 档位行标签：1 用单数（如 "1 cifra"），其余用复数模板
 	const codeN = (n) => (n === 1 && L.codeOne) ? L.codeOne : L.code.replace('{n}', n)
-	// 一行 = [玩法类型, 赔率(1:r), 单注奖金($)]
+	// 一行 = [玩法类型, 赔率(1:r), 单注奖金(₦)]
 	const row = (label, r) => [
 		label,
 		r == null ? L.dash : '1:' + r,
-		r == null ? L.dash : '$' + fmt(Math.round(r * SINGLE_BET))
+		r == null ? L.dash : '₦' + fmt(Math.round(r * SINGLE_BET))
 	]
 	const cols = [L.play, L.rate, L.prize]
 	const colsV = [L.value, L.rate, L.prize]
@@ -841,7 +841,7 @@ export function buildPlayOdds(cfg, key, t, L) {
 		// 组合包：同一组号码可同时命中多项 → 全部命中的最高奖金 = 各项之和
 		if (key === 'packs') {
 			const total = items.reduce((s, it) => s + (it[1] || 0), 0) * SINGLE_BET
-			res.maxPrize = '$' + fmt(Math.round(total))
+			res.maxPrize = '₦' + fmt(Math.round(total))
 		}
 		return res
 	}

@@ -57,22 +57,22 @@
 	import { markHomeTurntableDismissed } from '@/utils/home-turntable-popup.js'
 
 	const FIXED_PRIZES = [
-		{ id: 'cash-777', amount: 7.77, label: '$7.77', iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
+		{ id: 'cash-777', amount: 7.77, label: '₦7.77', iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
 		{ id: 'lose-1', isLosing: true, labelKey: 'home.turntable.noPrize' },
-		{ id: 'cash-10', amount: 10, label: '$10', radius: 31.5, iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
-		{ id: 'cash-3', amount: 3, label: '$3', radius: 31.5, iconX: -10, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
-		{ id: 'cash-5', amount: 5, label: '$5', radius: 30, iconX: -15, iconKey: 'bills', icon: '/static/homeTurntable/cash/cash-bills.webp' },
-		{ id: 'cash-15', amount: 15, label: '$15', radius: 30.5, iconX: 0, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
+		{ id: 'cash-10', amount: 10, label: '₦10', radius: 31.5, iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
+		{ id: 'cash-3', amount: 3, label: '₦3', radius: 31.5, iconX: -10, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
+		{ id: 'cash-5', amount: 5, label: '₦5', radius: 30, iconX: -15, iconKey: 'bills', icon: '/static/homeTurntable/cash/cash-bills.webp' },
+		{ id: 'cash-15', amount: 15, label: '₦15', radius: 30.5, iconX: 0, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
 		{ id: 'lose-2', isLosing: true, labelKey: 'home.turntable.noPrize', labelX: 15 },
-		{ id: 'cash-1', amount: 1, label: '$1', iconX: 10, iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
-		{ id: 'cash-8', amount: 8, label: '$8', iconX: 10, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
-		{ id: 'cash-2', amount: 2, label: '$2', iconKey: 'bills', icon: '/static/homeTurntable/cash/cash-bills.webp' }
+		{ id: 'cash-1', amount: 1, label: '₦1', iconX: 10, iconKey: 'stack', icon: '/static/homeTurntable/cash/cash-stack.webp' },
+		{ id: 'cash-8', amount: 8, label: '₦8', iconX: 10, iconKey: 'fan', icon: '/static/homeTurntable/cash/cash-fan.webp' },
+		{ id: 'cash-2', amount: 2, label: '₦2', iconKey: 'bills', icon: '/static/homeTurntable/cash/cash-bills.webp' }
 	]
 
 	function formatPrizeAmount(value) {
 		const amount = Number(value)
-		if (!Number.isFinite(amount)) return '$0'
-		return `$${amount.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}`
+		if (!Number.isFinite(amount)) return '₦0'
+		return `₦${amount.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}`
 	}
 
 	export default {

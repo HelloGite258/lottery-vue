@@ -297,7 +297,7 @@
 
 				const amount = Number(item.amount || 0)
 				const sign = amount >= 0 ? '+' : ''
-				const rewardDesc = item.rewardDesc || `${sign}$${amount.toFixed(2)} MXN`
+				const rewardDesc = item.rewardDesc || `${sign}₦${amount.toFixed(2)} NGN`
 				const recordKey = item.id || `${item.code || ''}-${item.createTime || ''}-${rewardDesc}`
 
 				return { ...item, recordKey, statusText, statusColor, rewardDesc }

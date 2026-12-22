@@ -79,7 +79,7 @@ export function isLoggedIn(session) {
 /** 站点计价货币符号（尼日利亚奈拉）。余额展示统一走这里，只改一处即可全站切换 */
 export const CURRENCY_SYMBOL = '₦'
 
-export function formatUserBalance(userInfo, symbol = '$') {
+export function formatUserBalance(userInfo, symbol = CURRENCY_SYMBOL) {
 	const amount = Number(userInfo && userInfo.money != null ? userInfo.money : 0)
 	const safeAmount = Number.isFinite(amount) ? amount : 0
 	return `${symbol}${safeAmount.toLocaleString('en-US', {

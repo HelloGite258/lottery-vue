@@ -49,7 +49,7 @@
 					</view>
 
 					<view class="rc-well">
-						<text class="rc-cur">$</text>
+						<text class="rc-cur">₦</text>
 						<input
 							class="rc-input"
 							type="digit"
@@ -334,7 +334,7 @@
 			selectedReward() {
 				return Number(this.selectedRewardInfo.reward || 0)
 			},
-			// 百分比档位显示 "+8%"，固定值档位显示 "+$8"
+			// 百分比档位显示 "+8%"，固定值档位显示 "+₦8"
 			selectedRewardLabel() {
 				const info = this.selectedRewardInfo
 				return info.isPercent ? this.formatReward(info.reward) : this.formatCurrency(info.reward)
@@ -349,7 +349,7 @@
 				return this.channels.filter((item) => item && item.id)
 			},
 			submitAmountText() {
-				return this.selectedAmount > 0 ? this.formatCurrency(this.selectedAmount) : '$0'
+				return this.selectedAmount > 0 ? this.formatCurrency(this.selectedAmount) : '₦0'
 			},
 			canSubmit() {
 				return this.selectedAmount > 0 && !!this.selectedChannelId && !this.submitting
@@ -516,7 +516,7 @@
 			formatCurrency(value) {
 				const amount = Number(value || 0)
 				const safeAmount = Number.isFinite(amount) ? amount : 0
-				return `$${safeAmount.toLocaleString('en-US', {
+				return `₦${safeAmount.toLocaleString('en-US', {
 					minimumFractionDigits: safeAmount % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})}`

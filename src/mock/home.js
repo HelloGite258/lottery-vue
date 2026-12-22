@@ -1,6 +1,6 @@
 export const homeMock = {
   user: {
-    balance: '$1,245.50'
+    balance: '₦1,245.50'
   },
   heroBanners: [
   ],
@@ -13,7 +13,7 @@ export const homeMock = {
   },
   jackpot: {
     title: 'JACKPOT TRIS',
-    amount: '$200,000',
+    amount: '₦200,000',
     subtitle: 'con Multiplicador',
     buttonText: 'COMO FUNCIONA'
   },
@@ -32,11 +32,11 @@ export const homeMock = {
     { name: 'TRIS Clasico', time: '21:15', status: 0 }
   ],
   liveBets: [
-    { id: 1, userName: 'Carlos87', numbers: ['3', '0', '5', '6', '0'], amount: '$120', mpResult: true },
-    { id: 2, userName: 'MariaLopez', numbers: ['1', '8', '2', '4', '9'], amount: '$80', mpResult: false },
-    { id: 3, userName: 'JoseMX', numbers: ['7', '7', '0', '1', '3'], amount: '$250', mpResult: true },
-    { id: 4, userName: 'AnaSofia', numbers: ['9', '4', '6', '2', '8'], amount: '$50', mpResult: false },
-    { id: 5, userName: 'LuisBet', numbers: ['2', '5', '8', '1', '6'], amount: '$160', mpResult: true }
+    { id: 1, userName: 'Carlos87', numbers: ['3', '0', '5', '6', '0'], amount: '₦120', mpResult: true },
+    { id: 2, userName: 'MariaLopez', numbers: ['1', '8', '2', '4', '9'], amount: '₦80', mpResult: false },
+    { id: 3, userName: 'JoseMX', numbers: ['7', '7', '0', '1', '3'], amount: '₦250', mpResult: true },
+    { id: 4, userName: 'AnaSofia', numbers: ['9', '4', '6', '2', '8'], amount: '₦50', mpResult: false },
+    { id: 5, userName: 'LuisBet', numbers: ['2', '5', '8', '1', '6'], amount: '₦160', mpResult: true }
   ],
   features: [
     { title: 'Pagos Rapidos', icon: 'CARD' },
@@ -56,7 +56,7 @@ export const homeMock = {
       desc: 'Selecciona tus numeros o deja que el sistema elija por ti.'
     },
     {
-      step: '$',
+      step: '₦',
       title: 'Haz tu apuesta',
       desc: 'Define el monto y activa Multiplicador si deseas.'
     },
@@ -71,7 +71,7 @@ export const homeMock = {
       id: 1,
       label: 'BONO DE BIENVENIDA',
       title: '100%',
-      desc: 'Hasta $1,000',
+      desc: 'Hasta ₦1,000',
       buttonText: 'OBTENER BONO'
     }
   ],

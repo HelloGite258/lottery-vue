@@ -30,7 +30,7 @@
           <view class="rl-stage">
             <image class="rl-logo" src="/static/home/kuisun/head_12.avif" mode="aspectFit"/>
             <view class="rl-copy">
-              <!-- 数据没回来前不要显示「supera $0 / de 0%」这种假数字 -->
+              <!-- 数据没回来前不要显示「supera ₦0 / de 0%」这种假数字 -->
               <text v-if="loading" class="rl-copy-text rl-copy-loading">{{ $t('common.loading') }}</text>
               <text v-else class="rl-copy-text">{{ $t('lossReliefActivity.heroA') }}
                 <text class="rl-hl">{{ heroLoss }}</text>
@@ -256,7 +256,7 @@ export default {
     money(value) {
       const num = Number(value)
       const safe = Number.isFinite(num) ? num : 0
-      return '$' + safe.toLocaleString('en-US', {
+      return '₦' + safe.toLocaleString('en-US', {
         minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
         maximumFractionDigits: 2
       })
@@ -569,7 +569,7 @@ export default {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
-/* 加载态：等接口回来时先占位，避免「$0 / 0%」闪一下 */
+/* 加载态：等接口回来时先占位，避免「₦0 / 0%」闪一下 */
 .rl-copy-loading {
   color: rgba(255, 255, 255, 0.55);
   font-weight: 600;

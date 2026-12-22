@@ -353,7 +353,7 @@
 			},
 			money(value) {
 				const num = this.numberValue(value)
-				return '$' + num.toLocaleString('en-US', {
+				return '₦' + num.toLocaleString('en-US', {
 					minimumFractionDigits: num % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})

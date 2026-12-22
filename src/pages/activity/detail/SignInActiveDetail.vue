@@ -217,7 +217,7 @@
 				const row = this.days.find((day) => Number(day.signInDay) === this.targetDay)
 				return row ? row.rewardMoney : 0
 			},
-			/** 本轮上限（7 天全额）：顶部「最高可得 $x」，与参考页的 Up to 177.00 同义 */
+			/** 本轮上限（7 天全额）：顶部「最高可得 ₦x」，与参考页的 Up to 177.00 同义 */
 			maxTotal() {
 				return this.days.reduce((sum, day) => sum + (Number(day && day.rewardMoney) || 0), 0)
 			},
@@ -294,7 +294,7 @@
 				if (this.info.canClaim) return true
 				return !isLoggedIn(getAuthSession()) && this.progressReady
 			},
-			/** 行内按钮文案要短：86×36 的按钮放不下「Regístrate · Recibe $x」 */
+			/** 行内按钮文案要短：86×36 的按钮放不下「Regístrate · Recibe ₦x」 */
 			claimBtnText() {
 				if (this.info.claimRewards) return this.$t('signInActivity.dayDone')
 				if (!this.ctaEnabled) return this.$t('signInActivity.dayLater')
@@ -350,7 +350,7 @@
 			money(value) {
 				const num = Number(value)
 				const safe = Number.isFinite(num) ? num : 0
-				return '$' + safe.toLocaleString('en-US', {
+				return '₦' + safe.toLocaleString('en-US', {
 					minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
 					maximumFractionDigits: 2
 				})
@@ -642,7 +642,7 @@
 		0 3rpx 0 rgba(11, 18, 29, 0.55);
 }
 
-/* 「最高可得 $X」：斜切黄标签，底图用签到活动的牌匾图（边框、描边都在图里，别再叠 CSS 边） */
+/* 「最高可得 ₦X」：斜切黄标签，底图用签到活动的牌匾图（边框、描边都在图里，别再叠 CSS 边） */
 .si-banner-pill {
 	display: inline-flex;
 	align-items: center;

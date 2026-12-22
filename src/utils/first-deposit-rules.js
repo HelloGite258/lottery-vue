@@ -16,7 +16,7 @@ function cleanNumber(value) {
 }
 
 export function money(value) {
-	return '$' + cleanNumber(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+	return '₦' + cleanNumber(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 }
 
 function plain(value) {

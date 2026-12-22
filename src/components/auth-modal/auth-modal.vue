@@ -413,7 +413,7 @@
 			},
 			registerBonusAmountText() {
 				const amount = Number(this.registerBonusAmount) || 0
-				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+				return '₦' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
 			phoneValid() {
 				const phone = String(this.form.phone || '')
@@ -1370,7 +1370,7 @@
 		letter-spacing: calc(0.3 * var(--u-rpx));
 	}
 
-	/* 注册 tab 内的 +$10 徽章（login.html .bonus-badge） */
+	/* 注册 tab 内的 +₦10 徽章（login.html .bonus-badge） */
 	.auth-tab-badge {
 		margin-left: calc(10 * var(--u-rpx));
 		padding: calc(2 * var(--u-rpx)) calc(10 * var(--u-rpx));

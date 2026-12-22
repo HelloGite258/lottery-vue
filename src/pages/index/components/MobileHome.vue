@@ -747,8 +747,8 @@
 	const REGISTER_BONUS_ACTIVITY_ID = 12
 	// 注册摇奖转盘本地缓存：弹过/摇过就不再自动弹
 	const REGISTER_BONUS_WHEEL_KEY = 'registerBonusWheelShown'
-	/* 注册摇奖弹窗顶部「Hasta $X MXN」的展示口径（营销上限），与后台下发的真实奖励解耦：
-	   只影响标题这一行；卷轴真奖格与「¡Ganaste! $X」仍按 rewardAmount，真实到账以后台为准。
+	/* 注册摇奖弹窗顶部「Hasta ₦X NGN」的展示口径（营销上限），与后台下发的真实奖励解耦：
+	   只影响标题这一行；卷轴真奖格与「¡Ganaste! ₦X」仍按 rewardAmount，真实到账以后台为准。
 	   100 更贴近真实奖励区间（后台当前 10），设 0 则回退成「头 = 真实奖励」。 */
 	const REGISTER_BONUS_HEAD_AMOUNT = 100
 	const HOME_ACTIVITY_CACHE_TTL = 10 * 60 * 1000
@@ -848,7 +848,7 @@
 				jackpotTitle: '',
 				jackpotAmountCents: 0,
 				jackpotDisplayChars: [],
-				jackpotDisplayText: '$0',
+				jackpotDisplayText: '₦0',
 				jackpotChangingIndexes: [],
 				jackpotTrend: 'up',
 				jackpotDisplayRaw: null,
@@ -953,7 +953,7 @@
 			},
 			registerBonusAmountText() {
 				const amount = Number(this.registerBonusAmount) || 0
-				return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+				return '₦' + amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			},
 			// 「游戏分类」行：优先用 blist2 的 gameCategoryList，没有则退回固定五项（跳全部游戏）
 			lobbyCategoryRow() {
@@ -1722,7 +1722,7 @@
 					hash = Math.imul(hash, 16777619)
 				}
 				const cents = 80000 + (Math.abs(hash) % 420000)
-				return '$' + (cents / 100).toLocaleString('en-US', {
+				return '₦' + (cents / 100).toLocaleString('en-US', {
 					minimumFractionDigits: 2,
 					maximumFractionDigits: 2
 				})
@@ -2514,8 +2514,8 @@
 			},
 			formatJackpotRawAmount(value) {
 				const amount = Number(value)
-				if (!Number.isFinite(amount)) return '$0'
-				return `$${Math.max(0, Math.floor(amount)).toLocaleString('en-US')}`
+				if (!Number.isFinite(amount)) return '₦0'
+				return `₦${Math.max(0, Math.floor(amount)).toLocaleString('en-US')}`
 			},
 			syncJackpotDisplay(value) {
 				const nextText = this.formatJackpotRawAmount(value)
@@ -3463,7 +3463,7 @@
 		gap: 12rpx;
 	}
 
-	/* 品牌名末尾的货币符号：比正文大一号、用主题强调色，呼应 logo 里的 $ */
+	/* 品牌名末尾的货币符号：比正文大一号、用主题强调色，呼应 logo 里的 ₦ */
 	.draw-hub-title-currency {
 		color: var(--th-accent);
 		font-size: 33rpx;

@@ -697,7 +697,7 @@
 				const total = num(a.totalTeamCount)
 				const valid = num(a.teamCount)
 				const reward = num(a.reward)
-				const rewardText = '$' + (reward != null ? reward : 0).toLocaleString('en-US', {
+				const rewardText = '₦' + (reward != null ? reward : 0).toLocaleString('en-US', {
 					minimumFractionDigits: 2,
 					maximumFractionDigits: 2
 				})
@@ -821,11 +821,11 @@
 				const rounded = Math.round(p * 10) / 10
 				return (Number.isInteger(rounded) ? rounded : rounded.toFixed(1)) + '%'
 			},
-			//金额展示：$ + 千分位，去掉无意义小数
+			//金额展示：₦ + 千分位，去掉无意义小数
 			fmtAmount(value) {
 				const n = Number(value)
 				if (!Number.isFinite(n)) return '--'
-				return '$' + Math.round(n).toLocaleString('en-US')
+				return '₦' + Math.round(n).toLocaleString('en-US')
 			},
 			onStatTipTap(item) {
 				if (!item || !item.tip) return

@@ -348,7 +348,7 @@
 				if (val === null || val === undefined || val === '') return '--'
 				const n = parseFloat(val)
 				if (!Number.isFinite(n)) return '--'
-				return '$' + n.toFixed(2)
+				return '₦' + n.toFixed(2)
 			}
 		}
 	}

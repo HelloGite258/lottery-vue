@@ -111,7 +111,7 @@ export default {
     availableBalance: 'Saldo para retirar',
     lockedAmount: 'Apuesta pendiente {amount}',
     lockedHelp: 'Monto de apuesta que falta completar',
-    amountLabel: 'Monto de retiro (MXN)',
+    amountLabel: 'Monto de retiro (NGN)',
     amountPlaceholder: 'Ingresa monto',
     all: 'Todo',
     accountLabel: 'Cuenta de cobro',
@@ -200,7 +200,7 @@ export default {
     title: 'Depositar',
     desc: 'Elige monto y recarga rápido',
     currentBalance: 'Saldo actual',
-    amountLabel: 'Monto de depósito (MXN)',
+    amountLabel: 'Monto de depósito (NGN)',
     limitTip: 'Min {min} · Max {max}',
     amountTooLow: 'El depósito mínimo es {min}',
     amountTooHigh: 'El depósito máximo es {max}',
@@ -414,12 +414,12 @@ export default {
       refreshMeta: 'Se actualiza a las 00:00 · {count} actividades',
       tickerLabel: 'Actividad en vivo',
       tickerItems: [
-        'Usuario ****2891 lleva 30 días de check-in y cobró $150',
-        'Usuario ****7720 ganó $88 en la ruleta',
-        'Usuario ****1044 abrió un cofre misterioso por $320',
-        'Usuario ****5563 canjeó un cupón de $50',
-        'Usuario ****3312 ganó $80/$50 por invitar a un amigo',
-        'Usuario ****9087 recibió $20 de bono gratis al registrarse'
+        'Usuario ****2891 lleva 30 días de check-in y cobró ₦150',
+        'Usuario ****7720 ganó ₦88 en la ruleta',
+        'Usuario ****1044 abrió un cofre misterioso por ₦320',
+        'Usuario ****5563 canjeó un cupón de ₦50',
+        'Usuario ****3312 ganó ₦80/₦50 por invitar a un amigo',
+        'Usuario ****9087 recibió ₦20 de bono gratis al registrarse'
       ],
       stats: {
         available: 'Disponibles',
@@ -438,8 +438,8 @@ export default {
           title: 'Check-in diario',
           subtitle: 'Recompensas por racha',
           status: 'Disponible hoy',
-          desc: 'Inicia sesión cada día para reclamar. 7 días seguidos dan $20 extra.',
-          rewardMain: '+$5 hoy',
+          desc: 'Inicia sesión cada día para reclamar. 7 días seguidos dan ₦20 extra.',
+          rewardMain: '+₦5 hoy',
           rewardSub: 'Racha de 7 días',
           rule: 'Se reinicia a las 00:00 · la racha se pierde si falta un día'
         },
@@ -457,7 +457,7 @@ export default {
           subtitle: 'Abre sorpresas',
           status: '2 por abrir',
           desc: 'Completa tareas de depósito o apuesta para llaves. Cofres bronce, plata y oro.',
-          rewardMain: 'Recompensa $10~$500',
+          rewardMain: 'Recompensa ₦10~₦500',
           rewardSub: '2 cofres bronce pendientes',
           rule: 'Válido 72 horas · expira automáticamente'
         },
@@ -476,15 +476,15 @@ export default {
           subtitle: 'Canjea valor nominal',
           status: '3 en posesión',
           desc: 'Obtén cupones en eventos y tareas, luego canjéalos en juegos elegibles.',
-          rewardMain: '$50 valor total',
+          rewardMain: '₦50 valor total',
           rewardSub: 'Válido 7 días / 3 disponibles',
           rule: 'Un solo uso · no transferible'
         },
         blindbox: {
           title: 'Caja misteriosa',
           subtitle: 'Desbloquea con depósitos',
-          status: 'Deposita $200 para desbloquear',
-          desc: 'Deposita $200 en total para desbloquear cajas con recompensas limitadas.',
+          status: 'Deposita ₦200 para desbloquear',
+          desc: 'Deposita ₦200 en total para desbloquear cajas con recompensas limitadas.',
           rewardMain: 'Recompensa sorpresa',
           rewardSub: '128 restantes esta semana',
           rule: 'Válido 7 días tras desbloquear · suministro semanal limitado'
@@ -495,8 +495,8 @@ export default {
           status: '12% anual',
           desc: 'Deposita saldo en la bóveda para interés diario con retiro flexible.',
           rewardMain: '12% anual',
-          rewardSub: 'Depositado $0.00 / rendimiento estable',
-          rule: 'Liquidación diaria 00:00 · mínimo $10'
+          rewardSub: 'Depositado ₦0.00 / rendimiento estable',
+          rule: 'Liquidación diaria 00:00 · mínimo ₦10'
         },
         invite: {
           title: 'Recompensa por invitar',
@@ -579,10 +579,10 @@ export default {
         },
         newcomer: {
           title: 'Recompensa nuevo',
-          subtitle: 'Desbloqueo · hasta $60',
+          subtitle: 'Desbloqueo · hasta ₦60',
           status: 'Solo nuevos',
-          desc: 'Desbloquea niveles cada día tras registrarte — hasta $60 en premios.',
-          rewardMain: 'Hasta $60',
+          desc: 'Desbloquea niveles cada día tras registrarte — hasta ₦60 en premios.',
+          rewardMain: 'Hasta ₦60',
           rewardSub: '5 niveles de crecimiento',
           rule: 'Válido 7 días tras registro · por niveles',
           dynamic: {
@@ -991,7 +991,7 @@ export default {
     kicker: 'Solo nuevos',
     limitedTag: '7 días',
     heroTitle: 'Regístrate y cobra bono',
-    heroSubAmount: '$25',
+    heroSubAmount: '₦25',
     heroSubSuffix: 'bono de registro nuevo',
     chipRollover: 'Rollover 5x',
     dynamic: {
@@ -1008,7 +1008,7 @@ export default {
     chipValidity: 'Vigencia 7 días',
     registerCta: 'Registrarme y cobrar',
     viewOtherActivities: 'Ver otras promos',
-    heroBubbleFree: 'Gratis $25',
+    heroBubbleFree: 'Gratis ₦25',
     stepsTitle: 'Cómo cobrar',
     stepsMeta: '4 pasos simples para tu bono',
     rulesTitle: 'Reglas',
@@ -1016,11 +1016,11 @@ export default {
     collapseRules: 'Ocultar reglas',
     faqTitle: 'Preguntas frecuentes',
     sidebarHighlights: 'Destacados',
-    sidebarRegisterCard: '$25 gratis',
+    sidebarRegisterCard: '₦25 gratis',
     sidebarRegisterDesc: 'Registro · 7 días',
     sidebarOtherActivities: 'Promos populares',
     bottomTitle: '¿Listo?',
-    bottomDesc: 'Nuevos · 7 días · $25 al registrarte',
+    bottomDesc: 'Nuevos · 7 días · ₦25 al registrarte',
     bottomRegister: 'Registrarme',
     bottomBack: 'Volver',
     footerDisclaimer: 'Interpretación final de la plataforma · Juega responsable · 18+',
@@ -1035,7 +1035,7 @@ export default {
     rules: {
       items: [
         'Solo usuarios nuevos. Registro duplicado no válido.',
-        'Bono de $25. Debes completar rollover 5x ($125) antes de retirar.',
+        'Bono de ₦25. Debes completar rollover 5x (₦125) antes de retirar.',
         'Registro anormal, cuentas duplicadas o arbitraje malicioso anulan el bono y pueden suspender la cuenta.',
         'Vigencia 7 días; vencido expira automáticamente sin reposición.',
         'Solo cuentan apuestas válidas en juegos de lotería TRIS. Otros juegos no aplican.',
@@ -1049,7 +1049,7 @@ export default {
           a: 'Solo para nuevos registrados, una vez por cuenta. Si te registraste y no cobraste, inicia sesión dentro de 7 días. Registros duplicados no válidos.'
         },
         {
-          q: '¿Cuándo llega el bono de $25?',
+          q: '¿Cuándo llega el bono de ₦25?',
           a: 'Se acredita automáticamente tras el registro, normalmente en 1 minuto a tu billetera de premios. Contacta soporte si hay demora.'
         },
         {
@@ -1064,7 +1064,7 @@ export default {
     },
     highlights: {
       items: [
-        { label: 'Registro', value: '$25', tone: 'purple' },
+        { label: 'Registro', value: '₦25', tone: 'purple' },
         { label: 'Rollover', value: '5x', tone: 'green' },
         { label: 'Vigencia', value: '7 días', tone: 'cyan' }
       ]
@@ -1086,7 +1086,7 @@ export default {
     growthKicker: 'Recompensa de crecimiento',
     growthValidity: 'Válido 7 días tras registro',
     growthTitle: 'Recompensa nuevo · Desbloqueo',
-    growthSubtitle: 'Cada día tras registrarte desbloqueas más recompensa, hasta $60',
+    growthSubtitle: 'Cada día tras registrarte desbloqueas más recompensa, hasta ₦60',
     levelDetailsTitle: 'Detalle de niveles',
     conditionsTitle: 'Requisitos',
     rewardContentTitle: 'Contenido del bono',
@@ -1094,7 +1094,7 @@ export default {
     sidebarRewardLabel: '{amount} bono de premio',
     sidebarOverview: 'Resumen de premios',
     sidebarTotal: 'Máximo total',
-    maxReward: '$60',
+    maxReward: '₦60',
     dynamic: {
       dayCondition: 'Registrado {day} día(s)',
       betCondition: 'Volumen de apuesta válido {amount}',
@@ -1117,7 +1117,7 @@ export default {
     faqTitle: 'Preguntas frecuentes',
     sidebarOtherActivities: 'Promos populares',
     bottomTitle: '¿Listo para desbloquear tus premios?',
-    bottomDesc: 'Mantente activo cada día y desbloquea hasta $60',
+    bottomDesc: 'Mantente activo cada día y desbloquea hasta ₦60',
     bottomRegister: 'Registrarme',
     bottomBack: 'Volver',
     levels: {
@@ -1127,7 +1127,7 @@ export default {
           name: 'Estrella',
           emoji: '⭐',
           tone: 'cyan',
-          reward: '$10',
+          reward: '₦10',
           dayLabel: 'Día 1 tras registro',
           statusReady: 'Cobrar ya',
           statusLocked: 'Bloqueado',
@@ -1135,7 +1135,7 @@ export default {
           rewardNote: 'Se acredita al cumplir requisitos, sin rollover.',
           conditions: [
             { icon: 'calendar', text: 'Registrado 1 día' },
-            { icon: 'coin', text: 'Depósito $10' },
+            { icon: 'coin', text: 'Depósito ₦10' },
             { icon: 'check', text: 'Sin rollover' }
           ]
         },
@@ -1144,7 +1144,7 @@ export default {
           name: 'Guerrero',
           emoji: '🛡',
           tone: 'purple',
-          reward: '$20',
+          reward: '₦20',
           dayLabel: 'Día 2 tras registro',
           statusReady: 'Disponible',
           statusLocked: 'Desbloquea día 2',
@@ -1152,8 +1152,8 @@ export default {
           rewardNote: 'Completa rollover y depósito para cobrar.',
           conditions: [
             { icon: 'calendar', text: 'Registrado 2 días' },
-            { icon: 'bet', text: 'Rollover válido $20' },
-            { icon: 'coin', text: 'Depósito $20' }
+            { icon: 'bet', text: 'Rollover válido ₦20' },
+            { icon: 'coin', text: 'Depósito ₦20' }
           ]
         },
         {
@@ -1161,7 +1161,7 @@ export default {
           name: 'Campeón',
           emoji: '👑',
           tone: 'gold',
-          reward: '$30',
+          reward: '₦30',
           dayLabel: 'Día 3 tras registro',
           statusReady: 'Disponible',
           statusLocked: 'Desbloquea día 3',
@@ -1169,8 +1169,8 @@ export default {
           rewardNote: 'Retiro al cumplir rollover y depósito.',
           conditions: [
             { icon: 'calendar', text: 'Registrado 3 días' },
-            { icon: 'bet', text: 'Rollover válido $50' },
-            { icon: 'coin', text: 'Depósito $30' }
+            { icon: 'bet', text: 'Rollover válido ₦50' },
+            { icon: 'coin', text: 'Depósito ₦30' }
           ]
         },
         {
@@ -1178,7 +1178,7 @@ export default {
           name: 'Leyenda',
           emoji: '🔥',
           tone: 'green',
-          reward: '$45',
+          reward: '₦45',
           dayLabel: 'Día 4 tras registro',
           statusReady: 'Disponible',
           statusLocked: 'Desbloquea día 4',
@@ -1186,8 +1186,8 @@ export default {
           rewardNote: 'Retiro al cumplir rollover y depósito.',
           conditions: [
             { icon: 'calendar', text: 'Registrado 4 días' },
-            { icon: 'bet', text: 'Rollover válido $100' },
-            { icon: 'coin', text: 'Depósito $45' }
+            { icon: 'bet', text: 'Rollover válido ₦100' },
+            { icon: 'coin', text: 'Depósito ₦45' }
           ]
         },
         {
@@ -1195,7 +1195,7 @@ export default {
           name: 'Cima',
           emoji: '💎',
           tone: 'gold',
-          reward: '$60',
+          reward: '₦60',
           dayLabel: 'Día 5 tras registro',
           statusReady: 'Disponible',
           statusLocked: 'Desbloquea día 5',
@@ -1203,8 +1203,8 @@ export default {
           rewardNote: 'Premio máximo al cumplir todos los requisitos.',
           conditions: [
             { icon: 'calendar', text: 'Registrado 5 días' },
-            { icon: 'bet', text: 'Rollover válido $100' },
-            { icon: 'coin', text: 'Depósito $60' }
+            { icon: 'bet', text: 'Rollover válido ₦100' },
+            { icon: 'coin', text: 'Depósito ₦60' }
           ]
         }
       ]
@@ -1380,7 +1380,7 @@ export default {
       shareFriend: 'Compartir',
       makePoster: 'Crear poster',
       wechatShare: 'WeChat',
-      shareNote: 'Amigos deben registrarse en 7 días y depositar ≥ $50 para contar.',
+      shareNote: 'Amigos deben registrarse en 7 días y depositar ≥ ₦50 para contar.',
       shareNoteDynamic: 'Los invitados deben cumplir {depositLabel} ≥ {deposit} y {betLabel} ≥ {bet} para ser validos.',
       ruleInviteCondition: 'El invitado debe registrarse con tu enlace o código exclusivo',
       ruleChestUnlock: 'El jugador invitado debe completar tareas: depósito ≥ {deposit}, apuesta válida ≥ {bet}',
@@ -1399,49 +1399,49 @@ export default {
       shareCopied: 'Contenido copiado',
       chestTiers: {
         items: [
-          { count: 1, name: 'Bronce', emoji: '🥉', reward: '$50' },
-          { count: 3, name: 'Plata', emoji: '🥈', reward: '$150' },
-          { count: 5, name: 'Oro', emoji: '🥇', reward: '$350' },
-          { count: 10, name: 'Diamante', emoji: '💎', reward: '$800' },
-          { count: 20, name: 'Legendario', emoji: '🏆', reward: '$2000' }
+          { count: 1, name: 'Bronce', emoji: '🥉', reward: '₦50' },
+          { count: 3, name: 'Plata', emoji: '🥈', reward: '₦150' },
+          { count: 5, name: 'Oro', emoji: '🥇', reward: '₦350' },
+          { count: 10, name: 'Diamante', emoji: '💎', reward: '₦800' },
+          { count: 20, name: 'Legendario', emoji: '🏆', reward: '₦2000' }
         ]
       },
       stageRewards: {
         items: [
-          { index: 1, reward: '$10' },
-          { index: 2, reward: '$10' },
-          { index: 3, reward: '$10' },
-          { index: 4, reward: '$10' },
-          { index: 5, reward: '$20' },
-          { index: 6, reward: '$20' },
-          { index: 7, reward: '$30' },
-          { index: 8, reward: '$30' },
-          { index: 9, reward: '$50' },
-          { index: 10, reward: '$50' }
+          { index: 1, reward: '₦10' },
+          { index: 2, reward: '₦10' },
+          { index: 3, reward: '₦10' },
+          { index: 4, reward: '₦10' },
+          { index: 5, reward: '₦20' },
+          { index: 6, reward: '₦20' },
+          { index: 7, reward: '₦30' },
+          { index: 8, reward: '₦30' },
+          { index: 9, reward: '₦50' },
+          { index: 10, reward: '₦50' }
         ]
       },
       feed: {
         items: [
-          { user: '****6821', text: 'Invito amigo y gano $10' },
-          { user: '****9034', text: 'Desbloqueo cofre plata — cobro $150' },
-          { user: '****1188', text: 'Invito amigo y gano $10' },
-          { user: '****5520', text: 'Desbloqueo cofre oro — cobro $350' }
+          { user: '****6821', text: 'Invito amigo y gano ₦10' },
+          { user: '****9034', text: 'Desbloqueo cofre plata — cobro ₦150' },
+          { user: '****1188', text: 'Invito amigo y gano ₦10' },
+          { user: '****5520', text: 'Desbloqueo cofre oro — cobro ₦350' }
         ]
       },
       leaderboard: {
         podium: [
-          { rank: 2, user: '****7310', count: 38, reward: '$980' },
-          { rank: 1, user: '****8821', count: 47, reward: '$1,860' },
-          { rank: 3, user: '****4092', count: 31, reward: '$720' }
+          { rank: 2, user: '****7310', count: 38, reward: '₦980' },
+          { rank: 1, user: '****8821', count: 47, reward: '₦1,860' },
+          { rank: 3, user: '****4092', count: 31, reward: '₦720' }
         ],
         list: [
-          { rank: 4, user: '****6612', count: 28, reward: '$640' },
-          { rank: 5, user: '****2298', count: 24, reward: '$520' },
-          { rank: 6, user: '****7744', count: 21, reward: '$430' },
-          { rank: 7, user: '****9055', count: 18, reward: '$360' },
-          { rank: 8, user: '****1533', count: 15, reward: '$280' }
+          { rank: 4, user: '****6612', count: 28, reward: '₦640' },
+          { rank: 5, user: '****2298', count: 24, reward: '₦520' },
+          { rank: 6, user: '****7744', count: 21, reward: '₦430' },
+          { rank: 7, user: '****9055', count: 18, reward: '₦360' },
+          { rank: 8, user: '****1533', count: 15, reward: '₦280' }
         ],
-        me: { rank: 18, user: '****3201', count: 3, reward: '$200' }
+        me: { rank: 18, user: '****3201', count: 3, reward: '₦200' }
       },
       inviteStageLabel: 'Invitar amigo #{index}',
       backToCenter: 'Volver al centro de actividades',
@@ -1460,7 +1460,7 @@ export default {
             icon: 'gift',
             wide: false,
             title: 'Desbloqueo de cofre',
-            text: 'El jugador invitado debe completar tareas: depósito ≥ $10, apuesta válida ≥ $10'
+            text: 'El jugador invitado debe completar tareas: depósito ≥ ₦10, apuesta válida ≥ ₦10'
           },
           {
             tone: 'cyan',
@@ -2543,8 +2543,8 @@ export default {
       hideCombination: 'Ocultar combinación',
       showCombination: 'Mostrar combinación',
       chooseNumbersNext: 'Elige los números en el siguiente paso.',
-      baseAmount: 'Monto Tris por apuesta $',
-      mpPerBet: 'por apuesta $',
+      baseAmount: 'Monto Tris por apuesta ₦',
+      mpPerBet: 'por apuesta ₦',
       basePrize: 'Premio Tris',
       mpPrize: 'P. Multiplicador',
       winUpTo: 'Gana hasta',
@@ -2553,8 +2553,8 @@ export default {
       maxPrize: 'Premio máx.',
       breakdownPlays: 'Ver desglose de jugadas',
       breakdownCount: 'Ver desglose x{count}',
-      balance: 'Saldo $',
-      amount: 'Importe $',
+      balance: 'Saldo ₦',
+      amount: 'Importe ₦',
       play: 'Jugar',
       modesTitle: 'Modos de juego',
       pcModesTitle: 'Elige un modo de juego',
@@ -2717,24 +2717,24 @@ export default {
     confirm: 'Confirmar',
     confirmBetContent: '{count} apuestas · ${amount} total. ¿Confirmar?',
     betSuccess: '¡Apuesta realizada!',
-    mpInfoTitle: 'Hasta {maxPrize} por solo $1',
+    mpInfoTitle: 'Hasta {maxPrize} por solo ₦1',
     mpInfoSec1Title: '¿Qué es Tris Multiplicador (MP)?',
     mpInfoSec1Desc: 'Es un juego adicional de Tris. El premio puede multiplicar el monto apostado hasta {maxRate} veces.\n\nLos multiplicadores van desde {minRate} hasta {maxRate} veces, según la modalidad elegida.',
     mpInfoSec2Title: 'Puntos clave',
-    mpInfoSec2Desc: '- Es necesario hacer una apuesta en Tris para activar Tris Multiplicador.\n\n- La apuesta de Multiplicador debe ser igual o menor a la apuesta de Tris.\n\n- El monto mínimo para Multiplicador es de $1.00.',
+    mpInfoSec2Desc: '- Es necesario hacer una apuesta en Tris para activar Tris Multiplicador.\n\n- La apuesta de Multiplicador debe ser igual o menor a la apuesta de Tris.\n\n- El monto mínimo para Multiplicador es de ₦1.00.',
     mpInfoSec3Title: 'Cómo ganar en Tris Multiplicador',
     mpInfoSec3Desc: '<b>1º</b> Es imprescindible que aciertes los números ganadores de tu apuesta Tris.<br><br><b>2º</b> Después del sorteo, Lotería extraerá una bola adicional de color. Para ganar, la bola debe ser verde (probabilidad 1 de 3).<br><br>Si acertaste los números pero la bola es blanca, el premio del Multiplicador no aplica. Ganarás solo tu premio de Tris.',
     mpInfoSec4Title: 'Premios Tris con Multiplicador',
-    mpInfoSec4Desc: 'El monto total es la suma de los premios de Tris y Tris Multiplicador.<br><br>Ejemplo: {baseStake} a Tris Directa 5 y {mpStake} a Tris Multiplicador:<br><br>- Directa 5 paga {baseRate} por cada $1; con {baseStake} ganas <b>{basePrize}</b>.<br><br>- Multiplicador Directa 5 paga {mpRate} por cada $1; con {mpStake} ganas <b>{mpPrize}</b>.<br><br>- Premio total: <b>{totalPrize}</b>.',
+    mpInfoSec4Desc: 'El monto total es la suma de los premios de Tris y Tris Multiplicador.<br><br>Ejemplo: {baseStake} a Tris Directa 5 y {mpStake} a Tris Multiplicador:<br><br>- Directa 5 paga {baseRate} por cada ₦1; con {baseStake} ganas <b>{basePrize}</b>.<br><br>- Multiplicador Directa 5 paga {mpRate} por cada ₦1; con {mpStake} ganas <b>{mpPrize}</b>.<br><br>- Premio total: <b>{totalPrize}</b>.',
     mpInfoSec5Title: 'Tabla de premios',
-    mpInfoSec5Legend: '*El premio se incrementa proporcionalmente por cada $1 adicional. Ejemplo: {stake} a Directa 5 gana {prize} en Tris.',
+    mpInfoSec5Legend: '*El premio se incrementa proporcionalmente por cada ₦1 adicional. Ejemplo: {stake} a Directa 5 gana {prize} en Tris.',
     mpInfoSec6Title: 'Diferencias modo automático y manual',
     mpInfoSec6Desc: '<b>Modo automático:</b> la configuración del Multiplicador afecta a todas las apuestas por igual.<br><br><b>Modo manual:</b> cada tablero puede tener un Multiplicador distinto.',
-    mpInfoFooter: 'Los cálculos son informativos y son montos netos. Si tu premio rebasa los $9,999.99, el cobro se realizará en banco o en la institución que corresponda.',
+    mpInfoFooter: 'Los cálculos son informativos y son montos netos. Si tu premio rebasa los ₦9,999.99, el cobro se realizará en banco o en la institución que corresponda.',
     mpTableMode: 'Modalidad',
-    mpTableTris: 'Premio Tris ($1*)',
-    mpTableMp: 'Premio MP ($1*)',
-    mpTableTotal: 'P. Total ($1+$1)',
+    mpTableTris: 'Premio Tris (₦1*)',
+    mpTableMp: 'Premio MP (₦1*)',
+    mpTableTotal: 'P. Total (₦1+₦1)',
     packsTitle: 'Cantidad de combinaciones',
     packsColDirecta: 'Directa',
     packsColOther: 'Otros',
@@ -3357,7 +3357,7 @@ export default {
       noAccountTitle: 'Sin cuenta de retiro',
       noAccountDesc: 'Agrega una cuenta para retirar',
       withdrawTip: 'El retiro se envía a tu cuenta verificada, normalmente en 5-30 minutos',
-      amountLabel: 'Monto (MXN)',
+      amountLabel: 'Monto (NGN)',
       submitting: 'Enviando...',
       depositLimitHint: 'Mín {min} · Máx {max}',
       depositDesc: 'Elige canal y monto para depositar rápido',
@@ -3669,13 +3669,13 @@ export default {
         tipsTitle: 'Consejos',
         tableMode: 'Modo',
         tableMatch: 'Coincidencia',
-        tablePrize: 'Premio ($1)',
+        tablePrize: 'Premio (₦1)',
         tablePlays: 'Modos',
         tableFormat: 'Formato',
         tableCount: 'Líneas',
-        prizeTableTitle: 'Modos y premios incluidos (por $1)',
+        prizeTableTitle: 'Modos y premios incluidos (por ₦1)',
         playsTableTitle: 'Modo y líneas',
-        prizeLegendScale: '*El premio escala con la apuesta; ej. $2 duplica el premio.',
+        prizeLegendScale: '*El premio escala con la apuesta; ej. ₦2 duplica el premio.',
         prizeLegendLinear: '*El premio por línea escala con la apuesta.',
         maxPrizePrefix: '🎉 Premio máximo si acierta todo'
       },
