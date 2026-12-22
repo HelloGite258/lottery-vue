@@ -704,7 +704,7 @@
 				return [
 					{ key: 'invited', label: this.content.stats[0], value: total != null ? String(total) : '--', icon: 'staff', iconSize: 24, theme: 'purple' },
 					{ key: 'valid',   label: this.content.stats[1], value: valid != null ? String(valid) : '--', icon: 'checkbox-filled', iconSize: 25, theme: 'green', tip: 'validRule', tipColor: 'var(--th-accent)' },
-					{ key: 'reward',  label: this.content.stats[2], value: rewardText, icon: 'icon-meiyuan', customPrefix: 'iconfont', iconSize: 24, theme: 'gold', tip: 'rewardSettlement', tipColor: 'var(--th-home-jackpot-amount)' }
+					{ key: 'reward',  label: this.content.stats[2], value: rewardText, icon: 'locked-filled', iconSize: 24, theme: 'gold', tip: 'rewardSettlement', tipColor: 'var(--th-home-jackpot-amount)' }
 				]
 			},
 			shareText() {

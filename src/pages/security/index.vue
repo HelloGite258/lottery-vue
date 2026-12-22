@@ -228,8 +228,7 @@
 					},
 					{
 						key: 'change-pay-pwd',
-						icon: 'icon-meiyuan',
-						customPrefix: 'iconfont',
+						icon: 'locked-filled',
 						label: this.payPwdSet
 							? this.$t('settings.changePayPwd')
 							: this.$t('security.setPayPwd'),
