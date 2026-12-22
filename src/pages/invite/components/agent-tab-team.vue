@@ -1,33 +1,37 @@
 <template>
 	<view class="ag-tm">
-		<!-- 团队数据 -->
+		<!-- 团队数据：GET /user/userSon，字段对齐 brazil Data overview，沿用原卡片样式 -->
 		<view class="ag-tm-panel">
-			<!-- 后端 userSon/{id} 只有 1、2 级的首充/充值，没有 3 级与投注/佣金拆分，
-			     分级视图残缺，故只保留汇总，去掉「汇总/分级」切换。 -->
 			<view class="ag-tm-head">
 				<text class="ag-tm-kicker">{{ ac.team.teamDataTitle }}</text>
 			</view>
 
 			<view class="ag-tm-metrics">
 				<view class="ag-tm-metric">
-					<text class="ag-tm-metric-value">{{ directCount }}</text>
-					<text class="ag-tm-metric-label">{{ ac.team.summaryDirect }}</text>
-					<text class="ag-tm-metric-sub">{{ ac.team.summaryDirectSub }}</text>
-					<view class="ag-tm-metric-split"></view>
+					<text class="ag-tm-metric-value">{{ overviewValue(userSon.sonTotal) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewMembers }}</text>
 				</view>
 				<view class="ag-tm-metric">
-					<text class="ag-tm-metric-value">{{ teamCount }}</text>
-					<text class="ag-tm-metric-label">{{ ac.team.summaryTeam }}</text>
-					<text class="ag-tm-metric-sub">{{ ac.team.summaryTeamSub }}</text>
-					<view class="ag-tm-metric-split"></view>
+					<text class="ag-tm-metric-value">{{ overviewValue(userSon.son) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewDirectMembers }}</text>
 				</view>
 				<view class="ag-tm-metric">
-					<text class="ag-tm-metric-value is-gold">{{ validCount }}</text>
-					<text class="ag-tm-metric-label">{{ ac.team.summaryValid }}</text>
-					<text class="ag-tm-metric-sub">{{ ac.team.summaryValidSub }}</text>
+					<text class="ag-tm-metric-value">{{ overviewValue(userSon.son2) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewOtherMembers }}</text>
+				</view>
+				<view class="ag-tm-metric">
+					<text class="ag-tm-metric-value">{{ overviewAmount(totalIncome) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewTotalIncome }}</text>
+				</view>
+				<view class="ag-tm-metric">
+					<text class="ag-tm-metric-value">{{ overviewAmount(userSon.son_add) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewDirectD }}</text>
+				</view>
+				<view class="ag-tm-metric">
+					<text class="ag-tm-metric-value">{{ overviewAmount(userSon.son2_add) }}</text>
+					<text class="ag-tm-metric-label">{{ ac.team.overviewOtherD }}</text>
 				</view>
 			</view>
-
 		</view>
 
 		<!-- 成员列表 -->
@@ -43,19 +47,8 @@
 				/>
 			</view>
 
-			<view class="ag-tm-status">
-				<view
-					v-for="st in statusTabs"
-					:key="st.key"
-					:class="['ag-tm-status-btn', { 'is-active': statusFilter === st.key }]"
-					@tap="statusFilter = st.key"
-				>
-					<text>{{ st.label }}</text>
-				</view>
-			</view>
-
 			<view
-				v-for="(item, index) in filteredRecords"
+				v-for="(item, index) in records"
 				:key="item.sonId"
 				class="ag-tm-row"
 				@tap="openDetail(item, index)"
@@ -84,7 +77,7 @@
 				</view>
 			</view>
 
-			<view v-if="!filteredRecords.length && !recordsLoading" class="ag-tm-empty">
+			<view v-if="!records.length && !recordsLoading" class="ag-tm-empty">
 				<view class="ag-empty-ico" v-html="EMPTY_ICONS.member"></view>
 				<text>{{ c.recordsEmpty }}</text>
 			</view>
@@ -170,7 +163,7 @@
 	import { getLocale } from '@/i18n/index.js'
 	import { getInvitePageContent } from '@/utils/invite-page-content.js'
 	import { getAgentCenterContent } from '@/utils/agent-center-content.js'
-	import { getSonDetail, getUserSonTotal, resolveTimeRange } from '@/api/invite.js'
+	import { getSonDetail, getUserSon, getUserSonTotal, resolveTimeRange } from '@/api/invite.js'
 	import AgentTimeFilter from './agent-time-filter.vue'
 
 	// agent.html 的空状态图标：44px 玻璃圆 + 线性图标
@@ -193,7 +186,8 @@
 		data() {
 			return {
 				EMPTY_ICONS,
-				statusFilter: 'all',
+				// Data overview：GET /user/userSon（对齐 brazil get_user_son）
+				userSon: {},
 				records: [],
 				recordsPage: 1,
 				recordsPageSize: 10,
@@ -216,36 +210,35 @@
 			ac() {
 				return getAgentCenterContent(getLocale())
 			},
-			directCount() {
-				const a = this.agentData || {}
-				return a.totalDirectCount != null ? String(a.totalDirectCount) : '--'
+			// 1和2级充值金额 = 直属充值 + 其他充值（son_add + son2_add）
+			totalIncome() {
+				const s = this.userSon || {}
+				return (Number(s.son_add) || 0) + (Number(s.son2_add) || 0)
 			},
-			validCount() {
-				const a = this.agentData || {}
-				return a.teamCount != null ? String(a.teamCount) : '--'
-			},
-			teamCount() {
-				const a = this.agentData || {}
-				const total = a.totalTeamCount != null ? a.totalTeamCount : a.teamCount
-				return total != null ? String(total) : '--'
-			},
-			statusTabs() {
-				const t = this.ac.team
-				return [
-					{ key: 'all', label: t.statusAll },
-					{ key: 'valid', label: t.statusValid },
-					{ key: 'pending', label: t.statusPending }
-				]
-			},
-			filteredRecords() {
-				if (this.statusFilter === 'all') return this.records
-				return this.records.filter((item) => this.statusOf(item) === this.statusFilter)
-			}
 		},
 		created() {
+			this.loadUserSon()
 			this.loadRecords(true)
 		},
 		methods: {
+			// Data overview：GET /user/userSon（对齐 brazil get_user_son）
+			loadUserSon() {
+				getUserSon()
+					.then((data) => {
+						this.userSon = data && typeof data === 'object' ? data : {}
+					})
+					.catch(() => {})
+			},
+			overviewValue(value) {
+				if (value === null || value === undefined || value === '') return '--'
+				const n = parseFloat(value)
+				return Number.isFinite(n) ? n : String(value)
+			},
+			overviewAmount(value) {
+				if (value === null || value === undefined || value === '') return '--'
+				const n = parseFloat(value)
+				return Number.isFinite(n) ? n.toFixed(2) : '--'
+			},
 			statusOf(item) {
 				if (item.lockFlag !== 0 && item.lockFlag != null) return 'invalid'
 				if (item.availFlag) return 'valid'
@@ -400,14 +393,15 @@
 		white-space: nowrap;
 	}
 
+	/* 沿用原 TEAM DATA 三列卡片样式 */
 	.ag-tm-metrics {
-		display: flex;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
 	}
 
 	.ag-tm-metric {
 		position: relative;
-		flex: 1 1 0;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -425,52 +419,22 @@
 		line-height: 1.1;
 	}
 
-	.ag-tm-metric-value.is-gold {
-		color: #8998AF;
-	}
-
 	.ag-tm-metric-label {
+		width: 100%;
+		max-width: 96px;
+		box-sizing: border-box;
+		padding: 0 2px;
 		color: #F4F5F7;
 		font-size: 11.5px;
 		font-weight: 600;
 		line-height: 1.3;
 		text-align: center;
+		word-break: break-word;
 	}
 
-	.ag-tm-metric-sub {
-		color: #686162;
-		font-size: 10.5px;
-		font-weight: 500;
-		line-height: 1.3;
-		text-align: center;
-	}
-
+	.ag-tm-metric-sub,
 	.ag-tm-metric-split {
 		display: none;
-	}
-
-	.ag-tm-status {
-		display: flex;
-		gap: 8px;
-		margin: 10px 0 4px;
-	}
-
-	.ag-tm-status-btn {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 32px;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #989192;
-		font-size: 12px;
-		font-weight: 600;
-	}
-
-	.ag-tm-status-btn.is-active {
-		background: rgba(255, 255, 255, 0.12);
-		color: #F4F5F7;
 	}
 
 	.ag-tm-row {

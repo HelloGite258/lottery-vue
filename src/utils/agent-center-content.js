@@ -64,7 +64,21 @@ export const agentCenterContentMap = {
 			directRecharge: '直属充值',
 			directFirstRecharge: '直属首充',
 			otherDeposit: '其他充值',
-			otherFirstRecharge: '其他首充'
+			otherFirstRecharge: '其他首充',
+			// Data overview（GET /user/userSon），对齐 brazil V2 字段标题
+			dataOverviewTitle: '数据总览',
+			myTeamTitle: '我的团队',
+			performanceTitle: '表现',
+			commissionSectionTitle: '佣金',
+			overviewMembers: '成员',
+			overviewDirectMembers: '直属成员',
+			overviewOtherMembers: '其他成员',
+			overviewTotalIncome: '1和2级充值金额',
+			overviewDirectD: '1级充值金额',
+			overviewOtherD: '2级充值金额',
+			overviewTotalCommissions: '总佣金',
+			overviewDirectCommission: '直属佣金',
+			overviewOtherCommission: '其他佣金'
 		},
 		commission: {
 			summaryToday: '今日佣金',
@@ -245,7 +259,21 @@ export const agentCenterContentMap = {
 			directRecharge: 'Direct recharge',
 			directFirstRecharge: 'Direct first recharge',
 			otherDeposit: 'Other deposit',
-			otherFirstRecharge: 'Other first recharges'
+			otherFirstRecharge: 'Other first recharges',
+			// Data overview (GET /user/userSon), aligned with brazil V2
+			dataOverviewTitle: 'Data overview',
+			myTeamTitle: 'My team',
+			performanceTitle: 'Performance',
+			commissionSectionTitle: 'Commission',
+			overviewMembers: 'Members',
+			overviewDirectMembers: 'Direct members',
+			overviewOtherMembers: 'Other members',
+			overviewTotalIncome: 'Total deposit amount',
+			overviewDirectD: 'Direct deposit amount',
+			overviewOtherD: 'Other deposit amount',
+			overviewTotalCommissions: 'Total commissions',
+			overviewDirectCommission: 'Direct commission',
+			overviewOtherCommission: 'Other commission'
 		},
 		commission: {
 			summaryToday: 'Today',
@@ -426,7 +454,21 @@ export const agentCenterContentMap = {
 			directRecharge: 'Recarga directa',
 			directFirstRecharge: 'Primera recarga directa',
 			otherDeposit: 'Otro depósito',
-			otherFirstRecharge: 'Otras primeras recargas'
+			otherFirstRecharge: 'Otras primeras recargas',
+			// Data overview (GET /user/userSon), alineado con brazil V2
+			dataOverviewTitle: 'Resumen de datos',
+			myTeamTitle: 'Mi equipo',
+			performanceTitle: 'Rendimiento',
+			commissionSectionTitle: 'Comisión',
+			overviewMembers: 'Miembros',
+			overviewDirectMembers: 'Miembros directos',
+			overviewOtherMembers: 'Otros miembros',
+			overviewTotalIncome: 'Monto total de depósitos',
+			overviewDirectD: 'Monto de depósitos directos',
+			overviewOtherD: 'Monto de otros depósitos',
+			overviewTotalCommissions: 'Comisiones totales',
+			overviewDirectCommission: 'Comisión directa',
+			overviewOtherCommission: 'Otra comisión'
 		},
 		commission: {
 			summaryToday: 'Hoy',
